@@ -11,6 +11,7 @@ import Validation from './features/dev/Validation';
 import ImportProgram from './features/import/ImportProgram';
 import Integrations from './features/integrations/Integrations';
 import NotificationsPage from './features/notifications/NotificationsPage';
+import CalendarPage from './features/web/CalendarExport';
 import Home from './features/home/Home';
 import Journey from './features/journey/Journey';
 import DataPage from './features/more/DataPage';
@@ -33,7 +34,7 @@ const TABS = [
   { to: '/more', label: 'MORE', icon: LayoutGrid },
 ];
 
-const FOCUS_ROUTES = ['/session/', '/checkin', '/week-complete', '/block-complete', '/print'];
+const FOCUS_ROUTES = ['/session/', '/checkin', '/week-complete', '/block-complete', '/print', '/calendar'];
 
 function BottomNav() {
   return (
@@ -104,6 +105,7 @@ function Shell() {
             <Route path="/more/import" element={<ImportProgram />} />
             <Route path="/more/devices" element={<Integrations />} />
             <Route path="/more/notifications" element={<NotificationsPage />} />
+            <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/session/:id" element={<SessionPlayer />} />
             <Route path="/checkin" element={<CheckIn />} />
             <Route path="/review" element={<BlockReview />} />
@@ -132,5 +134,6 @@ export default function App() {
   const onboarded = useStore((s) => s.settings.onboarded);
   const hydrated = useHydrated();
   if (!hydrated) return <div className="min-h-screen bg-bg" />;
-  return <HashRouter>{onboarded ? <Shell /> : <Onboarding />}</HashRouter>;
+  const calendarHandoff = window.location.hash.startsWith('#/calendar?');
+  return <HashRouter>{onboarded || calendarHandoff ? <Shell /> : <Onboarding />}</HashRouter>;
 }

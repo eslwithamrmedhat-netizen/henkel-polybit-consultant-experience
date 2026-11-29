@@ -14,7 +14,9 @@ npm run build      # production build + service worker → dist/
 npm run preview    # serve dist/
 ```
 
-**Native iOS app** (Apple Health / Garmin Instinct + WHOOP, TestFlight builds without a Mac): see [`docs/IOS.md`](docs/IOS.md).
+**On your iPhone without an Apple Developer account:** see [`docs/PHONE.md`](docs/PHONE.md) — home-screen app from GitHub Pages, reminders via Calendar, Garmin via a Shortcut.
+
+**Native iOS app** (needs the paid Apple Developer program): see [`docs/IOS.md`](docs/IOS.md).
 
 As a PWA: open the deployed URL in Safari → Share → **Add to Home Screen**. Any static host works (`base: './'`, hash routing).
 

@@ -8,6 +8,7 @@ import { isNative } from '@/native/platform';
 import { notificationPermission, requestNotificationPermission, rescheduleNow } from '@/native/notifications';
 import { useAppState } from '@/store/hooks';
 import { DEFAULT_NOTIFICATIONS, useStore, type NotificationSettings } from '@/store/store';
+import { CalendarExportCard } from '../web/CalendarExport';
 
 const TYPES: { k: keyof NotificationSettings['types']; label: string; sub: string; time?: keyof NotificationSettings }[] = [
   { k: 'mission', label: 'Morning mission', sub: 'Today’s sessions + check-in nudge', time: 'morning' },
@@ -51,25 +52,27 @@ export default function NotificationsPage() {
       <ScreenHeader back eyebrow="REMINDERS · CHECK-INS · PROGRESS" title="NOTIFICATIONS" />
       <div className="px-4 space-y-3">
         {!native && (
-          <Card className="p-4 !border-caution/40">
+          <Card className="p-4">
             <p className="text-[13.5px] leading-relaxed">
-              Phone notifications run in the <b>LOCK IN iOS app</b> (iPhone home-screen web apps can’t schedule local reminders). Here you can set them up and preview them; the same nudges appear as cards on the Today screen.
+              On iPhone, a home-screen web app can’t schedule its own notifications — so LOCK IN puts them in your <b>Calendar</b>, which alerts you natively. Set times and types below, then add them. The same nudges also appear as cards on the Today screen.
             </p>
           </Card>
         )}
+        {native && (
         <Card className="p-5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              {cfg.enabled ? <Bell size={18} className="text-accent-hi" /> : <BellOff size={18} className="text-muted" />}
-              <span className="display-wide text-[14px]">REMINDERS</span>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                {cfg.enabled ? <Bell size={18} className="text-accent-hi" /> : <BellOff size={18} className="text-muted" />}
+                <span className="display-wide text-[14px]">REMINDERS</span>
+              </div>
+              <span className={cx('chip', cfg.enabled && '!text-go !border-go/50')}>{cfg.enabled ? 'ON' : 'OFF'}</span>
             </div>
-            <span className={cx('chip', cfg.enabled && '!text-go !border-go/50')}>{cfg.enabled ? 'ON' : 'OFF'}</span>
-          </div>
-          {native && perm === 'denied' && <p className="text-[12.5px] text-stop mt-2">Notifications are blocked. iPhone Settings → LOCK IN → Notifications → Allow.</p>}
-          <button className={cx('btn w-full mt-4', cfg.enabled ? 'btn-ghost' : 'btn-primary')} onClick={() => enable(!cfg.enabled)}>
-            {cfg.enabled ? 'TURN OFF' : 'TURN ON REMINDERS'}
-          </button>
-        </Card>
+            {native && perm === 'denied' && <p className="text-[12.5px] text-stop mt-2">Notifications are blocked. iPhone Settings → LOCK IN → Notifications → Allow.</p>}
+            <button className={cx('btn w-full mt-4', cfg.enabled ? 'btn-ghost' : 'btn-primary')} onClick={() => enable(!cfg.enabled)}>
+              {cfg.enabled ? 'TURN OFF' : 'TURN ON REMINDERS'}
+            </button>
+          </Card>
+        )}
 
         <Card className="px-4">
           {TYPES.map((t, i) => (
@@ -98,6 +101,8 @@ export default function NotificationsPage() {
           <Toggle on={state.settings.affirmations !== false} onChange={(v) => setSettings({ affirmations: v })} label={<span className="text-[14px]">Affirmations</span>} />
           <div className="text-[11.5px] text-muted -mt-2 pb-3">One short line in the app and in reminders. In the program’s voice — no quotes, no hype.</div>
         </Card>
+
+        {!native && <CalendarExportCard />}
 
         <Eyebrow className="px-1 pt-3">NEXT 7 DAYS · {preview.length} REMINDERS</Eyebrow>
         <Card className="divide-y divide-line">

@@ -13,6 +13,8 @@ import { DeviceCard } from '../integrations/DeviceCard';
 import { combineReadiness, deviceSnapshot } from '@/domain/devices';
 import { loadSignal } from '@/domain/extra';
 import { ExtraToday } from '../extra/ExtraActivity';
+import { HealthPaste, WhoopQuickEntry } from '../web/HealthPaste';
+import { isNative } from '@/native/platform';
 import { sessionsOn } from '@/domain/schedule';
 import { addDays } from '@/domain/dates';
 
@@ -118,6 +120,12 @@ export default function CheckIn() {
     <div className="pb-safe">
       <ScreenHeader back eyebrow={`DAILY CHECK-IN · ${fmtShort(today)}`} title="CHECK IN" />
       <div className="px-5 space-y-6">
+        {!isNative() && (
+          <>
+            <HealthPaste date={today} />
+            <WhoopQuickEntry date={today} />
+          </>
+        )}
         <DeviceCard date={today} />
         {load && (
           <div className="card p-4 !border-caution/40">

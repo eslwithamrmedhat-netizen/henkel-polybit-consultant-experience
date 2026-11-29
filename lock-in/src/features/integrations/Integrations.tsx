@@ -10,6 +10,7 @@ import { disconnectWhoop, getWhoopCreds, setWhoopCreds, startWhoopLogin, WHOOP_R
 import { useAppState } from '@/store/hooks';
 import { useStore } from '@/store/store';
 import { DeviceCard } from './DeviceCard';
+import { HealthPaste, SHORTCUT_NAME, WhoopQuickEntry } from '../web/HealthPaste';
 
 export default function Integrations() {
   const state = useAppState();
@@ -46,16 +47,12 @@ export default function Integrations() {
     <div className="pb-nav">
       <ScreenHeader back eyebrow="READINESS INPUTS" title="DEVICES" />
       <div className="px-4 space-y-3">
-        {!native && (
-          <Card className="p-4 !border-caution/40">
-            <p className="text-[13.5px] leading-relaxed">
-              WHOOP and Apple Health connect in the <b>LOCK IN iOS app</b>. The web version can’t read Apple Health, and WHOOP sign-in returns to the app.
-            </p>
-          </Card>
-        )}
+        {!native && <WebDevices />}
 
         <DeviceCard date={today} />
 
+        {native && (
+          <>
         {/* Apple Health */}
         <Card className="p-5">
           <div className="flex items-center justify-between">
@@ -135,6 +132,8 @@ export default function Integrations() {
             </button>
           )}
         </Card>
+          </>
+        )}
 
         {msg && <p className="mono text-[12px] text-stop px-1">{msg}</p>}
 
@@ -192,4 +191,45 @@ export default function Integrations() {
 
 function Status({ on }: { on: boolean }) {
   return <span className={cx('chip', on && '!text-go !border-go/50')}>{on ? 'CONNECTED' : 'OFF'}</span>;
+}
+
+/** Home-screen web app: Apple Health via a Shortcut, WHOOP by hand. No developer account needed. */
+function WebDevices() {
+  const today = todayISO(useAppState());
+  return (
+    <>
+      <HealthPaste date={today} />
+      <WhoopQuickEntry date={today} />
+      <Card className="p-5">
+        <Eyebrow className="!text-accent-hi">ONE-TIME SETUP · APPLE SHORTCUT</Eyebrow>
+        <p className="text-[13px] text-muted mt-2 leading-relaxed">
+          Your Garmin Instinct writes to Apple Health (Garmin Connect → Settings → Connected Apps → Apple Health → on). This free Shortcut reads Health and copies the numbers for LOCK IN.
+        </p>
+        <ol className="mt-3 space-y-2.5 text-[13px] leading-relaxed list-decimal pl-5">
+          <li>
+            Open <b>Shortcuts</b> → <b>+</b> → name it exactly <span className="mono text-ink">{SHORTCUT_NAME}</span>.
+          </li>
+          <li>
+            Add <b>Find Health Samples</b>: Type <b>Resting Heart Rate</b>, Sort by <b>Start Date</b>, Order <b>Latest First</b>, Limit <b>1</b>. Then <b>Get Details of Health Samples → Value</b>.
+          </li>
+          <li>
+            Repeat step 2 for <b>Heart Rate Variability</b> and <b>Weight</b> (skip any you don’t track).
+          </li>
+          <li>
+            Sleep (optional): <b>Find Health Samples</b> Type <b>Sleep</b>, Start Date <b>is in the last 1 day</b>, Value <b>is Asleep</b> (or Core / Deep / REM) → <b>Get Details → Duration</b> → <b>Calculate Statistics → Sum</b>.
+          </li>
+          <li>
+            Add <b>Text</b>: <span className="mono text-ink text-[12px]">LOCKIN rhr=[Value] hrv=[Value] kg=[Value] sleep=[Sum]</span> — insert each value with the variable picker.
+          </li>
+          <li>
+            Add <b>Copy to Clipboard</b>. Done.
+          </li>
+        </ol>
+        <p className="text-[12px] text-muted mt-3 leading-relaxed">
+          Each morning: tap <b>RUN SHORTCUT</b>, come back, tap <b>PASTE</b> (iOS asks once to allow pasting). It also works from the check-in.
+        </p>
+        <p className="text-[11.5px] text-dim mt-2">WHOOP doesn’t share recovery or HRV with Apple Health, so type those two numbers from the WHOOP app — it takes seconds.</p>
+      </Card>
+    </>
+  );
 }

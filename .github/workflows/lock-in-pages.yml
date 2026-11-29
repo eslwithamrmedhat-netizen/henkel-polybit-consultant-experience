@@ -1,0 +1,42 @@
+# Publishes the LOCK IN web app to GitHub Pages (gh-pages branch).
+# One-time: repo Settings → Pages → Build and deployment → Source: "Deploy from a branch" → gh-pages / (root).
+# Then open https://<owner>.github.io/<repo>/ in Safari on iPhone → Share → Add to Home Screen.
+name: LOCK IN web (GitHub Pages)
+
+on:
+  push:
+    branches: ['claude/lock-in-training-app-k8rhic', 'main']
+    paths: ['lock-in/**', '.github/workflows/lock-in-pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lock-in-pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lock-in
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lock-in/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Publish to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: lock-in/dist
+          publish_branch: gh-pages
+          force_orphan: true
+          commit_message: 'Publish LOCK IN web app'
