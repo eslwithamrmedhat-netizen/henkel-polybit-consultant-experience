@@ -132,3 +132,29 @@ describe('overhead re-test', () => {
     expect(overheadResult(s(2, 3))).toBe('FAIL');
   });
 });
+
+describe('device readiness', async () => {
+  const { combineReadiness, deviceSnapshot, whoopZone } = await import('./devices');
+  it('uses WHOOP recovery bands', () => {
+    expect(whoopZone(70)).toBe('GREEN');
+    expect(whoopZone(50)).toBe('YELLOW');
+    expect(whoopZone(20)).toBe('RED');
+  });
+  it('a red WHOOP day caps GREEN at YELLOW, never forces RED', () => {
+    const snap = deviceSnapshot({ devices: { '2026-12-09': { date: '2026-12-09', whoop: { recovery: 22 } } } }, '2026-12-09');
+    expect(snap?.zone).toBe('YELLOW');
+    expect(combineReadiness('GREEN', snap)).toBe('YELLOW');
+    expect(combineReadiness('RED', snap)).toBe('RED');
+  });
+  it('flags a resting HR well above the 7-day baseline (Garmin via Apple Health)', () => {
+    const devices: Record<string, { date: string; health: { restingHR: number } }> = {};
+    for (let i = 1; i <= 7; i++) {
+      const d = `2026-12-0${i}`;
+      devices[d] = { date: d, health: { restingHR: 52 } };
+    }
+    devices['2026-12-08'] = { date: '2026-12-08', health: { restingHR: 61 } };
+    const snap = deviceSnapshot({ devices }, '2026-12-08');
+    expect(snap?.zone).toBe('YELLOW');
+    expect(snap?.reasons[0]).toContain('9 above');
+  });
+});

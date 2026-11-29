@@ -11,10 +11,18 @@
     "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
+    "@capacitor/app": "^7.0.1",
+    "@capacitor/browser": "^7.0.1",
+    "@capacitor/core": "^7.2.0",
+    "@capacitor/haptics": "^7.0.1",
+    "@capacitor/ios": "^7.2.0",
+    "@capacitor/preferences": "^7.0.1",
+    "@capacitor/status-bar": "^7.0.1",
     "@fontsource-variable/archivo": "^5.1.0",
     "@fontsource-variable/jetbrains-mono": "^5.1.1",
     "framer-motion": "^11.15.0",
     "idb-keyval": "^6.2.1",
+    "lockin-health": "file:native/lockin-health",
     "lucide-react": "^0.468.0",
     "pdfjs-dist": "^4.10.38",
     "react": "^18.3.1",
@@ -23,6 +31,7 @@
     "zustand": "^5.0.2"
   },
   "devDependencies": {
+    "@capacitor/cli": "^7.2.0",
     "@tailwindcss/vite": "4.1.4",
     "@types/node": "^22.10.2",
     "@types/react": "^18.3.18",

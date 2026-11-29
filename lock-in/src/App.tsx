@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Activity, CalendarDays, Crosshair, LayoutGrid, Route as RouteIcon } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { cx } from '@/components/ui';
 import { findSession } from '@/program/program';
@@ -9,6 +9,7 @@ import { useStore } from '@/store/store';
 import CheckIn from './features/checkin/CheckIn';
 import Validation from './features/dev/Validation';
 import ImportProgram from './features/import/ImportProgram';
+import Integrations from './features/integrations/Integrations';
 import Home from './features/home/Home';
 import Journey from './features/journey/Journey';
 import DataPage from './features/more/DataPage';
@@ -100,6 +101,7 @@ function Shell() {
             <Route path="/more/data" element={<DataPage />} />
             <Route path="/more/validation" element={<Validation />} />
             <Route path="/more/import" element={<ImportProgram />} />
+            <Route path="/more/devices" element={<Integrations />} />
             <Route path="/session/:id" element={<SessionPlayer />} />
             <Route path="/checkin" element={<CheckIn />} />
             <Route path="/review" element={<BlockReview />} />
@@ -115,7 +117,18 @@ function Shell() {
   );
 }
 
+function useHydrated() {
+  const [h, setH] = useState(useStore.persist.hasHydrated());
+  useEffect(() => {
+    if (h) return;
+    return useStore.persist.onFinishHydration(() => setH(true));
+  }, [h]);
+  return h;
+}
+
 export default function App() {
   const onboarded = useStore((s) => s.settings.onboarded);
+  const hydrated = useHydrated();
+  if (!hydrated) return <div className="min-h-screen bg-bg" />;
   return <HashRouter>{onboarded ? <Shell /> : <Onboarding />}</HashRouter>;
 }

@@ -14,7 +14,9 @@ npm run build      # production build + service worker → dist/
 npm run preview    # serve dist/
 ```
 
-Install on iPhone: open the deployed URL in Safari → Share → **Add to Home Screen**. Any static host works (`base: './'`, hash routing).
+**Native iOS app** (Apple Health / Garmin Instinct + WHOOP, TestFlight builds without a Mac): see [`docs/IOS.md`](docs/IOS.md).
+
+As a PWA: open the deployed URL in Safari → Share → **Add to Home Screen**. Any static host works (`base: './'`, hash routing).
 
 ## Program integrity
 
@@ -44,7 +46,7 @@ src/features/   screens: home, checkin, session player, week/calendar, progress,
 
 ### Adding Blocks 2–4
 
-Write `src/program/block2.ts` with the same builders (keep `source` lines verbatim, add the new PDF text to `source/`, extend the test), then replace `lockedBlock(2)` in `program.ts`. No UI changes needed.
+In the app: **More → Import program PDF**. The PDF is parsed on-device (`src/import/`), every session is shown side by side with the PDF, and nothing goes live until you activate it. Unplaced lines are listed, never dropped. `src/import/parseBlock.test.ts` proves the importer reproduces the hand-verified Block 1 field by field from the original PDF.
 
 ## Rules the app enforces
 

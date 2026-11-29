@@ -2,11 +2,17 @@ import { animate, AnimatePresence, motion, useMotionValue, useTransform } from '
 import { ChevronLeft, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
+import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import type { Trend } from '@/domain/metrics';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
 export function haptic(ms = 8) {
+  if (Capacitor.isNativePlatform()) {
+    Haptics.impact({ style: ms >= 30 ? ImpactStyle.Heavy : ms >= 14 ? ImpactStyle.Medium : ImpactStyle.Light }).catch(() => undefined);
+    return;
+  }
   try {
     navigator.vibrate?.(ms);
   } catch {

@@ -9,6 +9,8 @@ import { CONCERN_DISCLAIMER, READINESS_COPY, readinessState, type ReadinessInput
 import { useTodayContext } from '@/store/hooks';
 import { useStore } from '@/store/store';
 import { XpBurst } from '../session/XpBurst';
+import { DeviceCard } from '../integrations/DeviceCard';
+import { combineReadiness, deviceSnapshot } from '@/domain/devices';
 
 const QUESTIONS: { key: keyof Omit<ReadinessInput, 'concern'>; label: string; low: string; high: string }[] = [
   { key: 'sleep', label: 'SLEEP', low: 'POOR', high: 'GREAT' },
@@ -26,13 +28,17 @@ export default function CheckIn() {
   const nav = useNavigate();
   const existing = state.readiness[today];
   const [v, setV] = useState<Partial<ReadinessInput>>(existing ?? {});
-  const [bw, setBw] = useState(existing?.bodyweight ?? '');
+  const healthKg = state.devices[today]?.health?.bodyMassKg;
+  const [bw, setBw] = useState(existing?.bodyweight ?? (healthKg ? healthKg.toFixed(1) : ''));
+  const device = deviceSnapshot(state, today);
   const [concerns, setConcerns] = useState<string[]>(existing?.concernTypes ?? []);
   const [concernOn, setConcernOn] = useState(!!existing?.concern);
   const [saved, setSaved] = useState(false);
 
   const complete = QUESTIONS.every((q) => v[q.key] !== undefined);
-  const result = complete ? readinessState({ ...(v as ReadinessInput), concern: concernOn }) : undefined;
+  const subjective = complete ? readinessState({ ...(v as ReadinessInput), concern: concernOn }) : undefined;
+  const result = subjective ? combineReadiness(subjective, device) : undefined;
+  const lowered = !!subjective && result !== subjective;
 
   const submit = () => {
     if (!complete) return;
@@ -48,6 +54,8 @@ export default function CheckIn() {
       concern: concernOn,
       concernTypes: concernOn ? concerns : [],
       state: result!,
+      subjective,
+      device,
     });
     setSaved(true);
   };
@@ -68,6 +76,11 @@ export default function CheckIn() {
             {READINESS_COPY[result].title}
           </motion.div>
           <p className="text-[14.5px] text-muted mt-4 leading-relaxed max-w-sm">{READINESS_COPY[result].line}</p>
+          {lowered && device && (
+            <p className="text-[13px] text-caution mt-3 leading-relaxed max-w-sm">
+              Your answers said {subjective}. Devices lowered it: {device.reasons.join(' · ')}.
+            </p>
+          )}
           {concernOn && (
             <div className="mt-6 card p-4 !border-stop/40">
               <Eyebrow className="!text-stop">{concerns.join(' · ') || 'CONCERN FLAGGED'}</Eyebrow>
@@ -88,6 +101,7 @@ export default function CheckIn() {
     <div className="pb-safe">
       <ScreenHeader back eyebrow={`DAILY CHECK-IN · ${fmtShort(today)}`} title="CHECK IN" />
       <div className="px-5 space-y-6">
+        <DeviceCard date={today} />
         {QUESTIONS.map((q) => (
           <div key={q.key}>
             <div className="flex items-baseline justify-between mb-2.5">
@@ -134,10 +148,10 @@ export default function CheckIn() {
           </AnimatePresence>
         </div>
 
-        <div className="sticky bottom-0 pt-3 pb-4 bg-gradient-to-t from-bg via-bg to-transparent">
+        <div className="sticky bottom-0 -mx-5 px-5 pt-3 pb-4 bg-bg/95 backdrop-blur border-t border-line">
           {result && (
             <div className="flex items-center justify-between mb-3 px-1">
-              <span className="eyebrow">STATE</span>
+              <span className="eyebrow">STATE{lowered ? ` · ${subjective} → DEVICES` : ''}</span>
               <span className={cx('display text-[20px]', result === 'GREEN' ? 'text-go' : result === 'YELLOW' ? 'text-caution' : 'text-stop')}>{result}</span>
             </div>
           )}

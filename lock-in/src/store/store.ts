@@ -1,5 +1,9 @@
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
+import { persist, createJSONStorage, type StateStorage } from 'zustand/middleware';
+import { Preferences } from '@capacitor/preferences';
+import { Capacitor } from '@capacitor/core';
+import type { HealthDay } from '@/native/health';
+import type { WhoopDay } from '@/native/whoop';
 import type { ISODate } from '@/domain/dates';
 import type { ReadinessState } from '@/domain/readiness';
 import type { Block } from '@/program/types';
@@ -54,8 +58,27 @@ export interface SessionLog {
   note?: string;
 }
 
+export interface DeviceSnapshot {
+  zone?: ReadinessState;
+  reasons: string[];
+  recovery?: number;
+  hrvRmssd?: number;
+  hrvSdnn?: number;
+  restingHR?: number;
+  sleepHours?: number;
+}
+
+export interface DeviceDay {
+  date: ISODate;
+  whoop?: Omit<WhoopDay, 'date'>;
+  health?: Omit<HealthDay, 'date'>;
+}
+
 export interface ReadinessLog {
   date: ISODate;
+  /** State from the five answers alone (before device data). */
+  subjective?: ReadinessState;
+  device?: DeviceSnapshot;
   sleep: number;
   energy: number;
   stress: number;
@@ -117,6 +140,12 @@ export interface LockInState {
   nutrition: { proteinTarget?: string; calorieTarget?: string; days: Record<ISODate, NutritionDay> };
   weeksAcknowledged: number[];
   blockAcknowledged: number[];
+  /** Daily data from Apple Health (Garmin Instinct etc.) and WHOOP. */
+  devices: Record<ISODate, DeviceDay>;
+  integrations: {
+    health?: { enabled: boolean; lastSync?: string; error?: string };
+    whoop?: { enabled: boolean; lastSync?: string; error?: string };
+  };
   /** Blocks 2–4 imported from PDFs (reviewed & activated by the user). */
   importedBlocks: Record<number, ImportedBlock>;
   /** HSW long-rule: wall-facing holds only until the week-4 re-test. */
@@ -136,6 +165,8 @@ export const initialState: LockInState = {
   weeksAcknowledged: [],
   blockAcknowledged: [],
   importedBlocks: {},
+  devices: {},
+  integrations: {},
 };
 
 interface Actions {
@@ -160,6 +191,8 @@ interface Actions {
   acknowledgeBlock: (b: number) => void;
   setHswRestricted: (v: LockInState['hswRestricted']) => void;
   activateBlock: (b: ImportedBlock) => void;
+  mergeDevices: (src: 'whoop' | 'health', days: (WhoopDay | HealthDay)[]) => void;
+  setIntegration: (k: 'whoop' | 'health', p: Partial<NonNullable<LockInState['integrations']['health']>>) => void;
   removeBlock: (n: number) => void;
   importState: (s: LockInState) => void;
   reset: () => void;
@@ -262,6 +295,17 @@ export const useStore = create<LockInState & Actions>()(
       acknowledgeBlock: (b) =>
         set((s) => ({ blockAcknowledged: Array.from(new Set([...s.blockAcknowledged, b])) })),
       setHswRestricted: (v) => set(() => ({ hswRestricted: v })),
+      mergeDevices: (src, days) =>
+        set((s) => {
+          const devices = { ...s.devices };
+          for (const d of days) {
+            const { date, ...rest } = d;
+            devices[date] = { ...(devices[date] ?? { date }), [src]: rest };
+          }
+          return { devices };
+        }),
+      setIntegration: (k, p) =>
+        set((s) => ({ integrations: { ...s.integrations, [k]: { enabled: false, ...s.integrations[k], ...p } } })),
       activateBlock: (b) =>
         set((s) => {
           const importedBlocks = { ...s.importedBlocks, [b.block.number]: b };
@@ -288,12 +332,12 @@ export const useStore = create<LockInState & Actions>()(
     }),
     {
       name: 'lockin.v1',
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => (Capacitor.isNativePlatform() ? nativeStorage : localStorage)),
       version: 1,
       partialize: (s) => {
         // Persist data only (actions are recreated).
-        const { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted, importedBlocks } = s;
-        return { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted, importedBlocks };
+        const { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted, importedBlocks, devices, integrations } = s;
+        return { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted, importedBlocks, devices, integrations };
       },
       // imported programs must be registered before anything reads the schedule
       onRehydrateStorage: () => (s) => {
@@ -320,5 +364,21 @@ export function snapshot(): LockInState {
     blockAcknowledged: s.blockAcknowledged,
     hswRestricted: s.hswRestricted,
     importedBlocks: s.importedBlocks,
+    devices: s.devices,
+    integrations: s.integrations,
   };
 }
+
+/**
+ * On iOS the store lives in native app storage (UserDefaults via Preferences), which the
+ * system never evicts — unlike WebView localStorage.
+ */
+const nativeStorage: StateStorage = {
+  getItem: async (k) => (await Preferences.get({ key: k })).value,
+  setItem: async (k, v) => {
+    await Preferences.set({ key: k, value: v });
+  },
+  removeItem: async (k) => {
+    await Preferences.remove({ key: k });
+  },
+};

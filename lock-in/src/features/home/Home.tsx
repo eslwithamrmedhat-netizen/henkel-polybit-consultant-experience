@@ -20,6 +20,7 @@ import { LOCKED_LABEL } from '@/program/program';
 import { useTodayContext } from '@/store/hooks';
 import type { SessionRef } from '@/domain/schedule';
 import { FuelCard } from '../fuel/FuelCard';
+import { DeviceCard } from '../integrations/DeviceCard';
 import { missionLine, objectives, sessionTitle } from './mission';
 import { MissedSessions } from './MissedSessions';
 import { RecoveryChoice } from './RecoveryChoice';
@@ -144,6 +145,12 @@ export default function Home() {
                 {readiness.state === 'RED' && sessions.length > 0 && <RecoveryChoice refs={sessions} />}
               </Card>
             ) : null}
+          </motion.div>
+        )}
+
+        {!beforeStart && (
+          <motion.div {...fade(3)}>
+            <DeviceCard date={today} compact />
           </motion.div>
         )}
 
