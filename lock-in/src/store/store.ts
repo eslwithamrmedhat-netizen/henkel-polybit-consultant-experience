@@ -1,0 +1,284 @@
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import type { ISODate } from '@/domain/dates';
+import type { ReadinessState } from '@/domain/readiness';
+
+/* ─────────── user-log types ─────────── */
+
+export interface SetLog {
+  load?: string;
+  reps?: string;
+  rpe?: string;
+  distance?: string;
+  done?: boolean;
+}
+
+export interface ExerciseLog {
+  sets: SetLog[];
+}
+
+export interface ScoreLog {
+  rounds?: string;
+  reps?: string;
+  time?: string;
+  /** Per-round / per-window values (slowest round, DU windows). */
+  parts?: string[];
+  total?: string;
+  secondary?: string;
+  split?: string;
+  min1?: string;
+  min14?: string;
+  capped?: boolean;
+}
+
+export type Feel = 'great' | 'normal' | 'hard' | 'bad';
+export type SessionStatus = 'in_progress' | 'complete' | 'recovery';
+
+export interface SessionLog {
+  status: SessionStatus;
+  startedAt?: number;
+  completedAt?: number;
+  /** ISO date the session was performed on. */
+  date?: ISODate;
+  elapsedSec?: number;
+  warmup: Record<string, boolean>;
+  exercises: Record<string, ExerciseLog>;
+  skill?: Record<string, string>;
+  score?: ScoreLog;
+  /** Highest pain reported this session for its stop rule (0–10). */
+  pain?: number;
+  stopRuleFired?: boolean;
+  feel?: Feel;
+  note?: string;
+}
+
+export interface ReadinessLog {
+  date: ISODate;
+  sleep: number;
+  energy: number;
+  stress: number;
+  soreness: number;
+  motivation: number;
+  bodyweight?: string;
+  concern?: boolean;
+  concernTypes?: string[];
+  state: ReadinessState;
+}
+
+export interface RetestLog {
+  overhead: { painDuring?: number; painMorning?: number; plateHold?: boolean };
+  quad: { tightTonight?: number; tight24?: number; tight48?: number; week1?: number; escalation?: boolean };
+  running: { calvesOk?: boolean };
+  notes?: string;
+}
+
+export interface PhysiqueEntry {
+  date: ISODate;
+  bodyweight?: string;
+  waist?: string;
+}
+
+export interface NutritionDay {
+  protein?: boolean;
+  water?: number;
+  meals?: number;
+  carbQuality?: 'good' | 'ok' | 'poor';
+}
+
+export interface Settings {
+  onboarded: boolean;
+  returnDate?: ISODate;
+  startDate?: ISODate;
+  maxes: { deadlift?: string; clean?: string; frontSquat?: string };
+  sound: boolean;
+  /** Developer time-travel override. */
+  devDate?: ISODate;
+  showDev: boolean;
+}
+
+export interface LockInState {
+  version: number;
+  settings: Settings;
+  sessions: Record<string, SessionLog>;
+  readiness: Record<ISODate, ReadinessLog>;
+  retests: RetestLog;
+  reschedule: Record<string, ISODate>;
+  physique: PhysiqueEntry[];
+  photoKeys: Record<string, ISODate>; // `${week}-${angle}` → date taken
+  nutrition: { proteinTarget?: string; calorieTarget?: string; days: Record<ISODate, NutritionDay> };
+  weeksAcknowledged: number[];
+  blockAcknowledged: number[];
+  /** HSW long-rule: wall-facing holds only until the week-4 re-test. */
+  hswRestricted?: { since: ISODate; reason: string };
+}
+
+export const initialState: LockInState = {
+  version: 1,
+  settings: { onboarded: false, maxes: {}, sound: true, showDev: false },
+  sessions: {},
+  readiness: {},
+  retests: { overhead: {}, quad: {}, running: {} },
+  reschedule: {},
+  physique: [],
+  photoKeys: {},
+  nutrition: { days: {} },
+  weeksAcknowledged: [],
+  blockAcknowledged: [],
+};
+
+interface Actions {
+  setSettings: (p: Partial<Settings>) => void;
+  setMax: (k: keyof Settings['maxes'], v: string) => void;
+  startSession: (id: string, date: ISODate) => void;
+  updateSession: (id: string, fn: (s: SessionLog) => SessionLog) => void;
+  setSet: (sessionId: string, exerciseId: string, idx: number, patch: Partial<SetLog>) => void;
+  addSet: (sessionId: string, exerciseId: string) => void;
+  completeSession: (id: string, date: ISODate, elapsedSec: number) => void;
+  chooseRecovery: (id: string, date: ISODate) => void;
+  clearSession: (id: string) => void;
+  saveReadiness: (r: ReadinessLog) => void;
+  setRetest: <K extends keyof RetestLog>(k: K, patch: Partial<RetestLog[K]> | RetestLog[K]) => void;
+  moveSession: (id: string, date: ISODate | null) => void;
+  addPhysique: (e: PhysiqueEntry) => void;
+  removePhysique: (date: ISODate) => void;
+  setPhotoKey: (key: string, date: ISODate | null) => void;
+  setNutrition: (p: Partial<LockInState['nutrition']>) => void;
+  setNutritionDay: (date: ISODate, p: Partial<NutritionDay>) => void;
+  acknowledgeWeek: (w: number) => void;
+  acknowledgeBlock: (b: number) => void;
+  setHswRestricted: (v: LockInState['hswRestricted']) => void;
+  importState: (s: LockInState) => void;
+  reset: () => void;
+}
+
+const emptySession = (): SessionLog => ({ status: 'in_progress', warmup: {}, exercises: {} });
+
+export const useStore = create<LockInState & Actions>()(
+  persist(
+    (set) => ({
+      ...initialState,
+      setSettings: (p) => set((s) => ({ settings: { ...s.settings, ...p } })),
+      setMax: (k, v) => set((s) => ({ settings: { ...s.settings, maxes: { ...s.settings.maxes, [k]: v } } })),
+      startSession: (id, date) =>
+        set((s) => {
+          const existing = s.sessions[id];
+          if (existing && existing.status !== 'recovery') return s;
+          return { sessions: { ...s.sessions, [id]: { ...emptySession(), startedAt: Date.now(), date } } };
+        }),
+      updateSession: (id, fn) =>
+        set((s) => ({ sessions: { ...s.sessions, [id]: fn(s.sessions[id] ?? emptySession()) } })),
+      setSet: (sessionId, exerciseId, idx, patch) =>
+        set((s) => {
+          const sess = s.sessions[sessionId] ?? emptySession();
+          const ex = sess.exercises[exerciseId] ?? { sets: [] };
+          const sets = [...ex.sets];
+          sets[idx] = { ...(sets[idx] ?? {}), ...patch };
+          return {
+            sessions: {
+              ...s.sessions,
+              [sessionId]: { ...sess, exercises: { ...sess.exercises, [exerciseId]: { sets } } },
+            },
+          };
+        }),
+      addSet: (sessionId, exerciseId) =>
+        set((s) => {
+          const sess = s.sessions[sessionId] ?? emptySession();
+          const ex = sess.exercises[exerciseId] ?? { sets: [] };
+          return {
+            sessions: {
+              ...s.sessions,
+              [sessionId]: {
+                ...sess,
+                exercises: { ...sess.exercises, [exerciseId]: { sets: [...ex.sets, {}] } },
+              },
+            },
+          };
+        }),
+      completeSession: (id, date, elapsedSec) =>
+        set((s) => ({
+          sessions: {
+            ...s.sessions,
+            [id]: { ...(s.sessions[id] ?? emptySession()), status: 'complete', completedAt: Date.now(), date, elapsedSec },
+          },
+        })),
+      chooseRecovery: (id, date) =>
+        set((s) => ({
+          sessions: { ...s.sessions, [id]: { ...emptySession(), status: 'recovery', date, completedAt: Date.now() } },
+        })),
+      clearSession: (id) =>
+        set((s) => {
+          const next = { ...s.sessions };
+          delete next[id];
+          return { sessions: next };
+        }),
+      saveReadiness: (r) => set((s) => ({ readiness: { ...s.readiness, [r.date]: r } })),
+      setRetest: (k, patch) =>
+        set((s) => ({
+          retests: {
+            ...s.retests,
+            [k]: typeof patch === 'object' && patch !== null ? { ...(s.retests[k] as object), ...patch } : patch,
+          },
+        })),
+      moveSession: (id, date) =>
+        set((s) => {
+          const next = { ...s.reschedule };
+          if (date) next[id] = date;
+          else delete next[id];
+          return { reschedule: next };
+        }),
+      addPhysique: (e) =>
+        set((s) => ({
+          physique: [...s.physique.filter((p) => p.date !== e.date), e].sort((a, b) => a.date.localeCompare(b.date)),
+        })),
+      removePhysique: (date) => set((s) => ({ physique: s.physique.filter((p) => p.date !== date) })),
+      setPhotoKey: (key, date) =>
+        set((s) => {
+          const next = { ...s.photoKeys };
+          if (date) next[key] = date;
+          else delete next[key];
+          return { photoKeys: next };
+        }),
+      setNutrition: (p) => set((s) => ({ nutrition: { ...s.nutrition, ...p } })),
+      setNutritionDay: (date, p) =>
+        set((s) => ({
+          nutrition: { ...s.nutrition, days: { ...s.nutrition.days, [date]: { ...s.nutrition.days[date], ...p } } },
+        })),
+      acknowledgeWeek: (w) =>
+        set((s) => ({ weeksAcknowledged: Array.from(new Set([...s.weeksAcknowledged, w])) })),
+      acknowledgeBlock: (b) =>
+        set((s) => ({ blockAcknowledged: Array.from(new Set([...s.blockAcknowledged, b])) })),
+      setHswRestricted: (v) => set(() => ({ hswRestricted: v })),
+      importState: (incoming) => set(() => ({ ...initialState, ...incoming })),
+      reset: () => set(() => ({ ...initialState })),
+    }),
+    {
+      name: 'lockin.v1',
+      storage: createJSONStorage(() => localStorage),
+      version: 1,
+      partialize: (s) => {
+        // Persist data only (actions are recreated).
+        const { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted } = s;
+        return { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted };
+      },
+    },
+  ),
+);
+
+/** Plain data snapshot (for exports & pure metric functions). */
+export function snapshot(): LockInState {
+  const s = useStore.getState();
+  return {
+    version: s.version,
+    settings: s.settings,
+    sessions: s.sessions,
+    readiness: s.readiness,
+    retests: s.retests,
+    reschedule: s.reschedule,
+    physique: s.physique,
+    photoKeys: s.photoKeys,
+    nutrition: s.nutrition,
+    weeksAcknowledged: s.weeksAcknowledged,
+    blockAcknowledged: s.blockAcknowledged,
+    hswRestricted: s.hswRestricted,
+  };
+}

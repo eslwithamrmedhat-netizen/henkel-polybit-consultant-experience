@@ -1,0 +1,40 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { Pause, Play, SkipForward } from 'lucide-react';
+import { Ring } from '@/components/ui';
+import { fmtTime } from '@/domain/dates';
+import type { RestTimer } from './useRestTimer';
+
+export function RestTimerBar({ t }: { t: RestTimer }) {
+  return (
+    <AnimatePresence>
+      {t.active && (
+        <motion.div
+          initial={{ y: 120, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 120, opacity: 0 }}
+          transition={{ type: 'spring', damping: 26, stiffness: 300 }}
+          className="fixed left-0 right-0 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-40 px-4 flex justify-center"
+        >
+          <div className="glass rounded-[20px] w-full max-w-lg p-3 pr-3.5 flex items-center gap-3.5 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.9)]">
+            <Ring value={t.total ? t.remaining / t.total : 0} size={56} stroke={4} color={t.remaining === 0 ? 'var(--go)' : 'var(--accent)'}>
+              <span className="mono text-[13px]">{t.remaining === 0 ? 'GO' : fmtTime(t.remaining)}</span>
+            </Ring>
+            <div className="flex-1 min-w-0">
+              <div className="eyebrow">{t.paused ? 'PAUSED' : t.remaining === 0 ? 'REST COMPLETE' : 'REST'}</div>
+              <div className="display-wide text-[12px] truncate mt-0.5">{t.label}</div>
+            </div>
+            <button onClick={() => t.add(15)} className="h-11 px-3 rounded-xl bg-white/5 mono text-[12px]">
+              +15
+            </button>
+            <button onClick={t.togglePause} aria-label={t.paused ? 'Resume' : 'Pause'} className="h-11 w-11 grid place-items-center rounded-xl bg-white/5">
+              {t.paused ? <Play size={16} /> : <Pause size={16} />}
+            </button>
+            <button onClick={t.skip} aria-label="Skip rest" className="h-11 w-11 grid place-items-center rounded-xl bg-white/5">
+              <SkipForward size={16} />
+            </button>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

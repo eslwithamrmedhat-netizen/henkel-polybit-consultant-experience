@@ -1,0 +1,221 @@
+import { motion } from 'framer-motion';
+import { ArrowDown, Check, RotateCcw, ShieldAlert } from 'lucide-react';
+import { Fragment } from 'react';
+import { cx, Eyebrow, haptic, Scale } from '@/components/ui';
+import { warmupTrack } from '@/program/program';
+import type { Section, Session, StopRule } from '@/program/types';
+import { useAppState } from '@/store/hooks';
+import { useStore } from '@/store/store';
+import { todayISO } from '@/domain/schedule';
+import { ExerciseCard } from './ExerciseCard';
+
+/* ───────────── warm-up ───────────── */
+
+export function WarmupStep({ session, sessionId }: { session: Session; sessionId: string }) {
+  const state = useAppState();
+  const update = useStore((s) => s.updateSession);
+  const log = state.sessions[sessionId];
+  const checked = log?.warmup ?? {};
+  const tracks = session.warmup.tracks.map((id) => warmupTrack(id)!).filter(Boolean);
+  const allItems = [
+    ...tracks.flatMap((t) => t.items.map((i) => `${t.id}:${i.id}`)),
+    ...session.warmup.extras.map((i) => `x:${i.id}`),
+  ];
+  const doneCount = allItems.filter((k) => checked[k]).length;
+  const allDone = !!checked['__done'];
+
+  const toggle = (k: string) => {
+    haptic();
+    update(sessionId, (s) => {
+      const w = { ...s.warmup, [k]: !s.warmup[k] };
+      w['__done'] = allItems.every((x) => w[x]);
+      return { ...s, warmup: w };
+    });
+  };
+  const markAll = () => {
+    haptic(16);
+    update(sessionId, (s) => ({ ...s, warmup: Object.fromEntries([...allItems.map((k) => [k, true]), ['__done', true]]) }));
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="text-[13.5px] text-muted leading-relaxed">{session.warmup.source.replace(/^Warm-up:\s*/, '')}</div>
+      {tracks.map((t) => (
+        <div key={t.id} className="card p-4">
+          <div className="flex items-center justify-between">
+            <div className="display-wide text-[13px]">{t.name.toUpperCase()}</div>
+            {t.minutes && <span className="chip">{t.minutes} MIN</span>}
+          </div>
+          <div className="mt-2 divide-y divide-line">
+            {t.items.map((i) => {
+              const k = `${t.id}:${i.id}`;
+              return (
+                <button key={k} onClick={() => toggle(k)} className="w-full flex items-center gap-3 py-2.5 text-left">
+                  <span className={cx('h-6 w-6 shrink-0 rounded-md border grid place-items-center', checked[k] ? 'bg-go border-go text-black' : 'border-line-2')}>
+                    {checked[k] && <Check size={14} strokeWidth={3} />}
+                  </span>
+                  <span className={cx('flex-1 text-[14px]', checked[k] && 'text-muted line-through decoration-white/20')}>{i.name}</span>
+                  <span className="mono text-[12px] text-muted">{i.dose}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      {session.warmup.extras.length > 0 && (
+        <div className="card p-4">
+          <div className="display-wide text-[13px]">THEN</div>
+          <div className="mt-2 divide-y divide-line">
+            {session.warmup.extras.map((i) => {
+              const k = `x:${i.id}`;
+              return (
+                <button key={k} onClick={() => toggle(k)} className="w-full flex items-center gap-3 py-2.5 text-left">
+                  <span className={cx('h-6 w-6 shrink-0 rounded-md border grid place-items-center', checked[k] ? 'bg-go border-go text-black' : 'border-line-2')}>
+                    {checked[k] && <Check size={14} strokeWidth={3} />}
+                  </span>
+                  <span className="flex-1 text-[14px]">{i.name}</span>
+                  <span className="mono text-[12px] text-muted">{i.dose}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {session.kind !== 'night' && (
+        <p className="text-[12px] text-dim leading-relaxed italic px-1">
+          These are not optional and not decorative. They are the rehab plan for the shoulder and the quads, and they’re where the week-4 re-tests get decided.
+        </p>
+      )}
+      <button onClick={markAll} className={cx('btn w-full', allDone ? 'btn-ghost !text-go' : 'btn-ghost')}>
+        {allDone ? (
+          <>
+            <Check size={18} /> WARM-UP COMPLETE
+          </>
+        ) : (
+          `MARK WARM-UP COMPLETE · ${doneCount}/${allItems.length}`
+        )}
+      </button>
+    </div>
+  );
+}
+
+/* ───────────── lift sections ───────────── */
+
+export function LiftSectionStep({
+  section,
+  sessionId,
+  week,
+  deload,
+  onTempo,
+  onRest,
+}: {
+  section: Section;
+  sessionId: string;
+  week: number;
+  deload?: boolean;
+  onTempo: (t: string, n: string) => void;
+  onRest: (s: number, l: string) => void;
+}) {
+  if (!section.exercises.length) {
+    return (
+      <div className="card p-5">
+        <Eyebrow>{section.title}</Eyebrow>
+        <p className="text-[15px] mt-3 leading-relaxed">{section.text}</p>
+      </div>
+    );
+  }
+  const isPower = section.type === 'power';
+  const last = section.exercises.length - 1;
+  const rounds = Math.max(...section.exercises.map((e) => e.sets ?? 1));
+  return (
+    <div>
+      {isPower && (
+        <div className="mb-3 flex items-center justify-between rounded-xl border border-white/15 px-4 py-3 bg-[linear-gradient(90deg,rgba(255,255,255,0.06),transparent)]">
+          <span className="display-wide text-[13px]">QUALITY &gt; FATIGUE</span>
+          <span className="eyebrow">{section.exercises.length > 1 ? 'ALTERNATE' : 'EVERY REP FAST'}</span>
+        </div>
+      )}
+      {section.chained && (
+        <div className="mb-3 eyebrow">CHAIN · {section.exercises.map((e) => e.name).join(' → ')}</div>
+      )}
+      <div>
+        {section.exercises.map((e, i) => (
+          <Fragment key={e.id}>
+            <ExerciseCard
+              exercise={e}
+              section={section}
+              sessionId={sessionId}
+              week={week}
+              deload={deload}
+              isLastInGroup={i === last}
+              onTempo={onTempo}
+              onRest={onRest}
+            />
+            {i < last && (section.superset || section.chained || isPower) && (
+              <div className="flex items-center gap-3 pl-[22px] py-1.5">
+                <div className="w-px h-6 bg-gradient-to-b from-accent to-accent/20" />
+                <ArrowDown size={13} className="text-accent -ml-[19px]" />
+                <span className="eyebrow !text-[9.5px]">{isPower ? 'ALTERNATE' : section.chained ? 'THEN' : e.rest ? `${e.label ? e.label + ' REST' : 'REST'} ${e.rest} — DO THIS IN IT` : 'STRAIGHT INTO'}</span>
+              </div>
+            )}
+          </Fragment>
+        ))}
+      </div>
+      {(section.superset || section.chained) && (
+        <div className="mt-3 flex items-center justify-between rounded-xl border border-dashed border-line-2 px-4 py-3">
+          <span className="flex items-center gap-2 eyebrow !text-ink">
+            <RotateCcw size={12} /> REPEAT × {rounds}
+          </span>
+          <span className="mono text-[12px] text-muted">
+            {section.restNote ? `REST ${section.restNote}` : section.exercises[0].rest ? `REST ${section.exercises[0].rest}` : ''}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ───────────── stop rules ───────────── */
+
+export function StopRulePanel({ rule, sessionId, compact }: { rule: StopRule; sessionId: string; compact?: boolean }) {
+  const state = useAppState();
+  const update = useStore((s) => s.updateSession);
+  const setHsw = useStore((s) => s.setHswRestricted);
+  const log = state.sessions[sessionId];
+  const pain = log?.pain;
+  // Once fired, the rule holds for the rest of the session even if pain settles.
+  const fired = !!log?.stopRuleFired;
+  return (
+    <div className={cx('card p-4', fired && '!border-stop/60')}>
+      <div className="flex items-center justify-between">
+        <Eyebrow className={fired ? '!text-stop' : ''}>{rule.title}</Eyebrow>
+        <span className="mono text-[11px] text-muted">ABOVE {rule.threshold}/10 → RULE</span>
+      </div>
+      {!compact && <p className="text-[12.5px] text-muted mt-2 leading-relaxed">{rule.source}</p>}
+      <div className="mt-3">
+        <div className="display-wide text-[11px] mb-2">{rule.area.toUpperCase()} RIGHT NOW · 0–10</div>
+        <Scale
+          min={0}
+          max={10}
+          value={pain}
+          danger={rule.threshold}
+          onChange={(n) => {
+            update(sessionId, (s) => ({ ...s, pain: n, stopRuleFired: s.stopRuleFired || n > rule.threshold }));
+            if (rule.id === 'hsw' && n > rule.threshold && !state.hswRestricted) {
+              setHsw({ since: todayISO(state), reason: `shoulder pain ${n}/10 during HSW` });
+            }
+          }}
+        />
+      </div>
+      {fired && (
+        <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-xl bg-stop/10 border border-stop/40 p-3.5 flex gap-3">
+          <ShieldAlert className="text-stop shrink-0" size={20} />
+          <div>
+            <div className="display-wide text-[13px] text-stop">STOP RULE ACTIVE</div>
+            <p className="text-[13.5px] mt-1 leading-relaxed">→ {rule.action.charAt(0).toUpperCase() + rule.action.slice(1)}</p>
+          </div>
+        </motion.div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,331 @@
+import { Award, Lock } from 'lucide-react';
+import { Card, Counter, cx, Divider, Eyebrow, ScreenHeader, Toggle } from '@/components/ui';
+import { fmtShort, nextMonday, type ISODate } from '@/domain/dates';
+import { achievements, levelFor, LEVELS, planStreak, totalXp, XP, xpEvents } from '@/domain/metrics';
+import { startDate, todayISO } from '@/domain/schedule';
+import { PROGRAM } from '@/program/program';
+import { WARMUP_NOTE } from '@/program/block1';
+import { useAppState } from '@/store/hooks';
+import { useStore } from '@/store/store';
+import { FuelCard } from '../fuel/FuelCard';
+
+/* ───────────── achievements ───────────── */
+
+export function AchievementsPage() {
+  const state = useAppState();
+  const xp = totalXp(state);
+  const lvl = levelFor(xp);
+  const list = achievements(state);
+  const streak = planStreak(state);
+  const recent = [...xpEvents(state)].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')).slice(0, 10);
+  return (
+    <div className="pb-nav">
+      <ScreenHeader back eyebrow="ADHERENCE, REWARDED" title="XP & LEVEL" />
+      <div className="px-4 space-y-3">
+        <Card className="p-5">
+          <div className="flex items-end justify-between">
+            <div>
+              <Eyebrow>LEVEL {lvl.index + 1}</Eyebrow>
+              <div className="display text-[40px] mt-1">{lvl.name}</div>
+            </div>
+            <div className="text-right">
+              <div className="mono text-[28px] leading-none">
+                <Counter value={xp} />
+              </div>
+              <Eyebrow className="mt-1">XP</Eyebrow>
+            </div>
+          </div>
+          <div className="mt-4 h-1.5 rounded-full bg-surface-3 overflow-hidden">
+            <div className="h-full bg-accent" style={{ width: `${lvl.progress * 100}%` }} />
+          </div>
+          <div className="flex justify-between mt-2 eyebrow !text-[9px]">
+            <span>{lvl.name}</span>
+            <span>{lvl.next ? `${lvl.toNext} XP TO ${lvl.next}` : 'MAX LEVEL'}</span>
+          </div>
+          <div className="flex gap-1 mt-4">
+            {LEVELS.map((l, i) => (
+              <div key={l.name} className={cx('flex-1 h-1 rounded-full', i <= lvl.index ? 'bg-accent' : 'bg-surface-3')} title={l.name} />
+            ))}
+          </div>
+        </Card>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Card className="p-4">
+            <Eyebrow>ON PLAN</Eyebrow>
+            <div className="mono text-[30px] mt-1">{streak.current}</div>
+            <div className="eyebrow !text-[9px]">DAYS · BEST {streak.best}</div>
+          </Card>
+          <Card className="p-4">
+            <Eyebrow>HOW XP WORKS</Eyebrow>
+            <div className="mono text-[10.5px] text-muted mt-2 space-y-0.5">
+              <div>+{XP.lift} PLANNED LIFT</div>
+              <div>+{XP.night} NIGHT SESSION</div>
+              <div>+{XP.long} SATURDAY LONG DAY</div>
+              <div>+{XP.readiness} READINESS CHECK</div>
+              <div>+{XP.mobility} MOBILITY / REHAB</div>
+              <div>+{XP.retest} WEEK 4 RE-TEST</div>
+            </div>
+          </Card>
+        </div>
+        <p className="text-[12px] text-muted px-1 leading-relaxed">
+          No XP for unscheduled extra work. Scheduled rest never costs you. Choosing recovery for pain or illness never costs you.
+        </p>
+
+        <Eyebrow className="px-1 pt-3">ACHIEVEMENTS · {list.filter((a) => a.earned).length}/{list.length}</Eyebrow>
+        <div className="grid grid-cols-2 gap-3">
+          {list.map((a) => (
+            <Card key={a.id} className={cx('p-4', !a.earned && 'opacity-50')}>
+              <div className={cx('h-9 w-9 rounded-xl grid place-items-center border', a.earned ? 'border-accent/60 bg-accent-soft text-accent-hi' : 'border-line text-dim')}>
+                {a.earned ? <Award size={16} /> : <Lock size={14} />}
+              </div>
+              <div className="display-wide text-[12.5px] mt-3 leading-tight">{a.title}</div>
+              <div className="text-[11.5px] text-muted mt-1 leading-snug">{a.detail}</div>
+            </Card>
+          ))}
+        </div>
+
+        {recent.length > 0 && (
+          <>
+            <Eyebrow className="px-1 pt-3">RECENT XP</Eyebrow>
+            <Card className="divide-y divide-line">
+              {recent.map((e) => (
+                <div key={e.id} className="flex items-center justify-between px-4 py-2.5">
+                  <span className="display-wide text-[11.5px]">{e.label}</span>
+                  <span className="mono text-[12px] text-muted">
+                    {e.date ? fmtShort(e.date) : ''} · <span className="text-accent-hi">+{e.xp}</span>
+                  </span>
+                </div>
+              ))}
+            </Card>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ───────────── fuel ───────────── */
+
+export function FuelPage() {
+  const state = useAppState();
+  const today = todayISO(state);
+  const setN = useStore((s) => s.setNutrition);
+  const setDay = useStore((s) => s.setNutritionDay);
+  const d = state.nutrition.days[today] ?? {};
+  return (
+    <div className="pb-nav">
+      <ScreenHeader back eyebrow="SECONDARY TO TRAINING" title="FUEL" />
+      <div className="px-4 space-y-3">
+        <FuelCard />
+        <Card className="p-4">
+          <Eyebrow>TARGETS · ONLY IF YOU SET THEM</Eyebrow>
+          <div className="grid grid-cols-2 gap-2.5 mt-3">
+            <label>
+              <span className="eyebrow !text-[9px]">PROTEIN TARGET (G)</span>
+              <input className="field mt-1.5" inputMode="numeric" placeholder="—" value={state.nutrition.proteinTarget ?? ''} onChange={(e) => setN({ proteinTarget: e.target.value })} />
+            </label>
+            <label>
+              <span className="eyebrow !text-[9px]">CALORIES (MANUAL)</span>
+              <input className="field mt-1.5" inputMode="numeric" placeholder="—" value={state.nutrition.calorieTarget ?? ''} onChange={(e) => setN({ calorieTarget: e.target.value })} />
+            </label>
+          </div>
+          <p className="text-[11.5px] text-dim mt-2">LOCK IN never prescribes calories. Leave blank to skip.</p>
+        </Card>
+        <Card className="p-4">
+          <Eyebrow>TODAY · {fmtShort(today)}</Eyebrow>
+          <Toggle on={!!d.protein} onChange={(v) => setDay(today, { protein: v })} label={`Protein target hit${state.nutrition.proteinTarget ? ` (${state.nutrition.proteinTarget} g)` : ''}`} />
+          <Divider />
+          <Stepper label="WATER (L)" value={d.water ?? 0} step={0.5} onChange={(v) => setDay(today, { water: v })} />
+          <Divider />
+          <Stepper label="MEALS" value={d.meals ?? 0} step={1} onChange={(v) => setDay(today, { meals: v })} />
+          <Divider />
+          <div className="py-3">
+            <div className="text-[14px]">Carbohydrate quality</div>
+            <div className="grid grid-cols-3 gap-2 mt-2">
+              {(['good', 'ok', 'poor'] as const).map((q) => (
+                <button key={q} onClick={() => setDay(today, { carbQuality: q })} className={cx('h-10 rounded-xl border text-[11.5px] font-semibold tracking-[0.1em] uppercase', d.carbQuality === q ? 'bg-ink text-bg border-ink' : 'border-line-2 text-muted')}>
+                  {q}
+                </button>
+              ))}
+            </div>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function Stepper({ label, value, step, onChange }: { label: string; value: number; step: number; onChange: (v: number) => void }) {
+  return (
+    <div className="flex items-center justify-between py-3">
+      <span className="text-[14px]">{label}</span>
+      <div className="flex items-center gap-2">
+        <button aria-label={`Decrease ${label}`} onClick={() => onChange(Math.max(0, +(value - step).toFixed(1)))} className="h-9 w-9 rounded-lg border border-line-2 mono">
+          −
+        </button>
+        <span className="mono w-10 text-center">{value}</span>
+        <button aria-label={`Increase ${label}`} onClick={() => onChange(+(value + step).toFixed(1))} className="h-9 w-9 rounded-lg border border-line-2 mono">
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ───────────── rules ───────────── */
+
+export function RulesPage() {
+  const b = PROGRAM.blocks[0];
+  return (
+    <div className="pb-nav">
+      <ScreenHeader back eyebrow={b.subtitle} title="HOW THIS BLOCK WORKS" />
+      <div className="px-4 space-y-3">
+        <Card className="p-4 space-y-4">
+          {b.principles.map((p) => (
+            <div key={p.id}>
+              <div className="display-wide text-[12.5px]">{p.title}</div>
+              <p className="text-[13.5px] text-ink/85 mt-1 leading-relaxed">{p.body}</p>
+            </div>
+          ))}
+        </Card>
+        <Eyebrow className="px-1 pt-3">WARM-UP TRACKS · REFERENCED IN EVERY SESSION</Eyebrow>
+        {b.warmupTracks
+          .filter((t) => t.id !== 'glute-short')
+          .map((t) => (
+            <Card key={t.id} className="p-4">
+              <div className="flex items-center justify-between">
+                <div className="display-wide text-[13px]">{t.name.toUpperCase()}</div>
+                <span className="chip">{t.days}</span>
+              </div>
+              <div className="mt-2 divide-y divide-line">
+                {t.items.map((i) => (
+                  <div key={i.id} className="flex justify-between py-2 text-[13.5px]">
+                    <span>{i.name}</span>
+                    <span className="mono text-muted text-[12px]">{i.dose}</span>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          ))}
+        <p className="text-[12px] italic text-muted px-1">{WARMUP_NOTE}</p>
+        <Eyebrow className="px-1 pt-3">STOP RULES</Eyebrow>
+        {b.stopRules.map((r) => (
+          <Card key={r.id} className="p-4 !border-stop/30">
+            <div className="display-wide text-[12.5px] text-stop">{r.title}</div>
+            <p className="text-[13.5px] mt-1 leading-relaxed">{r.source}</p>
+          </Card>
+        ))}
+        <Eyebrow className="px-1 pt-3">AT A GLANCE</Eyebrow>
+        <Card className="overflow-x-auto">
+          <table className="w-full text-[12px]">
+            <thead>
+              <tr className="text-left">
+                {['DAY', 'A-LIFT', 'POWER', 'ENGINE'].map((h) => (
+                  <th key={h} className="eyebrow !text-[9px] px-3 py-2.5 border-b border-line">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {b.atAGlance.map((r) => (
+                <tr key={r.day} className="border-b border-line last:border-0 align-top">
+                  <td className="px-3 py-2.5 mono">{r.day}</td>
+                  <td className="px-3 py-2.5">{r.aLift}</td>
+                  <td className="px-3 py-2.5 text-muted">{r.power}</td>
+                  <td className="px-3 py-2.5 text-muted">{r.engine}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+/* ───────────── settings ───────────── */
+
+export function SettingsPage() {
+  const state = useAppState();
+  const set = useStore((s) => s.setSettings);
+  const setMax = useStore((s) => s.setMax);
+  const s = state.settings;
+  const start = startDate(state);
+  return (
+    <div className="pb-nav">
+      <ScreenHeader back eyebrow="LOCK IN" title="SETTINGS" />
+      <div className="px-4 space-y-3">
+        <Card className="p-4">
+          <Eyebrow>SCHEDULE</Eyebrow>
+          <label className="block mt-3">
+            <span className="eyebrow !text-[9px]">RETURN DATE</span>
+            <input
+              type="date"
+              className="field field-left mt-1.5"
+              value={s.returnDate ?? ''}
+              onChange={(e) => set({ returnDate: e.target.value || undefined, startDate: e.target.value ? nextMonday(e.target.value) : s.startDate })}
+            />
+          </label>
+          <label className="block mt-3">
+            <span className="eyebrow !text-[9px]">BLOCK 1 · DAY 1 (MONDAY)</span>
+            <input
+              type="date"
+              className="field field-left mt-1.5"
+              value={start}
+              onChange={(e) => e.target.value && set({ startDate: nextMonday(e.target.value as ISODate) })}
+            />
+          </label>
+          <p className="text-[11.5px] text-dim mt-2">The program week runs Monday → Sunday. Any date snaps to the next Monday.</p>
+        </Card>
+        <Card className="p-4">
+          <Eyebrow>REFERENCE MAXES · OPTIONAL</Eyebrow>
+          <p className="text-[12px] text-muted mt-2">Used only to show kg next to prescribed percentages. The percentages themselves never change.</p>
+          <div className="grid grid-cols-3 gap-2 mt-3">
+            {(
+              [
+                ['deadlift', 'DEADLIFT'],
+                ['clean', 'CLEAN'],
+                ['frontSquat', 'FRONT SQ'],
+              ] as const
+            ).map(([k, l]) => (
+              <label key={k}>
+                <span className="eyebrow !text-[9px]">{l} 1RM</span>
+                <input className="field mt-1.5" inputMode="decimal" placeholder="kg" value={s.maxes[k] ?? ''} onChange={(e) => setMax(k, e.target.value)} />
+              </label>
+            ))}
+          </div>
+        </Card>
+        <Card className="px-4">
+          <Toggle on={s.sound} onChange={(v) => set({ sound: v })} label="Timer sounds" />
+          <Divider />
+          <Toggle on={s.showDev} onChange={(v) => set({ showDev: v })} label="Developer tools (time travel)" />
+        </Card>
+        {s.showDev && (
+          <Card className="p-4">
+            <Eyebrow>TIME TRAVEL · PREVIEW ANY DAY</Eyebrow>
+            <input type="date" className="field field-left mt-3" value={s.devDate ?? ''} onChange={(e) => set({ devDate: e.target.value || undefined })} />
+            <div className="grid grid-cols-4 gap-2 mt-3">
+              {[1, 2, 3, 4].map((w) => (
+                <button key={w} className="btn btn-quiet" onClick={() => set({ devDate: addWeeks(start, w - 1) })}>
+                  W{w}
+                </button>
+              ))}
+            </div>
+            {s.devDate && (
+              <button className="btn btn-quiet w-full mt-2" onClick={() => set({ devDate: undefined })}>
+                BACK TO REAL TODAY
+              </button>
+            )}
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function addWeeks(d: ISODate, n: number) {
+  const [y, m, day] = d.split('-').map(Number);
+  const dt = new Date(y, m - 1, day + n * 7, 12);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}

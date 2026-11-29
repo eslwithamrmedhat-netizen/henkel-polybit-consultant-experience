@@ -1,0 +1,204 @@
+import { motion } from 'framer-motion';
+import { Trophy } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Card, Counter, cx, Eyebrow, Segmented, Sparkline } from '@/components/ui';
+import { fmtTime } from '@/domain/dates';
+import { benchmarks, consistency, KPI_DEFS, kpiSummary, personalRecords, planStreak, type KpiDef } from '@/domain/metrics';
+import { useAppState } from '@/store/hooks';
+import Physique from './Physique';
+
+export default function Progress() {
+  const [params, setParams] = useSearchParams();
+  const tab = (params.get('t') as 'perf' | 'prs' | 'physique') ?? 'perf';
+  return (
+    <div className="pb-nav">
+      <header className="pt-safe px-5 pt-6">
+        <Eyebrow>PROGRESS</Eyebrow>
+        <h1 className="display text-[52px] mt-2">{tab === 'perf' ? 'PERFORMANCE' : tab === 'prs' ? 'PR ROOM' : 'PHYSIQUE'}</h1>
+        <Segmented
+          className="mt-5"
+          value={tab}
+          onChange={(t) => setParams({ t })}
+          options={[
+            { value: 'perf', label: 'PERFORMANCE' },
+            { value: 'prs', label: 'PRs' },
+            { value: 'physique', label: 'PHYSIQUE' },
+          ]}
+        />
+      </header>
+      <div className="px-4 mt-5">{tab === 'perf' ? <Performance /> : tab === 'prs' ? <PrRoom /> : <Physique />}</div>
+    </div>
+  );
+}
+
+function fmtVal(def: KpiDef, v?: number) {
+  if (v === undefined) return '—';
+  if (def.unit === 'time' || def.unit === '/500m') return fmtTime(v);
+  return `${Math.round(v * 10) / 10}`;
+}
+
+function changeText(def: KpiDef, change?: number) {
+  if (change === undefined) return '—';
+  if (Math.abs(change) < 1e-6) return '±0';
+  const good = def.lowerBetter ? change < 0 : change > 0;
+  const abs = Math.abs(change);
+  const s = def.unit === 'time' || def.unit === '/500m' ? fmtTime(abs) : `${Math.round(abs * 10) / 10}`;
+  return `${good ? (def.lowerBetter ? '−' : '+') : def.lowerBetter ? '+' : '−'}${s}`;
+}
+
+function Performance() {
+  const state = useAppState();
+  const c = consistency(state);
+  const streak = planStreak(state);
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-3">
+        <Card className="p-4">
+          <Eyebrow>CONSISTENCY · 28D</Eyebrow>
+          <div className="mt-2 flex items-baseline gap-1">
+            <Counter value={c.score} className="text-[44px] leading-none" />
+            <span className="mono text-muted">%</span>
+          </div>
+          <div className="mt-3 space-y-1 mono text-[10.5px] text-muted">
+            <div>SESSIONS {c.sessions.done}/{c.sessions.due}</div>
+            <div>WARM-UPS {c.warmups.done}/{c.warmups.due}</div>
+            {c.retests.due > 0 && <div>RE-TESTS {c.retests.done}/{c.retests.due}</div>}
+            {c.recovery.flagged > 0 && <div>RECOVERY {c.recovery.honored}/{c.recovery.flagged}</div>}
+          </div>
+        </Card>
+        <Card className="p-4">
+          <Eyebrow>PLAN ADHERENCE</Eyebrow>
+          <div className="mt-2 flex items-baseline gap-2">
+            <Counter value={streak.current} className="text-[44px] leading-none" />
+            <span className="eyebrow">DAYS ON PLAN</span>
+          </div>
+          <div className="mono text-[10.5px] text-muted mt-3">BEST {streak.best}</div>
+          <div className="mono text-[10.5px] text-muted mt-1">REST DAYS COUNT. RECOVERY COUNTS.</div>
+        </Card>
+      </div>
+
+      {(['STRENGTH', 'POWER', 'ENGINE', 'GYMNASTICS'] as const).map((cat) => (
+        <div key={cat}>
+          <Eyebrow className="px-1 pt-4 pb-2">{cat}</Eyebrow>
+          <div className="space-y-3">
+            {KPI_DEFS.filter((d) => d.category === cat).map((def) => (
+              <KpiCard key={def.id} def={def} />
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <Eyebrow className="px-1 pt-4 pb-2">SATURDAY & NIGHT BENCHMARKS</Eyebrow>
+      <Card className="divide-y divide-line">
+        {benchmarks(state).map((b) => (
+          <div key={b.ref.session.id} className="flex items-center justify-between px-4 py-3">
+            <div className="min-w-0">
+              <div className="display-wide text-[12.5px] truncate">{b.ref.session.workout!.name}</div>
+              <div className="eyebrow !text-[9px] mt-0.5">
+                W{b.ref.week.number} {b.ref.day.code} · {b.ref.session.workout!.scoreLabel.replace('SCORE: ', '')}
+              </div>
+            </div>
+            <div className="text-right">
+              <div className={cx('mono text-[14px]', !b.score && 'text-dim')}>{b.score?.display ?? '—'}</div>
+              {b.secondary && <div className="mono text-[10.5px] text-muted">JERRY {b.secondary}</div>}
+            </div>
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}
+
+function KpiCard({ def }: { def: KpiDef }) {
+  const state = useAppState();
+  const s = kpiSummary(state, def);
+  const good = s.change !== undefined && s.change !== 0 && (def.lowerBetter ? s.change < 0 : s.change > 0);
+  return (
+    <Card className="p-4">
+      <div className="flex items-center justify-between">
+        <div className="display-wide text-[13px]">{def.name}</div>
+        <span className="eyebrow !text-[9px]">{def.unit === 'time' ? 'TIME' : def.unit.toUpperCase()}</span>
+      </div>
+      <div className="mt-3">
+        <Sparkline values={s.points.map((p) => p.value)} labels={s.points.map((p) => `W${p.week}`)} lowerBetter={def.lowerBetter} height={70} />
+      </div>
+      <div className="grid grid-cols-3 gap-2 mt-3 border-t border-line pt-3">
+        <div>
+          <Eyebrow className="!text-[9px]">START</Eyebrow>
+          <div className="mono text-[13px] mt-1">{s.start?.display ?? '—'}</div>
+        </div>
+        <div>
+          <Eyebrow className="!text-[9px]">CURRENT</Eyebrow>
+          <div className="mono text-[13px] mt-1">{s.current?.display ?? '—'}</div>
+        </div>
+        <div>
+          <Eyebrow className="!text-[9px]">CHANGE</Eyebrow>
+          <div className={cx('mono text-[13px] mt-1', good ? 'text-go' : 'text-ink')}>
+            {s.points.length > 1 ? `${changeText(def, s.change)}${def.unit === 'kg' ? ' kg' : def.unit === 'm' ? ' m' : ''}` : '—'}
+          </div>
+        </div>
+      </div>
+      {s.points.length === 1 && def.id === 'row2k' && <div className="eyebrow !text-[9px] mt-2">BLOCK 1 ENGINE NUMBER · RE-TESTED IN BLOCK 4</div>}
+      {def.id === 'frontsquat' && <div className="eyebrow !text-[9px] mt-2 !text-dim">HELD ON PURPOSE · 55–65% · NO PROGRESSION UNTIL THE WEEK-4 TEST</div>}
+      {s.best && s.points.length > 1 && <div className="mono text-[10.5px] text-muted mt-2">BEST {fmtVal(def, s.best.value)} · W{s.best.week}</div>}
+    </Card>
+  );
+}
+
+function PrRoom() {
+  const state = useAppState();
+  const prs = personalRecords(state);
+  const cats = ['STRENGTH', 'POWER', 'ENGINE', 'GYMNASTICS'] as const;
+  const bms = benchmarks(state).filter((b) => b.score);
+  if (!prs.length && !bms.length) {
+    return (
+      <Card className="p-8 text-center">
+        <Trophy className="mx-auto text-dim" />
+        <div className="display text-[28px] mt-4">NO RECORDS YET</div>
+        <p className="text-[13px] text-muted mt-2">Log your first sessions. Every first result becomes the baseline to beat.</p>
+      </Card>
+    );
+  }
+  return (
+    <div className="space-y-6">
+      {cats.map((cat) => {
+        const items = prs.filter((p) => p.def.category === cat);
+        if (!items.length) return null;
+        return (
+          <div key={cat}>
+            <Eyebrow className="px-1 pb-2">{cat}</Eyebrow>
+            <div className="grid grid-cols-2 gap-3">
+              {items.map((p, i) => (
+                <motion.div key={p.def.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
+                  <Card className={cx('p-4 h-full relative overflow-hidden', p.isNew && '!border-accent/50')}>
+                    {p.isNew && <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-accent/20 blur-2xl" />}
+                    <div className="eyebrow !text-[9px]">{p.def.name}</div>
+                    <div className="display text-[30px] mt-2 leading-none">{p.best!.display}</div>
+                    <div className="flex items-center justify-between mt-3">
+                      <span className="mono text-[10.5px] text-muted">W{p.best!.week}</span>
+                      {p.isNew && <span className="chip !h-5 !text-[9px] !border-accent !text-accent-hi">NEW PR</span>}
+                    </div>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      {bms.length > 0 && (
+        <div>
+          <Eyebrow className="px-1 pb-2">BENCHMARK WODS</Eyebrow>
+          <div className="grid grid-cols-2 gap-3">
+            {bms.map((b) => (
+              <Card key={b.ref.session.id} className="p-4">
+                <div className="eyebrow !text-[9px]">{b.ref.session.workout!.name}</div>
+                <div className="display text-[30px] mt-2 leading-none">{b.score!.display}</div>
+                <div className="mono text-[10.5px] text-muted mt-3">W{b.ref.week.number} · {b.secondary ? `JERRY ${b.secondary}` : 'BASELINE'}</div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

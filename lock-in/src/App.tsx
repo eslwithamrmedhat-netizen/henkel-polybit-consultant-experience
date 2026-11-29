@@ -1,0 +1,119 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { Activity, CalendarDays, Crosshair, LayoutGrid, Route as RouteIcon } from 'lucide-react';
+import { useEffect } from 'react';
+import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { cx } from '@/components/ui';
+import { findSession } from '@/program/program';
+import { useTodayContext } from '@/store/hooks';
+import { useStore } from '@/store/store';
+import CheckIn from './features/checkin/CheckIn';
+import Validation from './features/dev/Validation';
+import Home from './features/home/Home';
+import Journey from './features/journey/Journey';
+import DataPage from './features/more/DataPage';
+import More from './features/more/More';
+import { AchievementsPage, FuelPage, RulesPage, SettingsPage } from './features/more/Pages';
+import Onboarding from './features/onboarding/Onboarding';
+import Progress from './features/progress/Progress';
+import BlockComplete from './features/review/BlockComplete';
+import BlockReview from './features/review/BlockReview';
+import PrintReport from './features/review/PrintReport';
+import WeekComplete from './features/review/WeekComplete';
+import SessionPlayer from './features/session/SessionPlayer';
+import WeekView from './features/week/WeekView';
+
+const TABS = [
+  { to: '/', label: 'TODAY', icon: Crosshair },
+  { to: '/week', label: 'WEEK', icon: CalendarDays },
+  { to: '/progress', label: 'PROGRESS', icon: Activity },
+  { to: '/journey', label: 'JOURNEY', icon: RouteIcon },
+  { to: '/more', label: 'MORE', icon: LayoutGrid },
+];
+
+const FOCUS_ROUTES = ['/session/', '/checkin', '/week-complete', '/block-complete', '/print'];
+
+function BottomNav() {
+  return (
+    <nav className="fixed bottom-0 inset-x-0 z-40 pb-safe pt-2 glass !border-x-0 !border-b-0 no-print">
+      <div className="max-w-lg mx-auto grid grid-cols-5">
+        {TABS.map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} end={to === '/'} className="flex flex-col items-center gap-1 py-1.5">
+            {({ isActive }) => (
+              <>
+                <span className="relative">
+                  <Icon size={20} strokeWidth={isActive ? 2.2 : 1.7} className={isActive ? 'text-ink' : 'text-dim'} />
+                  {isActive && <motion.span layoutId="nav-dot" className="absolute -bottom-2 left-1/2 -translate-x-1/2 h-1 w-1 rounded-full bg-accent" />}
+                </span>
+                <span className={cx('text-[9.5px] tracking-[0.14em] mt-1', isActive ? 'text-ink' : 'text-dim')} style={{ fontStretch: '110%', fontWeight: 650 }}>
+                  {label}
+                </span>
+              </>
+            )}
+          </NavLink>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+/** Week 4 visually shifts: calmer accent, deload copy. */
+function usePhase() {
+  const loc = useLocation();
+  const { deload } = useTodayContext();
+  useEffect(() => {
+    const m = loc.pathname.match(/^\/session\/(.+)$/);
+    const sessionDeload = m ? !!findSession(m[1])?.session.deload : undefined;
+    const phase = sessionDeload ?? deload ? 'deload' : 'build';
+    document.documentElement.dataset.phase = phase;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#08080a');
+  }, [loc.pathname, deload]);
+}
+
+function Shell() {
+  const loc = useLocation();
+  usePhase();
+  const focus = FOCUS_ROUTES.some((r) => loc.pathname.startsWith(r));
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [loc.pathname]);
+  return (
+    <div className="mx-auto w-full max-w-lg md:max-w-2xl min-h-screen">
+      <AnimatePresence mode="wait">
+        <motion.main
+          key={loc.pathname}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <Routes location={loc}>
+            <Route path="/" element={<Home />} />
+            <Route path="/week" element={<WeekView />} />
+            <Route path="/progress" element={<Progress />} />
+            <Route path="/journey" element={<Journey />} />
+            <Route path="/more" element={<More />} />
+            <Route path="/more/achievements" element={<AchievementsPage />} />
+            <Route path="/more/fuel" element={<FuelPage />} />
+            <Route path="/more/rules" element={<RulesPage />} />
+            <Route path="/more/settings" element={<SettingsPage />} />
+            <Route path="/more/data" element={<DataPage />} />
+            <Route path="/more/validation" element={<Validation />} />
+            <Route path="/session/:id" element={<SessionPlayer />} />
+            <Route path="/checkin" element={<CheckIn />} />
+            <Route path="/review" element={<BlockReview />} />
+            <Route path="/week-complete/:w" element={<WeekComplete />} />
+            <Route path="/block-complete" element={<BlockComplete />} />
+            <Route path="/print" element={<PrintReport />} />
+            <Route path="*" element={<Home />} />
+          </Routes>
+        </motion.main>
+      </AnimatePresence>
+      {!focus && <BottomNav />}
+    </div>
+  );
+}
+
+export default function App() {
+  const onboarded = useStore((s) => s.settings.onboarded);
+  return <HashRouter>{onboarded ? <Shell /> : <Onboarding />}</HashRouter>;
+}

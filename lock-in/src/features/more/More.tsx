@@ -1,0 +1,46 @@
+import { Award, BookOpen, ChevronRight, ClipboardCheck, Download, FlaskConical, Settings, Utensils } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Card, Eyebrow } from '@/components/ui';
+import { achievements, levelFor, totalXp } from '@/domain/metrics';
+import { useAppState } from '@/store/hooks';
+
+export default function More() {
+  const state = useAppState();
+  const nav = useNavigate();
+  const xp = totalXp(state);
+  const lvl = levelFor(xp);
+  const earned = achievements(state).filter((a) => a.earned).length;
+  const Row = ({ icon, title, sub, to }: { icon: ReactNode; title: string; sub: string; to: string }) => (
+    <button onClick={() => nav(to)} className="w-full flex items-center gap-4 px-4 py-4 text-left">
+      <span className="h-10 w-10 rounded-xl bg-surface-3 border border-line grid place-items-center text-muted">{icon}</span>
+      <span className="flex-1 min-w-0">
+        <span className="block display-wide text-[13px]">{title}</span>
+        <span className="block eyebrow !text-[9.5px] mt-0.5 truncate">{sub}</span>
+      </span>
+      <ChevronRight size={16} className="text-dim" />
+    </button>
+  );
+  return (
+    <div className="pb-nav">
+      <header className="pt-safe px-5 pt-6">
+        <Eyebrow>LOCK IN</Eyebrow>
+        <h1 className="display text-[52px] mt-2">MORE</h1>
+      </header>
+      <div className="px-4 mt-4 space-y-3">
+        <Card className="divide-y divide-line">
+          {Row({ icon: <Award size={18} />, title: 'XP & ACHIEVEMENTS', sub: `${lvl.name} · ${xp} XP · ${earned}/7 EARNED`, to: '/more/achievements' })}
+          {Row({ icon: <ClipboardCheck size={18} />, title: 'BLOCK REVIEW', sub: 'RE-TESTS · DECISION RULES · EXPORT', to: '/review' })}
+          {Row({ icon: <Utensils size={18} />, title: 'FUEL THE BUILD', sub: 'MAINTENANCE PHASE', to: '/more/fuel' })}
+          {Row({ icon: <BookOpen size={18} />, title: 'HOW THIS BLOCK WORKS', sub: 'RULES · WARM-UP TRACKS · AT A GLANCE', to: '/more/rules' })}
+        </Card>
+        <Card className="divide-y divide-line">
+          {Row({ icon: <Download size={18} />, title: 'EXPORT & BACKUP', sub: 'JSON · CSV · PRINTABLE · IMPORT · RESET', to: '/more/data' })}
+          {Row({ icon: <Settings size={18} />, title: 'SETTINGS', sub: 'DATES · REFERENCE MAXES · SOUND', to: '/more/settings' })}
+          {Row({ icon: <FlaskConical size={18} />, title: 'PROGRAM VALIDATION', sub: 'PDF PRESCRIPTION VS APP DATA', to: '/more/validation' })}
+        </Card>
+        <p className="text-center eyebrow !text-[9px] !text-dim pt-4">ALL DATA STAYS ON THIS DEVICE · WORKS OFFLINE</p>
+      </div>
+    </div>
+  );
+}
