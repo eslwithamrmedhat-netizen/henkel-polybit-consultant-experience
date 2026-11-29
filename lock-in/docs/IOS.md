@@ -53,6 +53,19 @@ What arrives from Garmin via Apple Health: resting HR, sleep (with stages on rec
 
 Note: WHOOP's docs recommend keeping the client secret on a server. LOCK IN stores it only on your phone (never in exports or the repo) because it is a single-user personal app with no backend. If you ever distribute the app to others, move the token exchange to a small server.
 
+## Reminders & notifications
+
+More → **Notifications** (turn on once; iOS asks for permission). All local — nothing is sent to a server.
+
+- **Morning mission** (07:00): today’s sessions and a check-in nudge, with one affirmation line.
+- **Session time** (17:30) and **night session** (19:30): the first move of the session; tapping opens it.
+- **Evening check** (21:00): only if today’s session isn’t logged — log it, move it, or choose recovery.
+- **Program follow-ups**: the readings the PDF asks for — the overhead re-test morning score, quad tightness tonight / 24 h / 48 h, shoulder soreness after handstand walks, calves & achilles after Jerry.
+- **Sunday progress**: sessions done, consistency, PRs, and what next week is.
+- **Rest-day note**: off by default.
+
+Times and types are adjustable, affirmations can be switched off, and reminders re-plan every time you log something — so a reminder disappears as soon as its job is done. The web version shows the same follow-ups as cards on the Today screen.
+
 ## How device data is used
 
 - Shown on the home screen and in the daily check-in.

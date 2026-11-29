@@ -4,6 +4,7 @@ import { useStore } from '@/store/store';
 import { healthAvailable, readHealthDays } from './health';
 import { isNative } from './platform';
 import { completeWhoopLogin, readWhoopDays, whoopConnected } from './whoop';
+import { initNotifications, rescheduleSoon } from './notifications';
 
 let running = false;
 
@@ -49,9 +50,15 @@ export function initNative() {
     }
   });
   App.addListener('appStateChange', ({ isActive }) => {
-    if (isActive) syncDevices();
+    if (isActive) {
+      syncDevices();
+      rescheduleSoon(); // refresh streak / weekly numbers in upcoming reminders
+    }
   });
-  const start = () => syncDevices(14);
+  const start = () => {
+    syncDevices(14);
+    initNotifications();
+  };
   if (useStore.persist.hasHydrated()) start();
   else useStore.persist.onFinishHydration(start);
 }

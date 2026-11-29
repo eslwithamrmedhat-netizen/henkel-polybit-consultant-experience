@@ -119,7 +119,39 @@ export interface Settings {
   /** Developer time-travel override. */
   devDate?: ISODate;
   showDev: boolean;
+  /** Show affirmation lines in the app and in notifications. */
+  affirmations?: boolean;
+  notifications?: NotificationSettings;
 }
+
+export interface NotificationSettings {
+  enabled: boolean;
+  /** "HH:MM" local times */
+  morning: string;
+  session: string;
+  night: string;
+  evening: string;
+  weekly: string; // Sundays
+  types: {
+    mission: boolean;
+    session: boolean;
+    night: boolean;
+    evening: boolean;
+    followups: boolean;
+    weekly: boolean;
+    rest: boolean;
+  };
+}
+
+export const DEFAULT_NOTIFICATIONS: NotificationSettings = {
+  enabled: false,
+  morning: '07:00',
+  session: '17:30',
+  night: '19:30',
+  evening: '21:00',
+  weekly: '19:00',
+  types: { mission: true, session: true, night: true, evening: true, followups: true, weekly: true, rest: false },
+};
 
 export interface ImportedBlock {
   block: Block;

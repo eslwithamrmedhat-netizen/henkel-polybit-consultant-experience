@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AlertTriangle } from 'lucide-react';
 import { Card, Eyebrow } from '@/components/ui';
 import { fmtShort } from '@/domain/dates';
@@ -12,6 +13,7 @@ import { sessionTitle } from './mission';
 export function MissedSessions() {
   const { state, week } = useTodayContext();
   const [moving, setMoving] = useState<string | null>(null);
+  const nav = useNavigate();
   const missed = weekSessions(week).filter((r) => sessionState(state, r) === 'missed');
   if (!missed.length) return null;
   return (
@@ -27,9 +29,14 @@ export function MissedSessions() {
               <div className="display-wide text-[12.5px]">{sessionTitle(r)}</div>
               <div className="eyebrow !text-[9.5px] mt-0.5">PLANNED {fmtShort(plannedDate(state, r))}</div>
             </div>
-            <button className="btn-quiet btn !h-9 !text-[11px]" onClick={() => setMoving(r.session.id)}>
-              RESCHEDULE
-            </button>
+            <div className="flex gap-1.5">
+              <button className="btn-quiet btn !h-9 !px-3 !text-[11px] !text-ink whitespace-nowrap" onClick={() => nav(`/session/${r.session.id}`)}>
+                LOG IT
+              </button>
+              <button className="btn-quiet btn !h-9 !px-3 !text-[11px] whitespace-nowrap" onClick={() => setMoving(r.session.id)}>
+                MOVE
+              </button>
+            </div>
           </div>
         ))}
       </div>

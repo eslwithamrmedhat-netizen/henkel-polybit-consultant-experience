@@ -21,6 +21,8 @@ import { useTodayContext } from '@/store/hooks';
 import type { SessionRef } from '@/domain/schedule';
 import { FuelCard } from '../fuel/FuelCard';
 import { DeviceCard } from '../integrations/DeviceCard';
+import { FollowUps, ReminderPrompt, WeekStrip } from './Nudges';
+import { affirmation, type AffirmationContext } from '@/domain/affirmations';
 import { missionLine, objectives, sessionTitle } from './mission';
 import { MissedSessions } from './MissedSessions';
 import { RecoveryChoice } from './RecoveryChoice';
@@ -97,7 +99,15 @@ export default function Home() {
         )}
       </motion.section>
 
+      {state.settings.affirmations !== false && (
+        <motion.p {...fade(1)} className="px-5 mt-4 text-[13.5px] text-muted leading-snug">
+          <span className="text-accent">— </span>
+          {affirmation(affirmationContext(beforeStart, deload, isRest, isSaturday, week), today)}
+        </motion.p>
+      )}
+
       <div className="px-4 mt-6 space-y-3">
+        {!beforeStart && <FollowUps />}
         {pendingReview && (
           <motion.div {...fade(1)}>
             <Card className="p-4 flex items-center justify-between !border-accent/40" onClick={() => nav(`/week-complete/${pendingReview}`)}>
@@ -125,6 +135,8 @@ export default function Home() {
         </motion.div>
 
         {!beforeStart && !ctx.afterLoaded && <MissedSessions />}
+        {!beforeStart && !ctx.afterLoaded && <WeekStrip />}
+        <ReminderPrompt />
 
         {/* readiness */}
         {!beforeStart && (
@@ -190,6 +202,14 @@ export default function Home() {
       </div>
     </div>
   );
+}
+
+function affirmationContext(before: boolean, deload: boolean, rest: boolean, saturday: boolean, week: number): AffirmationContext {
+  if (before) return 'prestart';
+  if (deload) return 'deload';
+  if (rest) return 'rest';
+  if (saturday) return 'saturday';
+  return week === 3 ? 'heavy' : 'train';
 }
 
 /* ───────────────── mission ───────────────── */

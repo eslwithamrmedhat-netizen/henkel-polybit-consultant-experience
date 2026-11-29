@@ -10,6 +10,7 @@ import CheckIn from './features/checkin/CheckIn';
 import Validation from './features/dev/Validation';
 import ImportProgram from './features/import/ImportProgram';
 import Integrations from './features/integrations/Integrations';
+import NotificationsPage from './features/notifications/NotificationsPage';
 import Home from './features/home/Home';
 import Journey from './features/journey/Journey';
 import DataPage from './features/more/DataPage';
@@ -102,6 +103,7 @@ function Shell() {
             <Route path="/more/validation" element={<Validation />} />
             <Route path="/more/import" element={<ImportProgram />} />
             <Route path="/more/devices" element={<Integrations />} />
+            <Route path="/more/notifications" element={<NotificationsPage />} />
             <Route path="/session/:id" element={<SessionPlayer />} />
             <Route path="/checkin" element={<CheckIn />} />
             <Route path="/review" element={<BlockReview />} />

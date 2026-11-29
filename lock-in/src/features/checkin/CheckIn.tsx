@@ -11,6 +11,8 @@ import { useStore } from '@/store/store';
 import { XpBurst } from '../session/XpBurst';
 import { DeviceCard } from '../integrations/DeviceCard';
 import { combineReadiness, deviceSnapshot } from '@/domain/devices';
+import { sessionsOn } from '@/domain/schedule';
+import { addDays } from '@/domain/dates';
 
 const QUESTIONS: { key: keyof Omit<ReadinessInput, 'concern'>; label: string; low: string; high: string }[] = [
   { key: 'sleep', label: 'SLEEP', low: 'POOR', high: 'GREAT' },
@@ -31,6 +33,12 @@ export default function CheckIn() {
   const healthKg = state.devices[today]?.health?.bodyMassKg;
   const [bw, setBw] = useState(existing?.bodyweight ?? (healthKg ? healthKg.toFixed(1) : ''));
   const device = deviceSnapshot(state, today);
+  const setHsw = useStore((s) => s.setHswRestricted);
+  // Program rule: next-morning shoulder soreness after HSW → wall-facing holds only until the week-4 re-test.
+  const hswYesterday = sessionsOn(state, addDays(today, -1)).some(
+    (r) => r.session.stopRules.includes('hsw') && r.week.number < 4 && state.sessions[r.session.id]?.status === 'complete',
+  );
+  const [shoulderSore, setShoulderSore] = useState<boolean | undefined>(undefined);
   const [concerns, setConcerns] = useState<string[]>(existing?.concernTypes ?? []);
   const [concernOn, setConcernOn] = useState(!!existing?.concern);
   const [saved, setSaved] = useState(false);
@@ -42,6 +50,7 @@ export default function CheckIn() {
 
   const submit = () => {
     if (!complete) return;
+    if (shoulderSore && !state.hswRestricted) setHsw({ since: today, reason: 'next-morning shoulder soreness after HSW' });
     haptic(14);
     save({
       date: today,
@@ -121,6 +130,23 @@ export default function CheckIn() {
             <span className="absolute right-4 top-1/2 -translate-y-1/2 eyebrow">KG</span>
           </div>
         </div>
+
+        {hswYesterday && !state.hswRestricted && (
+          <div className="card p-4">
+            <div className="display-wide text-[13px]">SHOULDER SORE AFTER YESTERDAY’S HANDSTAND WALKS?</div>
+            <div className="grid grid-cols-2 gap-2 mt-3">
+              {[
+                [false, 'NO'],
+                [true, 'YES'],
+              ].map(([v, l]) => (
+                <button key={String(v)} onClick={() => setShoulderSore(v as boolean)} className={cx('h-11 rounded-xl border text-[12px] font-semibold tracking-[0.1em]', shoulderSore === v ? (v ? 'bg-caution/15 border-caution text-caution' : 'bg-go/15 border-go text-go') : 'border-line-2 text-muted')}>
+                  {l as string}
+                </button>
+              ))}
+            </div>
+            {shoulderSore && <p className="text-[12.5px] text-caution mt-3">Program rule: wall-facing holds only until the week-4 re-test.</p>}
+          </div>
+        )}
 
         <div className="card p-4">
           <button className="flex w-full items-center justify-between" onClick={() => setConcernOn((x) => !x)}>
