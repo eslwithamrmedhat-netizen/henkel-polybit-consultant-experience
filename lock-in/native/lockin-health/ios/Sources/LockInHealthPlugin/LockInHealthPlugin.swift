@@ -83,21 +83,21 @@ public class LockInHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         }
 
         if let t = HKObjectType.quantityType(forIdentifier: .restingHeartRate) {
-            fetch(t, from: first) { rhr = $0.compactMap { $0 as? HKQuantitySample } }
+            fetch(t, from: first) { samples in rhr = samples.compactMap { sample in sample as? HKQuantitySample } }
         }
         if let t = HKObjectType.quantityType(forIdentifier: .heartRateVariabilitySDNN) {
-            fetch(t, from: first) { hrv = $0.compactMap { $0 as? HKQuantitySample } }
+            fetch(t, from: first) { samples in hrv = samples.compactMap { sample in sample as? HKQuantitySample } }
         }
         if let t = HKObjectType.quantityType(forIdentifier: .bodyMass) {
-            fetch(t, from: first) { mass = $0.compactMap { $0 as? HKQuantitySample } }
+            fetch(t, from: first) { samples in mass = samples.compactMap { sample in sample as? HKQuantitySample } }
         }
         if let t = HKObjectType.quantityType(forIdentifier: .respiratoryRate) {
-            fetch(t, from: sleepFrom) { resp = $0.compactMap { $0 as? HKQuantitySample } }
+            fetch(t, from: sleepFrom) { samples in resp = samples.compactMap { sample in sample as? HKQuantitySample } }
         }
         if let t = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) {
-            fetch(t, from: sleepFrom) { sleep = $0.compactMap { $0 as? HKCategorySample } }
+            fetch(t, from: sleepFrom) { samples in sleep = samples.compactMap { sample in sample as? HKCategorySample } }
         }
-        fetch(HKObjectType.workoutType(), from: first) { workouts = $0.compactMap { $0 as? HKWorkout } }
+        fetch(HKObjectType.workoutType(), from: first) { samples in workouts = samples.compactMap { sample in sample as? HKWorkout } }
 
         group.notify(queue: .global(qos: .userInitiated)) {
             let fmt = DateFormatter()
@@ -151,7 +151,10 @@ public class LockInHealthPlugin: CAPPlugin, CAPBridgedPlugin {
                     let merged = Self.mergedSeconds(samples)
                     if best == nil || merged > best!.1 { best = (name, merged, samples) }
                 }
-                if let (name, seconds, samples) = best, seconds > 0 {
+                if let chosen = best, chosen.1 > 0 {
+                    let name = chosen.0
+                    let seconds = chosen.1
+                    let samples = chosen.2
                     day["sleepHours"] = seconds / 3600
                     day["sleepSource"] = name
                     var stages: [String: Double] = [:]
