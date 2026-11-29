@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { ISODate } from '@/domain/dates';
 import type { ReadinessState } from '@/domain/readiness';
+import type { Block } from '@/program/types';
+import { syncImportedBlocks } from '@/program/program';
 
 /* ─────────── user-log types ─────────── */
 
@@ -96,6 +98,13 @@ export interface Settings {
   showDev: boolean;
 }
 
+export interface ImportedBlock {
+  block: Block;
+  rawText: string;
+  fileName: string;
+  importedAt: string;
+}
+
 export interface LockInState {
   version: number;
   settings: Settings;
@@ -108,6 +117,8 @@ export interface LockInState {
   nutrition: { proteinTarget?: string; calorieTarget?: string; days: Record<ISODate, NutritionDay> };
   weeksAcknowledged: number[];
   blockAcknowledged: number[];
+  /** Blocks 2–4 imported from PDFs (reviewed & activated by the user). */
+  importedBlocks: Record<number, ImportedBlock>;
   /** HSW long-rule: wall-facing holds only until the week-4 re-test. */
   hswRestricted?: { since: ISODate; reason: string };
 }
@@ -124,6 +135,7 @@ export const initialState: LockInState = {
   nutrition: { days: {} },
   weeksAcknowledged: [],
   blockAcknowledged: [],
+  importedBlocks: {},
 };
 
 interface Actions {
@@ -147,6 +159,8 @@ interface Actions {
   acknowledgeWeek: (w: number) => void;
   acknowledgeBlock: (b: number) => void;
   setHswRestricted: (v: LockInState['hswRestricted']) => void;
+  activateBlock: (b: ImportedBlock) => void;
+  removeBlock: (n: number) => void;
   importState: (s: LockInState) => void;
   reset: () => void;
 }
@@ -248,8 +262,29 @@ export const useStore = create<LockInState & Actions>()(
       acknowledgeBlock: (b) =>
         set((s) => ({ blockAcknowledged: Array.from(new Set([...s.blockAcknowledged, b])) })),
       setHswRestricted: (v) => set(() => ({ hswRestricted: v })),
-      importState: (incoming) => set(() => ({ ...initialState, ...incoming })),
-      reset: () => set(() => ({ ...initialState })),
+      activateBlock: (b) =>
+        set((s) => {
+          const importedBlocks = { ...s.importedBlocks, [b.block.number]: b };
+          syncImportedBlocks(Object.values(importedBlocks).map((x) => x.block));
+          return { importedBlocks };
+        }),
+      removeBlock: (n) =>
+        set((s) => {
+          const importedBlocks = { ...s.importedBlocks };
+          delete importedBlocks[n];
+          syncImportedBlocks(Object.values(importedBlocks).map((x) => x.block));
+          return { importedBlocks };
+        }),
+      importState: (incoming) =>
+        set(() => {
+          syncImportedBlocks(Object.values(incoming.importedBlocks ?? {}).map((x) => x.block));
+          return { ...initialState, ...incoming };
+        }),
+      reset: () =>
+        set(() => {
+          syncImportedBlocks([]);
+          return { ...initialState };
+        }),
     }),
     {
       name: 'lockin.v1',
@@ -257,8 +292,12 @@ export const useStore = create<LockInState & Actions>()(
       version: 1,
       partialize: (s) => {
         // Persist data only (actions are recreated).
-        const { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted } = s;
-        return { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted };
+        const { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted, importedBlocks } = s;
+        return { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted, importedBlocks };
+      },
+      // imported programs must be registered before anything reads the schedule
+      onRehydrateStorage: () => (s) => {
+        if (s) syncImportedBlocks(Object.values(s.importedBlocks ?? {}).map((x) => x.block));
       },
     },
   ),
@@ -280,5 +319,6 @@ export function snapshot(): LockInState {
     weeksAcknowledged: s.weeksAcknowledged,
     blockAcknowledged: s.blockAcknowledged,
     hswRestricted: s.hswRestricted,
+    importedBlocks: s.importedBlocks,
   };
 }

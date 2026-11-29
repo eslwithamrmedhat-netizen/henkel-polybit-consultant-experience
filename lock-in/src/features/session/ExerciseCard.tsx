@@ -51,7 +51,8 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
     const patch: Partial<SetLog> = { done };
     if (done) {
       haptic(12);
-      if (showReps && !cur.reps && numericReps) patch.reps = numericReps;
+      const hint = e.repScheme?.[i] ?? numericReps;
+      if (showReps && !cur.reps && hint) patch.reps = hint;
       if (showLoad && !cur.load) {
         const prevLoad = sets.slice(0, i).reverse().find((s) => s.load)?.load;
         if (prevLoad) patch.load = prevLoad;
@@ -62,7 +63,8 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
   };
 
   const chips: string[] = [];
-  if (e.sets !== undefined && e.reps) chips.push(e.sets === 1 && e.retest === 'quad' ? `BUILD TO × ${e.reps}` : `${e.sets} × ${e.reps}`);
+  if (e.repScheme && e.reps) chips.push(`WAVE ${e.reps}`);
+  else if (e.sets !== undefined && e.reps) chips.push(e.sets === 1 && e.retest === 'quad' ? `BUILD TO × ${e.reps}` : `${e.sets} × ${e.reps}`);
   if (e.percentage) chips.push(`@ ${e.percentage}`);
   if (e.rpe) chips.push(`RPE ${e.rpe}`);
   if (e.rest) chips.push(`REST ${e.rest}`);
@@ -102,6 +104,7 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
               {[e.load, e.notes].filter(Boolean).join(' · ')}
             </div>
           )}
+          {e.sets === undefined && <div className="mt-2.5 text-[13px] leading-snug text-ink/90 border-l border-line-2 pl-3">{e.source}</div>}
           {suggestion && (
             <div className="mt-1.5 mono text-[11px] text-accent-hi">
               {e.percentage} → {suggestion}
@@ -144,6 +147,7 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
         <div className="space-y-1.5">
           {sets.map((s, i) => {
             const prevSet = prev?.sets[i];
+            const repsHint = e.repScheme?.[i] ?? numericReps;
             return (
               <motion.div
                 key={i}
@@ -174,7 +178,7 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
                   <input
                     className="field !h-11"
                     inputMode="numeric"
-                    placeholder={numericReps ?? prevSet?.reps ?? e.reps ?? '—'}
+                    placeholder={repsHint ?? prevSet?.reps ?? e.reps ?? '—'}
                     value={s.reps ?? ''}
                     onChange={(ev) => setSet(sessionId, e.id, i, { reps: ev.target.value })}
                   />

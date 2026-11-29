@@ -54,8 +54,10 @@ export interface Exercise {
   /** Stable key for comparing performance across weeks (same movement). */
   key: string;
   sets?: number;
-  /** Rep prescription as printed: "10–12", "8/arm", "20s/side", "AMRAP-2". */
+  /** Rep prescription as printed: "10–12", "8/arm", "20s/side", "AMRAP-2", "6/4/2 × 2". */
   reps?: string;
+  /** Per-set reps when the line prescribes a wave ("6/4/2 × 2" → 6,4,2,6,4,2). */
+  repScheme?: string[];
   tempo?: string;
   percentage?: string;
   rpe?: string;

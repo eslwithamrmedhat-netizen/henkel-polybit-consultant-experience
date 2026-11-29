@@ -47,14 +47,48 @@ export function lastLoadedWeek(): number {
   return Math.max(...PROGRAM.blocks.flatMap((b) => b.weeks.map((w) => w.number)));
 }
 
-export const ALL_SESSIONS: { session: Session; day: Day; week: Week; block: Block }[] = PROGRAM.blocks.flatMap(
-  (block) =>
-    block.weeks.flatMap((week) =>
-      week.days.flatMap((day) => day.sessions.map((session) => ({ session, day, week, block }))),
-    ),
-);
+type SessionEntry = { session: Session; day: Day; week: Week; block: Block };
 
-const SESSION_INDEX = new Map(ALL_SESSIONS.map((s) => [s.session.id, s]));
+/** Flat session index. Mutated in place when blocks are (un)registered so imports stay live. */
+export const ALL_SESSIONS: SessionEntry[] = [];
+const SESSION_INDEX = new Map<string, SessionEntry>();
+
+function rebuildIndex() {
+  ALL_SESSIONS.length = 0;
+  SESSION_INDEX.clear();
+  for (const block of PROGRAM.blocks)
+    for (const week of block.weeks)
+      for (const day of week.days)
+        for (const session of day.sessions) {
+          const e = { session, day, week, block };
+          ALL_SESSIONS.push(e);
+          SESSION_INDEX.set(session.id, e);
+        }
+}
+rebuildIndex();
+
+/** Load an imported block (2–4). Block 1 is built in and hand-verified; it can't be replaced. */
+export function registerBlock(block: Block) {
+  if (block.number < 2 || block.number > 4) return;
+  PROGRAM.blocks[block.number - 1] = { ...block, status: 'loaded' };
+  rebuildIndex();
+}
+
+export function unregisterBlock(n: number) {
+  if (n < 2 || n > 4) return;
+  PROGRAM.blocks[n - 1] = lockedBlock(n);
+  rebuildIndex();
+}
+
+/** Make the registry match the set of imported blocks in the store. */
+export function syncImportedBlocks(blocks: Block[]) {
+  for (const n of [2, 3, 4]) {
+    const b = blocks.find((x) => x.number === n);
+    if (b) PROGRAM.blocks[n - 1] = { ...b, status: 'loaded' };
+    else PROGRAM.blocks[n - 1] = lockedBlock(n);
+  }
+  rebuildIndex();
+}
 
 export function findSession(id: string) {
   return SESSION_INDEX.get(id);
@@ -66,7 +100,9 @@ export function allExercises() {
   );
 }
 
-export function warmupTrack(id: string) {
+export function warmupTrack(id: string, blockNumber?: number) {
+  const own = PROGRAM.blocks.find((b) => b.number === blockNumber)?.warmupTracks.find((t) => t.id === id);
+  if (own) return own;
   for (const b of PROGRAM.blocks) {
     const t = b.warmupTracks.find((t) => t.id === id);
     if (t) return t;

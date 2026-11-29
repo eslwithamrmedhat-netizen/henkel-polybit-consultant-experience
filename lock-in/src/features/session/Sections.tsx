@@ -16,7 +16,8 @@ export function WarmupStep({ session, sessionId }: { session: Session; sessionId
   const update = useStore((s) => s.updateSession);
   const log = state.sessions[sessionId];
   const checked = log?.warmup ?? {};
-  const tracks = session.warmup.tracks.map((id) => warmupTrack(id)!).filter(Boolean);
+  const blockNumber = Math.ceil(Number(sessionId.match(/^w(\d+)/)?.[1] ?? 1) / 4);
+  const tracks = session.warmup.tracks.map((id) => warmupTrack(id, blockNumber)!).filter(Boolean);
   const allItems = [
     ...tracks.flatMap((t) => t.items.map((i) => `${t.id}:${i.id}`)),
     ...session.warmup.extras.map((i) => `x:${i.id}`),

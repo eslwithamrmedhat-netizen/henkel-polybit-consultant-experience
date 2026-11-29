@@ -4,12 +4,13 @@
  * in-app Validation screen.
  */
 import { PROGRAM } from './program';
-import type { Exercise } from './types';
+import type { Block, Exercise } from './types';
 
 export function normalize(s: string): string {
   return s
     .replace(/16-Week Build — Block 1\s*·\s*Page \d+/g, ' ')
     .replace(/(\w)-[ \t]*\n\s*(\w)/g, '$1-$2') // re-join words hyphenated across PDF line wraps
+    .replace(/★\s*/g, '★ ')
     .replace(/[‘’]/g, "'")
     .replace(/[“”]/g, '"')
     .replace(/\s+/g, ' ')
@@ -33,7 +34,9 @@ export function checkExercise(e: Exercise): Check[] {
   };
   push('name', e.name, has);
   push('tempo', e.tempo, has);
-  if (e.sets !== undefined && e.reps !== undefined) {
+  if (e.repScheme && e.reps) {
+    push('wave', e.reps, has);
+  } else if (e.sets !== undefined && e.reps !== undefined) {
     const sr = `${e.sets} × ${e.reps}`;
     // "build to 70% × 3" carries a single top set with no "N ×" prefix.
     push('sets × reps', sr, (v) => has(v) || (e.sets === 1 && has(`× ${e.reps}`)));
@@ -56,9 +59,9 @@ export interface SourceCheck {
 }
 
 /** Every verbatim string carried by the program must exist in the PDF text. */
-export function collectSourceStrings(): { where: string; text: string }[] {
+export function collectSourceStrings(blocks: Block[] = PROGRAM.blocks): { where: string; text: string }[] {
   const out: { where: string; text: string }[] = [];
-  for (const block of PROGRAM.blocks) {
+  for (const block of blocks) {
     for (const p of block.principles) out.push({ where: `principle ${p.id}`, text: `${p.title} ${p.body}` });
     for (const t of block.warmupTracks) out.push({ where: `warm-up ${t.id}`, text: t.source });
     for (const r of block.stopRules) out.push({ where: `stop rule ${r.id}`, text: r.source });
@@ -93,7 +96,11 @@ export function collectSourceStrings(): { where: string; text: string }[] {
   return out;
 }
 
-export function checkSources(pdfText: string): SourceCheck[] {
+export function checkSources(pdfText: string, blocks: Block[] = [PROGRAM.blocks[0]]): SourceCheck[] {
   const pdf = normalize(pdfText);
-  return collectSourceStrings().map((s) => ({ ...s, ok: pdf.includes(normalize(s.text)) }));
+  return collectSourceStrings(blocks).map((s) => ({ ...s, ok: pdf.includes(normalize(s.text)) }));
+}
+
+export function blockExercises(block: Block) {
+  return block.weeks.flatMap((w) => w.days.flatMap((d) => d.sessions.flatMap((s) => s.sections.flatMap((x) => x.exercises))));
 }

@@ -1,70 +1,83 @@
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Card, cx, Eyebrow, ScreenHeader, Segmented } from '@/components/ui';
 import { PROGRAM } from '@/program/program';
-import { checkExercise, checkSources } from '@/program/validation';
-import type { Exercise, Session } from '@/program/types';
-import pdfText from '../../../source/block1-pdf.txt?raw';
+import { blockExercises, checkExercise, checkSources } from '@/program/validation';
+import type { Block, Exercise, Session } from '@/program/types';
+import { useAppState } from '@/store/hooks';
+import block1Text from '../../../source/block1-pdf.txt?raw';
 
-/**
- * Developer-visible validation: PDF prescription vs app data, side by side.
- * Every source line is matched against the PDF text extract at runtime.
- */
+/** Developer-visible validation for every loaded block: PDF prescription vs app data. */
 export default function Validation() {
-  const sources = useMemo(() => checkSources(pdfText), []);
-  const failedSources = sources.filter((s) => !s.ok);
-  const block = PROGRAM.blocks[0];
-  const [week, setWeek] = useState('1');
-  const [onlyFails, setOnlyFails] = useState(false);
-  const allEx = block.weeks.flatMap((w) => w.days.flatMap((d) => d.sessions.flatMap((s) => s.sections.flatMap((x) => x.exercises))));
-  const fieldChecks = allEx.flatMap((e) => checkExercise(e));
-  const failedFields = fieldChecks.filter((c) => !c.ok);
-  const w = block.weeks.find((x) => String(x.number) === week)!;
-
+  const state = useAppState();
+  const [params, setParams] = useSearchParams();
+  const loaded = PROGRAM.blocks.filter((b) => b.status === 'loaded');
+  const bn = Number(params.get('b')) || 1;
+  const block = loaded.find((b) => b.number === bn) ?? loaded[0];
+  const rawText = block.number === 1 ? block1Text : (state.importedBlocks[block.number]?.rawText ?? '');
   return (
     <div className="pb-nav">
       <ScreenHeader back eyebrow="DEVELOPER" title="VALIDATION" />
       <div className="px-4 space-y-3">
-        <div className="grid grid-cols-2 gap-3">
-          <Card className="p-4">
-            <Eyebrow>SOURCE LINES IN PDF</Eyebrow>
-            <div className={cx('mono text-[26px] mt-2', failedSources.length ? 'text-stop' : 'text-go')}>
-              {sources.length - failedSources.length}/{sources.length}
-            </div>
-          </Card>
-          <Card className="p-4">
-            <Eyebrow>FIELDS TRACEABLE</Eyebrow>
-            <div className={cx('mono text-[26px] mt-2', failedFields.length ? 'text-stop' : 'text-go')}>
-              {fieldChecks.length - failedFields.length}/{fieldChecks.length}
-            </div>
-          </Card>
-        </div>
-        <p className="text-[12.5px] text-muted px-1 leading-relaxed">
-          Each record keeps the verbatim PDF line it was built from. Every structured field (sets × reps, tempo, %, RPE, rest, load, notes) must appear inside that line, and every line must exist in the PDF text
-          extract. The same checks run in the unit tests.
-        </p>
-        {failedSources.length > 0 && (
-          <Card className="p-4 !border-stop/50">
-            <Eyebrow className="!text-stop">NOT FOUND IN PDF</Eyebrow>
-            {failedSources.map((f) => (
-              <div key={f.where} className="mt-2 text-[12px]">
-                <span className="mono text-muted">{f.where}: </span>
-                {f.text}
-              </div>
-            ))}
-          </Card>
+        {loaded.length > 1 && (
+          <Segmented value={String(block.number)} onChange={(v) => setParams({ b: v })} options={loaded.map((b) => ({ value: String(b.number), label: `BLOCK ${b.number}` }))} />
         )}
-
-        <Segmented value={week} onChange={setWeek} options={block.weeks.map((x) => ({ value: String(x.number), label: `W${x.number}` }))} />
-        <button onClick={() => setOnlyFails((x) => !x)} className="chip">
-          {onlyFails ? 'SHOWING FAILURES ONLY' : 'SHOWING ALL'}
-        </button>
-
-        {w.intro && <SourceRow label="WEEK INTRO" pdf={w.intro} app={<span>deload: {String(!!w.deload)}</span>} ok />}
-        {w.days.map((d) =>
-          d.sessions.map((s) => <SessionBlock key={s.id} title={`${d.code} · ${s.slot} · ${d.title}`} session={s} onlyFails={onlyFails} />),
-        )}
+        <BlockValidation key={block.number} block={block} rawText={rawText} />
       </div>
+    </div>
+  );
+}
+
+export function BlockValidation({ block, rawText }: { block: Block; rawText: string }) {
+  const sources = useMemo(() => checkSources(rawText, [block]), [block, rawText]);
+  const failedSources = sources.filter((s) => !s.ok);
+  const [week, setWeek] = useState(String(block.weeks[0]?.number ?? ''));
+  const [onlyFails, setOnlyFails] = useState(false);
+  const fieldChecks = blockExercises(block).flatMap((e) => checkExercise(e));
+  const failedFields = fieldChecks.filter((c) => !c.ok);
+  const w = block.weeks.find((x) => String(x.number) === week) ?? block.weeks[0];
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-3">
+        <Card className="p-4">
+          <Eyebrow>SOURCE LINES IN PDF</Eyebrow>
+          <div className={cx('mono text-[26px] mt-2', failedSources.length ? 'text-stop' : 'text-go')}>
+            {sources.length - failedSources.length}/{sources.length}
+          </div>
+        </Card>
+        <Card className="p-4">
+          <Eyebrow>FIELDS TRACEABLE</Eyebrow>
+          <div className={cx('mono text-[26px] mt-2', failedFields.length ? 'text-stop' : 'text-go')}>
+            {fieldChecks.length - failedFields.length}/{fieldChecks.length}
+          </div>
+        </Card>
+      </div>
+      <p className="text-[12.5px] text-muted px-1 leading-relaxed">
+        Each record keeps the verbatim PDF line it was built from. Every structured field (sets × reps, tempo, %, RPE, rest, load, notes) must appear inside that line, and every line must exist in the PDF text.
+      </p>
+      {failedSources.length > 0 && (
+        <Card className="p-4 !border-stop/50">
+          <Eyebrow className="!text-stop">NOT FOUND IN PDF</Eyebrow>
+          {failedSources.map((f) => (
+            <div key={f.where + f.text} className="mt-2 text-[12px]">
+              <span className="mono text-muted">{f.where}: </span>
+              {f.text}
+            </div>
+          ))}
+        </Card>
+      )}
+      {block.weeks.length > 0 && (
+        <>
+          <Segmented value={week} onChange={setWeek} options={block.weeks.map((x) => ({ value: String(x.number), label: `W${x.number}` }))} />
+          <button onClick={() => setOnlyFails((x) => !x)} className="chip">
+            {onlyFails ? 'SHOWING FAILURES ONLY' : 'SHOWING ALL'}
+          </button>
+          {w.intro && <SourceRow label="WEEK INTRO" pdf={w.intro} app={<span>deload: {String(!!w.deload)}</span>} ok />}
+          {w.days.map((d) => d.sessions.map((s) => <SessionBlock key={s.id} title={`${d.code} · ${s.slot} · ${d.title}`} session={s} onlyFails={onlyFails} />))}
+        </>
+      )}
     </div>
   );
 }
@@ -84,7 +97,7 @@ function SessionBlock({ title, session: s, onlyFails }: { title: string; session
           ))}
         </div>
       ))}
-      {s.skill && !onlyFails && <SourceRow label="SKILL" pdf={s.skill.source} app={<span>{s.skill.name} · {s.skill.minutes} min · log: {s.skill.logFields?.map((f) => f.label).join(', ') ?? '—'}</span>} ok />}
+      {s.skill && !onlyFails && <SourceRow label="SKILL" pdf={s.skill.source} app={<span>{s.skill.name} · {s.skill.minutes ?? '—'} min · log: {s.skill.logFields?.map((f) => f.label).join(', ') ?? '—'}</span>} ok />}
       {s.workout && !onlyFails && (
         <SourceRow
           label="PIECE"
@@ -106,7 +119,7 @@ function SessionBlock({ title, session: s, onlyFails }: { title: string; session
 
 function ExerciseRow({ e, onlyFails }: { e: Exercise; onlyFails: boolean }) {
   const checks = checkExercise(e);
-  const ok = checks.every((c) => c.ok);
+  const ok = checks.every((c) => c.ok) && e.sets !== undefined;
   if (onlyFails && ok) return null;
   return (
     <SourceRow
@@ -115,11 +128,15 @@ function ExerciseRow({ e, onlyFails }: { e: Exercise; onlyFails: boolean }) {
       ok={ok}
       app={
         <div className="flex flex-wrap gap-1">
-          {checks.map((c) => (
-            <span key={c.field} className={cx('mono text-[10.5px] px-1.5 py-0.5 rounded border', c.ok ? 'border-go/30 text-ink' : 'border-stop text-stop')}>
-              {c.field}: {c.value}
-            </span>
-          ))}
+          <span className="mono text-[10.5px] px-1.5 py-0.5 rounded border border-line text-ink">{e.name}</span>
+          {checks
+            .filter((c) => c.field !== 'name')
+            .map((c) => (
+              <span key={c.field} className={cx('mono text-[10.5px] px-1.5 py-0.5 rounded border', c.ok ? 'border-go/30 text-ink' : 'border-stop text-stop')}>
+                {c.field}: {c.value}
+              </span>
+            ))}
+          {e.sets === undefined && <span className="mono text-[10.5px] px-1.5 py-0.5 rounded border border-caution text-caution">no sets × reps — shown as written</span>}
           <span className="mono text-[10.5px] px-1.5 py-0.5 rounded border border-line text-muted">log: {e.log}</span>
           {e.kpi && <span className="mono text-[10.5px] px-1.5 py-0.5 rounded border border-line text-muted">kpi: {e.kpi}</span>}
         </div>

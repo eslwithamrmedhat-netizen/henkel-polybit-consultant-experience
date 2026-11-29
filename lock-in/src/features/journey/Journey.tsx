@@ -60,6 +60,11 @@ export default function Journey() {
                     </div>
                     <div className="display text-[30px] mt-2">{loaded ? b.name : 'LOCKED'}</div>
                     {!loaded && <div className="eyebrow !text-[9.5px] mt-1">{LOCKED_LABEL}</div>}
+                    {!loaded && (
+                      <button className="btn btn-quiet mt-3 !h-9 !text-[11px]" onClick={() => nav('/more/import')}>
+                        IMPORT BLOCK {b.number} PDF
+                      </button>
+                    )}
                     {loaded && (
                       <div className="mt-4 grid grid-cols-4 gap-2">
                         {b.weekNumbers.map((w) => {
@@ -81,7 +86,7 @@ export default function Journey() {
                                 <span className="mono text-[12px] font-semibold">W{w}</span>
                                 {done && <Check size={12} className="text-go" />}
                               </div>
-                              <div className="display-wide text-[8.5px] mt-1.5 leading-tight text-muted">{b.weekNames?.[w]}</div>
+                              <div className="text-[8.5px] font-semibold tracking-[0.04em] uppercase mt-1.5 leading-tight text-muted break-words">{b.weekNames?.[w]}</div>
                             </button>
                           );
                         })}
@@ -96,7 +101,7 @@ export default function Journey() {
                         ))}
                       </div>
                     )}
-                    {b.number === 2 && preview && (
+                    {b.number === 2 && !loaded && preview && (
                       <p className="text-[12px] text-muted mt-3 leading-relaxed">
                         <span className="eyebrow !text-[9px] block mb-1">FROM THE BLOCK 1 PROGRAM · PREVIEW ONLY</span>
                         {preview.body}

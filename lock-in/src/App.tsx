@@ -8,6 +8,7 @@ import { useTodayContext } from '@/store/hooks';
 import { useStore } from '@/store/store';
 import CheckIn from './features/checkin/CheckIn';
 import Validation from './features/dev/Validation';
+import ImportProgram from './features/import/ImportProgram';
 import Home from './features/home/Home';
 import Journey from './features/journey/Journey';
 import DataPage from './features/more/DataPage';
@@ -98,6 +99,7 @@ function Shell() {
             <Route path="/more/settings" element={<SettingsPage />} />
             <Route path="/more/data" element={<DataPage />} />
             <Route path="/more/validation" element={<Validation />} />
+            <Route path="/more/import" element={<ImportProgram />} />
             <Route path="/session/:id" element={<SessionPlayer />} />
             <Route path="/checkin" element={<CheckIn />} />
             <Route path="/review" element={<BlockReview />} />
