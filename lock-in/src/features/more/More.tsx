@@ -1,4 +1,4 @@
-import { Award, Bell, BookOpen, ChevronRight, ClipboardCheck, Download, FileUp, FlaskConical, HeartPulse, Settings, Utensils } from 'lucide-react';
+import { Award, Bell, BookOpen, Timer, ChevronRight, ClipboardCheck, Download, FileUp, FlaskConical, HeartPulse, Settings, Utensils } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Eyebrow } from '@/components/ui';
@@ -35,6 +35,7 @@ export default function More() {
           {Row({ icon: <BookOpen size={18} />, title: 'HOW THIS BLOCK WORKS', sub: 'RULES · WARM-UP TRACKS · AT A GLANCE', to: '/more/rules' })}
         </Card>
         <Card className="divide-y divide-line">
+          {Row({ icon: <Timer size={18} />, title: 'TIMER', sub: 'COUNTDOWN · STOPWATCH · INTERVALS · EMOM · PROGRAM PIECES', to: '/timer' })}
           {Row({ icon: <Bell size={18} />, title: 'NOTIFICATIONS', sub: 'REMINDERS · CHECK-INS · AFFIRMATIONS · PROGRESS', to: '/more/notifications' })}
           {Row({ icon: <HeartPulse size={18} />, title: 'WHOOP & APPLE HEALTH', sub: 'RECOVERY · HRV · SLEEP · GARMIN INSTINCT', to: '/more/devices' })}
           {Row({ icon: <FileUp size={18} />, title: 'IMPORT PROGRAM PDF', sub: 'LOAD BLOCKS 2–4 · REVIEW BEFORE ACTIVATING', to: '/more/import' })}

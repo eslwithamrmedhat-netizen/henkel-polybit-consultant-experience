@@ -14,6 +14,7 @@ import ImportProgram from './features/import/ImportProgram';
 import Integrations from './features/integrations/Integrations';
 import NotificationsPage from './features/notifications/NotificationsPage';
 import CalendarPage from './features/web/CalendarExport';
+import TimerPage from './features/timer/TimerPage';
 import Home from './features/home/Home';
 import Journey from './features/journey/Journey';
 import DataPage from './features/more/DataPage';
@@ -108,6 +109,7 @@ function Shell() {
             <Route path="/more/devices" element={<Integrations />} />
             <Route path="/more/notifications" element={<NotificationsPage />} />
             <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/timer" element={<TimerPage />} />
             <Route path="/session/:id" element={<SessionPlayer />} />
             <Route path="/checkin" element={<CheckIn />} />
             <Route path="/review" element={<BlockReview />} />

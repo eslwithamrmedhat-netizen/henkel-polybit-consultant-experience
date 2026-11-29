@@ -7,6 +7,7 @@ import type { Session } from '@/program/types';
 import { useAppState } from '@/store/hooks';
 import { useStore, type ScoreLog } from '@/store/store';
 import { WorkoutClock } from './WorkoutClock';
+import { BlockTimer } from '../timer/Timers';
 
 /* ───────────── skill ───────────── */
 
@@ -23,6 +24,11 @@ export function SkillStep({ session, sessionId }: { session: Session; sessionId:
           <Eyebrow className="!text-accent-hi">SKILL</Eyebrow>
           {sk.minutes && <span className="chip">{sk.minutes} MIN</span>}
         </div>
+        {sk.minutes && (
+          <div className="mt-3">
+            <BlockTimer minutes={sk.minutes} label="SKILL" />
+          </div>
+        )}
         <h3 className="display text-[34px] mt-2">{sk.name}</h3>
         <p className="text-[14.5px] leading-relaxed mt-3 text-ink/90">{sk.description}</p>
         {restricted && (

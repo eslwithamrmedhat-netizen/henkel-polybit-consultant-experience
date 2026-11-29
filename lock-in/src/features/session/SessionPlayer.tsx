@@ -17,6 +17,7 @@ import { RestTimerBar } from './RestTimerBar';
 import { LiftSectionStep, StopRulePanel, WarmupStep } from './Sections';
 import { TempoCoach } from './TempoCoach';
 import { useRestTimer } from './useRestTimer';
+import { BlockTimer, useWakeLock } from '../timer/Timers';
 
 type Step =
   | { kind: 'warmup'; label: string }
@@ -46,6 +47,8 @@ export default function SessionPlayer() {
   const [done, setDone] = useState<CompleteInfo | null>(null);
   const [now, setNow] = useState(Date.now());
   const rest = useRestTimer();
+  const liveLog = useStore((s) => s.sessions[id]);
+  useWakeLock(liveLog?.status === 'in_progress');
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -306,7 +309,12 @@ function StepHeading({ step }: { step: Step }) {
       <div>
         <Eyebrow className="!text-accent-hi">{s.type === 'power' ? 'POWER' : `SECTION ${head}`}</Eyebrow>
         <h2 className="display text-[40px] mt-1.5">{rest.join(' — ').replace(/\s*\(.*\)/, '') || s.title}</h2>
-        {s.durationMin && <div className="mono text-[12px] text-muted mt-1.5">{s.title.match(/\((.*)\)/)?.[1]}</div>}
+        {s.durationMin && (
+          <div className="flex items-center gap-3 mt-2.5 flex-wrap">
+            <span className="mono text-[12px] text-muted">{s.title.match(/\((.*)\)/)?.[1]}</span>
+            <BlockTimer key={s.id} minutes={s.durationMin} />
+          </div>
+        )}
       </div>
     );
   }

@@ -6,6 +6,7 @@ import type { Exercise, Section } from '@/program/types';
 import { useAppState } from '@/store/hooks';
 import { useStore, type SetLog } from '@/store/store';
 import { parseRest } from './useRestTimer';
+import { HoldTimer, parseHold } from '../timer/Timers';
 
 interface Props {
   exercise: Exercise;
@@ -44,6 +45,8 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
 
   const restSec =
     parseRest(e.rest) ?? (isLastInGroup && section.restSec ? section.restSec : undefined);
+
+  const hold = e.log === 'hold' ? parseHold(e.reps) : undefined;
 
   const toggleDone = (i: number) => {
     const cur = sets[i];
@@ -130,6 +133,20 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
               trend !== 'none' && <div className={cx('mono text-[10.5px]', TREND_COPY[trend][1])}>{TREND_COPY[trend][0]}</div>
             )}
           </div>
+        </div>
+      )}
+
+      {hold && (
+        <div className="mt-3.5 flex items-center justify-between rounded-xl border border-line px-3 py-2">
+          <span className="eyebrow !text-[9.5px]">HOLD TIMER · TICKS THE NEXT SET</span>
+          <HoldTimer
+            sec={hold.sec}
+            sides={hold.sides}
+            onDone={() => {
+              const next = sets.findIndex((s) => !s.done);
+              if (next >= 0) toggleDone(next);
+            }}
+          />
         </div>
       )}
 

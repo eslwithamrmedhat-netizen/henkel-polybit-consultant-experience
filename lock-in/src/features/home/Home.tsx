@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, Check, ChevronRight, Lock, Moon, Sun } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, Lock, Moon, Sun, Timer as TimerIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Counter, cx, Eyebrow, Ring, TrendMark } from '@/components/ui';
 import { addDays, fmtShort } from '@/domain/dates';
@@ -57,11 +57,16 @@ export default function Home() {
           <div className="h-2 w-2 rounded-full bg-accent shadow-[0_0_12px_var(--accent-glow)]" />
           <span className="mono text-[11px] tracking-[0.3em] text-ink">LOCK IN</span>
         </div>
+        <div className="flex items-center gap-2">
+        <button aria-label="Timer" onClick={() => nav('/timer')} className="h-8 w-8 grid place-items-center rounded-full border border-line-2 text-muted">
+          <TimerIcon size={14} />
+        </button>
         {!beforeStart && (
           <button onClick={() => nav('/more/achievements')} className="chip !text-ink">
             <span className="text-accent">●</span> {streak.current} {streak.current === 1 ? 'DAY' : 'DAYS'} ON PLAN
           </button>
         )}
+        </div>
       </div>
 
       {/* hero */}

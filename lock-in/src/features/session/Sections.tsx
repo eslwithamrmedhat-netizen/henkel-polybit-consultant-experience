@@ -8,6 +8,7 @@ import { useAppState } from '@/store/hooks';
 import { useStore } from '@/store/store';
 import { todayISO } from '@/domain/schedule';
 import { ExerciseCard } from './ExerciseCard';
+import { BlockTimer, HoldTimer, parseHold } from '../timer/Timers';
 
 /* ───────────── warm-up ───────────── */
 
@@ -40,6 +41,7 @@ export function WarmupStep({ session, sessionId }: { session: Session; sessionId
 
   return (
     <div className="space-y-3">
+      {tracks.some((t) => t.minutes) && <BlockTimer minutes={tracks.reduce((a, t) => a + (t.minutes ?? 0), 0)} />}
       <div className="text-[13.5px] text-muted leading-relaxed">{session.warmup.source.replace(/^Warm-up:\s*/, '')}</div>
       {tracks.map((t) => (
         <div key={t.id} className="card p-4">
@@ -51,13 +53,7 @@ export function WarmupStep({ session, sessionId }: { session: Session; sessionId
             {t.items.map((i) => {
               const k = `${t.id}:${i.id}`;
               return (
-                <button key={k} onClick={() => toggle(k)} className="w-full flex items-center gap-3 py-2.5 text-left">
-                  <span className={cx('h-6 w-6 shrink-0 rounded-md border grid place-items-center', checked[k] ? 'bg-go border-go text-black' : 'border-line-2')}>
-                    {checked[k] && <Check size={14} strokeWidth={3} />}
-                  </span>
-                  <span className={cx('flex-1 text-[14px]', checked[k] && 'text-muted line-through decoration-white/20')}>{i.name}</span>
-                  <span className="mono text-[12px] text-muted">{i.dose}</span>
-                </button>
+                <WarmupRow key={k} name={i.name} dose={i.dose} done={!!checked[k]} onToggle={() => toggle(k)} onTimed={() => !checked[k] && toggle(k)} />
               );
             })}
           </div>
@@ -70,13 +66,7 @@ export function WarmupStep({ session, sessionId }: { session: Session; sessionId
             {session.warmup.extras.map((i) => {
               const k = `x:${i.id}`;
               return (
-                <button key={k} onClick={() => toggle(k)} className="w-full flex items-center gap-3 py-2.5 text-left">
-                  <span className={cx('h-6 w-6 shrink-0 rounded-md border grid place-items-center', checked[k] ? 'bg-go border-go text-black' : 'border-line-2')}>
-                    {checked[k] && <Check size={14} strokeWidth={3} />}
-                  </span>
-                  <span className="flex-1 text-[14px]">{i.name}</span>
-                  <span className="mono text-[12px] text-muted">{i.dose}</span>
-                </button>
+                <WarmupRow key={k} name={i.name} dose={i.dose} done={!!checked[k]} onToggle={() => toggle(k)} onTimed={() => !checked[k] && toggle(k)} />
               );
             })}
           </div>
@@ -96,6 +86,22 @@ export function WarmupStep({ session, sessionId }: { session: Session; sessionId
           `MARK WARM-UP COMPLETE · ${doneCount}/${allItems.length}`
         )}
       </button>
+    </div>
+  );
+}
+
+function WarmupRow({ name, dose, done, onToggle, onTimed }: { name: string; dose: string; done: boolean; onToggle: () => void; onTimed: () => void }) {
+  const hold = parseHold(dose);
+  return (
+    <div className="w-full flex items-center gap-3 py-2">
+      <button onClick={onToggle} className="flex flex-1 min-w-0 items-center gap-3 text-left py-0.5">
+        <span className={cx('h-6 w-6 shrink-0 rounded-md border grid place-items-center', done ? 'bg-go border-go text-black' : 'border-line-2')}>
+          {done && <Check size={14} strokeWidth={3} />}
+        </span>
+        <span className={cx('flex-1 text-[14px]', done && 'text-muted line-through decoration-white/20')}>{name}</span>
+        {!hold && <span className="mono text-[12px] text-muted">{dose}</span>}
+      </button>
+      {hold && <HoldTimer sec={hold.sec} sides={hold.sides} label={dose.toUpperCase()} onDone={onTimed} />}
     </div>
   );
 }
