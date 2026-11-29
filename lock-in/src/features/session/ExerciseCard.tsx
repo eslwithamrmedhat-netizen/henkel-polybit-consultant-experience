@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Check, Plus, Zap } from 'lucide-react';
+import { Check, Plus, Zap, Hash } from 'lucide-react';
 import { cx, Eyebrow, haptic } from '@/components/ui';
 import { compareTop, previousPerformance, suggestedLoad, topSet, type Trend } from '@/domain/metrics';
 import type { Exercise, Section } from '@/program/types';
@@ -7,6 +7,8 @@ import { useAppState } from '@/store/hooks';
 import { useStore, type SetLog } from '@/store/store';
 import { parseRest } from './useRestTimer';
 import { HoldTimer, parseHold } from '../timer/Timers';
+import { RepCounter } from '../timer/Counter';
+import { useState } from 'react';
 
 interface Props {
   exercise: Exercise;
@@ -47,15 +49,18 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
     parseRest(e.rest) ?? (isLastInGroup && section.restSec ? section.restSec : undefined);
 
   const hold = e.log === 'hold' ? parseHold(e.reps) : undefined;
+  const [counting, setCounting] = useState(false);
+  const doneCount = sets.filter((s) => s.done).length;
 
-  const toggleDone = (i: number) => {
+  const toggleDone = (i: number, countedReps?: number) => {
     const cur = sets[i];
-    const done = !cur.done;
+    const done = countedReps !== undefined ? true : !cur.done;
     const patch: Partial<SetLog> = { done };
     if (done) {
       haptic(12);
       const hint = e.repScheme?.[i] ?? numericReps;
-      if (showReps && !cur.reps && hint) patch.reps = hint;
+      if (countedReps !== undefined) patch.reps = String(countedReps);
+      else if (showReps && !cur.reps && hint) patch.reps = hint;
       if (showLoad && !cur.load) {
         const prevLoad = sets.slice(0, i).reverse().find((s) => s.load)?.load;
         if (prevLoad) patch.load = prevLoad;
@@ -89,7 +94,12 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
             )}
             {e.retest && <span className="chip !h-5 !text-[9.5px] !border-accent !text-accent-hi">★ {e.retest.toUpperCase()} RE-TEST</span>}
           </div>
-          <h3 className="display text-[25px] mt-1 leading-[0.95]">{e.name}</h3>
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="display text-[25px] mt-1 leading-[0.95]">{e.name}</h3>
+            <span className={cx('mono text-[11px] mt-1.5 shrink-0', doneCount === nSets ? 'text-go' : 'text-muted')}>
+              SET {Math.min(doneCount + 1, nSets)}/{nSets}
+            </span>
+          </div>
           <div className="flex flex-wrap gap-1.5 mt-2.5">
             {chips.map((c) => (
               <span key={c} className="chip !text-ink/90">
@@ -223,9 +233,27 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
             );
           })}
         </div>
-        <button onClick={() => addSet(sessionId, e.id)} className="mt-2 eyebrow !text-[9.5px] flex items-center gap-1 px-1.5 py-1 text-dim">
-          <Plus size={11} /> {e.retest === 'quad' ? 'ADD BUILD-UP SET' : 'ADD SET'}
-        </button>
+        <div className="mt-2 flex items-center justify-between">
+          <button onClick={() => addSet(sessionId, e.id)} className="eyebrow !text-[9.5px] flex items-center gap-1 px-1.5 py-1 text-dim">
+            <Plus size={11} /> {e.retest === 'quad' ? 'ADD BUILD-UP SET' : 'ADD SET'}
+          </button>
+          {showReps && doneCount < nSets && (
+            <button onClick={() => setCounting(true)} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-line-2 mono text-[11.5px] text-ink">
+              <Hash size={13} /> COUNT REPS · SET {doneCount + 1}
+            </button>
+          )}
+        </div>
+        <RepCounter
+          open={counting}
+          title={e.name}
+          setLabel={`SET ${doneCount + 1} OF ${nSets}`}
+          reps={e.repScheme?.[doneCount] ?? e.reps}
+          onClose={() => setCounting(false)}
+          onLog={(n) => {
+            const next = sets.findIndex((s) => !s.done);
+            if (next >= 0) toggleDone(next, n);
+          }}
+        />
       </div>
     </div>
   );

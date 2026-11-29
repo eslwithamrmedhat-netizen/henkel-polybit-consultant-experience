@@ -4,6 +4,7 @@ import { ALL_SESSIONS } from '@/program/program';
 import type { ClockSpec } from '@/program/types';
 import { WorkoutClock } from '../session/WorkoutClock';
 import { useWakeLock } from './Timers';
+import { StandaloneCounter } from './Counter';
 
 type Mode = 'countdown' | 'stopwatch' | 'intervals' | 'program';
 
@@ -117,6 +118,7 @@ export default function TimerPage() {
         )}
 
         <WorkoutClock key={JSON.stringify(spec)} spec={spec} />
+        <StandaloneCounter />
         <p className="text-[11.5px] text-dim px-1">Time is kept by the clock, not the screen, so it stays right if you lock the phone. Cues sound only while LOCK IN is open — turn sound up and keep it on screen.</p>
       </div>
     </div>

@@ -84,6 +84,11 @@ export default function SessionPlayer() {
   const today = todayISO(state);
   const elapsed = isComplete ? log!.elapsedSec ?? 0 : log?.startedAt ? Math.floor((now - log.startedAt) / 1000) : 0;
   const step = steps[stepIdx];
+  const allEx = session.sections.flatMap((x) => x.exercises);
+  const setTotals = {
+    total: allEx.reduce((a, e) => a + Math.max(e.sets ?? 1, log?.exercises[e.id]?.sets.length ?? 0), 0),
+    done: allEx.reduce((a, e) => a + (log?.exercises[e.id]?.sets.filter((s) => s.done).length ?? 0), 0),
+  };
   const quadRule = session.stopRules.includes('quad') ? findRule(ref, 'quad') : undefined;
   const hswRule = session.stopRules.includes('hsw') ? findRule(ref, 'hsw') : undefined;
 
@@ -157,7 +162,10 @@ export default function SessionPlayer() {
             </div>
             <div className="display-wide text-[12.5px] truncate">{session.kind === 'night' ? `PM · ${session.shortName}` : session.shortName}</div>
           </div>
-          <div className={cx('mono text-[15px] tabular-nums w-16 text-right', isComplete ? 'text-go' : 'text-ink')}>{fmtTime(elapsed)}</div>
+          <div className="w-16 text-right">
+            <div className={cx('mono text-[15px] tabular-nums', isComplete ? 'text-go' : 'text-ink')}>{fmtTime(elapsed)}</div>
+            {setTotals.total > 0 && <div className="mono text-[9.5px] text-muted tabular-nums">{setTotals.done}/{setTotals.total} SETS</div>}
+          </div>
         </div>
         <div className="flex gap-1 px-4 pb-2.5 overflow-x-auto no-scrollbar">
           {steps.map((s, i) => (

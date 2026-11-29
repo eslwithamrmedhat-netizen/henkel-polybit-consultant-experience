@@ -123,6 +123,7 @@ export function LiftSectionStep({
   onTempo: (t: string, n: string) => void;
   onRest: (s: number, l: string) => void;
 }) {
+  const state = useAppState();
   if (!section.exercises.length) {
     return (
       <div className="card p-5">
@@ -134,6 +135,7 @@ export function LiftSectionStep({
   const isPower = section.type === 'power';
   const last = section.exercises.length - 1;
   const rounds = Math.max(...section.exercises.map((e) => e.sets ?? 1));
+  const roundsDone = Math.min(...section.exercises.map((e) => (state.sessions[sessionId]?.exercises[e.id]?.sets ?? []).filter((s) => s.done).length));
   return (
     <div>
       {isPower && (
@@ -171,7 +173,12 @@ export function LiftSectionStep({
       {(section.superset || section.chained) && (
         <div className="mt-3 flex items-center justify-between rounded-xl border border-dashed border-line-2 px-4 py-3">
           <span className="flex items-center gap-2 eyebrow !text-ink">
-            <RotateCcw size={12} /> REPEAT × {rounds}
+            <RotateCcw size={12} /> {roundsDone >= rounds ? `ALL ${rounds} ROUNDS DONE` : `ROUND ${roundsDone + 1} OF ${rounds}`}
+            <span className="flex gap-1 ml-1">
+              {Array.from({ length: rounds }, (_, i) => (
+                <span key={i} className={cx('h-1.5 w-3 rounded-full', i < roundsDone ? 'bg-go' : 'bg-surface-3')} />
+              ))}
+            </span>
           </span>
           <span className="mono text-[12px] text-muted">
             {section.restNote ? `REST ${section.restNote}` : section.exercises[0].rest ? `REST ${section.exercises[0].rest}` : ''}

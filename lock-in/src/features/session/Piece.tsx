@@ -1,5 +1,6 @@
 import { Trophy } from 'lucide-react';
-import { cx, Eyebrow, Toggle } from '@/components/ui';
+import { useState } from 'react';
+import { cx, Eyebrow, haptic, Toggle } from '@/components/ui';
 import { fmtTime, parseTime } from '@/domain/dates';
 import { num, scoreValue, slowestRound, sumParts } from '@/domain/metrics';
 import { ALL_SESSIONS } from '@/program/program';
@@ -8,6 +9,7 @@ import { useAppState } from '@/store/hooks';
 import { useStore, type ScoreLog } from '@/store/store';
 import { WorkoutClock } from './WorkoutClock';
 import { BlockTimer } from '../timer/Timers';
+import { RoundCounter } from '../timer/Counter';
 
 /* ───────────── skill ───────────── */
 
@@ -134,6 +136,11 @@ export function PieceStep({ session, sessionId }: { session: Session; sessionId:
         }}
       />
 
+      {w.scoreType === 'rounds_reps' && (
+        <RoundCounter rounds={Number(score.rounds) || 0} reps={Number(score.reps) || 0} onChange={(r, p) => set({ rounds: String(r), reps: String(p) })} title="ROUND COUNTER · FILLS YOUR SCORE" />
+      )}
+      {w.scoreType === 'total_reps' && <WindowCounter n={w.scoreParts ?? 5} parts={score.parts ?? []} setPart={setPart} />}
+
       {w.scoreType !== 'none' && (
         <div className="card p-4">
           <div className="flex items-center justify-between">
@@ -258,4 +265,34 @@ function ScoreFields({
     default:
       return null;
   }
+}
+
+/** Per-window tally (e.g. double-unders in each 4:00 window). */
+function WindowCounter({ n, parts, setPart }: { n: number; parts: string[]; setPart: (i: number, v: string) => void }) {
+  const [w, setW] = useState(0);
+  const cur = Number(parts[w]) || 0;
+  const add = (d: number) => {
+    haptic(d > 1 ? 20 : 8);
+    setPart(w, String(Math.max(0, cur + d)));
+  };
+  return (
+    <div className="card p-4">
+      <Eyebrow>WINDOW COUNTER · FILLS YOUR SCORE</Eyebrow>
+      <div className="flex gap-1.5 mt-3">
+        {Array.from({ length: n }, (_, i) => (
+          <button key={i} onClick={() => setW(i)} className={cx('flex-1 h-10 rounded-lg border mono text-[12px]', i === w ? 'bg-ink text-bg border-ink' : 'border-line-2 text-muted')}>
+            W{i + 1}
+            <span className="block text-[9px] opacity-70">{parts[i] || 0}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mono text-[64px] text-center leading-none mt-4">{cur}</div>
+      <div className="grid grid-cols-4 gap-2 mt-4">
+        <button aria-label="Minus one" className="btn btn-ghost !px-0" onClick={() => add(-1)}>−1</button>
+        <button className="btn btn-primary !px-0" onClick={() => add(1)}>+1</button>
+        <button className="btn btn-ghost !px-0" onClick={() => add(5)}>+5</button>
+        <button className="btn btn-ghost !px-0" onClick={() => add(10)}>+10</button>
+      </div>
+    </div>
+  );
 }
