@@ -1,0 +1,160 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>LOCK IN — film ending</title>
+<style>
+@font-face { font-family: 'Archivo'; src: url('file:///home/user/henkel-polybit-consultant-experience/lock-in/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+@font-face { font-family: 'JBM'; src: url('file:///home/user/henkel-polybit-consultant-experience/lock-in/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2'); font-weight: 100 800; }
+:root { --bg: #08080a; --ink: #eeece7; --muted: #8f8d89; --hi: #e0333f; --ice: #bfe2ff; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; background: var(--bg); overflow: hidden; }
+body { font-family: 'Archivo', sans-serif; color: var(--ink); position: relative; }
+#glow { position: absolute; width: 1400px; height: 1400px; left: -160px; top: 260px; border-radius: 50%; }
+#vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(0,0,0,.78) 100%); }
+.display { font-stretch: 70%; font-weight: 860; text-transform: uppercase; line-height: .86; letter-spacing: -.01em; }
+.mono { font-family: 'JBM'; letter-spacing: .2em; text-transform: uppercase; }
+.center { position: absolute; left: 0; right: 0; text-align: center; }
+/* phone: screen is exactly the 390×844 capture scaled ×1.5077 */
+#phone { position: absolute; left: 50%; top: 330px; width: 620px; height: 1305px; margin-left: -310px; border-radius: 86px; background: #141417; border: 3px solid rgba(255,255,255,.14); box-shadow: 0 60px 140px -30px rgba(0,0,0,.9), 0 0 0 14px #0d0d10, 0 0 120px -20px rgba(196,34,47,.35); padding: 16px; }
+#screen { position: relative; width: 588px; height: 1272.5px; border-radius: 70px; overflow: hidden; background: #000; }
+#screen img { position: absolute; left: 0; top: 0; width: 588px; height: 1272.5px; }
+#notch { position: absolute; top: 28px; left: 50%; width: 150px; height: 40px; margin-left: -75px; border-radius: 22px; background: #000; z-index: 9; }
+.tap { position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; border: 5px solid rgba(255,255,255,.85); opacity: 0; z-index: 8; }
+.finger { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgba(255,255,255,.55); opacity: 0; z-index: 8; }
+#press { position: absolute; left: 36px; top: 1097px; width: 516px; height: 82px; border-radius: 22px; background: rgba(0,0,0,.28); opacity: 0; z-index: 7; }
+/* iOS-style date wheel */
+#sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 500px; background: rgba(28,28,32,.97); border-top-left-radius: 34px; border-top-right-radius: 34px; z-index: 6; transform: translateY(520px); box-shadow: 0 -20px 60px rgba(0,0,0,.6); }
+#sheet .bar { height: 70px; display: flex; justify-content: space-between; align-items: center; padding: 0 32px; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 26px; color: #4a90ff; font-weight: 600; }
+#wheels { position: absolute; left: 30px; right: 30px; top: 100px; height: 350px; display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; overflow: hidden; mask-image: linear-gradient(transparent, black 30%, black 70%, transparent); }
+#band { position: absolute; left: 30px; right: 30px; top: 240px; height: 70px; border-radius: 16px; background: rgba(255,255,255,.08); }
+.col { position: relative; height: 350px; }
+.col div { position: absolute; left: 0; right: 0; height: 70px; line-height: 70px; text-align: center; font-size: 40px; color: #f2f2f5; font-family: -apple-system, 'Archivo', sans-serif; font-stretch: 100%; font-weight: 500; }
+#flake { position: absolute; inset: 0; }
+#flake i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #e8f4ff; box-shadow: 0 0 10px rgba(191,226,255,.9); }
+#cold { background: linear-gradient(180deg, #ffffff 0%, #cfe9ff 55%, #8fc4ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 40px rgba(143,196,255,.45)); }
+</style>
+</head>
+<body>
+<div id="glow"></div>
+
+<div id="phoneLayer" style="position: absolute; inset: 0;">
+  <div id="phone"><div id="screen"><div id="notch"></div>
+    <img id="ia" src="shots/onboard-a.png"><img id="ib" src="shots/onboard-b.png" style="opacity: 0;">
+    <div id="press"></div>
+    <div class="tap" id="tap1"></div><div class="finger" id="f1"></div>
+    <div class="tap" id="tap2"></div><div class="finger" id="f2"></div>
+    <div id="sheet"><div class="bar"><span>Cancel</span><span style="color: #f2f2f5;">Return date</span><span>Done</span></div>
+      <div id="band"></div>
+      <div id="wheels"><div class="col" id="cm"></div><div class="col" id="cd"></div><div class="col" id="cy"></div></div>
+    </div>
+  </div></div>
+</div>
+
+<div class="center" style="top: 640px;" id="day1">
+  <div class="mono" style="font-size: 36px; color: var(--muted);">T – 1</div>
+  <div class="display" style="font-size: 300px; color: var(--hi); margin-top: 40px;">DAY 1</div>
+  <div class="display" style="font-size: 150px; margin-top: 24px;">TOMORROW.</div>
+</div>
+
+<div id="flake"></div>
+<div class="center" style="top: 540px;" id="fin">
+  <div class="display" style="font-size: 132px;" id="l1">THE NEXT CHAPTER</div>
+  <div class="display" style="font-size: 132px; color: var(--muted); margin-top: 18px;" id="l2">GONNA BE</div>
+  <div class="display" style="font-size: 390px; margin-top: 34px;" id="cold">COLD.</div>
+  <div class="mono" style="font-size: 30px; color: rgba(191,226,255,.7); margin-top: 90px;" id="sig">LOCK IN · 30 · 11</div>
+</div>
+<div id="vig"></div>
+
+<script>
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const out = (x) => 1 - Math.pow(1 - x, 4);
+const inout = (x) => (x < .5 ? 8 * x ** 4 : 1 - Math.pow(-2 * x + 2, 4) / 2);
+const $ = (id) => document.getElementById(id);
+const set = (id, o, ty = 0, sc = 1) => { const e = $(id); e.style.opacity = o; e.style.transform = `translateY(${ty}px) scale(${sc})`; };
+const K = 588 / 390; // capture → screen scale
+const INPUT = [195 * K, 492 * K], BUTTON = [195 * K, 755 * K];
+
+// wheel columns
+const MONTHS = ['September', 'October', 'November', 'December', 'January', 'February', 'March'];
+const fill = (id, items) => { $(id).innerHTML = items.map((x) => `<div>${x}</div>`).join(''); };
+fill('cm', MONTHS); fill('cd', Array.from({ length: 31 }, (_, i) => i + 1)); fill('cy', [2024, 2025, 2026, 2027, 2028]);
+const place = (id, pos) => [...$(id).children].forEach((d, i) => { const off = i - pos; d.style.top = `${140 + off * 70}px`; d.style.opacity = Math.max(.15, 1 - Math.abs(off) * .28); d.style.transform = `perspective(600px) rotateX(${off * -18}deg)`; });
+
+// frost: deterministic flakes
+const R = (s) => { const x = Math.sin(s * 999.1) * 10000; return x - Math.floor(x); };
+const FL = Array.from({ length: 70 }, (_, i) => ({ x: R(i + 1) * 1080, y: R(i + 7) * 1920, v: 40 + R(i + 3) * 90, s: .5 + R(i + 5) * 1.4, d: R(i + 9) * 6 }));
+$('flake').innerHTML = FL.map(() => '<i></i>').join('');
+
+function tap(t, t0, xy, tapId, fId) {
+  const r = prog(t, t0, t0 + .45);
+  const e = $(tapId), f = $(fId);
+  e.style.left = f.style.left = `${xy[0]}px`; e.style.top = f.style.top = `${xy[1]}px`;
+  e.style.opacity = t >= t0 ? (1 - r) : 0; e.style.transform = `scale(${.5 + 1.2 * out(r)})`;
+  f.style.opacity = t >= t0 - .25 && t < t0 + .35 ? .8 * clamp(Math.min(prog(t, t0 - .25, t0 - .05), 1 - prog(t, t0 + .15, t0 + .35))) : 0;
+  f.style.transform = `scale(${t < t0 ? 1 : .8})`;
+}
+
+window.WHEEL_TICKS = [];
+window.render = (t) => {
+  // glow: red → ice from 6.6
+  const ice = out(prog(t, 7.9, 9.0));
+  const r = Math.round(196 + (143 - 196) * ice), g = Math.round(34 + (196 - 34) * ice), b = Math.round(47 + (255 - 47) * ice);
+  $('glow').style.background = `radial-gradient(circle, rgba(${r},${g},${b},${.22 + .1 * ice}), transparent 62%)`;
+  $('glow').style.transform = `translateY(${Math.sin(t * .5) * 30}px)`;
+
+  // phone in/out
+  const rise = out(prog(t, 0, .7));
+  const leave = inout(prog(t, 4.75, 5.25));
+  $('phoneLayer').style.opacity = rise * (1 - leave);
+  $('phone').style.transform = `translateY(${(1 - rise) * 600 - leave * 80}px) scale(${1 - leave * .08})`;
+  tap(t, 1.45, INPUT, 'tap1', 'f1');
+  tap(t, 4.3, BUTTON, 'tap2', 'f2');
+  $('press').style.opacity = t >= 4.3 && t < 4.6 ? 1 : 0;
+  // date sheet
+  const up = out(prog(t, 1.6, 1.95)), down = inout(prog(t, 3.45, 3.8));
+  $('sheet').style.transform = `translateY(${520 * (1 - up) + 520 * down}px)`;
+  const month = 3 - inout(prog(t, 2.0, 2.45));       // December → November
+  const day = 23 + 5 * inout(prog(t, 2.5, 3.25));    // 24 → 29
+  place('cm', month); place('cd', day); place('cy', 2);
+  // the screen updates as the day lands
+  $('ib').style.opacity = prog(t, 3.25, 3.4);
+
+  // DAY 1 · TOMORROW
+  const d1 = Math.min(prog(t, 5.25, 5.5), 1 - prog(t, 6.55, 6.8));
+  set('day1', d1, (1 - out(prog(t, 5.25, 5.7))) * 30, 1.08 - .08 * out(prog(t, 5.25, 5.7)));
+
+  // THE NEXT CHAPTER GONNA BE COLD.
+  $('fin').style.opacity = t >= 6.8 ? 1 : 0;
+  set('l1', out(prog(t, 6.9, 7.3)), (1 - out(prog(t, 6.9, 7.3))) * 40);
+  set('l2', out(prog(t, 7.5, 7.9)), (1 - out(prog(t, 7.5, 7.9))) * 40);
+  const c = out(prog(t, 8.1, 8.45));
+  set('cold', c, 0, 1.3 - .3 * c);
+  $('cold').style.filter = `drop-shadow(0 0 ${40 + 30 * Math.exp(-(t - 8.1) * 2) * (t > 8.1 ? 1 : 0)}px rgba(143,196,255,.5)) blur(${(1 - c) * 12}px)`;
+  set('sig', out(prog(t, 10.0, 10.6)));
+  // frost
+  const fo = clamp(prog(t, 8.1, 9.0));
+  [...$('flake').children].forEach((el, i) => {
+    const f = FL[i];
+    const y = (f.y + f.v * (t - 8.1)) % 1920;
+    const x = f.x + Math.sin(t * .8 + f.d) * 30;
+    el.style.left = `${x}px`; el.style.top = `${y}px`;
+    el.style.transform = `scale(${f.s})`;
+    el.style.opacity = fo * (.35 + .5 * R(i + 11));
+  });
+};
+// wheel tick times (for the soundtrack): each time a row passes the band
+(() => {
+  let pm = 3, pd = 23;
+  for (let i = 0; i <= 1300; i++) {
+    const t = 1.95 + i / 1000;
+    const m = Math.round(3 - inout(prog(t, 2.0, 2.45))), d = Math.round(23 + 5 * inout(prog(t, 2.5, 3.25)));
+    if (m !== pm || d !== pd) window.WHEEL_TICKS.push(+t.toFixed(3));
+    pm = m; pd = d;
+  }
+})();
+window.render(0);
+</script>
+</body>
+</html>
