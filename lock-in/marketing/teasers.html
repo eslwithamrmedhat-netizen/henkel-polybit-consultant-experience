@@ -1,0 +1,154 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>LOCK IN — teasers</title>
+<style>
+@font-face { font-family: 'Archivo'; src: url('file:///home/user/henkel-polybit-consultant-experience/lock-in/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+@font-face { font-family: 'JBM'; src: url('file:///home/user/henkel-polybit-consultant-experience/lock-in/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2'); font-weight: 100 800; }
+:root { --bg: #08080a; --ink: #eeece7; --muted: #8f8d89; --dim: #3c3b39; --accent: #c4222f; --hi: #e0333f; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; background: var(--bg); overflow: hidden; }
+body { font-family: 'Archivo', sans-serif; color: var(--ink); position: relative; }
+#grain { position: absolute; inset: -50%; opacity: .05; background-image: repeating-radial-gradient(circle at 17% 32%, #fff 0 1px, transparent 1px 3px); }
+#vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(0,0,0,.75) 100%); }
+#glow { position: absolute; width: 1300px; height: 1300px; left: -110px; top: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(196,34,47,.22), transparent 62%); opacity: 0; }
+.v { position: absolute; inset: 0; display: none; }
+.display { font-stretch: 70%; font-weight: 860; text-transform: uppercase; line-height: .86; letter-spacing: -.01em; }
+.mono { font-family: 'JBM'; letter-spacing: .2em; text-transform: uppercase; }
+.line { position: absolute; left: 90px; right: 90px; }
+.center { position: absolute; left: 0; right: 0; text-align: center; }
+.strike { position: absolute; height: 14px; background: var(--hi); left: -10px; right: -10px; top: 47%; transform-origin: left center; transform: scaleX(0); }
+.dot { width: 30px; height: 30px; border-radius: 50%; background: var(--hi); box-shadow: 0 0 50px rgba(224,51,63,.9); display: inline-block; }
+.end { position: absolute; left: 0; right: 0; top: 760px; text-align: center; opacity: 0; }
+.end .display { font-size: 260px; }
+.end .mono { font-size: 34px; color: var(--muted); margin-top: 46px; }
+</style>
+</head>
+<body>
+<div id="glow"></div>
+
+<!-- 1 SIGNAL -->
+<div class="v" id="v1">
+  <svg id="ecg" width="1080" height="400" style="position: absolute; left: 0; top: 1060px;" viewBox="0 0 1080 400">
+    <path id="ecgPath" fill="none" stroke="#e0333f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"></path>
+  </svg>
+  <div class="center" style="top: 620px;">
+    <div id="t1a"><div class="display" style="font-size: 170px;">NOT</div><div style="position: relative; display: inline-block; margin-top: 14px;"><div class="display" style="font-size: 170px; color: var(--muted);">MOTIVATION.</div><div class="strike" id="t1s"></div></div></div>
+  </div>
+  <div class="center display" style="top: 620px; font-size: 230px; color: var(--hi);" id="t1b">A MISSION.</div>
+  <div class="center" style="top: 520px;">
+    <div class="display" style="font-size: 200px;" id="w1">EVERY.</div>
+    <div class="display" style="font-size: 200px;" id="w2">SINGLE.</div>
+    <div class="display" style="font-size: 200px; color: var(--hi);" id="w3">DAY.</div>
+  </div>
+  <div class="end" id="e1"><span class="dot" id="d1"></span><div class="display" style="margin-top: 50px;">LOCK IN</div><div class="mono">30 · 11</div></div>
+</div>
+
+<!-- 2 112 -->
+<div class="v" id="v2">
+  <div class="center" style="top: 560px;">
+    <div class="mono" style="font-size: 34px; color: var(--muted);" id="c2top">T + 0</div>
+    <div id="num" style="font-family: 'JBM'; font-weight: 800; font-size: 400px; letter-spacing: -.04em; line-height: 1; margin-top: 30px; font-variant-numeric: tabular-nums;">000</div>
+    <div class="display" style="font-size: 120px; margin-top: 20px;" id="c2days">DAYS.</div>
+  </div>
+  <div class="center display" style="top: 1430px; font-size: 96px; color: var(--muted);" id="c2one">ONE MISSION EACH.</div>
+  <div class="center" style="top: 820px;" id="c2start"><div class="mono" style="font-size: 40px; color: var(--muted);">STARTS</div><div class="display" style="font-size: 260px; margin-top: 30px; color: var(--hi);">30.11</div></div>
+  <div class="end" id="e2"><span class="dot" id="d2"></span><div class="display" style="margin-top: 50px;">LOCK IN</div><div class="mono">112 DAYS · 30 · 11</div></div>
+</div>
+
+<!-- 3 LOCK -->
+<div class="v" id="v3">
+  <svg width="1080" height="1920" viewBox="0 0 1080 1920" style="position: absolute; inset: 0;">
+    <g id="lock" transform="translate(540 1000) scale(.85)">
+      <path id="shackle" d="M -130 0 L -130 -150 A 130 130 0 0 1 130 -150 L 130 -40" fill="none" stroke="#eeece7" stroke-width="34" stroke-linecap="square"></path>
+      <rect id="body" x="-210" y="-20" width="420" height="330" rx="34" fill="none" stroke="#eeece7" stroke-width="34"></rect>
+      <circle id="key" cx="0" cy="130" r="26" fill="#e0333f"></circle>
+    </g>
+  </svg>
+  <div class="center display" style="top: 360px; font-size: 140px;" id="t3a">NO NOISE.</div>
+  <div class="center display" style="top: 360px; font-size: 140px;" id="t3b">NO SHORTCUTS.</div>
+  <div class="center" style="top: 1310px;" id="t3c"><div class="mono" style="font-size: 36px; color: var(--muted);">MON · 30 · 11</div><div class="display" style="font-size: 220px; margin-top: 30px;">LOCK IN</div></div>
+</div>
+
+<div id="grain"></div>
+<div id="vig"></div>
+
+<script>
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const out = (x) => 1 - Math.pow(1 - x, 4);
+const $ = (id) => document.getElementById(id);
+const win = (t, a, b, f = .2) => clamp(Math.min(prog(t, a, a + f), 1 - prog(t, b - f, b)));
+const set = (id, o, ty = 0, sc = 1) => { const e = $(id); e.style.opacity = o; e.style.transform = `translateY(${ty}px) scale(${sc})`; };
+const V = Number(new URLSearchParams(location.search).get('v') || 1);
+$('v' + V).style.display = 'block';
+// beats (seconds) — the audio is built from the same list
+window.BEATS = { 1: [1.2, 2.2, 3.4, 4.3, 5.1, 5.5, 5.9, 6.7], 2: [4.55, 5.3, 6.3, 7.3], 3: [1.0, 2.2, 3.3, 3.42] }[V];
+
+function ecg(t) {
+  // scrolling ECG trace with beats at BEATS
+  const pts = [];
+  const head = clamp((t - .3) / 1.3) * 1080;
+  for (let x = 0; x <= head; x += 4) {
+    const tx = t - (head - x) / 900; // time this pixel was drawn
+    let y = 200 + Math.sin(x * .05 + t) * 2;
+    for (const b of window.BEATS) {
+      const d = tx - b;
+      if (d > -.05 && d < .18) y -= (d < .04 ? (d + .05) / .09 : Math.max(0, 1 - (d - .04) / .06)) * (b > 3.3 ? 170 : 110) - (d > .1 && d < .18 ? -40 * Math.sin((d - .1) / .08 * Math.PI) : 0);
+    }
+    pts.push(`${x},${y.toFixed(1)}`);
+  }
+  $('ecgPath').setAttribute('d', pts.length > 1 ? 'M' + pts.join(' L') : '');
+}
+
+window.render = (t) => {
+  const pulse = Math.max(0, ...window.BEATS.map((b) => (t >= b ? Math.exp(-(t - b) * 5) : 0)));
+  $('glow').style.opacity = .25 + .55 * pulse;
+  $('glow').style.transform = `scale(${1 + .06 * pulse})`;
+
+  if (V === 1) {
+    ecg(t);
+    $('ecg').style.opacity = 1 - prog(t, 6.4, 6.8);
+    const a = win(t, 1.5, 3.3, .2); set('t1a', a, (1 - out(prog(t, 1.5, 1.9))) * 40);
+    $('t1s').style.transform = `scaleX(${out(prog(t, 2.5, 2.85))})`;
+    const b = win(t, 3.4, 4.9, .15); set('t1b', b, 0, 1.15 - .15 * out(prog(t, 3.4, 3.7)));
+    [['w1', 5.1], ['w2', 5.5], ['w3', 5.9]].forEach(([id, s]) => { const p = out(prog(t, s, s + .18)); set(id, p * (1 - prog(t, 6.45, 6.65)), 0, 1.2 - .2 * p); });
+    $('e1').style.opacity = prog(t, 6.65, 6.95);
+    set('d1', out(prog(t, 6.7, 7.0)), 0, 1 + .3 * Math.max(0, Math.sin((t - 6.7) * 5)));
+  }
+
+  if (V === 2) {
+    const roll = out(prog(t, .4, 4.55));
+    const n = Math.round(112 * roll);
+    $('num').textContent = String(n).padStart(3, '0');
+    $('num').style.color = n === 112 ? 'var(--hi)' : 'var(--ink)';
+    $('num').style.transform = `scale(${t >= 4.55 ? 1 + .06 * Math.exp(-(t - 4.55) * 8) : 1})`;
+    const top = win(t, .2, 6.1, .2);
+    $('c2top').style.opacity = top; $('num').style.opacity = top;
+    set('c2days', win(t, 4.6, 6.1, .2), (1 - out(prog(t, 4.6, 4.9))) * 30);
+    set('c2one', win(t, 5.3, 6.1, .2), (1 - out(prog(t, 5.3, 5.6))) * 30);
+    set('c2start', win(t, 6.25, 7.25, .15), 0, 1.1 - .1 * out(prog(t, 6.25, 6.6)));
+    $('e2').style.opacity = prog(t, 7.3, 7.6);
+    set('d2', out(prog(t, 7.35, 7.6)), 0, 1 + .3 * Math.max(0, Math.sin((t - 7.35) * 5)));
+  }
+
+  if (V === 3) {
+    // shackle open (raised) until 3.3, then drops & clicks
+    const drop = t < 3.3 ? 0 : out(prog(t, 3.3, 3.42));
+    const lift = 150 * (1 - drop) * out(prog(t, .2, .9));
+    const shake = t > 3.42 && t < 3.7 ? Math.sin((t - 3.42) * 90) * 6 * (1 - prog(t, 3.42, 3.7)) : 0;
+    $('shackle').setAttribute('transform', `translate(0 ${-lift + 40 * drop})`);
+    $('lock').setAttribute('transform', `translate(${540 + shake} 1000) scale(${.85 * (.9 + .1 * out(prog(t, 0, 1)))})`);
+    $('lock').style.opacity = out(prog(t, 0, .6));
+    $('key').setAttribute('fill', t >= 3.42 ? '#e0333f' : '#3c3b39');
+    $('key').setAttribute('r', 26 + 10 * (t >= 3.42 ? Math.exp(-(t - 3.42) * 6) : 0));
+    set('t3a', win(t, 1.0, 2.15, .15), (1 - out(prog(t, 1.0, 1.25))) * 30);
+    set('t3b', win(t, 2.2, 3.3, .15), (1 - out(prog(t, 2.2, 2.45))) * 30);
+    set('t3c', out(prog(t, 3.5, 3.9)), (1 - out(prog(t, 3.5, 3.9))) * 30);
+  }
+};
+window.render(0);
+</script>
+</body>
+</html>
