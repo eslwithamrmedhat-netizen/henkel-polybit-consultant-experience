@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>LOCK IN — cold ending</title>
+<style>
+@font-face { font-family: 'Archivo'; src: url('file:///home/user/henkel-polybit-consultant-experience/lock-in/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+@font-face { font-family: 'JBM'; src: url('file:///home/user/henkel-polybit-consultant-experience/lock-in/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2'); font-weight: 100 800; }
+:root { --bg: #08080a; --ink: #eeece7; --muted: #8f8d89; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; background: var(--bg); overflow: hidden; }
+body { font-family: 'Archivo', sans-serif; color: var(--ink); position: relative; }
+#glow { position: absolute; width: 1400px; height: 1400px; left: -160px; top: 300px; border-radius: 50%; }
+#vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(0,0,0,.8) 100%); }
+#flake { position: absolute; inset: 0; }
+#flake i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #e8f4ff; box-shadow: 0 0 8px rgba(191,226,255,.7); }
+.line { position: absolute; left: 96px; right: 96px; font-stretch: 78%; font-weight: 760; text-transform: uppercase; font-size: 104px; line-height: 1; letter-spacing: .005em; }
+.w { display: inline-block; }
+#cold { color: #cfe6ff; text-shadow: 0 0 30px rgba(143,196,255,.35); }
+.mono { font-family: 'JBM'; letter-spacing: .3em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div id="glow"></div>
+<div id="flake"></div>
+<div class="line" style="top: 820px;"><span class="w" id="a">THE</span> <span class="w" id="b">NEXT</span> <span class="w" id="c">CHAPTER</span></div>
+<div class="line" style="top: 940px;"><span class="w" id="d" style="color: var(--muted);">GONNA</span> <span class="w" id="e" style="color: var(--muted);">BE</span> <span class="w" id="cold">COLD.</span></div>
+<div class="mono" style="position: absolute; left: 100px; top: 1110px; font-size: 26px; color: rgba(207,230,255,.55);" id="sig">LOCK IN</div>
+<div id="rule" style="position: absolute; left: 100px; top: 1090px; width: 300px; height: 3px; background: rgba(207,230,255,.45); transform-origin: left; transform: scaleX(0);"></div>
+<div id="vig"></div>
+<script>
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const out = (x) => 1 - Math.pow(1 - x, 3);
+const $ = (id) => document.getElementById(id);
+const R = (s) => { const x = Math.sin(s * 999.1) * 10000; return x - Math.floor(x); };
+const FL = Array.from({ length: 40 }, (_, i) => ({ x: R(i + 1) * 1080, y: R(i + 7) * 1920, v: 25 + R(i + 3) * 45, s: .6 + R(i + 5), d: R(i + 9) * 6 }));
+$('flake').innerHTML = FL.map(() => '<i></i>').join('');
+// word timings — the soundtrack uses the same list
+window.WORDS = { a: 0.5, b: 0.75, c: 1.0, d: 1.7, e: 1.95, cold: 2.45 };
+window.render = (t) => {
+  const ice = out(prog(t, 2.3, 3.6));
+  const r = Math.round(150 + (110 - 150) * ice), g = Math.round(30 + (170 - 30) * ice), b = Math.round(40 + (240 - 40) * ice);
+  $('glow').style.background = `radial-gradient(circle, rgba(${r},${g},${b},${.14 + .06 * ice}), transparent 62%)`;
+  $('glow').style.opacity = out(prog(t, 0, .8));
+  $('glow').style.transform = `translateY(${Math.sin(t * .5) * 20}px)`;
+  for (const [id, s] of Object.entries(window.WORDS)) {
+    const p = out(prog(t, s, s + (id === 'cold' ? .9 : .5)));
+    const el = $(id);
+    el.style.opacity = p;
+    el.style.transform = `translateY(${(1 - p) * 18}px)`;
+    if (id === 'cold') el.style.filter = `blur(${(1 - p) * 8}px)`;
+  }
+  $('rule').style.transform = `scaleX(${out(prog(t, 3.6, 4.4))})`;
+  const sg = out(prog(t, 3.9, 4.6)); $('sig').style.opacity = sg;
+  const fo = prog(t, 2.45, 3.6) * (1 - prog(t, 6.4, 7.0));
+  [...$('flake').children].forEach((el, i) => {
+    const f = FL[i];
+    el.style.left = `${f.x + Math.sin(t * .6 + f.d) * 24}px`;
+    el.style.top = `${(f.y + f.v * t) % 1920}px`;
+    el.style.transform = `scale(${f.s})`;
+    el.style.opacity = fo * (.2 + .4 * R(i + 11));
+  });
+  // gentle fade to black at the very end
+  document.body.style.opacity = 1 - prog(t, 6.6, 7.0);
+};
+window.render(0);
+</script>
+</body>
+</html>
