@@ -1,5 +1,6 @@
 import { CalendarPlus, Download, ExternalLink } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { isArtifact, saveFile } from '@/native/artifactEnv';
 import { useSearchParams } from 'react-router-dom';
 import { Card, Eyebrow } from '@/components/ui';
 import { buildIcs, calendarEvents } from '@/domain/calendar';
@@ -49,6 +50,10 @@ function stateFromParams(params: URLSearchParams): LockInState | undefined {
   };
 }
 
+async function saveAsText(ics: string) {
+  return saveFile('lock-in-calendar.ics.txt', ics, 'text/plain');
+}
+
 function open(ics: string, download: boolean) {
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
   const a = document.createElement('a');
@@ -63,6 +68,18 @@ function open(ics: string, download: boolean) {
 function Buttons({ state }: { state: LockInState }) {
   const ics = useMemo(() => buildIcs(state, appUrl()), [state]);
   const count = useMemo(() => calendarEvents(state, appUrl()).length, [state]);
+  const [msg, setMsg] = useState<string | null>(null);
+  if (isArtifact())
+    return (
+      <div className="mt-4">
+        <button className="btn btn-primary w-full" onClick={async () => setMsg((await saveAsText(ics)) ? 'Saved. Now: Files → find lock-in-calendar.ics.txt → long-press → Rename → delete “.txt” → tap it → Add All.' : 'Saving isn’t available here.')}>
+          <Download size={17} /> SAVE {count} CALENDAR EVENTS
+        </button>
+        <p className="text-[12px] text-muted mt-2.5 leading-relaxed">
+          {msg ?? 'Claude can only save it as a .txt file. In Files, rename it to end in .ics, tap it, and choose Add All — each event comes with an alert.'}
+        </p>
+      </div>
+    );
   return (
     <div className="grid gap-2 mt-4">
       <button className="btn btn-primary" onClick={() => open(ics, false)}>
@@ -85,7 +102,7 @@ export function CalendarExportCard() {
         Adds every planned session, the morning mission, the evening check, the program’s follow-up readings and the Sunday review to your iPhone Calendar — each with an alert. Uses the times and types set above.
       </p>
       <Buttons state={state} />
-      {isStandalone() && (
+      {isStandalone() && !isArtifact() && (
         <a className="btn btn-quiet w-full mt-2" href={calendarLink(state)} target="_blank" rel="noreferrer">
           <ExternalLink size={14} /> NOTHING HAPPENED? OPEN IN SAFARI
         </a>

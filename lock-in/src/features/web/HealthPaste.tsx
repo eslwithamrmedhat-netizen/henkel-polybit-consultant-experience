@@ -71,6 +71,19 @@ export function HealthPaste({ date }: { date: ISODate }) {
           <ClipboardPaste size={14} /> PASTE
         </button>
       </div>
+      <input
+        className="field field-left mt-2 !text-[13px] !font-sans"
+        placeholder="…or long-press here → Paste"
+        onPaste={(e) => {
+          const text = e.clipboardData.getData('text');
+          e.preventDefault();
+          const h = parseHealthText(text);
+          if (!h) return setMsg('That doesn’t look like LOCK IN Sync output.');
+          applyHealthText(date, h);
+          haptic(14);
+          setMsg(`Added: ${[h.restingHR && `RHR ${Math.round(h.restingHR)}`, h.hrvSDNN && `HRV ${Math.round(h.hrvSDNN)}`, h.sleepHours && `sleep ${h.sleepHours} h`, h.bodyMassKg && `${h.bodyMassKg} kg`].filter(Boolean).join(' · ')}`);
+        }}
+      />
       {msg && <p className="text-[12.5px] text-muted mt-2.5">{msg}</p>}
     </Card>
   );

@@ -1,11 +1,13 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Activity, CalendarDays, Crosshair, LayoutGrid, Route as RouteIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { HashRouter, MemoryRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { isArtifact } from '@/native/artifactEnv';
 import { cx } from '@/components/ui';
 import { findSession } from '@/program/program';
 import { useTodayContext } from '@/store/hooks';
 import { useStore } from '@/store/store';
+import { initCloudSync } from '@/store/cloudSync';
 import CheckIn from './features/checkin/CheckIn';
 import Validation from './features/dev/Validation';
 import ImportProgram from './features/import/ImportProgram';
@@ -121,13 +123,17 @@ function Shell() {
   );
 }
 
+const cloudReady = initCloudSync();
+
 function useHydrated() {
   const [h, setH] = useState(useStore.persist.hasHydrated());
+  const [cloud, setCloud] = useState(false);
   useEffect(() => {
+    cloudReady.then(() => setCloud(true));
     if (h) return;
     return useStore.persist.onFinishHydration(() => setH(true));
   }, [h]);
-  return h;
+  return h && cloud;
 }
 
 export default function App() {
@@ -135,5 +141,6 @@ export default function App() {
   const hydrated = useHydrated();
   if (!hydrated) return <div className="min-h-screen bg-bg" />;
   const calendarHandoff = window.location.hash.startsWith('#/calendar?');
-  return <HashRouter>{onboarded || calendarHandoff ? <Shell /> : <Onboarding />}</HashRouter>;
+  const content = onboarded || calendarHandoff ? <Shell /> : <Onboarding />;
+  return isArtifact() ? <MemoryRouter>{content}</MemoryRouter> : <HashRouter>{content}</HashRouter>;
 }

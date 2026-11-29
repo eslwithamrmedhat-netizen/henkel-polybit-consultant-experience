@@ -9,6 +9,7 @@ import { blockReviewMarkdown, engineResult, overheadResult, quadResult } from '@
 import { PROGRAM } from '@/program/program';
 import { useAppState } from '@/store/hooks';
 import { useStore } from '@/store/store';
+import { isArtifact } from '@/native/artifactEnv';
 import { todayISO } from '@/domain/schedule';
 import { EngineRetestCard, OverheadRetestCard, QuadRetestCard } from './RetestCards';
 
@@ -112,13 +113,15 @@ export default function BlockReview() {
               <button className="btn btn-primary" onClick={copy}>
                 <Copy size={16} /> {copied ? 'COPIED' : 'EXPORT REVIEW (COPY)'}
               </button>
-              <div className="grid grid-cols-2 gap-2">
+              <div className={isArtifact() ? 'grid gap-2' : 'grid grid-cols-2 gap-2'}>
                 <button className="btn btn-ghost !text-[12px]" onClick={() => downloadText(`lock-in-block-1-review-${todayISO(state)}.md`, md(), 'text/markdown')}>
                   <Download size={15} /> .MD
                 </button>
-                <button className="btn btn-ghost !text-[12px]" onClick={() => nav('/print')}>
-                  <Printer size={15} /> PRINT
-                </button>
+                {!isArtifact() && (
+                  <button className="btn btn-ghost !text-[12px]" onClick={() => nav('/print')}>
+                    <Printer size={15} /> PRINT
+                  </button>
+                )}
               </div>
             </div>
           </div>

@@ -1,18 +1,11 @@
 import { ALL_SESSIONS } from '@/program/program';
+import { saveFile } from '@/native/artifactEnv';
 import type { LockInState } from '@/store/store';
 import { plannedDate } from './schedule';
 import { scoreValue } from './metrics';
 
 export function downloadText(filename: string, text: string, type = 'text/plain') {
-  const blob = new Blob([text], { type });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  void saveFile(filename, text, type);
 }
 
 export function backupJson(state: LockInState, photos?: Record<string, string>) {

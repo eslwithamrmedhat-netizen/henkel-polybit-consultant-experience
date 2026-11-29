@@ -2,9 +2,11 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { initNative } from './native/sync';
+import { isArtifact } from './native/artifactEnv';
 import './index.css';
 
 initNative();
+if (isArtifact()) document.documentElement.classList.add('in-artifact');
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -257,3 +257,8 @@ input[type='date'] {
     display: none !important;
   }
 }
+
+/* claude.ai Artifact: the host already pads :root by the safe-area insets */
+.in-artifact .pt-safe {
+  padding-top: 14px;
+}
