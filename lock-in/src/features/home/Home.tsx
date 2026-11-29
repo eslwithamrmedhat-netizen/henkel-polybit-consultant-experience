@@ -22,6 +22,7 @@ import type { SessionRef } from '@/domain/schedule';
 import { FuelCard } from '../fuel/FuelCard';
 import { DeviceCard } from '../integrations/DeviceCard';
 import { FollowUps, ReminderPrompt, WeekStrip } from './Nudges';
+import { ExtraToday } from '../extra/ExtraActivity';
 import { affirmation, type AffirmationContext } from '@/domain/affirmations';
 import { missionLine, objectives, sessionTitle } from './mission';
 import { MissedSessions } from './MissedSessions';
@@ -136,6 +137,7 @@ export default function Home() {
 
         {!beforeStart && !ctx.afterLoaded && <MissedSessions />}
         {!beforeStart && !ctx.afterLoaded && <WeekStrip />}
+        {!beforeStart && <ExtraToday date={today} title="EXTRA TODAY" compact />}
         <ReminderPrompt />
 
         {/* readiness */}

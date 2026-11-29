@@ -56,6 +56,11 @@ export function logsCsv(state: LockInState): string {
     }
     rows.push([...base, 'notes', '', '', '', '', '', '', '', '', '', l.pain !== undefined ? `pain ${l.pain}/10` : '', l.feel ?? '', l.note ?? '']);
   }
+  for (const [date, list] of Object.entries(state.extras ?? {})) {
+    for (const a of list) {
+      rows.push(['', '', 'EXTRA SPORT', date, date, a.source, 'extra', '', `${a.sport} · ${a.kind}`, `${a.minutes} min`, '', '', '', a.rpe, '', '', `load ${a.minutes * a.rpe} AU${a.deviceKcal ? ` · ${Math.round(a.deviceKcal)} kcal (watch)` : ''}`, a.timing, '']);
+    }
+  }
   for (const rd of Object.values(state.readiness)) {
     rows.push(['', '', 'READINESS', rd.date, rd.date, rd.state, '', '', '', '', '', rd.bodyweight ?? '', '', '', '', '', `sleep ${rd.sleep} energy ${rd.energy} stress ${rd.stress} soreness ${rd.soreness} motivation ${rd.motivation}`, '', rd.concern ? 'concern flagged' : '']);
   }

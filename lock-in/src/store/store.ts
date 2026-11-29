@@ -121,7 +121,25 @@ export interface Settings {
   showDev: boolean;
   /** Show affirmation lines in the app and in notifications. */
   affirmations?: boolean;
+  /** Other sports you do alongside the program, and the days you usually do them (1 = Mon … 7 = Sun). */
+  sports?: Record<Sport, { enabled: boolean; days: number[] }>;
   notifications?: NotificationSettings;
+}
+
+export type Sport = 'kickboxing' | 'football';
+
+/** Kickboxing / football on top of the program. Tracked for load & fuel — never for XP. */
+export interface ExtraActivity {
+  id: string;
+  sport: Sport;
+  kind: string;
+  minutes: number;
+  rpe: number;
+  timing: 'before' | 'after' | 'separate';
+  /** Calories from the watch (Apple Health / Garmin), when available. */
+  deviceKcal?: number;
+  source: 'manual' | 'health';
+  healthStart?: string;
 }
 
 export interface NotificationSettings {
@@ -170,6 +188,8 @@ export interface LockInState {
   physique: PhysiqueEntry[];
   photoKeys: Record<string, ISODate>; // `${week}-${angle}` → date taken
   nutrition: { proteinTarget?: string; calorieTarget?: string; days: Record<ISODate, NutritionDay> };
+  /** Extra sport sessions by date. */
+  extras: Record<ISODate, ExtraActivity[]>;
   weeksAcknowledged: number[];
   blockAcknowledged: number[];
   /** Daily data from Apple Health (Garmin Instinct etc.) and WHOOP. */
@@ -199,6 +219,7 @@ export const initialState: LockInState = {
   importedBlocks: {},
   devices: {},
   integrations: {},
+  extras: {},
 };
 
 interface Actions {
@@ -223,6 +244,8 @@ interface Actions {
   acknowledgeBlock: (b: number) => void;
   setHswRestricted: (v: LockInState['hswRestricted']) => void;
   activateBlock: (b: ImportedBlock) => void;
+  saveExtra: (date: ISODate, a: ExtraActivity) => void;
+  removeExtra: (date: ISODate, id: string) => void;
   mergeDevices: (src: 'whoop' | 'health', days: (WhoopDay | HealthDay)[]) => void;
   setIntegration: (k: 'whoop' | 'health', p: Partial<NonNullable<LockInState['integrations']['health']>>) => void;
   removeBlock: (n: number) => void;
@@ -327,6 +350,19 @@ export const useStore = create<LockInState & Actions>()(
       acknowledgeBlock: (b) =>
         set((s) => ({ blockAcknowledged: Array.from(new Set([...s.blockAcknowledged, b])) })),
       setHswRestricted: (v) => set(() => ({ hswRestricted: v })),
+      saveExtra: (date, a) =>
+        set((s) => {
+          const list = (s.extras[date] ?? []).filter((x) => x.id !== a.id);
+          return { extras: { ...s.extras, [date]: [...list, a] } };
+        }),
+      removeExtra: (date, id) =>
+        set((s) => {
+          const list = (s.extras[date] ?? []).filter((x) => x.id !== id);
+          const extras = { ...s.extras };
+          if (list.length) extras[date] = list;
+          else delete extras[date];
+          return { extras };
+        }),
       mergeDevices: (src, days) =>
         set((s) => {
           const devices = { ...s.devices };
@@ -368,8 +404,8 @@ export const useStore = create<LockInState & Actions>()(
       version: 1,
       partialize: (s) => {
         // Persist data only (actions are recreated).
-        const { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted, importedBlocks, devices, integrations } = s;
-        return { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted, importedBlocks, devices, integrations };
+        const { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted, importedBlocks, devices, integrations, extras } = s;
+        return { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted, importedBlocks, devices, integrations, extras };
       },
       // imported programs must be registered before anything reads the schedule
       onRehydrateStorage: () => (s) => {
@@ -398,6 +434,7 @@ export function snapshot(): LockInState {
     importedBlocks: s.importedBlocks,
     devices: s.devices,
     integrations: s.integrations,
+    extras: s.extras,
   };
 }
 

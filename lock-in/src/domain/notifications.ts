@@ -6,6 +6,7 @@
 import { ALL_SESSIONS, getWeek, lastLoadedWeek } from '@/program/program';
 import { DEFAULT_NOTIFICATIONS, type LockInState, type NotificationSettings } from '@/store/store';
 import { affirmation, type AffirmationContext } from './affirmations';
+import { usualSportsOn } from './extra';
 import { addDays, diffDays, toISO, type ISODate } from './dates';
 import { consistency, isHandled, planStreak, prEvents, weekSummary } from './metrics';
 import { dayIndexOf, plannedDate, programDay, sessionsOn, startDate, weekOf, type SessionRef } from './schedule';
@@ -100,6 +101,9 @@ export function planNotifications(state: LockInState, now: Date = new Date(), da
     const week = weekOf(state, date);
     const dayIdx = dayIndexOf(state, date);
     const checkedIn = !!state.readiness[date];
+    const usualToday = usualSportsOn(state, date)
+      .filter((s) => !(state.extras?.[date] ?? []).some((a) => a.sport === s))
+      .map((s) => (s === 'kickboxing' ? 'Kickboxing' : 'Football'));
 
     // ── morning mission / rest day
     if (refs.length && cfg.types.mission && open.length) {
@@ -109,7 +113,7 @@ export function planNotifications(state: LockInState, now: Date = new Date(), da
         kind: 'mission',
         at: at(date, cfg.morning),
         title: `WEEK ${week} · DAY ${dayIdx} — ${refs.map(title)[0]}`,
-        body: `Today’s mission: ${mission}.${checkedIn ? '' : ' Check in first — 15 seconds.'}${line}`,
+        body: `Today’s mission: ${mission}.${checkedIn ? '' : ' Check in first — 15 seconds.'}${usualToday.length ? ` ${usualToday.join(' / ')} today too? Add it in the check-in so load and fuel count it.` : ''}${line}`,
         route: checkedIn ? '/' : '/checkin',
       });
     } else if (!refs.length && cfg.types.rest) {
@@ -132,6 +136,10 @@ export function planNotifications(state: LockInState, now: Date = new Date(), da
       });
     }
 
+    // ── evening: log usual extra sport
+    if (cfg.types.evening && usualToday.length && !open.length)
+      add({ key: `extra:${date}`, kind: 'evening', at: at(date, cfg.evening), title: `${usualToday.join(' / ').toUpperCase()} TODAY?`, body: 'Log it — minutes and how hard — so fuel and tomorrow’s readiness count it. No XP, just honest load.', route: '/' });
+
     // ── evening check on the workout
     if (cfg.types.evening && open.length) {
       const streak = i === 0 ? planStreak(state).current : 0;
@@ -140,7 +148,7 @@ export function planNotifications(state: LockInState, now: Date = new Date(), da
         kind: 'evening',
         at: at(date, cfg.evening),
         title: 'HOW DID TODAY GO?',
-        body: `${open.map(title).join(' + ')} not logged yet. Log it, move it, or choose recovery if you’re not well.${streak > 1 ? ` ${streak} days on plan — keep the chain honest.` : ''}`,
+        body: `${open.map(title).join(' + ')} not logged yet. Log it, move it, or choose recovery if you’re not well.${usualToday.length ? ` Log ${usualToday.join(' / ').toLowerCase()} too.` : ''}${streak > 1 ? ` ${streak} days on plan — keep the chain honest.` : ''}`,
         route: open.length === 1 ? `/session/${open[0].session.id}` : '/',
       });
     }

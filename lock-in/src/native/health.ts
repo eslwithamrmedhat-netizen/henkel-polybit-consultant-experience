@@ -37,15 +37,22 @@ export const readHealthDays = async (days = 7) => (await LockInHealth.getDailySu
 
 /** HKWorkoutActivityType raw values → labels (subset that matters for this program). */
 export const WORKOUT_TYPES: Record<number, string> = {
+  8: 'Boxing',
+  11: 'Cross training',
   13: 'Cycling',
   20: 'Functional strength',
+  28: 'Martial arts',
   35: 'Rowing',
   37: 'Running',
+  41: 'Football',
   46: 'Swimming',
   50: 'Strength training',
   52: 'Walking',
   63: 'HIIT',
+  65: 'Kickboxing',
   73: 'Mixed cardio',
-  77: 'Cross training',
   3000: 'Other',
 };
+
+/** Apple Health workout types that map to the sports LOCK IN asks about. */
+export const SPORT_WORKOUT_TYPES: Record<number, 'kickboxing' | 'football'> = { 65: 'kickboxing', 8: 'kickboxing', 28: 'kickboxing', 41: 'football' };

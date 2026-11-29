@@ -144,6 +144,13 @@ export function blockReviewMarkdown(state: LockInState): string {
     const l = state.sessions[x.session.id]!;
     L(`- W${x.week.number} ${x.day.code} ${x.session.shortName}: ${l.feel?.toUpperCase() ?? ''}${l.note ? ` — “${l.note}”` : ''}`);
   }
+  const extras = Object.entries(state.extras ?? {}).filter(([d]) => d >= start && d <= end);
+  if (extras.length) {
+    L();
+    L('## Other sport during the block (not programmed; tracked for load)');
+    for (const [d, list] of extras.sort(([a], [b]) => a.localeCompare(b)))
+      for (const a of list) L(`- ${fmtShort(d)}: ${a.sport} (${a.kind}) ${a.minutes} min @ RPE ${a.rpe}, ${a.timing} — load ${a.minutes * a.rpe} AU`);
+  }
   if (state.retests.notes) {
     L();
     L('## How the block actually felt');

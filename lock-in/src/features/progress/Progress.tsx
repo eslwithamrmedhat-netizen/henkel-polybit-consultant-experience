@@ -5,6 +5,9 @@ import { Card, Counter, cx, Eyebrow, Segmented, Sparkline } from '@/components/u
 import { fmtTime } from '@/domain/dates';
 import { benchmarks, consistency, KPI_DEFS, kpiSummary, personalRecords, planStreak, type KpiDef } from '@/domain/metrics';
 import { useAppState } from '@/store/hooks';
+import { weekLoad } from '@/domain/extra';
+import { startDate, todayISO, weekOf } from '@/domain/schedule';
+import { addDays } from '@/domain/dates';
 import Physique from './Physique';
 
 export default function Progress() {
@@ -88,6 +91,8 @@ function Performance() {
         </div>
       ))}
 
+      <WeeklyLoad />
+
       <Eyebrow className="px-1 pt-4 pb-2">SATURDAY & NIGHT BENCHMARKS</Eyebrow>
       <Card className="divide-y divide-line">
         {benchmarks(state).map((b) => (
@@ -106,6 +111,40 @@ function Performance() {
         ))}
       </Card>
     </div>
+  );
+}
+
+/** Session-RPE load per week: program vs kickboxing / football. */
+function WeeklyLoad() {
+  const state = useAppState();
+  const start = startDate(state);
+  const current = Math.max(1, Math.min(16, weekOf(state, todayISO(state))));
+  const weeks = Array.from({ length: Math.max(current, 4) }, (_, i) => i + 1).slice(-6);
+  const data = weeks.map((w) => ({ w, ...weekLoad(state, addDays(start, (w - 1) * 7)) }));
+  const max = Math.max(1, ...data.map((d) => d.total));
+  if (!data.some((d) => d.total > 0)) return null;
+  return (
+    <Card className="p-4 mt-3">
+      <div className="flex items-center justify-between">
+        <Eyebrow>WEEKLY LOAD · MIN × RPE</Eyebrow>
+        <span className="flex items-center gap-3 eyebrow !text-[9px]">
+          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-accent" /> PROGRAM</span>
+          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-caution" /> EXTRA</span>
+        </span>
+      </div>
+      <div className="flex items-end gap-3 h-28 mt-4">
+        {data.map((d) => (
+          <div key={d.w} className="flex-1 flex flex-col items-center gap-1.5">
+            <div className="w-full flex flex-col-reverse rounded-md overflow-hidden" style={{ height: `${(d.total / max) * 96}px` }}>
+              <div className="bg-accent" style={{ height: `${d.total ? (d.program / d.total) * 100 : 0}%` }} />
+              <div className="bg-caution" style={{ height: `${d.total ? (d.extra / d.total) * 100 : 0}%` }} />
+            </div>
+            <span className="mono text-[9.5px] text-dim">W{d.w}</span>
+          </div>
+        ))}
+      </div>
+      <p className="text-[11px] text-dim mt-3">Program sessions use an estimated RPE (from how the session felt). Extra sport earns no XP — it shows here so the total load is honest.</p>
+    </Card>
   );
 }
 

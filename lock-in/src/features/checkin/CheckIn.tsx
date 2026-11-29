@@ -11,6 +11,8 @@ import { useStore } from '@/store/store';
 import { XpBurst } from '../session/XpBurst';
 import { DeviceCard } from '../integrations/DeviceCard';
 import { combineReadiness, deviceSnapshot } from '@/domain/devices';
+import { loadSignal } from '@/domain/extra';
+import { ExtraToday } from '../extra/ExtraActivity';
 import { sessionsOn } from '@/domain/schedule';
 import { addDays } from '@/domain/dates';
 
@@ -32,7 +34,13 @@ export default function CheckIn() {
   const [v, setV] = useState<Partial<ReadinessInput>>(existing ?? {});
   const healthKg = state.devices[today]?.health?.bodyMassKg;
   const [bw, setBw] = useState(existing?.bodyweight ?? (healthKg ? healthKg.toFixed(1) : ''));
-  const device = deviceSnapshot(state, today);
+  const deviceOnly = deviceSnapshot(state, today);
+  const load = loadSignal(state, today);
+  // Device data and yesterday's extra-sport load can each lower GREEN → YELLOW (never RED).
+  const device =
+    deviceOnly || load
+      ? { ...(deviceOnly ?? { reasons: [] }), zone: (load ? 'YELLOW' : deviceOnly?.zone) as 'GREEN' | 'YELLOW' | undefined, reasons: [...(deviceOnly?.reasons ?? []), ...(load?.reasons ?? [])] }
+      : undefined;
   const setHsw = useStore((s) => s.setHswRestricted);
   // Program rule: next-morning shoulder soreness after HSW → wall-facing holds only until the week-4 re-test.
   const hswYesterday = sessionsOn(state, addDays(today, -1)).some(
@@ -87,7 +95,7 @@ export default function CheckIn() {
           <p className="text-[14.5px] text-muted mt-4 leading-relaxed max-w-sm">{READINESS_COPY[result].line}</p>
           {lowered && device && (
             <p className="text-[13px] text-caution mt-3 leading-relaxed max-w-sm">
-              Your answers said {subjective}. Devices lowered it: {device.reasons.join(' · ')}.
+              Your answers said {subjective}. Lowered by: {device.reasons.join(' · ')}.
             </p>
           )}
           {concernOn && (
@@ -111,6 +119,14 @@ export default function CheckIn() {
       <ScreenHeader back eyebrow={`DAILY CHECK-IN · ${fmtShort(today)}`} title="CHECK IN" />
       <div className="px-5 space-y-6">
         <DeviceCard date={today} />
+        {load && (
+          <div className="card p-4 !border-caution/40">
+            <Eyebrow className="!text-caution">YESTERDAY’S LOAD</Eyebrow>
+            {load.reasons.map((r) => (
+              <p key={r} className="text-[13px] mt-1.5">{r}</p>
+            ))}
+          </div>
+        )}
         {QUESTIONS.map((q) => (
           <div key={q.key}>
             <div className="flex items-baseline justify-between mb-2.5">
@@ -147,6 +163,8 @@ export default function CheckIn() {
             {shoulderSore && <p className="text-[12.5px] text-caution mt-3">Program rule: wall-facing holds only until the week-4 re-test.</p>}
           </div>
         )}
+
+        <ExtraToday date={today} title="KICKBOXING OR FOOTBALL TODAY?" />
 
         <div className="card p-4">
           <button className="flex w-full items-center justify-between" onClick={() => setConcernOn((x) => !x)}>

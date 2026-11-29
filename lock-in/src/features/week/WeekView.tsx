@@ -9,6 +9,7 @@ import { programDay, sessionsOn, weekDates, type SessionRef } from '@/domain/sch
 import { getWeek, LOCKED_LABEL, PROGRAM, blockForWeek } from '@/program/program';
 import { useTodayContext } from '@/store/hooks';
 import { sessionTitle } from '../home/mission';
+import { SPORTS, usualSportsOn } from '@/domain/extra';
 import { CalendarView } from './CalendarView';
 import { MoveSheet } from './MoveSheet';
 
@@ -157,6 +158,7 @@ function WeekDays({ week }: { week: number }) {
                 ) : (
                   refs.map((r) => <SessionRow key={r.session.id} r={r} onOpen={() => nav(`/session/${r.session.id}`)} onMove={() => setMoving({ id: r.session.id })} />)
                 )}
+                <ExtraChips date={date} />
               </div>
             </div>
           </motion.div>
@@ -164,6 +166,27 @@ function WeekDays({ week }: { week: number }) {
       })}
       <p className="eyebrow !text-[9.5px] !text-dim text-center pt-3">TAP ⇄ TO RESCHEDULE · DRAG ON DESKTOP</p>
       <MoveSheet sessionId={moving?.id ?? null} initialTarget={moving?.target} onClose={() => setMoving(null)} />
+    </div>
+  );
+}
+
+function ExtraChips({ date }: { date: ISODate }) {
+  const { state } = useTodayContext();
+  const logged = state.extras?.[date] ?? [];
+  const usual = usualSportsOn(state, date).filter((s) => !logged.some((a) => a.sport === s));
+  if (!logged.length && !usual.length) return null;
+  return (
+    <div className="flex flex-wrap gap-1.5 px-2 pb-1.5 pt-0.5">
+      {logged.map((a) => (
+        <span key={a.id} className="chip !h-5 !text-[9px] !text-ink !border-white/25">
+          + {SPORTS[a.sport].label} · {a.minutes}′ · RPE {a.rpe}
+        </span>
+      ))}
+      {usual.map((s) => (
+        <span key={s} className="chip !h-5 !text-[9px] border-dashed">
+          {SPORTS[s].label} · USUAL
+        </span>
+      ))}
     </div>
   );
 }

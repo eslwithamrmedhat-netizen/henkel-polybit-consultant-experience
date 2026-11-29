@@ -1,12 +1,16 @@
 import { useNavigate } from 'react-router-dom';
 import { Card, Eyebrow } from '@/components/ui';
 import { loadsDroppingTwoSessions } from '@/domain/metrics';
+import { dayLoad } from '@/domain/extra';
+import { todayISO } from '@/domain/schedule';
 import { useAppState } from '@/store/hooks';
 
 export function FuelCard({ compact }: { compact?: boolean }) {
   const state = useAppState();
   const nav = useNavigate();
   const dropping = loadsDroppingTwoSessions(state);
+  const today = todayISO(state);
+  const extraKcal = dayLoad(state, today).extraKcal;
   return (
     <Card className="p-4" onClick={compact ? () => nav('/more/fuel') : undefined}>
       <div className="flex items-center justify-between">
@@ -27,6 +31,11 @@ export function FuelCard({ compact }: { compact?: boolean }) {
       ) : (
         <p className="text-[13.5px] text-ink/85 mt-3 leading-relaxed">
           Maintenance. That’s what lets the A-lifts climb across the block.
+        </p>
+      )}
+      {extraKcal > 0 && (
+        <p className="text-[12.5px] text-accent-hi mt-2">
+          + ≈{extraKcal} kcal for today’s kickboxing / football — maintenance includes it.
         </p>
       )}
     </Card>

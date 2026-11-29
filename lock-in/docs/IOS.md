@@ -66,6 +66,17 @@ More → **Notifications** (turn on once; iOS asks for permission). All local �
 
 Times and types are adjustable, affirmations can be switched off, and reminders re-plan every time you log something — so a reminder disappears as soon as its job is done. The web version shows the same follow-ups as cards on the Today screen.
 
+## Kickboxing & football
+
+The check-in asks “Kickboxing or football today?” (More → Settings → Other sports: turn sports on/off and pick your usual days). If your Garmin recorded it, LOCK IN offers to add it with the watch’s calories. For each session it calculates:
+
+- **Load** — minutes × RPE (session-RPE, arbitrary units), shown weekly next to the program’s load on Progress.
+- **Extra energy** — the watch’s calories, or an estimate from MET values (Compendium of Physical Activities) × your body weight × time; plus the carbs to add. Maintenance includes it: eat more, not less.
+- **Guidance** from the program’s own rules: lower days get “a clean night’s recovery”, deload week, re-test days, shoulder rules. Guidance only — the prescription never changes.
+- **Tomorrow’s readiness** — a hard session (or a day 1.5× your usual load) can lower GREEN to YELLOW, never RED.
+
+Extra sport earns no XP and doesn’t affect streak or consistency.
+
 ## How device data is used
 
 - Shown on the home screen and in the daily check-in.
