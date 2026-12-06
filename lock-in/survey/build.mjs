@@ -5,14 +5,14 @@
 //   i18n.js       translations (i18n/<lang>.json) + the language switcher
 // Netlify Forms reads the <form data-netlify> in the static HTML at deploy time, so every field is
 // rendered here in English. Submitted values are always the English option text whatever language
-// the person reads, so results line up; the reader's language goes in `lang`, their end card in `type`.
+// the person reads, so results line up; the reader's language goes in `lang`.
 // The first-name field has no name attribute: it is only used on screen and never submitted.
 // Live address, used for the link-preview image (WhatsApp, Instagram DMs). Change it if the site is renamed.
 const SITE_URL = 'https://uaemoves.netlify.app';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { FORMS } from './questions.mjs';
-import { LANGS, RTL, TYPES, UI } from './strings.mjs';
+import { LANGS, RTL, UI } from './strings.mjs';
 
 const here = path.dirname(new URL(import.meta.url).pathname);
 const root = path.resolve(here, '..');
@@ -145,12 +145,6 @@ html[lang=ar] .land h1,html[lang=ur] .land h1,html[lang=hi] .land h1{font-size:c
 .land h1{font-size:clamp(56px,17vw,88px)}
 .land .lead{margin-top:22px;font-size:19px;max-width:32ch}
 .land .sub{margin-top:10px;font-size:16px;color:var(--muted);max-width:36ch}
-.tease{margin-top:26px;display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px dashed var(--line-2);border-radius:14px}
-.tease b{flex:none;display:grid;place-items:center;width:44px;height:52px;border-radius:8px;background:linear-gradient(160deg,#3a1015,#17171a);border:1px solid #5a1a22;font-size:26px;color:var(--red-hi)}
-.tease{align-items:flex-start}
-.tease strong{display:block;font-size:15px;font-weight:700;margin:2px 0 10px}
-.tchips{display:flex;flex-wrap:wrap;gap:6px}
-.tchips span{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted)}
 .early{margin-top:14px;font-size:13px;font-weight:650;color:var(--red-hi)}
 .pick{margin-top:22px;display:flex;flex-direction:column;gap:12px}
 .choice{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 18px;border:1px solid var(--line-2);border-radius:14px;background:var(--panel);text-decoration:none;transition:border-color .15s,transform .1s}
@@ -219,18 +213,8 @@ legend{display:contents}
 .done{padding:40px 0 40px;text-align:center}
 .thanks-h{font-size:clamp(40px,12vw,58px);opacity:0;animation:rise .55s ease .05s forwards}
 html[lang=ar] .thanks-h,html[lang=ur] .thanks-h,html[lang=hi] .thanks-h{font-size:clamp(34px,10vw,48px)}
-.tcard{position:relative;overflow:hidden;margin:22px auto 0;max-width:360px;min-height:330px;display:flex;flex-direction:column;text-align:start;padding:24px 22px;border-radius:22px;background:repeating-radial-gradient(circle at 100% 0%,transparent 0 26px,rgba(255,255,255,.055) 26px 27.5px) top right/100% 62% no-repeat,radial-gradient(120% 80% at 85% 0%,rgba(224,51,63,.45),transparent 60%),radial-gradient(90% 70% at 0% 100%,rgba(196,34,47,.22),transparent 60%),#111113;border:1px solid #3a1a1e;box-shadow:0 30px 80px -30px rgba(224,51,63,.55);animation:pop .8s cubic-bezier(.2,1.25,.35,1) .35s both}
-.tcard::after{content:'';position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.14) 50%,transparent 58%);transform:translateX(-60%);animation:shine 1.6s ease 1.1s forwards}
-@keyframes pop{from{opacity:0;transform:translateY(40px) scale(.9) rotate(-3deg)}to{opacity:1;transform:none}}
-@keyframes shine{to{transform:translateX(60%)}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.tc-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:rgba(238,236,231,.65)}
-html[lang=ar] .tc-top,html[lang=ur] .tc-top,html[lang=hi] .tc-top{letter-spacing:0;font-size:13px}
-.tc-top i{width:10px;height:10px;border-radius:50%;background:var(--red-hi);box-shadow:0 0 12px var(--red-hi)}
-.tcard h2{margin-top:auto;font-size:clamp(38px,11vw,50px)}
-.tcard .tl{margin-top:12px;font-size:16px;line-height:1.4;color:#d9d6cf}
-.tc-foot{margin-top:22px;display:flex;justify-content:space-between;font-size:12px;color:rgba(238,236,231,.45)}
-.done .after{opacity:0;animation:rise .5s ease 1.2s forwards}
+.done .after{opacity:0;animation:rise .5s ease .5s forwards}
 .done .dt{margin:24px auto 0;font-size:17px;color:var(--muted);max-width:32ch}
 .done .ask{margin:28px auto 0;font-size:15px;font-weight:650}
 .share{margin:12px auto 0;max-width:360px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -293,9 +277,9 @@ const head = (titleKey) => `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0b">
 <title>${esc(UI.title)}</title>
-<meta name="description" content="${esc(UI.shareText)}">
+<meta name="description" content="${esc(UI.intro)}">
 <meta property="og:title" content="${esc(UI.title)}">
-<meta property="og:description" content="${esc(UI.shareText)}">
+<meta property="og:description" content="${esc(UI.intro)}">
 <meta property="og:type" content="website">
 <meta property="og:image" content="${SITE_URL}/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -321,7 +305,6 @@ ${langButtons}
   ${T(UI.intro, 'p', 'class="lead"')}
   ${T(UI.intro2, 'p', 'class="sub"')}
   ${T(UI.outside, 'p', 'class="sub out"')}
-  <div class="tease"><b>?</b><div>${T(UI.typesAsk, 'strong')}<div class="tchips">${['machine', 'explorer', 'wolf', 'captain', 'comeback', 'allrounder'].map((k) => T(TYPES[k][0])).join('')}</div></div></div>
   ${T(UI.early, 'p', 'class="early"')}
   <div class="pick">
     <a class="choice" href="workout.html" data-keep="workout.html"><div>${T(UI.workout, 'strong')}${T(UI.workoutSub, 'small')}</div><span class="arrow">→</span></a>
@@ -346,14 +329,13 @@ function formPage(f) {
     })
     .join('\n');
   const isCoach = f.name === 'coach';
-  const types = Object.fromEntries(Object.entries(TYPES).map(([k, [n, l]]) => [k, { n, l }]));
   const js = `
 (function(){
   var L=window.SURVEY,form=document.getElementById('f'),cards=[].slice.call(form.querySelectorAll('.card'));
   var back=document.getElementById('back'),next=document.getElementById('next'),bar=document.querySelector('.bar i'),count=document.getElementById('count');
   var nick=document.getElementById('nickname'),i=0,N=cards.length,sending=false,moving=false,name='';
-  var UI=${JSON.stringify({ title: UI.title, yourType: UI.yourType, storyAsk: UI.storyAsk, storyCta: UI.storyCta, storySaved: UI.storySaved, fail: UI.fail, next: UI.next, skip: UI.skip, finish: UI.finish, back: UI.back, sending: UI.sending, retry: UI.retry, shareText: UI.shareText, copied: UI.copied, igCopied: UI.igCopied, doneThanks: UI.doneThanks, thanks: UI.thanks })};
-  var TYPES=${JSON.stringify(types)},COACH=${isCoach};
+  var UI=${JSON.stringify({ title: UI.title, intro: UI.intro, storyCta: UI.storyCta, storySaved: UI.storySaved, fail: UI.fail, next: UI.next, skip: UI.skip, finish: UI.finish, back: UI.back, sending: UI.sending, retry: UI.retry, copied: UI.copied, igCopied: UI.igCopied, doneThanks: UI.doneThanks, thanks: UI.thanks })};
+  var COACH=${isCoach};
   // code: this person's share code (their friends arrive with ?ref=code). ref: who sent them.
   var code='',ref='';try{code=sessionStorage.getItem('survey-code')||'';ref=sessionStorage.getItem('survey-ref')||''}catch(e){}
   if(!code){code=Math.random().toString(36).slice(2,8);try{sessionStorage.setItem('survey-code',code)}catch(e){}}
@@ -402,40 +384,18 @@ function formPage(f) {
   form.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();go()}});
   back.addEventListener('click',function(){if(i>0)show(i-1,-1)});
   next.addEventListener('click',go);
-  function pickType(){
-    if(COACH){var hst=val('c_host'),cl=val('c_clients');if(hst==='Yes')return 'builder';if(cl==='16–30'||cl==='30+')return 'engine';return 'rising'}
-    var s=val('status'),h=val('sc_heat'),c=val('circle'),cx=val('sc_cancel'),kg=val('keeps_going'),n=val('activities').split(' | ').filter(Boolean).length;
-    if(s.indexOf('I stopped')===0||s.indexOf('Haven')===0)return 'comeback';
-    if(h==='I go anyway'&&s.indexOf('Consistent')===0)return 'machine';
-    if(cx==='Go alone anyway'&&(c==='None'||c==='1–2'))return 'wolf';
-    if(c==='3–5'||c==='6+'||kg==='The people around me')return 'captain';
-    if(n>=3)return 'explorer';
-    return 'allrounder';
-  }
-  // shrink the type name until its longest word fits the card (e.g. long Russian words); needs the card visible
-  function fitName(){
-    var tn=document.getElementById('t-name'),probe=document.createElement('span'),size;
-    tn.style.fontSize='';size=parseFloat(getComputedStyle(tn).fontSize);
-    probe.style.cssText='position:absolute;visibility:hidden;white-space:nowrap';
-    probe.textContent=tn.textContent.split(' ').reduce(function(x,y){return x.length>=y.length?x:y});
-    tn.appendChild(probe);while(probe.offsetWidth>tn.clientWidth&&size>22){size-=2;tn.style.fontSize=size+'px'}probe.remove();
-  }
   function renderDone(){
-    var k=form.elements.type.value;
     document.getElementById('d-thanks').textContent=name?L.t(UI.doneThanks).replace('{name}',iso(name)):L.t(UI.thanks);
-    document.getElementById('t-name').textContent=L.t(TYPES[k].n);
-    if(!document.getElementById('done').hidden)fitName();
-    document.getElementById('t-line').textContent=L.t(TYPES[k].l);
     makeStory().then(function(f){storyFile=f}).catch(function(){storyFile=null});
-    document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent(L.t(UI.shareText)+' '+link());
+    document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent(L.t(UI.intro)+' '+link());
   }
   function link(){return location.origin+'/?ref='+code}
-  // Story image (1080×1920) of the type card, drawn ahead of time so the share sheet opens straight from the tap.
+  // Story image (1080×1920) inviting people to the survey, drawn ahead of time so the share sheet opens straight from the tap.
   var storyFile=null;
   function wrap(x,text,maxW){var out=[],cur='';text.split(' ').forEach(function(w){var t=cur?cur+' '+w:w;if(x.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t});if(cur)out.push(cur);return out}
   function makeStory(){
-    var k=form.elements.type.value,rtl=document.documentElement.dir==='rtl',W=1080,H=1920,P=90,FAM="'Archivo','Noto Arabic','Noto Devanagari',sans-serif";
-    var nm=L.t(TYPES[k].n).toUpperCase(),ln=L.t(TYPES[k].l),txt=[nm,ln,L.t(UI.title),L.t(UI.yourType),L.t(UI.storyAsk),L.t(UI.storyCta)].join(' ');
+    var rtl=document.documentElement.dir==='rtl',W=1080,H=1920,P=90,FAM="'Archivo','Noto Arabic','Noto Devanagari',sans-serif";
+    var tt=L.t(UI.title),ln=L.t(UI.intro),cta=L.t(UI.storyCta),txt=[tt.toUpperCase(),ln,cta].join(' ');
     return Promise.all(['800 100px '+FAM,'500 40px '+FAM].map(function(f){return document.fonts.load(f,txt).catch(function(){})})).then(function(){
       var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d'),X=rtl?W-P:P;
       function font(w,px,cond){x.font=w+' '+px+'px '+FAM;if('fontStretch' in x)x.fontStretch=cond?'condensed':'normal'}
@@ -444,17 +404,14 @@ function formPage(f) {
       g=x.createRadialGradient(0,H,0,0,H,W);g.addColorStop(0,'rgba(196,34,47,.3)');g.addColorStop(1,'rgba(196,34,47,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
       x.strokeStyle='rgba(255,255,255,.06)';x.lineWidth=3;for(var r=90;r<1500;r+=72){x.beginPath();x.arc(rtl?0:W,0,r,0,Math.PI*2);x.stroke()}
       x.direction=rtl?'rtl':'ltr';x.textAlign=rtl?'right':'left';
-      x.fillStyle='#eeece7';font(700,44);x.fillText(L.t(UI.title),X,200);
-      x.fillStyle='#e0333f';x.beginPath();x.arc(rtl?P+14:W-P-14,186,14,0,Math.PI*2);x.fill();
-      x.fillStyle='rgba(238,236,231,.6)';font(700,36);x.fillText(L.t(UI.yourType).toUpperCase(),X,820);
-      var size=180,lines;font(800,size,true);
+      var size=200,lines,nm=tt.toUpperCase();
       while(size>70){font(800,size,true);lines=wrap(x,nm,W-2*P);if(lines.every(function(l){return x.measureText(l).width<=W-2*P}))break;size-=6}
-      x.fillStyle='#ffffff';var y=820+30;lines.forEach(function(l){y+=size*.92;x.fillText(l,X,y)});
-      x.fillStyle='#d9d6cf';font(500,50);y+=70;wrap(x,ln,W-2*P).forEach(function(l){y+=66;x.fillText(l,X,y)});
-      x.fillStyle='#e0333f';font(800,96,true);x.fillText(L.t(UI.storyAsk),X,1610);
-      x.fillStyle='#eeece7';font(600,46);x.fillText(L.t(UI.storyCta),X,1690);
-      x.fillStyle='#9a9893';font(500,40);x.direction='ltr';x.fillText(location.host,X,1752);
-      return new Promise(function(res){c.toBlob(function(b){res(new File([b],'my-sport-type.png',{type:'image/png'}))},'image/png')});
+      x.fillStyle='#eeece7';var y=560;lines.forEach(function(l,j){y+=size*.92;x.fillText(l,X,y)});
+      var last=lines[lines.length-1],lw=x.measureText(last).width;x.fillStyle='#e0333f';x.fillRect(rtl?X-lw-size*.26:X+lw+size*.06,y-size*.2,size*.2,size*.2);
+      x.fillStyle='#d9d6cf';font(500,54);y+=90;wrap(x,ln,W-2*P).forEach(function(l){y+=72;x.fillText(l,X,y)});
+      x.fillStyle='#e0333f';font(800,84,true);wrap(x,cta,W-2*P).reduce(function(yy,l){x.fillText(l,X,yy);return yy+90},1600);
+      x.fillStyle='#9a9893';font(500,40);x.direction='ltr';x.fillText(location.host,X,1780);
+      return new Promise(function(res){c.toBlob(function(b){res(new File([b],'how-the-uae-moves.png',{type:'image/png'}))},'image/png')});
     });
   }
   var toastT;function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},2600)}
@@ -479,10 +436,9 @@ function formPage(f) {
   }
   function send(){
     sending=true;next.disabled=true;next.textContent=L.t(UI.sending);document.getElementById('fail').hidden=true;
-    form.elements.type.value=pickType();
     fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()})
       .then(function(r){if(!r.ok)throw 0;bar.style.width='100%';document.getElementById('wl').hidden=val(COACH?'c_waitlist':'waitlist')!=='Yes, add me to the waitlist';renderDone();
-        setTimeout(function(){form.hidden=true;document.querySelector('.dock').hidden=true;document.querySelector('.top').hidden=true;document.getElementById('done').hidden=false;fitName();window.scrollTo(0,0);burst()},250)})
+        setTimeout(function(){form.hidden=true;document.querySelector('.dock').hidden=true;document.querySelector('.top').hidden=true;document.getElementById('done').hidden=false;window.scrollTo(0,0);burst()},250)})
       .catch(function(){sending=false;document.getElementById('fail').hidden=false;next.disabled=false;next.textContent=L.t(UI.retry)});
   }
   document.addEventListener('langchange',function(){label();fillNames();if(!document.getElementById('done').hidden)renderDone()});
@@ -494,7 +450,6 @@ function formPage(f) {
 <form id="f" name="${f.name}" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" novalidate>
 <input type="hidden" name="form-name" value="${f.name}">
 <input type="hidden" name="lang" value="en">
-<input type="hidden" name="type" value="">
 <input type="hidden" name="code" value="">
 <input type="hidden" name="ref" value="">
 <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
@@ -503,12 +458,6 @@ ${T(UI.fail, 'p', 'class="fail" id="fail" hidden')}
 </form>
 <section class="done" id="done" hidden>
   <h1 class="disp thanks-h" id="d-thanks"></h1>
-  <div class="tcard">
-    <div class="tc-top">${T(UI.yourType)}<i></i></div>
-    <h2 class="disp" id="t-name"></h2>
-    <p class="tl" id="t-line"></p>
-    <div class="tc-foot">${T(UI.title)}<span dir="ltr">UAE · ${new Date().getFullYear()}</span></div>
-  </div>
   <div class="after">
     ${T(UI.doneLine, 'p', 'class="dt"')}
     <div class="wl" id="wl" hidden><div class="wl-done"><b>✓</b><div>${T(UI.wlDone, 'strong')}${T(UI.wlDone2, 'p')}</div></div></div>
