@@ -1,154 +1,144 @@
-// LOCK IN — UAE survey. Single source of truth for the Netlify page (build.mjs).
-// Types: radio (one), check (many; `other` adds a text box), text, textarea, scale, grid.
-// `branch` on a role / continue option steers the step path (see PATH in build.mjs).
+// LOCK IN — UAE survey. Two forms, one per audience. build.mjs renders them as static
+// pages so Netlify Forms can read every field. Types: radio, check (`other` adds a text box),
+// text, textarea, scale, grid. Keep the wording plain: it should read like a person asking.
 
-export const STEPS = [
-  {
-    id: 'about',
-    eyebrow: 'Section 01',
-    title: 'About you',
-    help: 'Thirty seconds. Nothing here identifies you.',
-    questions: [
+const EMIRATES = ['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Ras Al Khaimah', 'Fujairah', 'Umm Al Quwain'];
+
+export const FORMS = {
+  workout: {
+    name: 'workout',
+    title: 'For people who work out',
+    steps: [
       {
-        id: 'role',
-        type: 'radio',
-        required: true,
-        title: 'Which best describes you?',
-        options: [
-          ['I train regularly', 'athlete'],
-          ["I train sometimes / I'm getting back into it", 'athlete'],
-          ["I don't train but want to start", 'athlete'],
-          ['I coach / train others', 'coach'],
-          ['Both: I coach and I train', 'coach'],
+        title: 'About you',
+        questions: [
+          { id: 'level', type: 'radio', required: true, title: 'Where are you at right now?', options: ['I train most weeks', "I train on and off / getting back into it", "I don't train yet but want to start"] },
+          { id: 'emirate', type: 'radio', required: true, title: 'Emirate', options: EMIRATES, compact: true },
+          { id: 'area', type: 'text', title: 'Area', placeholder: 'Marina, JLT, Al Reem, Al Nahda…' },
+          { id: 'age', type: 'radio', required: true, title: 'Age', options: ['Under 18', '18–24', '25–29', '30–34', '35–39', '40–49', '50+'], compact: true },
+          { id: 'gender', type: 'radio', required: true, title: 'Gender', options: ['Male', 'Female', 'Prefer not to say'], compact: true },
+          { id: 'years_uae', type: 'radio', required: true, title: 'How long have you lived in the UAE?', options: ['Under a year', '1–3 years', '3–5 years', '5–10 years', '10+ years', 'Grew up here'], compact: true },
+          { id: 'live_with', type: 'radio', title: 'Who do you live with?', options: ['Alone', 'Partner', 'Family', 'Flatmates', 'Rather not say'], compact: true },
+          { id: 'work_hours', type: 'radio', title: 'Your work week', options: ['Under 40 hrs', '40–50 hrs', '50–60 hrs', '60+ hrs', 'Student', 'Not working'], compact: true },
         ],
       },
-      { id: 'emirate', type: 'radio', required: true, title: 'Which emirate do you live in?', options: ['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Ras Al Khaimah', 'Fujairah', 'Umm Al Quwain', 'Outside the UAE'], compact: true },
-      { id: 'area', type: 'text', title: 'Area / neighbourhood', placeholder: 'e.g. Marina, JLT, Al Reem, Khalifa City' },
-      { id: 'age', type: 'radio', required: true, title: 'Age', options: ['Under 18', '18–24', '25–29', '30–34', '35–39', '40–49', '50+'], compact: true },
-      { id: 'gender', type: 'radio', required: true, title: 'Gender', options: ['Male', 'Female', 'Prefer not to say'], compact: true },
-      { id: 'years_uae', type: 'radio', required: true, title: 'How long have you lived in the UAE?', options: ['Less than 1 year', '1–3 years', '3–5 years', '5–10 years', '10+ years', 'Born / raised here'], compact: true },
-      { id: 'live_with', type: 'radio', title: 'Who do you live with?', options: ['Alone', 'Partner / spouse', 'Family', 'Flatmates', 'Prefer not to say'], compact: true },
-      { id: 'work_hours', type: 'radio', title: 'Typical work week', options: ['Under 40 hours', '40–50 hours', '50–60 hours', '60+ hours', 'Student', 'Not working right now'], compact: true },
-    ],
-  },
-  {
-    id: 'training',
-    eyebrow: 'Section 02',
-    title: 'Your training',
-    help: "Not training right now? Answer for what you used to do, or want to do.",
-    questions: [
       {
-        id: 'train',
-        type: 'check',
-        required: true,
-        other: true,
-        title: 'What do you train?',
-        help: 'Tick all that apply.',
-        options: ['Gym / weights', 'Running', 'Hybrid / HYROX / functional', 'CrossFit', 'Combat sports (Muay Thai, boxing, kickboxing, BJJ, MMA)', 'Padel / tennis / racket sports', 'Football / team sports', 'Cycling', 'Swimming', 'Yoga / pilates', 'Classes (spin, HIIT, boot camp)', 'Not training right now'],
-      },
-      { id: 'days', type: 'radio', required: true, title: 'Days a week you train right now', options: ['0', '1–2', '3–4', '5–6', '7+'], compact: true },
-      { id: 'where', type: 'check', other: true, title: 'Where do you train?', help: 'Tick all that apply.', options: ['Big-box gym', 'Boutique studio / box', 'Building / compound gym', 'Home', 'Outdoors (beach, parks, tracks)', 'Club or academy', 'Hotel / access membership (e.g. Privilee)'] },
-      { id: 'alone_scale', type: 'scale', required: true, title: 'How do you usually train?', min: 1, max: 5, labels: ['Always alone', 'Always with others'] },
-      { id: 'prefer', type: 'radio', title: 'Which do you prefer?', options: ['Training alone', 'With 1 partner', 'Small group (3–6)', 'Big group / class', 'Depends on the day'], compact: true },
-      { id: 'plan', type: 'radio', title: 'Do you follow a structured plan?', options: ['Yes, from a coach', 'Yes, from an app', 'Yes, my own plan', 'No, I wing it', 'Not training right now'] },
-    ],
-  },
-  {
-    id: 'consistency',
-    eyebrow: 'Section 03',
-    title: 'Staying consistent',
-    help: 'The honest answers here matter most.',
-    questions: [
-      { id: 'fell_off', type: 'radio', required: true, title: 'In the last 3 months, did you stop or fall off your routine for a week or more?', options: ['Yes, more than once', 'Yes, once', 'No', "I didn't have a routine"] },
-      { id: 'fell_off_story', type: 'textarea', title: 'Last time you fell off, what happened?', help: 'A sentence or two is perfect. This is the most useful question in the survey.' },
-      { id: 'knocks_off', type: 'check', other: true, title: 'What usually knocks you off?', help: 'Tick all that apply.', options: ['Work hours / stress', 'Travel', 'Summer heat', 'Ramadan / schedule changes', 'Injury or feeling run down', 'Boredom', 'No one to train with', 'No clear plan', 'Cost', 'Motivation dips', 'Social life / late nights'] },
-      { id: 'keeps_going', type: 'check', other: true, title: 'What actually keeps you going?', help: 'Tick all that apply.', options: ['A coach', 'A training partner / friends', 'A class or group at a set time', 'A goal or event (race, fight, HYROX)', 'Tracking progress / data', 'Paying for it', 'Reminders', 'Nothing has worked yet'] },
-    ],
-  },
-  {
-    id: 'people',
-    eyebrow: 'Section 04',
-    title: 'Meeting people',
-    help: 'Skip anything you would rather not answer.',
-    questions: [
-      { id: 'circle', type: 'radio', required: true, title: 'How many people do you train with regularly?', options: ['0', '1–2', '3–5', '6+'], compact: true },
-      { id: 'last_friend', type: 'radio', title: 'When did you last make a new friend through sport or training here?', options: ['In the last month', 'In the last 6 months', 'Over 6 months ago', 'Never in the UAE'] },
-      { id: 'last_friend_how', type: 'textarea', title: 'How did that happen?', help: 'Optional.' },
-      { id: 'wanted_partner', type: 'radio', title: 'Have you wanted to train with someone but had no one to ask?', options: ['Often', 'Sometimes', 'Rarely', 'Never'], compact: true },
-      { id: 'look_where', type: 'check', other: true, title: 'Last time you looked for a partner, team or event, where did you look?', help: 'Tick all that apply.', options: ['Instagram', 'WhatsApp groups', 'Friends / colleagues', 'At the gym or club', 'An app (Playtomic, Meetup, Bumble BFF, Strava…)', 'Run club', "Haven't looked"] },
-      { id: 'want_to_meet', type: 'check', title: 'Who would you like to meet through training?', help: 'Tick all that apply.', options: ['Training partners at my level', 'A regular crew', 'Friends to hang out with after training', 'People for games and events (padel, football, runs, fights)', 'Professional networking', 'Dating', 'Not looking to meet people'] },
-      { id: 'meet_format', type: 'radio', title: 'How would you prefer to meet new people?', options: ['1-on-1', 'Small group (3–6)', 'Bigger events', 'No preference', "I'd rather not"], compact: true },
-      { id: 'barriers', type: 'check', title: 'What stops you from training with people you don’t know yet?', help: 'Tick all that apply.', options: ['Safety', 'Different level', 'Awkwardness', 'Schedule', "Don't know where to find them", 'Prefer training alone', 'Nothing stops me'] },
-      { id: 'comfort', type: 'check', title: 'What would make you comfortable meeting someone new from an app?', help: 'Tick all that apply.', options: ['Verified profile', 'Meeting in a group first', 'Public venue or gym', 'Same-gender option', 'A coach present', 'Reviews / a "shows up" record', "Nothing, I wouldn't"] },
-      { id: 'after_session', type: 'radio', title: 'After a good session, would you rather…', options: ['Stay for coffee / food', 'Sometimes stay', 'Just train and leave'], compact: true },
-      { id: 'lonely_scale', type: 'scale', title: 'How often do you feel lonely or isolated living here?', help: 'Optional.', min: 0, max: 5, labels: ['Never', 'Almost always'] },
-    ],
-  },
-  {
-    id: 'apps',
-    eyebrow: 'Section 05',
-    title: 'Apps & spend',
-    help: 'What you use today, and what would be worth paying for.',
-    questions: [
-      { id: 'apps_used', type: 'check', other: true, title: 'Which do you use for training or health?', help: 'Tick all that apply.', options: ['WHOOP', 'Apple Watch / Apple Health', 'Garmin', 'Oura', 'Fitbit / Google', 'Strava', 'Playtomic', 'Privilee', 'ClassPass', 'MyFitnessPal / calorie app', 'A coach’s app', 'None'], compact: true },
-      { id: 'spend', type: 'radio', required: true, title: 'Roughly how much do you spend on fitness per month?', help: 'Gym, classes, coach, memberships, apps.', options: ['Nothing', 'Under AED 200', 'AED 200–500', 'AED 500–1,000', 'AED 1,000–2,000', 'AED 2,000+'], compact: true },
-      {
-        id: 'useful',
-        type: 'grid',
-        title: 'How useful would these be for you?',
-        columns: ['Not useful', 'Nice', 'Must have'],
-        rows: [
-          ['plan', 'A daily plan that adjusts to my sleep / recovery'],
-          ['accountability', 'Check-ins that keep me accountable'],
-          ['matching', 'Matching with training partners at my level nearby'],
-          ['groups', 'Small coach-led group sessions with new people'],
-          ['events', 'Events and competitions near me'],
-          ['hub', 'One app that connects my watch, bookings and memberships'],
-          ['ai', 'An AI coach I can message any time'],
+        title: 'How you train',
+        note: "If you're not training right now, answer for what you'd like to do.",
+        questions: [
+          { id: 'train', type: 'check', required: true, other: true, title: 'What do you do?', options: ['Gym', 'Running', 'HYROX / hybrid', 'CrossFit', 'Muay Thai / boxing / kickboxing', 'BJJ / MMA', 'Padel / tennis', 'Football', 'Cycling', 'Swimming', 'Yoga / pilates', 'Classes (spin, HIIT)'], compact: true },
+          { id: 'days', type: 'radio', required: true, title: 'Days a week right now', options: ['0', '1–2', '3–4', '5–6', '7'], compact: true },
+          { id: 'where', type: 'check', other: true, title: 'Where?', options: ['Big gym chain', 'Small studio / box', 'Building gym', 'Home', 'Outdoors', 'Club or academy', 'Privilee / hotel gym'], compact: true },
+          { id: 'alone_scale', type: 'scale', required: true, title: 'Do you usually train alone or with people?', min: 1, max: 5, labels: ['Alone', 'With people'] },
+          { id: 'prefer', type: 'radio', title: 'What do you prefer?', options: ['Alone', 'With one partner', 'Small group', 'Big class', 'Depends'], compact: true },
+          { id: 'plan', type: 'radio', title: 'Do you follow a plan?', options: ['Yes, from a coach', 'Yes, from an app', 'My own', 'No, I wing it'], compact: true },
         ],
       },
-      { id: 'pay_month', type: 'radio', required: true, title: 'For the things you marked "Must have", what would you pay per month?', options: ['Only if free', 'Under AED 20', 'AED 20–50', 'AED 50–100', 'AED 100+'], compact: true },
-      { id: 'pay_session', type: 'radio', title: 'Would you pay for a small coach-led session (6–10 people) that includes meeting new people?', options: ['Yes, up to AED 50', 'Yes, AED 50–100', 'Yes, AED 100+', 'Only if free', 'Not interested'] },
-    ],
-  },
-  {
-    id: 'coach',
-    eyebrow: 'Coaches',
-    title: 'For coaches & trainers',
-    help: 'How you work today, and whether you would host.',
-    questions: [
-      { id: 'c_coach', type: 'check', required: true, other: true, title: 'What do you coach?', help: 'Tick all that apply.', options: ['Strength / PT', 'Hybrid / HYROX', 'CrossFit', 'Running', 'Combat sports', 'Padel / racket', 'Football', 'Yoga / pilates', 'Nutrition'], compact: true },
-      { id: 'c_clients', type: 'radio', required: true, title: 'Active clients', options: ['0–5', '6–15', '16–30', '31–60', '60+'], compact: true },
-      { id: 'c_mode', type: 'radio', title: 'How do you coach?', options: ['In person', 'Online', 'Both'], compact: true },
-      { id: 'c_deliver', type: 'check', other: true, title: 'How do you deliver programmes today?', help: 'Tick all that apply.', options: ['PDF / spreadsheet', 'WhatsApp', 'Coaching app (Trainerize, TrueCoach, Everfit…)', 'In session only'] },
-      { id: 'c_problems', type: 'check', other: true, title: 'Your biggest problems with clients', help: 'Tick all that apply.', options: ['No-shows / cancellations', "They don't follow the programme between sessions", 'Finding new clients', 'Keeping clients long-term', 'Admin and payments', 'Tracking their progress'] },
-      { id: 'c_find', type: 'check', other: true, title: 'How do you find new clients today?', help: 'Tick all that apply.', options: ['Instagram / TikTok', 'Word of mouth', 'Gym floor', 'Platforms / marketplaces', 'Corporate deals'] },
-      { id: 'c_mix', type: 'radio', title: 'Would you run small group sessions that mix new people at similar levels, with the app filling the spots?', options: ['Yes', 'Maybe', 'No'], compact: true },
-      { id: 'c_host', type: 'radio', title: 'Would you host a test session for this project?', options: ['Yes', 'Maybe', 'No'], compact: true },
       {
-        id: 'c_continue',
-        type: 'radio',
-        required: true,
-        title: 'Do you also train yourself? Answer the athlete questions too (about 3 minutes).',
-        options: [
-          ['Yes, continue', 'yes'],
-          ['No, take me to the end', 'no'],
+        title: 'Falling off',
+        questions: [
+          { id: 'fell_off', type: 'radio', required: true, title: 'In the last 3 months, did you stop training for a week or more?', options: ['Yes, more than once', 'Yes, once', 'No', "I didn't have a routine"] },
+          { id: 'fell_off_story', type: 'textarea', title: 'What happened the last time?', help: 'One or two lines is plenty.' },
+          { id: 'knocks_off', type: 'check', other: true, title: 'What usually gets in the way?', options: ['Work', 'Travel', 'Summer heat', 'Ramadan', 'Injury / feeling run down', 'Boredom', 'No one to train with', 'No plan', 'Money', 'Just not feeling it', 'Late nights'], compact: true },
+          { id: 'keeps_going', type: 'check', other: true, title: "And what's actually worked to keep you going?", options: ['A coach', 'A training partner', 'A class at a set time', 'A race or fight to train for', 'Tracking progress', 'Having paid for it', 'Reminders', 'Nothing yet'], compact: true },
         ],
-        compact: true,
+      },
+      {
+        title: 'Training with people',
+        questions: [
+          { id: 'circle', type: 'radio', required: true, title: 'How many people do you train with regularly?', options: ['None', '1–2', '3–5', '6+'], compact: true },
+          { id: 'last_friend', type: 'radio', title: 'When did you last make a new friend through sport here?', options: ['This month', 'In the last 6 months', 'Longer ago', 'Not yet in the UAE'] },
+          { id: 'wanted_partner', type: 'radio', title: "Ever wanted to train with someone but had no one to ask?", options: ['Often', 'Sometimes', 'Rarely', 'Never'], compact: true },
+          { id: 'look_where', type: 'check', other: true, title: 'Last time you looked for people or a team, where did you look?', options: ['Instagram', 'WhatsApp groups', 'Friends / work', 'At the gym', 'An app', 'Run club', "Haven't looked"], compact: true },
+          { id: 'want_to_meet', type: 'check', title: 'Who would you want to meet through training?', options: ['Partners at my level', 'A regular crew', 'Friends to hang out with after', 'People for games and events', 'Work contacts', 'Someone to date', "I'm not looking"] },
+          { id: 'meet_format', type: 'radio', title: 'Best way to meet new people?', options: ['One on one', 'Small group', 'Bigger events', 'Rather not'], compact: true },
+          { id: 'barriers', type: 'check', title: "What stops you training with people you don't know?", options: ['Safety', 'Different level', 'Awkward', 'Schedules', "Don't know where to find them", 'I like training alone', 'Nothing'], compact: true },
+          { id: 'comfort', type: 'check', title: 'What would make meeting someone from an app feel OK?', options: ['Verified profiles', 'Meet in a group first', 'At a gym or public place', 'Same-gender option', 'A coach there', 'Seeing they show up'], compact: true },
+          { id: 'after_session', type: 'radio', title: 'After a good session, would you stay for coffee?', options: ['Yes', 'Sometimes', 'No, train and go'], compact: true },
+          { id: 'lonely_scale', type: 'scale', title: 'How often do you feel lonely living here?', help: 'Skip if you want.', min: 0, max: 5, labels: ['Never', 'A lot'] },
+        ],
+      },
+      {
+        title: 'Apps and money',
+        questions: [
+          { id: 'apps_used', type: 'check', other: true, title: 'What do you use?', options: ['WHOOP', 'Apple Watch', 'Garmin', 'Oura', 'Fitbit', 'Strava', 'Playtomic', 'Privilee', 'ClassPass', 'Calorie app', "Coach's app", 'Nothing'], compact: true },
+          { id: 'spend', type: 'radio', required: true, title: 'What do you spend on fitness a month, roughly?', help: 'Gym, classes, coach, apps, all of it.', options: ['Nothing', 'Under 200 AED', '200–500', '500–1,000', '1,000–2,000', '2,000+'], compact: true },
+          {
+            id: 'useful',
+            type: 'grid',
+            title: 'Would these help you?',
+            columns: ['No', 'Maybe', 'Yes, a lot'],
+            rows: [
+              ['plan', 'A daily plan that adjusts to how you slept and recovered'],
+              ['accountability', 'Check-ins that keep you honest'],
+              ['matching', 'Finding training partners at your level nearby'],
+              ['groups', 'Small coached sessions with new people'],
+              ['events', 'Events and comps near you'],
+              ['hub', 'One app for your watch, bookings and memberships'],
+              ['ai', 'A coach you can message any time (AI)'],
+            ],
+          },
+          { id: 'pay_month', type: 'radio', required: true, title: "For the ones you said 'yes, a lot' to, what would you pay a month?", options: ['Only if free', 'Under 20 AED', '20–50', '50–100', '100+'], compact: true },
+          { id: 'pay_session', type: 'radio', title: 'Would you pay for a small coached session (6–10 people) where you meet new people?', options: ['Up to 50 AED', '50–100 AED', '100+ AED', 'Only if free', 'Not for me'], compact: true },
+        ],
+      },
+      {
+        title: 'Last thing',
+        questions: [
+          { id: 'test_session', type: 'radio', required: true, title: "I'm running a few free sessions soon. Want in?", options: ['Yes', 'Maybe', 'No'], compact: true },
+          { id: 'session_kind', type: 'check', other: true, title: 'What kind?', options: ['Hybrid workout', 'Run + coffee', 'Fight class', 'Padel', 'Football', 'Strength', 'Women only', 'Beginner friendly'], compact: true },
+          { id: 'times', type: 'check', title: 'When works?', options: ['Weekday early', 'Weekday evening', 'Weekday late', 'Weekend morning', 'Weekend evening'], compact: true },
+          { id: 'contact', type: 'text', title: 'WhatsApp or Instagram, so I can invite you', help: "I won't share it or add you to anything else.", placeholder: '+971… or @', autocomplete: 'off' },
+          { id: 'wish', type: 'textarea', title: 'Anything you wish existed for training or meeting people here?' },
+        ],
       },
     ],
   },
-  {
-    id: 'last',
-    eyebrow: 'Last bit',
-    title: 'Get invited',
-    help: 'Optional, but this is how you get a spot in the first sessions.',
-    questions: [
-      { id: 'test_session', type: 'radio', required: true, title: 'Would you join a free test session in your emirate in the next few weeks?', options: ['Yes', 'Maybe', 'No'], compact: true },
-      { id: 'session_kind', type: 'check', other: true, title: 'Which kind?', help: 'Tick all that apply.', options: ['Hybrid / functional workout', 'Run + coffee', 'Combat sports class', 'Padel social', 'Football game', 'Strength session', 'Women-only session', 'Beginner-friendly session'], compact: true },
-      { id: 'times', type: 'check', title: 'Best times', help: 'Tick all that apply.', options: ['Weekday early morning', 'Weekday evening', 'Weekday late night', 'Weekend morning', 'Weekend evening'], compact: true },
-      { id: 'contact', type: 'text', title: 'WhatsApp number or Instagram handle', help: 'Only used to invite you to test sessions. Never shared.', placeholder: '+971… or @handle', autocomplete: 'off' },
-      { id: 'wish', type: 'textarea', title: 'Anything you wish existed for training or meeting people here?' },
+
+  coach: {
+    name: 'coach',
+    title: 'For coaches',
+    steps: [
+      {
+        title: 'About you',
+        questions: [
+          { id: 'c_what', type: 'check', required: true, other: true, title: 'What do you coach?', options: ['PT / strength', 'HYROX / hybrid', 'CrossFit', 'Running', 'Muay Thai / boxing / kickboxing', 'BJJ / MMA', 'Padel / tennis', 'Football', 'Yoga / pilates', 'Nutrition'], compact: true },
+          { id: 'c_years', type: 'radio', required: true, title: 'How long have you been coaching?', options: ['Under a year', '1–3 years', '3–5 years', '5–10 years', '10+ years'], compact: true },
+          { id: 'emirate', type: 'radio', required: true, title: 'Emirate', options: EMIRATES, compact: true },
+          { id: 'area', type: 'text', title: 'Where do you mostly coach?', placeholder: 'Gym, area or online' },
+          { id: 'c_setup', type: 'radio', required: true, title: 'How do you work?', options: ['Independent', 'Employed by a gym', 'Own a gym / studio', 'Mix'], compact: true },
+          { id: 'gender', type: 'radio', title: 'Gender', options: ['Male', 'Female', 'Prefer not to say'], compact: true },
+        ],
+      },
+      {
+        title: 'Your clients',
+        questions: [
+          { id: 'c_clients', type: 'radio', required: true, title: 'Active clients right now', options: ['0–5', '6–15', '16–30', '31–60', '60+'], compact: true },
+          { id: 'c_mode', type: 'radio', title: 'In person or online?', options: ['In person', 'Online', 'Both'], compact: true },
+          { id: 'c_deliver', type: 'check', other: true, title: 'How do clients get their programme?', options: ['PDF / spreadsheet', 'WhatsApp', 'A coaching app', 'Only in sessions'], compact: true },
+          { id: 'c_problems', type: 'check', other: true, title: 'What are the hardest parts?', options: ['No-shows and cancellations', "They don't train between sessions", 'Finding new clients', 'Keeping clients', 'Admin and payments', 'Tracking progress'] },
+          { id: 'c_problem_story', type: 'textarea', title: 'Tell me about the last client you lost. What happened?', help: 'Optional, but really helpful.' },
+          { id: 'c_find', type: 'check', other: true, title: 'Where do new clients come from?', options: ['Instagram / TikTok', 'Word of mouth', 'Gym floor', 'Apps / platforms', 'Companies'], compact: true },
+        ],
+      },
+      {
+        title: 'Money',
+        questions: [
+          { id: 'c_price_1on1', type: 'radio', title: 'What do you charge for a 1:1 session?', options: ['Under 150 AED', '150–250', '250–350', '350–500', '500+'], compact: true },
+          { id: 'c_price_group', type: 'radio', title: 'And per person for a group session?', options: ["I don't do groups", 'Under 50 AED', '50–100', '100–150', '150+'], compact: true },
+          { id: 'c_tools_spend', type: 'radio', title: 'What do you pay for coaching software a month?', options: ['Nothing', 'Under 100 AED', '100–300', '300+'], compact: true },
+          { id: 'c_fee', type: 'radio', title: 'If an app filled your group sessions, how would you rather pay?', options: ['A cut of each booking', 'A monthly fee', "I wouldn't pay for that"], compact: true },
+        ],
+      },
+      {
+        title: 'Last thing',
+        questions: [
+          { id: 'c_mix', type: 'radio', required: true, title: 'Would you run small sessions for people who don’t know each other, at a similar level, if an app filled the spots?', options: ['Yes', 'Maybe', 'No'], compact: true },
+          { id: 'c_host', type: 'radio', required: true, title: "I'm running a few test sessions soon. Would you coach one?", options: ['Yes', 'Maybe', 'No'], compact: true },
+          { id: 'contact', type: 'text', title: 'Name and WhatsApp or Instagram', help: 'So I can get in touch about a session.', placeholder: 'Name, +971… or @', autocomplete: 'off' },
+          { id: 'wish', type: 'textarea', title: 'Anything else I should know?' },
+        ],
+      },
     ],
   },
-];
+};

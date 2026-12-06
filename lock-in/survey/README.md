@@ -1,13 +1,13 @@
 # LOCK IN: UAE survey on Netlify
 
-A one-page survey styled like the app (same colours, fonts and buttons), with answers collected by **Netlify Forms**.
+Two short surveys styled like the app: a start page asks "I work out" or "I coach" and sends people to `workout.html` or `coach.html`. **Netlify Forms** collects them as two separate forms, `workout` and `coach`.
 Questions live in `questions.mjs`; `node survey/build.mjs` regenerates `site/`. The built site is committed, so Netlify needs no build step.
 
 ## Deploy, option A: drag and drop (fastest)
 1. Log in at **app.netlify.com** → **Add new site → Deploy manually**, and drop the `site` folder (or the `lockin-survey-site.zip`, unzipped).
 2. In the new site go to **Site configuration → Forms** and click **Enable form detection**.
 3. Go to **Deploys** and drop the folder again. Netlify only finds forms on deploys made *after* detection is on.
-4. Open the site, submit one test response, and check **Forms → lockin-survey**. Delete the test row.
+4. Open the site, submit one test response, and check **Forms → workout** (and **coach**). Delete the test row.
 
 ## Deploy, option B: from GitHub (auto-updates on every push)
 1. **Add new site → Import an existing project → GitHub** → pick this repo.
@@ -18,10 +18,11 @@ Questions live in `questions.mjs`; `node survey/build.mjs` regenerates `site/`. 
 - **Rename the site:** Site configuration → Change site name, e.g. `lockin-uae.netlify.app`.
 - **Link previews:** rebuild with `SITE_URL=https://<your-site>.netlify.app node survey/build.mjs` to add the preview image tag. That needs an `og.png` in `site/`.
 - **Get notified:** Forms → Form notifications → email on each submission.
-- **Export:** Forms → lockin-survey → Download as CSV. Each tick-all question is one column with answers joined by ` | `. The grid is one column per row (`useful_plan`, `useful_matching`, …).
+- **Export:** Forms → workout / coach → Download as CSV. Each tick-all question is one column with answers joined by ` | `. The grid is one column per row (`useful_plan`, `useful_matching`, …).
 - **Limits:** check your Netlify plan's monthly form-submission allowance before you push the link widely. The classic free plan allowed 100 a month. Spam is filtered by the honeypot field and Netlify's spam filter.
 
 ## What's in it
-48 questions across About you, Your training, Staying consistent, Meeting people, Apps & spend, Coaches and Get invited.
-Coaches branch to their own section and can opt into the athlete questions. Required answers are checked before moving on.
+- **Workout form:** 38 questions in 6 steps (About you, How you train, Falling off, Training with people, Apps and money, Last thing).
+- **Coach form:** 20 questions in 4 steps (About you, Your clients, Money, Last thing).
+Required answers are checked before moving on. Each thank-you screen links to the other form.
 See `../research/form/README.md` for the sampling plan and go/no-go thresholds.
