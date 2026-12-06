@@ -7,6 +7,7 @@
 //   A card with one radio/scale question moves on by itself once answered.
 // Question types: radio, check (`other` adds a text box), text, scale.
 // `local: true` fields are never submitted (no name attribute).
+// `needIf: [id, value]` makes a field required only when question `id` has that answer.
 // Wording rules: describe situations, never a product. Sport means any sport or activity.
 
 const EMIRATES = ['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Ras Al Khaimah', 'Fujairah', 'Umm Al Quwain'];
@@ -52,7 +53,8 @@ export const FORMS = {
         kicker: 'Last one.',
         questions: [
           { id: 'session', type: 'radio', required: true, compact: true, title: 'If there was a free community session in your emirate, would you come?', options: ['Yes', 'Maybe', 'No'] },
-          { id: 'contact', type: 'text', title: 'Want an invite? WhatsApp or Instagram', help: 'Only used to send you dates. Never shared.', placeholder: '+971… or @handle', autocomplete: 'tel' },
+          { id: 'waitlist', type: 'radio', required: true, compact: true, title: 'Want in early?', help: 'Something new for people who move in the UAE is on its way. Invites go out in small batches.', options: ['Yes, add me to the waitlist', 'Not now'] },
+          { id: 'contact', type: 'text', needIf: ['waitlist', 'Yes, add me to the waitlist'], title: 'Your WhatsApp or Instagram', help: 'Only used for invites and session dates. Never shared.', placeholder: '+971… or @handle', autocomplete: 'tel' },
         ],
       },
     ],
@@ -79,7 +81,8 @@ export const FORMS = {
         kicker: 'Last one.',
         questions: [
           { id: 'c_host', type: 'radio', required: true, compact: true, title: 'Would you coach a free community session?', options: ['Yes', 'Maybe', 'No'] },
-          { id: 'c_contact', type: 'text', title: 'Name and WhatsApp or Instagram', help: 'Only used to get in touch about a session.', placeholder: 'Name, +971… or @handle' },
+          { id: 'c_waitlist', type: 'radio', required: true, compact: true, title: 'Want in early?', help: 'Something new for people who move in the UAE is on its way. Invites go out in small batches.', options: ['Yes, add me to the waitlist', 'Not now'] },
+          { id: 'c_contact', type: 'text', needIf: ['c_waitlist', 'Yes, add me to the waitlist'], title: 'Name and WhatsApp or Instagram', help: 'Only used for invites and session dates. Never shared.', placeholder: 'Name, +971… or @handle' },
         ],
       },
     ],

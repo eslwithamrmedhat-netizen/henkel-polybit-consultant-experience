@@ -37,8 +37,8 @@ for (const [code] of LANGS.slice(1)) {
 }
 
 function question(q) {
-  const head = `<legend><span class="qt">${T(q.title)}${q.required || q.local ? '' : ` ${T(UI.optional, 'em')}`}</span>${q.help ? T(q.help, 'span', 'class="qh"') : ''}</legend>`;
-  const attrs = `class="q${q.compact ? ' compact' : ''}" data-type="${q.type}"${q.required ? ' data-required' : ''}`;
+  const head = `<legend><span class="qt">${T(q.title)}${q.required || q.local || q.needIf ? '' : ` ${T(UI.optional, 'em')}`}</span>${q.help ? T(q.help, 'span', 'class="qh"') : ''}</legend>`;
+  const attrs = `class="q${q.compact ? ' compact' : ''}" data-type="${q.type}"${q.required ? ' data-required' : ''}${q.needIf ? ` data-need="${q.needIf[0]}" data-need-val="${esc(q.needIf[1])}"` : ''}`;
   let body = '';
   if (q.type === 'radio') {
     body = `<div class="opts">${q.options.map((o) => `<label class="opt"><input type="radio" name="${q.id}" value="${esc(o)}">${T(o)}</label>`).join('')}</div>`;
@@ -57,7 +57,7 @@ function question(q) {
     for (let i = q.min; i <= q.max; i++) n.push(i);
     body = `<div class="scale">${n.map((i) => `<label class="opt"><input type="radio" name="${q.id}" value="${i}"><span>${i}</span></label>`).join('')}</div><div class="ends">${T(q.labels[0])}${T(q.labels[1])}</div>`;
   }
-  return `<fieldset ${attrs}>${head}${body}${T(UI.required, 'p', 'class="err"')}</fieldset>`;
+  return `<fieldset ${attrs}>${head}${body}${T(q.needIf ? UI.wlNeed : UI.required, 'p', 'class="err"')}</fieldset>`;
 }
 
 const CSS = `
@@ -189,13 +189,6 @@ html[lang=ar] .tc-top,html[lang=ur] .tc-top,html[lang=hi] .tc-top{letter-spacing
 .share>*:active{transform:scale(.97)}
 .share svg{width:26px;height:26px}
 .wl{margin:26px auto 0;max-width:360px;text-align:start;padding:20px;border-radius:18px;border:1px solid #3a1a1e;background:linear-gradient(180deg,rgba(196,34,47,.14),rgba(23,23,26,.7))}
-.wl-k{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red-hi)}
-html[lang=ar] .wl-k,html[lang=ur] .wl-k,html[lang=hi] .wl-k{letter-spacing:0;font-size:13px}
-.wl h3{margin-top:6px;font-size:22px;font-weight:750;line-height:1.2}
-.wl .wt{margin-top:6px;font-size:14px;color:var(--muted)}
-.wl .field{margin-top:14px;font-size:16px}
-.done .wl .btn{margin-top:10px;max-width:none}
-.wl.invalid .err{display:block}
 .wl-done{display:flex;gap:12px;align-items:flex-start}
 .wl-done b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-size:15px}
 .wl-done strong{display:block;font-size:17px}
@@ -327,7 +320,7 @@ function formPage(f) {
     void cards[n].offsetWidth;cards[n].classList.add(dir<0?'in-back':'in');
     bar.style.width=(n/N*100)+'%';count.textContent=(n+1)+' / '+N;back.hidden=n===0;label();window.scrollTo(0,0);
   }
-  function check(){var bad=null;[].forEach.call(cards[i].querySelectorAll('.q[data-required]'),function(q){var ok=answered(q);q.classList.toggle('invalid',!ok);if(!ok&&!bad)bad=q});if(bad)bad.scrollIntoView({behavior:'smooth',block:'center'});return !bad}
+  function check(){var bad=null;[].forEach.call(cards[i].querySelectorAll('.q[data-required],.q[data-need]'),function(q){var ok=answered(q)||(q.dataset.need&&val(q.dataset.need)!==q.dataset.needVal);q.classList.toggle('invalid',!ok);if(!ok&&!bad)bad=q});if(bad)bad.scrollIntoView({behavior:'smooth',block:'center'});return !bad}
   function go(){if(moving||sending)return;if(!check())return;if(document.activeElement)document.activeElement.blur();if(i<N-1){fillNames();show(i+1,1)}else send()}
   form.addEventListener('change',function(e){
     if(navigator.vibrate&&(e.target.type==='radio'||e.target.type==='checkbox'))try{navigator.vibrate(8)}catch(_){}
@@ -408,16 +401,6 @@ function formPage(f) {
     else if(f){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast(L.t(UI.storySaved))}
     else{toast(L.t(UI.igCopied));window.open('https://www.instagram.com/','_blank','noopener')}
   });
-  // Waitlist: its own Netlify form ("waitlist"), prefilled with the contact they gave in the survey.
-  var wl=document.getElementById('wl');
-  function prepWl(){wl.elements.code.value=code;wl.elements.ref.value=ref;wl.elements.type.value=form.elements.type.value;var c=val(COACH?'c_contact':'contact').trim();if(c&&!wl.elements.contact.value)wl.elements.contact.value=c}
-  wl.addEventListener('submit',function(e){
-    e.preventDefault();var c=wl.elements.contact.value.trim();wl.classList.toggle('invalid',!c);if(!c){wl.elements.contact.focus();return}
-    var b=wl.querySelector('button[type=submit]');b.disabled=true;b.textContent=L.t(UI.sending);
-    fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(wl)).toString()})
-      .then(function(r){if(!r.ok)throw 0;wl.querySelector('.wl-in').hidden=true;wl.querySelector('.wl-done').hidden=false;burst()})
-      .catch(function(){b.disabled=false;b.textContent=L.t(UI.retry);toast(L.t(UI.fail))});
-  });
   function burst(){
     var fx=document.createElement('div');fx.className='fx';document.body.appendChild(fx);
     var colors=['#e0333f','#c4222f','#eeece7','#9a9893','#ff6b74'];
@@ -430,7 +413,7 @@ function formPage(f) {
     sending=true;next.disabled=true;next.textContent=L.t(UI.sending);document.getElementById('fail').hidden=true;
     form.elements.type.value=pickType();
     fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()})
-      .then(function(r){if(!r.ok)throw 0;bar.style.width='100%';prepWl();renderDone();
+      .then(function(r){if(!r.ok)throw 0;bar.style.width='100%';document.getElementById('wl').hidden=val(COACH?'c_waitlist':'waitlist')!=='Yes, add me to the waitlist';renderDone();
         setTimeout(function(){form.hidden=true;document.querySelector('.dock').hidden=true;document.querySelector('.top').hidden=true;document.getElementById('done').hidden=false;fitName();window.scrollTo(0,0);burst()},250)})
       .catch(function(){sending=false;document.getElementById('fail').hidden=false;next.disabled=false;next.textContent=L.t(UI.retry)});
   }
@@ -460,21 +443,7 @@ ${T(UI.fail, 'p', 'class="fail" id="fail" hidden')}
   </div>
   <div class="after">
     ${T(UI.doneLine, 'p', 'class="dt"')}
-    <form class="wl" id="wl" name="waitlist" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" novalidate>
-      <input type="hidden" name="form-name" value="waitlist">
-      <input type="hidden" name="lang" value="en"><input type="hidden" name="from" value="${f.name}">
-      <input type="hidden" name="code" value=""><input type="hidden" name="ref" value=""><input type="hidden" name="type" value="">
-      <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-      <div class="wl-in">
-        ${T(UI.wlKick, 'p', 'class="wl-k"')}
-        ${T(UI.wlTitle, 'h3')}
-        ${T(UI.wlText, 'p', 'class="wt"')}
-        <input class="field" type="text" name="contact" placeholder="+971… or @handle" data-tp autocomplete="tel" dir="auto">
-        ${T(UI.wlNeed, 'p', 'class="err"')}
-        <button type="submit" class="btn btn-red" data-t>${esc(UI.wlBtn)}</button>
-      </div>
-      <div class="wl-done" hidden><b>✓</b><div>${T(UI.wlDone, 'strong')}${T(UI.wlDone2, 'p')}</div></div>
-    </form>
+    <div class="wl" id="wl" hidden><div class="wl-done"><b>✓</b><div>${T(UI.wlDone, 'strong')}${T(UI.wlDone2, 'p')}</div></div></div>
     ${T(UI.shareAsk, 'p', 'class="ask"')}
     <div class="share">
       <button type="button" id="ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></button>

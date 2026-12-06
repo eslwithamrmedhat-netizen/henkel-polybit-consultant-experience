@@ -63,7 +63,7 @@ Two extra signals, tracked alongside (not counted in the go / no-go score):
 
 | Signal | How to read it | Healthy |
 |---|---|---|
-| Waitlist pull | rows in the `waitlist` form ÷ completed surveys | ≥ 25% |
+| Waitlist pull | `waitlist` / `c_waitlist` = Yes, add me to the waitlist (with a contact) ÷ completed surveys | ≥ 25% |
 | Word of mouth | completed surveys with a `ref` that matches another person's `code` ÷ all completed | ≥ 15% |
 
 `ref` values that aren't a 6-character code are your own tracking links (for example `?ref=padel-club`), so they also show which channel brought people in.
