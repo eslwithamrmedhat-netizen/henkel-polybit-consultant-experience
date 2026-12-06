@@ -1,13 +1,13 @@
 # LOCK IN: UAE survey on Netlify
 
-Two short surveys in the app's colours but with no app branding: a start page asks "I play or train" or "I coach" and sends people to `workout.html` or `coach.html`. **Netlify Forms** collects them as two separate forms, `workout` and `coach`.
+Two short surveys in the app's colours but with no app branding: a start page asks "I play or train" or "I coach" and sends people to `workout.html` or `coach.html`. **Netlify Forms** collects three forms: `workout`, `coach` and `waitlist`.
 Questions live in `questions.mjs`; `node survey/build.mjs` regenerates `site/`. The built site is committed, so Netlify needs no build step.
 
 ## Deploy, option A: drag and drop (fastest)
 1. Log in at **app.netlify.com** → **Add new site → Deploy manually**, and drop the `site` folder (or the `uae-moves-survey-site.zip`, unzipped).
 2. In the new site go to **Site configuration → Forms** and click **Enable form detection**.
 3. Go to **Deploys** and drop the folder again. Netlify only finds forms on deploys made *after* detection is on.
-4. Open the site, submit one test response to each form, and check **Forms → workout** and **Forms → coach**. Delete the test rows.
+4. Open the site, submit one test response to each form, and join the waitlist once, then check **Forms → workout**, **coach** and **waitlist**. Delete the test rows.
    The thank-you screen only appears once Netlify has accepted the reply. If saving fails (for example, form detection is off), people see "Try again" instead.
 
 ## Deploy, option B: from GitHub (auto-updates on every push)
@@ -26,7 +26,12 @@ Questions live in `questions.mjs`; `node survey/build.mjs` regenerates `site/`. 
 
 - **Players form (`workout`):** 17 screens, about 3 minutes. Any sport or activity counts, from padel to cricket, running and the gym. It opens with the person's first name, used on screen only and never submitted. Single-choice screens move on by themselves once answered. Scenario questions ("6am in August, 34°C…") measure discipline, openness to new people and price.
 - **Coach form (`coach`):** 10 screens, about 2 minutes.
-- **Ending:** a confetti reveal, then "Thank you, {name}" and a personal line based on their answers (The Machine, The Explorer, The Lone Wolf…). Below that are three share buttons: Instagram, WhatsApp and Copy link. On phones, Instagram opens the share sheet; elsewhere it copies the link and opens Instagram. The type also goes into the `type` column.
+- **Start page:** a "Which one are you?" teaser with the type names, and the line "Early finishers get the first invites."
+- **Ending:** a confetti reveal, then "Thank you, {name}" and a personal line based on their answers (The Machine, The Explorer, The Lone Wolf…). The type also goes into the `type` column.
+- **Waitlist (invite-only):** under the type card, "Want in early?" with one contact box, pre-filled with the contact they gave in the survey. It sends a separate `waitlist` form (contact, lang, type, from = workout or coach, code, ref). It says "People who bring friends get invited first", so do invite referrers first.
+- **Sharing:** Instagram, WhatsApp and Copy link. Instagram makes a 1080×1920 story image of their type card; on phones it opens the share sheet (pick Instagram Stories), elsewhere it downloads the image. Each time the link is copied too, so it can go on a link sticker.
+- **Referral tracking:** every person gets a 6-character `code`, and their share links carry `?ref=<code>`. Whoever opens that link has it saved in the `ref` column of their survey and waitlist rows. You can make your own links too: `…/?ref=padel-club` or `…/?ref=insta-bio` (letters, numbers, `-` and `_`).
+- Taps give a tiny vibration on Android phones.
 
 Required answers are checked before moving on. The survey asks about habits and people but never mentions matching or any product.
 See `../research/form/README.md` for the sampling plan and the go/no-go thresholds mapped to these columns.

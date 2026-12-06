@@ -97,7 +97,11 @@ html[lang=ar] .land h1,html[lang=ur] .land h1,html[lang=hi] .land h1{font-size:c
 .land .sub{margin-top:10px;font-size:16px;color:var(--muted);max-width:36ch}
 .tease{margin-top:26px;display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px dashed var(--line-2);border-radius:14px}
 .tease b{flex:none;display:grid;place-items:center;width:44px;height:52px;border-radius:8px;background:linear-gradient(160deg,#3a1015,#17171a);border:1px solid #5a1a22;font-size:26px;color:var(--red-hi)}
-.tease span{font-size:14px;color:var(--muted)}
+.tease{align-items:flex-start}
+.tease strong{display:block;font-size:15px;font-weight:700;margin:2px 0 10px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchips span{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted)}
+.early{margin-top:14px;font-size:13px;font-weight:650;color:var(--red-hi)}
 .pick{margin-top:22px;display:flex;flex-direction:column;gap:12px}
 .choice{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 18px;border:1px solid var(--line-2);border-radius:14px;background:var(--panel);text-decoration:none;transition:border-color .15s,transform .1s}
 .choice:hover,.choice:focus-visible{border-color:var(--red-hi);outline:none}
@@ -184,6 +188,18 @@ html[lang=ar] .tc-top,html[lang=ur] .tc-top,html[lang=hi] .tc-top{letter-spacing
 .share>*:hover,.share>*:focus-visible{border-color:var(--red-hi);outline:none}
 .share>*:active{transform:scale(.97)}
 .share svg{width:26px;height:26px}
+.wl{margin:26px auto 0;max-width:360px;text-align:start;padding:20px;border-radius:18px;border:1px solid #3a1a1e;background:linear-gradient(180deg,rgba(196,34,47,.14),rgba(23,23,26,.7))}
+.wl-k{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red-hi)}
+html[lang=ar] .wl-k,html[lang=ur] .wl-k,html[lang=hi] .wl-k{letter-spacing:0;font-size:13px}
+.wl h3{margin-top:6px;font-size:22px;font-weight:750;line-height:1.2}
+.wl .wt{margin-top:6px;font-size:14px;color:var(--muted)}
+.wl .field{margin-top:14px;font-size:16px}
+.done .wl .btn{margin-top:10px;max-width:none}
+.wl.invalid .err{display:block}
+.wl-done{display:flex;gap:12px;align-items:flex-start}
+.wl-done b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-size:15px}
+.wl-done strong{display:block;font-size:17px}
+.wl-done p{margin-top:4px;font-size:14px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:calc(100% - 40px);padding:12px 16px;border-radius:12px;background:#eeece7;color:#0a0a0b;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:7}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:6}
@@ -195,6 +211,8 @@ html[lang=ar] .tc-top,html[lang=ur] .tc-top,html[lang=hi] .tc-top{letter-spacing
 // Shared runtime: picks the language (?lang=, saved choice, then browser), swaps every
 // [data-t] text and [data-tp] placeholder, sets dir=rtl for Arabic/Urdu, keeps links on the same language.
 const I18N_JS = `window.SURVEY_DICT=${JSON.stringify(dict)};
+// ?ref=club-or-friend-code is remembered for this visit and sent with every form
+(function(){try{var r=new URLSearchParams(location.search).get('ref');if(r){r=r.toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40);if(r)sessionStorage.setItem('survey-ref',r)}}catch(e){}})();
 (function(){
   var D=window.SURVEY_DICT,CODES=${JSON.stringify(LANGS.map((l) => l[0]))},RTL=${JSON.stringify(RTL)},cur='en';
   function pick(){
@@ -213,7 +231,7 @@ const I18N_JS = `window.SURVEY_DICT=${JSON.stringify(dict)};
     [].forEach.call(document.querySelectorAll('a[data-keep]'),function(a){a.href=a.getAttribute('data-keep')+(code==='en'?'':'?lang='+code)});
     [].forEach.call(document.querySelectorAll('.langs button'),function(b){b.setAttribute('aria-pressed',b.value===code)});
     var sel=document.getElementById('lang');if(sel)sel.value=code;
-    var hid=document.querySelector('input[name=lang]');if(hid)hid.value=code;
+    [].forEach.call(document.querySelectorAll('input[name=lang]'),function(h){h.value=code});
     document.dispatchEvent(new Event('langchange'));
   }
   window.SURVEY={t:t,apply:apply,get lang(){return cur}};
@@ -254,7 +272,8 @@ ${langButtons}
   <h1 class="disp">${T(UI.title)}<span class="dot">.</span></h1>
   ${T(UI.intro, 'p', 'class="lead"')}
   ${T(UI.intro2, 'p', 'class="sub"')}
-  <div class="tease"><b>?</b>${T(UI.teaser)}</div>
+  <div class="tease"><b>?</b><div>${T(UI.typesAsk, 'strong')}<div class="tchips">${['machine', 'explorer', 'wolf', 'captain', 'comeback', 'allrounder'].map((k) => T(TYPES[k][0])).join('')}</div></div></div>
+  ${T(UI.early, 'p', 'class="early"')}
   <div class="pick">
     <a class="choice" href="workout.html" data-keep="workout.html"><div>${T(UI.workout, 'strong')}${T(UI.workoutSub, 'small')}</div><span class="arrow">→</span></a>
     <a class="choice" href="coach.html" data-keep="coach.html"><div>${T(UI.coach, 'strong')}${T(UI.coachSub, 'small')}</div><span class="arrow">→</span></a>
@@ -284,8 +303,12 @@ function formPage(f) {
   var L=window.SURVEY,form=document.getElementById('f'),cards=[].slice.call(form.querySelectorAll('.card'));
   var back=document.getElementById('back'),next=document.getElementById('next'),bar=document.querySelector('.bar i'),count=document.getElementById('count');
   var nick=document.getElementById('nickname'),i=0,N=cards.length,sending=false,moving=false,name='';
-  var UI=${JSON.stringify({ next: UI.next, skip: UI.skip, finish: UI.finish, back: UI.back, sending: UI.sending, retry: UI.retry, shareText: UI.shareText, copied: UI.copied, igCopied: UI.igCopied, doneThanks: UI.doneThanks, thanks: UI.thanks })};
+  var UI=${JSON.stringify({ title: UI.title, yourType: UI.yourType, storyAsk: UI.storyAsk, storyCta: UI.storyCta, storySaved: UI.storySaved, fail: UI.fail, next: UI.next, skip: UI.skip, finish: UI.finish, back: UI.back, sending: UI.sending, retry: UI.retry, shareText: UI.shareText, copied: UI.copied, igCopied: UI.igCopied, doneThanks: UI.doneThanks, thanks: UI.thanks })};
   var TYPES=${JSON.stringify(types)},COACH=${isCoach};
+  // code: this person's share code (their friends arrive with ?ref=code). ref: who sent them.
+  var code='',ref='';try{code=sessionStorage.getItem('survey-code')||'';ref=sessionStorage.getItem('survey-ref')||''}catch(e){}
+  if(!code){code=Math.random().toString(36).slice(2,8);try{sessionStorage.setItem('survey-code',code)}catch(e){}}
+  form.elements.code.value=code;form.elements.ref.value=ref;
   function val(n){var e=form.elements[n];return e?(e.value||''):''}
   function iso(s){return '\\u2068'+s+'\\u2069'}
   function fillNames(){[].forEach.call(document.querySelectorAll('[data-name]'),function(el){if(el._en==null)el._en=el.textContent;el.hidden=!name;if(name)el.textContent=L.t(el._en).replace('{name}',iso(name))})}
@@ -307,6 +330,7 @@ function formPage(f) {
   function check(){var bad=null;[].forEach.call(cards[i].querySelectorAll('.q[data-required]'),function(q){var ok=answered(q);q.classList.toggle('invalid',!ok);if(!ok&&!bad)bad=q});if(bad)bad.scrollIntoView({behavior:'smooth',block:'center'});return !bad}
   function go(){if(moving||sending)return;if(!check())return;if(document.activeElement)document.activeElement.blur();if(i<N-1){fillNames();show(i+1,1)}else send()}
   form.addEventListener('change',function(e){
+    if(navigator.vibrate&&(e.target.type==='radio'||e.target.type==='checkbox'))try{navigator.vibrate(8)}catch(_){}
     var q=e.target.closest('.q');if(q&&answered(q))q.classList.remove('invalid');
     if(e.target.dataset.other!==undefined){var b=q.querySelector('.other-text');b.hidden=!e.target.checked;if(e.target.checked)b.focus()}
     var g=e.target.dataset.group;if(g)form.querySelector('input[type=hidden][name="'+g+'"]').value=[].map.call(form.querySelectorAll('input[data-group="'+g+'"]:checked'),function(x){return x.value}).join(' | ');
@@ -341,19 +365,58 @@ function formPage(f) {
     document.getElementById('t-name').textContent=L.t(TYPES[k].n);
     if(!document.getElementById('done').hidden)fitName();
     document.getElementById('t-line').textContent=L.t(TYPES[k].l);
+    makeStory().then(function(f){storyFile=f}).catch(function(){storyFile=null});
     document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent(L.t(UI.shareText)+' '+link());
   }
-  function link(){return location.origin+'/'}
+  function link(){return location.origin+'/?ref='+code}
+  // Story image (1080×1920) of the type card, drawn ahead of time so the share sheet opens straight from the tap.
+  var storyFile=null;
+  function wrap(x,text,maxW){var out=[],cur='';text.split(' ').forEach(function(w){var t=cur?cur+' '+w:w;if(x.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t});if(cur)out.push(cur);return out}
+  function makeStory(){
+    var k=form.elements.type.value,rtl=document.documentElement.dir==='rtl',W=1080,H=1920,P=90,FAM="'Archivo','Noto Arabic','Noto Devanagari',sans-serif";
+    var nm=L.t(TYPES[k].n).toUpperCase(),ln=L.t(TYPES[k].l),txt=[nm,ln,L.t(UI.title),L.t(UI.yourType),L.t(UI.storyAsk),L.t(UI.storyCta)].join(' ');
+    return Promise.all(['800 100px '+FAM,'500 40px '+FAM].map(function(f){return document.fonts.load(f,txt).catch(function(){})})).then(function(){
+      var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d'),X=rtl?W-P:P;
+      function font(w,px,cond){x.font=w+' '+px+'px '+FAM;if('fontStretch' in x)x.fontStretch=cond?'condensed':'normal'}
+      x.fillStyle='#0a0a0b';x.fillRect(0,0,W,H);
+      var g=x.createRadialGradient(W*.88,H*.16,0,W*.88,H*.16,W);g.addColorStop(0,'rgba(224,51,63,.55)');g.addColorStop(1,'rgba(224,51,63,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+      g=x.createRadialGradient(0,H,0,0,H,W);g.addColorStop(0,'rgba(196,34,47,.3)');g.addColorStop(1,'rgba(196,34,47,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+      x.strokeStyle='rgba(255,255,255,.06)';x.lineWidth=3;for(var r=90;r<1500;r+=72){x.beginPath();x.arc(rtl?0:W,0,r,0,Math.PI*2);x.stroke()}
+      x.direction=rtl?'rtl':'ltr';x.textAlign=rtl?'right':'left';
+      x.fillStyle='#eeece7';font(700,44);x.fillText(L.t(UI.title),X,200);
+      x.fillStyle='#e0333f';x.beginPath();x.arc(rtl?P+14:W-P-14,186,14,0,Math.PI*2);x.fill();
+      x.fillStyle='rgba(238,236,231,.6)';font(700,36);x.fillText(L.t(UI.yourType).toUpperCase(),X,820);
+      var size=180,lines;font(800,size,true);
+      while(size>70){font(800,size,true);lines=wrap(x,nm,W-2*P);if(lines.every(function(l){return x.measureText(l).width<=W-2*P}))break;size-=6}
+      x.fillStyle='#ffffff';var y=820+30;lines.forEach(function(l){y+=size*.92;x.fillText(l,X,y)});
+      x.fillStyle='#d9d6cf';font(500,50);y+=70;wrap(x,ln,W-2*P).forEach(function(l){y+=66;x.fillText(l,X,y)});
+      x.fillStyle='#e0333f';font(800,96,true);x.fillText(L.t(UI.storyAsk),X,1610);
+      x.fillStyle='#eeece7';font(600,46);x.fillText(L.t(UI.storyCta),X,1690);
+      x.fillStyle='#9a9893';font(500,40);x.direction='ltr';x.fillText(location.host,X,1752);
+      return new Promise(function(res){c.toBlob(function(b){res(new File([b],'my-sport-type.png',{type:'image/png'}))},'image/png')});
+    });
+  }
   var toastT;function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},2600)}
   function copy(){var u=link();
     if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(u).catch(fallback);return Promise.resolve(fallback());
     function fallback(){var ta=document.createElement('textarea');ta.value=u;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()}}
   document.getElementById('copy').addEventListener('click',function(){copy().then(function(){toast(L.t(UI.copied))})});
-  // Instagram has no web link for sharing: on phones the share sheet lists Instagram; elsewhere copy the link and open Instagram.
+  // Instagram: share the story image (the phone's share sheet offers Instagram Stories); otherwise save it. The link is copied for the link sticker.
   document.getElementById('ig').addEventListener('click',function(){
-    copy();
-    if(navigator.share&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){navigator.share({text:L.t(UI.shareText),url:link()}).catch(function(){toast(L.t(UI.igCopied))})}
-    else{toast(L.t(UI.igCopied));window.open('https://www.instagram.com/direct/inbox/','_blank','noopener')}
+    copy();var f=storyFile;
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(function(){toast(L.t(UI.igCopied))}).catch(function(){})}
+    else if(f){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast(L.t(UI.storySaved))}
+    else{toast(L.t(UI.igCopied));window.open('https://www.instagram.com/','_blank','noopener')}
+  });
+  // Waitlist: its own Netlify form ("waitlist"), prefilled with the contact they gave in the survey.
+  var wl=document.getElementById('wl');
+  function prepWl(){wl.elements.code.value=code;wl.elements.ref.value=ref;wl.elements.type.value=form.elements.type.value;var c=val(COACH?'c_contact':'contact').trim();if(c&&!wl.elements.contact.value)wl.elements.contact.value=c}
+  wl.addEventListener('submit',function(e){
+    e.preventDefault();var c=wl.elements.contact.value.trim();wl.classList.toggle('invalid',!c);if(!c){wl.elements.contact.focus();return}
+    var b=wl.querySelector('button[type=submit]');b.disabled=true;b.textContent=L.t(UI.sending);
+    fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(wl)).toString()})
+      .then(function(r){if(!r.ok)throw 0;wl.querySelector('.wl-in').hidden=true;wl.querySelector('.wl-done').hidden=false;burst()})
+      .catch(function(){b.disabled=false;b.textContent=L.t(UI.retry);toast(L.t(UI.fail))});
   });
   function burst(){
     var fx=document.createElement('div');fx.className='fx';document.body.appendChild(fx);
@@ -367,7 +430,7 @@ function formPage(f) {
     sending=true;next.disabled=true;next.textContent=L.t(UI.sending);document.getElementById('fail').hidden=true;
     form.elements.type.value=pickType();
     fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()})
-      .then(function(r){if(!r.ok)throw 0;bar.style.width='100%';renderDone();
+      .then(function(r){if(!r.ok)throw 0;bar.style.width='100%';prepWl();renderDone();
         setTimeout(function(){form.hidden=true;document.querySelector('.dock').hidden=true;document.querySelector('.top').hidden=true;document.getElementById('done').hidden=false;fitName();window.scrollTo(0,0);burst()},250)})
       .catch(function(){sending=false;document.getElementById('fail').hidden=false;next.disabled=false;next.textContent=L.t(UI.retry)});
   }
@@ -381,6 +444,8 @@ function formPage(f) {
 <input type="hidden" name="form-name" value="${f.name}">
 <input type="hidden" name="lang" value="en">
 <input type="hidden" name="type" value="">
+<input type="hidden" name="code" value="">
+<input type="hidden" name="ref" value="">
 <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 ${cards}
 ${T(UI.fail, 'p', 'class="fail" id="fail" hidden')}
@@ -395,6 +460,21 @@ ${T(UI.fail, 'p', 'class="fail" id="fail" hidden')}
   </div>
   <div class="after">
     ${T(UI.doneLine, 'p', 'class="dt"')}
+    <form class="wl" id="wl" name="waitlist" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <input type="hidden" name="form-name" value="waitlist">
+      <input type="hidden" name="lang" value="en"><input type="hidden" name="from" value="${f.name}">
+      <input type="hidden" name="code" value=""><input type="hidden" name="ref" value=""><input type="hidden" name="type" value="">
+      <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <div class="wl-in">
+        ${T(UI.wlKick, 'p', 'class="wl-k"')}
+        ${T(UI.wlTitle, 'h3')}
+        ${T(UI.wlText, 'p', 'class="wt"')}
+        <input class="field" type="text" name="contact" placeholder="+971… or @handle" data-tp autocomplete="tel" dir="auto">
+        ${T(UI.wlNeed, 'p', 'class="err"')}
+        <button type="submit" class="btn btn-red" data-t>${esc(UI.wlBtn)}</button>
+      </div>
+      <div class="wl-done" hidden><b>✓</b><div>${T(UI.wlDone, 'strong')}${T(UI.wlDone2, 'p')}</div></div>
+    </form>
     ${T(UI.shareAsk, 'p', 'class="ask"')}
     <div class="share">
       <button type="button" id="ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></button>

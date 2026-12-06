@@ -59,6 +59,15 @@ The survey deliberately says nothing about matching people. Test that at the fre
 
 Split every signal by `lang`, `emirate` and `activities` too: a strong signal in one community or sport is a place to start.
 
+Two extra signals, tracked alongside (not counted in the go / no-go score):
+
+| Signal | How to read it | Healthy |
+|---|---|---|
+| Waitlist pull | rows in the `waitlist` form ÷ completed surveys | ≥ 25% |
+| Word of mouth | completed surveys with a `ref` that matches another person's `code` ÷ all completed | ≥ 15% |
+
+`ref` values that aren't a 6-character code are your own tracking links (for example `?ref=padel-club`), so they also show which channel brought people in.
+
 Then the real test, with 3–4 free sessions:
 
 | Gate | Threshold | Why |
