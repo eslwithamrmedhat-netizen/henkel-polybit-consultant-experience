@@ -7,6 +7,8 @@
 // rendered here in English. Submitted values are always the English option text whatever language
 // the person reads, so results line up; the reader's language goes in `lang`, their end card in `type`.
 // The first-name field has no name attribute: it is only used on screen and never submitted.
+// Live address, used for the link-preview image (WhatsApp, Instagram DMs). Change it if the site is renamed.
+const SITE_URL = 'https://uaemoves.netlify.app';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { FORMS } from './questions.mjs';
@@ -247,6 +249,11 @@ const head = (titleKey) => `<!doctype html>
 <meta property="og:title" content="${esc(UI.title)}">
 <meta property="og:description" content="${esc(UI.shareText)}">
 <meta property="og:type" content="website">
+<meta property="og:image" content="${SITE_URL}/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="${SITE_URL}/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -474,6 +481,7 @@ copyFileSync(path.join(here, 'fonts/noto-arabic.woff2'), path.join(out, 'fonts/n
 copyFileSync(path.join(here, 'fonts/noto-devanagari.woff2'), path.join(out, 'fonts/noto-devanagari.woff2'));
 copyFileSync(path.join(here, 'icons/favicon.svg'), path.join(out, 'favicon.svg'));
 copyFileSync(path.join(here, 'icons/apple-touch-icon.png'), path.join(out, 'apple-touch-icon.png'));
+copyFileSync(path.join(here, 'icons/og.jpg'), path.join(out, 'og.jpg'));
 writeFileSync(path.join(out, '_headers'), '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n');
 const qs = (f) => f.cards.reduce((n, c) => n + c.questions.filter((q) => !q.local).length, 0);
 console.log(`survey/site built · workout ${qs(FORMS.workout)} q / ${FORMS.workout.cards.length} screens · coach ${qs(FORMS.coach)} q / ${FORMS.coach.cards.length} · languages: en ${Object.keys(dict).join(' ')}`);
