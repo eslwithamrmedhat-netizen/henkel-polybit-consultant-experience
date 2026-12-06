@@ -1,6 +1,6 @@
 # LOCK IN: UAE survey (primary research)
 
-**Primary version: the Netlify survey in `lock-in/survey/` (app-styled).** This Google Form builder is the backup.
+**Primary version: the Netlify survey in `lock-in/survey/` ("How the UAE moves", 7 languages, ~3 minutes).** This Google Form builder is an older, longer backup and does not match the Netlify questions.
 
 One Google Form for people who train (or want to) anywhere in the UAE, plus coaches.
 Responses land in a Google Sheet. It's free, works on any phone, and needs no hosting.
@@ -40,20 +40,22 @@ Branching: coaches answer their section first and can then continue to the athle
 
 ## Go / no-go thresholds (proposed, to reassess together)
 
-Survey signals (from complete responses):
+Survey signals, from complete responses to the Netlify survey (column names in brackets):
 
-| # | Signal | Threshold |
-|---|---|---|
-| 1 | Discipline problem: fell off for a week or more in the last 3 months | ≥ 50% |
-| 2 | People problem: train mostly alone (1–2 on the scale) **and** "often / sometimes" wanted a partner with no one to ask | ≥ 30% |
-| 3 | Pull: "Must have" for partner matching **or** small coach-led sessions | ≥ 30% |
-| 4 | Willingness to pay: AED 20+ per month **or** would pay for a session | ≥ 30% |
-| 5 | Action: "Yes" to a test session **and** left a contact | ≥ 20% |
-| 6 | Supply: coaches who would host or run mixed sessions | ≥ 10 coaches |
+| # | Signal | How to read it | Threshold |
+|---|---|---|---|
+| 1 | Discipline problem | `fell_off` = Once or More than once | ≥ 50% |
+| 2 | People problem | `circle` = None or 1–2 **and** `no_one` = Often or Sometimes | ≥ 30% |
+| 3 | Pull toward training with new people | `sc_invite` = I’m in or Depends on their level **and** `sc_friday` = Group run, A match with new people or A coached class | ≥ 30% |
+| 4 | Willingness to pay | `sc_coach` = 50–100 AED or 100+ AED | ≥ 30% |
+| 5 | Action | `session` = Yes **and** `contact` filled | ≥ 20% |
+| 6 | Supply | coaches with `c_sc_mix` = Love it or Maybe **and** `c_host` = Yes or Maybe | ≥ 10 coaches |
 
 - **5–6 met → go** to test sessions.
 - **3–4 met → iterate** (change the audience, sport or offer, then re-test).
 - **0–2 met → no-go** on this version.
+
+Split every signal by `lang`, `emirate` and `activities` too: a strong signal in one community or sport is a place to start.
 
 Then the real test, with 3–4 free sessions:
 

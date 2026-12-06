@@ -1,15 +1,14 @@
 <!doctype html>
-<html lang="en" data-title="For coaches">
+<html lang="en" data-title="Coaches">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0b">
-<title>LOCK IN · For coaches</title>
-<meta name="description" content="Quick survey for people who train in the UAE">
-<meta property="og:title" content="LOCK IN">
-<meta property="og:description" content="Quick survey for people who train in the UAE">
+<title>How the UAE moves</title>
+<meta name="description" content="What’s your sport type? A 3-minute survey on how the UAE moves.">
+<meta property="og:title" content="How the UAE moves">
+<meta property="og:description" content="What’s your sport type? A 3-minute survey on how the UAE moves.">
 <meta property="og:type" content="website">
-
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -21,173 +20,278 @@
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html,body{background:var(--bg)}
-body{color:var(--text);font-family:'Archivo','Noto Arabic','Noto Devanagari',system-ui,-apple-system,'Segoe UI',sans-serif;font-stretch:100%;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-html[lang=ar] body{font-size:17px;line-height:1.6}
+body{color:var(--text);font-family:'Archivo','Noto Arabic','Noto Devanagari',system-ui,-apple-system,'Segoe UI',sans-serif;font-stretch:100%;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+html[lang=ar] body,html[lang=ur] body{font-size:17px;line-height:1.65}
 html[lang=hi] body{line-height:1.6}
 a{color:inherit}
-.wrap{max-width:540px;margin:0 auto;padding:0 20px 130px}
-.word{font-family:'Archivo',sans-serif;font-stretch:72%;font-weight:830;text-transform:uppercase;letter-spacing:-.01em;line-height:.88;direction:ltr;unicode-bidi:isolate}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.wrap{max-width:540px;margin:0 auto;padding:0 20px 120px}
+.disp{font-stretch:75%;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:.92}
+html[lang=ar] .disp,html[lang=ur] .disp,html[lang=hi] .disp{line-height:1.25;letter-spacing:0}
+html[lang=ar] .land h1,html[lang=ur] .land h1,html[lang=hi] .land h1{font-size:clamp(40px,11.5vw,60px)}
+.dot{color:var(--red-hi)}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--bg)}
 .top-in{max-width:540px;margin:0 auto;height:54px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.top .word{font-size:20px;text-decoration:none}
-.top .word b,.land .word b{color:var(--red-hi)}
-.top-r{display:flex;align-items:center;gap:12px}
-.count{font-size:13px;color:var(--muted);direction:ltr}
-.bar{height:2px}
-.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s ease}
-[dir=rtl] .bar i{margin-inline-start:0}
+.brand{font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-r{display:flex;align-items:center;gap:12px;flex:none}
+.count{font-size:13px;color:var(--muted);direction:ltr;min-width:3.2em;text-align:end}
+.bar{height:3px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .35s ease}
 .lang-sel{appearance:none;-webkit-appearance:none;background:var(--chip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239a9893' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center/10px 6px;color:var(--text);border:1px solid var(--line-2);border-radius:8px;height:32px;padding:0 28px 0 10px;font:inherit;font-size:13px}
 [dir=rtl] .lang-sel{background-position:left 10px center;padding:0 10px 0 28px}
-.langs{display:flex;flex-wrap:wrap;gap:6px;padding-top:22px}
-.langs button{background:transparent;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;height:34px;padding:0 14px;font:inherit;font-size:14px;cursor:pointer}
+/* landing */
+.langs{display:flex;flex-wrap:wrap;gap:6px;padding-top:20px}
+.langs button{background:transparent;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;height:34px;padding:0 13px;font:inherit;font-size:14px;cursor:pointer}
 .langs button[aria-pressed=true]{color:#fff;border-color:var(--red-hi);background:rgba(196,34,47,.2)}
-.land{padding:40px 0 0}
-.land .word{font-size:clamp(88px,28vw,128px)}
-[dir=rtl] .land .word{text-align:right}
-.land p{margin-top:26px;font-size:18px;max-width:32ch}
-.land p+p{margin-top:12px;font-size:16px;color:var(--muted)}
-.pick{margin-top:34px;display:flex;flex-direction:column;gap:12px}
-.choice{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 18px;border:1px solid var(--line-2);border-radius:14px;background:var(--panel);text-decoration:none;transition:border-color .15s,background .15s}
+.land{padding:36px 0 0}
+.land h1{font-size:clamp(56px,17vw,88px)}
+.land .lead{margin-top:22px;font-size:19px;max-width:32ch}
+.land .sub{margin-top:10px;font-size:16px;color:var(--muted);max-width:36ch}
+.tease{margin-top:26px;display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px dashed var(--line-2);border-radius:14px}
+.tease b{flex:none;display:grid;place-items:center;width:44px;height:52px;border-radius:8px;background:linear-gradient(160deg,#3a1015,#17171a);border:1px solid #5a1a22;font-size:26px;color:var(--red-hi)}
+.tease span{font-size:14px;color:var(--muted)}
+.pick{margin-top:22px;display:flex;flex-direction:column;gap:12px}
+.choice{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 18px;border:1px solid var(--line-2);border-radius:14px;background:var(--panel);text-decoration:none;transition:border-color .15s,transform .1s}
 .choice:hover,.choice:focus-visible{border-color:var(--red-hi);outline:none}
-.choice:active{background:#18181b}
-.choice strong{display:block;font-size:19px;font-weight:680}
+.choice:active{transform:scale(.99)}
+.choice strong{display:block;font-size:19px;font-weight:700}
 .choice small{display:block;margin-top:3px;font-size:14px;color:var(--muted)}
 .choice .arrow{font-size:22px;color:var(--muted)}
 [dir=rtl] .choice .arrow{transform:scaleX(-1)}
-.land p.fine{margin-top:28px;font-size:13px;color:var(--dim)}
-.step{animation:in .25s ease both}
-@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.sh{padding:30px 0 4px}
-.sh h2{font-size:30px;font-weight:740;letter-spacing:-.01em;line-height:1.15}
-.sh p{margin-top:8px;color:var(--muted);font-size:15px}
-fieldset.q{border:0;border-bottom:1px solid var(--line);padding:24px 0}
-fieldset.q:last-child{border-bottom:0}
+.fine{margin-top:26px;font-size:13px;color:var(--dim);max-width:44ch}
+/* cards */
+.card{min-height:calc(100svh - 190px);padding-top:34px}
+.card.in{animation:up .32s cubic-bezier(.2,.8,.3,1) both}
+.card.in-back{animation:down .32s cubic-bezier(.2,.8,.3,1) both}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes down{from{opacity:0;transform:translateY(-22px)}to{opacity:1;transform:none}}
+.kick{font-size:14px;font-weight:600;color:var(--red-hi);letter-spacing:.02em;margin-bottom:10px}
+fieldset.q{border:0;padding:0}
+.multi fieldset.q{padding:18px 0;border-bottom:1px solid var(--line)}
+.multi fieldset.q:last-child{border-bottom:0}
 legend{display:contents}
-.qt{display:block;font-size:17px;font-weight:620;line-height:1.35}
-.qt em{font-style:normal;font-weight:400;font-size:13px;color:var(--dim);margin-inline-start:4px}
-.qh{display:block;font-size:14px;color:var(--muted);margin-top:4px}
-.opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.qt{display:block;font-size:17px;font-weight:650;line-height:1.3}
+.single .qt{font-size:clamp(25px,7vw,30px);font-weight:750;line-height:1.18;letter-spacing:-.01em}
+.qt em{font-style:normal;font-weight:400;font-size:13px;color:var(--dim);margin-inline-start:6px;letter-spacing:0;vertical-align:middle}
+.qh{display:block;font-size:14px;color:var(--muted);margin-top:6px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.single .opts{margin-top:22px;gap:10px}
 .compact .opts{flex-direction:row;flex-wrap:wrap}
 .opt{position:relative;cursor:pointer;display:block}
 .opt input{position:absolute;opacity:0;pointer-events:none}
-.opt span{display:flex;align-items:center;min-height:46px;padding:10px 14px;border-radius:10px;background:var(--chip);border:1px solid var(--line-2);font-size:15px;transition:background .12s,border-color .12s}
-.compact .opt span{min-height:42px;padding:8px 13px}
+.opt span{display:flex;align-items:center;min-height:46px;padding:10px 15px;border-radius:12px;background:var(--chip);border:1px solid var(--line-2);font-size:15px;transition:background .12s,border-color .12s,transform .12s}
+.single .opt span{min-height:54px;font-size:16px}
+.compact .opt span,.single .compact .opt span{min-height:42px;padding:8px 14px;font-size:15px}
 [dir=rtl] .opt span[dir=ltr]{justify-content:flex-end}
+.opt:active span{transform:scale(.98)}
 .opt input:checked+span{background:rgba(196,34,47,.2);border-color:var(--red-hi);color:#fff}
 .opt input:focus-visible+span{outline:2px solid var(--red-hi);outline-offset:2px}
 .box span::before{content:'';flex:none;width:15px;height:15px;margin-inline-end:10px;border-radius:4px;border:1.5px solid #4a4a50}
 .box input:checked+span::before{background:var(--red-hi) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/13px no-repeat;border-color:var(--red-hi)}
-.field{width:100%;min-height:48px;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--chip);border:1px solid var(--line-2);color:var(--text);font:inherit;font-size:16px;outline:none;resize:vertical}
+.field{width:100%;min-height:52px;margin-top:18px;padding:12px 15px;border-radius:12px;background:var(--chip);border:1px solid var(--line-2);color:var(--text);font:inherit;font-size:17px;outline:none}
 .field:focus{border-color:var(--red-hi)}
 .field::placeholder{color:var(--dim)}
-.other-text{margin-top:8px}
-.scale{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:14px;direction:ltr}
-.scale span{justify-content:center;padding:0}
+.other-text{margin-top:10px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:22px;direction:ltr}
+.scale span{justify-content:center;padding:0;min-height:54px;font-size:18px}
 .ends{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--dim);direction:ltr}
-.grid{margin-top:8px}
-.row{padding:14px 0;border-top:1px solid var(--line)}
-.row:first-child{border-top:0}
-.rl{font-size:15px}
-.rc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.rc span{justify-content:center;text-align:center;min-height:40px;padding:6px;font-size:14px}
-.err{display:none;margin-top:10px;font-size:14px;color:var(--red-hi)}
-.q.invalid .qt{color:var(--red-hi)}
+.err{display:none;margin-top:12px;font-size:14px;color:var(--red-hi)}
 .q.invalid .err{display:block}
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+.q.invalid .opts{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* dock */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(transparent,var(--bg) 30%);padding:22px 20px calc(14px + env(safe-area-inset-bottom))}
 .dock-in{max-width:540px;margin:0 auto;display:flex;gap:10px;align-items:center}
-.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 20px;border-radius:12px;font:inherit;font-size:16px;font-weight:650;border:0;cursor:pointer;text-decoration:none;transition:transform .1s,opacity .2s}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;height:54px;padding:0 20px;border-radius:14px;font:inherit;font-size:16px;font-weight:700;border:0;cursor:pointer;text-decoration:none;transition:transform .1s,opacity .2s,background .2s}
 .btn:active{transform:scale(.98)}
 .btn-red{background:var(--red);color:#fff}
 .btn-red:hover{background:#d02634}
+.btn-red.ghost{background:var(--chip);color:var(--muted);border:1px solid var(--line-2)}
 .btn-line{background:transparent;border:1px solid var(--line-2);color:var(--text)}
 .btn-back{flex:none;background:transparent;color:var(--muted);padding:0 14px}
 .btn[disabled]{opacity:.55;pointer-events:none}
 .btn:focus-visible{outline:2px solid var(--red-hi);outline-offset:3px}
 .hp{position:absolute;inset-inline-start:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.done{padding:70px 0 0}
-.done h2{font-size:34px;font-weight:740;line-height:1.15}
-.done p{margin-top:14px;color:var(--muted);font-size:17px;max-width:34ch}
-.done .btn{width:100%;margin-top:26px}
-.done .more{display:block;margin-top:18px;font-size:15px;color:var(--text)}
-.fail{margin-top:14px;color:var(--red-hi);font-size:15px}
-@media (prefers-reduced-motion:reduce){.step{animation:none}}
+.fail{margin-top:16px;color:var(--red-hi);font-size:15px}
+/* ending */
+.done{padding:40px 0 40px;text-align:center}
+.done .kick{font-size:16px;opacity:0;animation:rise .5s ease .1s forwards}
+.tcard{position:relative;overflow:hidden;margin:14px auto 0;max-width:360px;aspect-ratio:4/5;display:flex;flex-direction:column;text-align:start;padding:24px 22px;border-radius:22px;background:repeating-radial-gradient(circle at 100% 0%,transparent 0 26px,rgba(255,255,255,.055) 26px 27.5px) top right/100% 62% no-repeat,radial-gradient(120% 80% at 85% 0%,rgba(224,51,63,.45),transparent 60%),radial-gradient(90% 70% at 0% 100%,rgba(196,34,47,.22),transparent 60%),#111113;border:1px solid #3a1a1e;box-shadow:0 30px 80px -30px rgba(224,51,63,.55);animation:pop .8s cubic-bezier(.2,1.25,.35,1) .35s both}
+.tcard::after{content:'';position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.14) 50%,transparent 58%);transform:translateX(-60%);animation:shine 1.6s ease 1.1s forwards}
+@keyframes pop{from{opacity:0;transform:translateY(40px) scale(.9) rotate(-3deg)}to{opacity:1;transform:none}}
+@keyframes shine{to{transform:translateX(60%)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tc-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:rgba(238,236,231,.65)}
+html[lang=ar] .tc-top,html[lang=ur] .tc-top,html[lang=hi] .tc-top{letter-spacing:0;font-size:13px}
+.tc-top i{width:10px;height:10px;border-radius:50%;background:var(--red-hi);box-shadow:0 0 12px var(--red-hi)}
+.tcard h2{margin-top:auto;font-size:clamp(38px,11vw,50px)}
+.tcard .tl{margin-top:12px;font-size:16px;line-height:1.4;color:#d9d6cf}
+.facts{margin-top:18px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px;display:grid;gap:7px}
+.facts div{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.facts dt{color:rgba(238,236,231,.55)}
+.facts dd{font-weight:650;text-align:end}
+.tc-foot{margin-top:16px;display:flex;justify-content:space-between;font-size:12px;color:rgba(238,236,231,.45)}
+.done .after{opacity:0;animation:rise .5s ease 1.3s forwards}
+.done .dt{margin:26px auto 0;font-size:17px;color:var(--muted);max-width:34ch}
+.done .inv{margin:12px auto 0;font-size:15px;color:var(--text);max-width:34ch}
+.done .btn{width:100%;max-width:360px;margin-top:22px}
+.done .hint{margin-top:10px;font-size:13px;color:var(--dim)}
+.done .more{display:inline-block;margin-top:22px;font-size:15px;color:var(--text)}
+.fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+.fx i{position:absolute;top:-24px;width:7px;height:16px;border-radius:2px;animation:fall var(--d) cubic-bezier(.25,.6,.35,1) var(--w) forwards}
+@keyframes fall{to{transform:translate3d(var(--x),112vh,0) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.done .kick,.done .after{opacity:1}.fx{display:none}}
 </style>
 <script src="i18n.js"></script>
 </head>
 <body>
-<div class="top"><div class="top-in"><a class="word" href="index.html" data-keep="index.html">Lock in<b>.</b></a><div class="top-r"><select id="lang" class="lang-sel" aria-label="Language"><option value="en" lang="en">English</option><option value="ar" lang="ar">العربية</option><option value="hi" lang="hi">हिन्दी</option><option value="ru" lang="ru">Русский</option></select><span class="count" id="count">1 / 4</span></div></div><div class="bar"><i></i></div></div>
+<div class="top"><div class="top-in"><a class="brand" href="index.html" data-keep="index.html"><span data-t>How the UAE moves</span><span class="dot">.</span></a><div class="top-r"><select id="lang" class="lang-sel" aria-label="Language"><option value="en" lang="en">English</option><option value="ar" lang="ar">العربية</option><option value="ur" lang="ur">اردو</option><option value="hi" lang="hi">हिन्दी</option><option value="ru" lang="ru">Русский</option><option value="fr" lang="fr">Français</option><option value="es" lang="es">Español</option></select><span class="count" id="count">1 / 10</span></div></div><div class="bar"><i></i></div></div>
 <main class="wrap">
 <form id="f" name="coach" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" novalidate>
 <input type="hidden" name="form-name" value="coach">
 <input type="hidden" name="lang" value="en">
+<input type="hidden" name="type" value="">
 <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-<section class="step" data-i="0">
-  <header class="sh"><h2 data-t>About you</h2></header>
-  <fieldset class="q compact" data-type="check" data-required><legend><span class="qt"><span data-t>What do you coach?</span></span></legend><input type="hidden" name="c_what" value=""><div class="opts"><label class="opt box"><input type="checkbox" data-group="c_what" value="PT / strength"><span data-t>PT / strength</span></label><label class="opt box"><input type="checkbox" data-group="c_what" value="HYROX / hybrid"><span data-t>HYROX / hybrid</span></label><label class="opt box"><input type="checkbox" data-group="c_what" value="CrossFit"><span data-t>CrossFit</span></label><label class="opt box"><input type="checkbox" data-group="c_what" value="Running"><span data-t>Running</span></label><label class="opt box"><input type="checkbox" data-group="c_what" value="Muay Thai / boxing / kickboxing"><span data-t>Muay Thai / boxing / kickboxing</span></label><label class="opt box"><input type="checkbox" data-group="c_what" value="BJJ / MMA"><span data-t>BJJ / MMA</span></label><label class="opt box"><input type="checkbox" data-group="c_what" value="Padel / tennis"><span data-t>Padel / tennis</span></label><label class="opt box"><input type="checkbox" data-group="c_what" value="Football"><span data-t>Football</span></label><label class="opt box"><input type="checkbox" data-group="c_what" value="Yoga / pilates"><span data-t>Yoga / pilates</span></label><label class="opt box"><input type="checkbox" data-group="c_what" value="Nutrition"><span data-t>Nutrition</span></label><label class="opt box"><input type="checkbox" data-group="c_what" data-other value="Other"><span data-t>Other</span></label></div><input class="field other-text" type="text" name="c_what_other" placeholder="Other…" data-tp hidden><p class="err" data-t>Please answer this one</p></fieldset>
-  <fieldset class="q compact" data-type="radio" data-required><legend><span class="qt"><span data-t>How long have you been coaching?</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_years" value="Under a year"><span data-t>Under a year</span></label><label class="opt"><input type="radio" name="c_years" value="1–3 years"><span data-t>1–3 years</span></label><label class="opt"><input type="radio" name="c_years" value="3–5 years"><span data-t>3–5 years</span></label><label class="opt"><input type="radio" name="c_years" value="5–10 years"><span data-t>5–10 years</span></label><label class="opt"><input type="radio" name="c_years" value="10+ years"><span data-t>10+ years</span></label></div><p class="err" data-t>Please answer this one</p></fieldset>
-  <fieldset class="q compact" data-type="radio" data-required><legend><span class="qt"><span data-t>Emirate</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="emirate" value="Dubai"><span data-t>Dubai</span></label><label class="opt"><input type="radio" name="emirate" value="Abu Dhabi"><span data-t>Abu Dhabi</span></label><label class="opt"><input type="radio" name="emirate" value="Sharjah"><span data-t>Sharjah</span></label><label class="opt"><input type="radio" name="emirate" value="Ajman"><span data-t>Ajman</span></label><label class="opt"><input type="radio" name="emirate" value="Ras Al Khaimah"><span data-t>Ras Al Khaimah</span></label><label class="opt"><input type="radio" name="emirate" value="Fujairah"><span data-t>Fujairah</span></label><label class="opt"><input type="radio" name="emirate" value="Umm Al Quwain"><span data-t>Umm Al Quwain</span></label></div><p class="err" data-t>Please answer this one</p></fieldset>
-  <fieldset class="q" data-type="text"><legend><span class="qt"><span data-t>Where do you mostly coach?</span> <em data-t>optional</em></span></legend><input class="field" type="text" name="area" placeholder="Gym, area or online" data-tp autocomplete="on" dir="auto"><p class="err" data-t>Please answer this one</p></fieldset>
-  <fieldset class="q compact" data-type="radio" data-required><legend><span class="qt"><span data-t>How do you work?</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_setup" value="Independent"><span data-t>Independent</span></label><label class="opt"><input type="radio" name="c_setup" value="Employed by a gym"><span data-t>Employed by a gym</span></label><label class="opt"><input type="radio" name="c_setup" value="Own a gym / studio"><span data-t>Own a gym / studio</span></label><label class="opt"><input type="radio" name="c_setup" value="Mix"><span data-t>Mix</span></label></div><p class="err" data-t>Please answer this one</p></fieldset>
-  <fieldset class="q compact" data-type="radio"><legend><span class="qt"><span data-t>Gender</span> <em data-t>optional</em></span></legend><div class="opts"><label class="opt"><input type="radio" name="gender" value="Male"><span data-t>Male</span></label><label class="opt"><input type="radio" name="gender" value="Female"><span data-t>Female</span></label><label class="opt"><input type="radio" name="gender" value="Prefer not to say"><span data-t>Prefer not to say</span></label></div><p class="err" data-t>Please answer this one</p></fieldset>
+<section class="card single" data-i="0">
+  <fieldset class="q" data-type="text"><legend><span class="qt"><span data-t>First, what should we call you?</span></span><span class="qh" data-t>Only shown on your screen. Not saved.</span></legend><input class="field" type="text" id="nickname" maxlength="24" placeholder="First name or nickname" data-tp autocomplete="given-name" dir="auto"><p class="err" data-t>Pick one to keep going</p></fieldset>
 </section>
-<section class="step" data-i="1" hidden>
-  <header class="sh"><h2 data-t>Your clients</h2></header>
-  <fieldset class="q compact" data-type="radio" data-required><legend><span class="qt"><span data-t>Active clients right now</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_clients" value="0–5"><span dir="ltr">0–5</span></label><label class="opt"><input type="radio" name="c_clients" value="6–15"><span dir="ltr">6–15</span></label><label class="opt"><input type="radio" name="c_clients" value="16–30"><span dir="ltr">16–30</span></label><label class="opt"><input type="radio" name="c_clients" value="31–60"><span dir="ltr">31–60</span></label><label class="opt"><input type="radio" name="c_clients" value="60+"><span dir="ltr">60+</span></label></div><p class="err" data-t>Please answer this one</p></fieldset>
-  <fieldset class="q compact" data-type="radio"><legend><span class="qt"><span data-t>In person or online?</span> <em data-t>optional</em></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_mode" value="In person"><span data-t>In person</span></label><label class="opt"><input type="radio" name="c_mode" value="Online"><span data-t>Online</span></label><label class="opt"><input type="radio" name="c_mode" value="Both"><span data-t>Both</span></label></div><p class="err" data-t>Please answer this one</p></fieldset>
-  <fieldset class="q compact" data-type="check"><legend><span class="qt"><span data-t>How do clients get their programme?</span> <em data-t>optional</em></span></legend><input type="hidden" name="c_deliver" value=""><div class="opts"><label class="opt box"><input type="checkbox" data-group="c_deliver" value="PDF / spreadsheet"><span data-t>PDF / spreadsheet</span></label><label class="opt box"><input type="checkbox" data-group="c_deliver" value="WhatsApp"><span data-t>WhatsApp</span></label><label class="opt box"><input type="checkbox" data-group="c_deliver" value="A coaching app"><span data-t>A coaching app</span></label><label class="opt box"><input type="checkbox" data-group="c_deliver" value="Only in sessions"><span data-t>Only in sessions</span></label><label class="opt box"><input type="checkbox" data-group="c_deliver" data-other value="Other"><span data-t>Other</span></label></div><input class="field other-text" type="text" name="c_deliver_other" placeholder="Other…" data-tp hidden><p class="err" data-t>Please answer this one</p></fieldset>
-  <fieldset class="q" data-type="check"><legend><span class="qt"><span data-t>What are the hardest parts?</span> <em data-t>optional</em></span></legend><input type="hidden" name="c_problems" value=""><div class="opts"><label class="opt box"><input type="checkbox" data-group="c_problems" value="No-shows and cancellations"><span data-t>No-shows and cancellations</span></label><label class="opt box"><input type="checkbox" data-group="c_problems" value="They don't train between sessions"><span data-t>They don't train between sessions</span></label><label class="opt box"><input type="checkbox" data-group="c_problems" value="Finding new clients"><span data-t>Finding new clients</span></label><label class="opt box"><input type="checkbox" data-group="c_problems" value="Keeping clients"><span data-t>Keeping clients</span></label><label class="opt box"><input type="checkbox" data-group="c_problems" value="Admin and payments"><span data-t>Admin and payments</span></label><label class="opt box"><input type="checkbox" data-group="c_problems" value="Tracking progress"><span data-t>Tracking progress</span></label><label class="opt box"><input type="checkbox" data-group="c_problems" data-other value="Other"><span data-t>Other</span></label></div><input class="field other-text" type="text" name="c_problems_other" placeholder="Other…" data-tp hidden><p class="err" data-t>Please answer this one</p></fieldset>
-  <fieldset class="q" data-type="textarea"><legend><span class="qt"><span data-t>Tell me about the last client you lost. What happened?</span> <em data-t>optional</em></span><span class="qh" data-t>Really helpful if you have a minute.</span></legend><textarea class="field" name="c_problem_story" rows="3" dir="auto"></textarea><p class="err" data-t>Please answer this one</p></fieldset>
-  <fieldset class="q compact" data-type="check"><legend><span class="qt"><span data-t>Where do new clients come from?</span> <em data-t>optional</em></span></legend><input type="hidden" name="c_find" value=""><div class="opts"><label class="opt box"><input type="checkbox" data-group="c_find" value="Instagram / TikTok"><span data-t>Instagram / TikTok</span></label><label class="opt box"><input type="checkbox" data-group="c_find" value="Word of mouth"><span data-t>Word of mouth</span></label><label class="opt box"><input type="checkbox" data-group="c_find" value="Gym floor"><span data-t>Gym floor</span></label><label class="opt box"><input type="checkbox" data-group="c_find" value="Apps / platforms"><span data-t>Apps / platforms</span></label><label class="opt box"><input type="checkbox" data-group="c_find" value="Companies"><span data-t>Companies</span></label><label class="opt box"><input type="checkbox" data-group="c_find" data-other value="Other"><span data-t>Other</span></label></div><input class="field other-text" type="text" name="c_find_other" placeholder="Other…" data-tp hidden><p class="err" data-t>Please answer this one</p></fieldset>
+<section class="card single" data-i="1" hidden><p class="kick" data-name hidden data-t>Nice to meet you, {name}.</p>
+  <fieldset class="q compact" data-type="check" data-required><legend><span class="qt"><span data-t>What do you coach?</span></span></legend><input type="hidden" name="c_sport" value=""><div class="opts"><label class="opt box"><input type="checkbox" data-group="c_sport" value="Gym / weights"><span data-t>Gym / weights</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Running"><span data-t>Running</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Walking"><span data-t>Walking</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Padel"><span data-t>Padel</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Tennis / squash"><span data-t>Tennis / squash</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Badminton"><span data-t>Badminton</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Football"><span data-t>Football</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Cricket"><span data-t>Cricket</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Basketball"><span data-t>Basketball</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Volleyball"><span data-t>Volleyball</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Cycling"><span data-t>Cycling</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Swimming"><span data-t>Swimming</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Yoga / Pilates"><span data-t>Yoga / Pilates</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Martial arts / boxing"><span data-t>Martial arts / boxing</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="CrossFit / HYROX"><span data-t>CrossFit / HYROX</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Climbing"><span data-t>Climbing</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Hiking"><span data-t>Hiking</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Dance"><span data-t>Dance</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Watersports"><span data-t>Watersports</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" value="Group classes"><span data-t>Group classes</span></label><label class="opt box"><input type="checkbox" data-group="c_sport" data-other value="Other"><span data-t>Other</span></label></div><input class="field other-text" type="text" name="c_sport_other" placeholder="Tell us…" data-tp dir="auto" hidden><p class="err" data-t>Pick one to keep going</p></fieldset>
 </section>
-<section class="step" data-i="2" hidden>
-  <header class="sh"><h2 data-t>Money</h2></header>
-  <fieldset class="q compact" data-type="radio"><legend><span class="qt"><span data-t>What do you charge for a 1:1 session?</span> <em data-t>optional</em></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_price_1on1" value="Under 150 AED"><span data-t>Under 150 AED</span></label><label class="opt"><input type="radio" name="c_price_1on1" value="150–250"><span dir="ltr">150–250</span></label><label class="opt"><input type="radio" name="c_price_1on1" value="250–350"><span dir="ltr">250–350</span></label><label class="opt"><input type="radio" name="c_price_1on1" value="350–500"><span dir="ltr">350–500</span></label><label class="opt"><input type="radio" name="c_price_1on1" value="500+"><span dir="ltr">500+</span></label></div><p class="err" data-t>Please answer this one</p></fieldset>
-  <fieldset class="q compact" data-type="radio"><legend><span class="qt"><span data-t>And per person for a group session?</span> <em data-t>optional</em></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_price_group" value="I don't do groups"><span data-t>I don't do groups</span></label><label class="opt"><input type="radio" name="c_price_group" value="Under 50 AED"><span data-t>Under 50 AED</span></label><label class="opt"><input type="radio" name="c_price_group" value="50–100"><span dir="ltr">50–100</span></label><label class="opt"><input type="radio" name="c_price_group" value="100–150"><span dir="ltr">100–150</span></label><label class="opt"><input type="radio" name="c_price_group" value="150+"><span dir="ltr">150+</span></label></div><p class="err" data-t>Please answer this one</p></fieldset>
-  <fieldset class="q compact" data-type="radio"><legend><span class="qt"><span data-t>What do you pay for coaching software a month?</span> <em data-t>optional</em></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_tools_spend" value="Nothing"><span data-t>Nothing</span></label><label class="opt"><input type="radio" name="c_tools_spend" value="Under 100 AED"><span data-t>Under 100 AED</span></label><label class="opt"><input type="radio" name="c_tools_spend" value="100–300"><span dir="ltr">100–300</span></label><label class="opt"><input type="radio" name="c_tools_spend" value="300+"><span dir="ltr">300+</span></label></div><p class="err" data-t>Please answer this one</p></fieldset>
-  <fieldset class="q compact" data-type="radio"><legend><span class="qt"><span data-t>If someone filled your group sessions with new clients, how would you prefer to pay for it?</span> <em data-t>optional</em></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_fee" value="A cut of each booking"><span data-t>A cut of each booking</span></label><label class="opt"><input type="radio" name="c_fee" value="A monthly fee"><span data-t>A monthly fee</span></label><label class="opt"><input type="radio" name="c_fee" value="I wouldn't pay for that"><span data-t>I wouldn't pay for that</span></label></div><p class="err" data-t>Please answer this one</p></fieldset>
+<section class="card single" data-i="2" data-auto hidden>
+  <fieldset class="q compact" data-type="radio" data-required><legend><span class="qt"><span data-t>How long have you been coaching?</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_years" value="Under 1 year"><span data-t>Under 1 year</span></label><label class="opt"><input type="radio" name="c_years" value="1–3 years"><span data-t>1–3 years</span></label><label class="opt"><input type="radio" name="c_years" value="3–5 years"><span data-t>3–5 years</span></label><label class="opt"><input type="radio" name="c_years" value="5+ years"><span data-t>5+ years</span></label></div><p class="err" data-t>Pick one to keep going</p></fieldset>
 </section>
-<section class="step" data-i="3" hidden>
-  <header class="sh"><h2 data-t>Last thing</h2></header>
-  <fieldset class="q compact" data-type="radio" data-required><legend><span class="qt"><span data-t>Would you run small sessions for people who don’t know each other yet, at a similar level?</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_mix" value="Yes"><span data-t>Yes</span></label><label class="opt"><input type="radio" name="c_mix" value="Maybe"><span data-t>Maybe</span></label><label class="opt"><input type="radio" name="c_mix" value="No"><span data-t>No</span></label></div><p class="err" data-t>Please answer this one</p></fieldset>
-  <fieldset class="q compact" data-type="radio" data-required><legend><span class="qt"><span data-t>Would you coach a free community session?</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_host" value="Yes"><span data-t>Yes</span></label><label class="opt"><input type="radio" name="c_host" value="Maybe"><span data-t>Maybe</span></label><label class="opt"><input type="radio" name="c_host" value="No"><span data-t>No</span></label></div><p class="err" data-t>Please answer this one</p></fieldset>
-  <fieldset class="q" data-type="text"><legend><span class="qt"><span data-t>Name and WhatsApp or Instagram</span> <em data-t>optional</em></span><span class="qh" data-t>Only used to get in touch about a session.</span></legend><input class="field" type="text" name="contact" placeholder="Name, +971… or @" data-tp autocomplete="off" dir="auto"><p class="err" data-t>Please answer this one</p></fieldset>
-  <fieldset class="q" data-type="textarea"><legend><span class="qt"><span data-t>Anything else worth knowing?</span> <em data-t>optional</em></span></legend><textarea class="field" name="wish" rows="3" dir="auto"></textarea><p class="err" data-t>Please answer this one</p></fieldset>
+<section class="card single" data-i="3" data-auto hidden>
+  <fieldset class="q compact" data-type="radio" data-required><legend><span class="qt"><span data-t>How many active clients right now?</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_clients" value="0–5"><span dir="ltr">0–5</span></label><label class="opt"><input type="radio" name="c_clients" value="6–15"><span dir="ltr">6–15</span></label><label class="opt"><input type="radio" name="c_clients" value="16–30"><span dir="ltr">16–30</span></label><label class="opt"><input type="radio" name="c_clients" value="30+"><span dir="ltr">30+</span></label></div><p class="err" data-t>Pick one to keep going</p></fieldset>
+</section>
+<section class="card single" data-i="4" hidden>
+  <fieldset class="q compact" data-type="check" data-required><legend><span class="qt"><span data-t>Where do new clients come from?</span></span></legend><input type="hidden" name="c_source" value=""><div class="opts"><label class="opt box"><input type="checkbox" data-group="c_source" value="Instagram"><span data-t>Instagram</span></label><label class="opt box"><input type="checkbox" data-group="c_source" value="Word of mouth"><span data-t>Word of mouth</span></label><label class="opt box"><input type="checkbox" data-group="c_source" value="Gym or club"><span data-t>Gym or club</span></label><label class="opt box"><input type="checkbox" data-group="c_source" value="Apps"><span data-t>Apps</span></label><label class="opt box"><input type="checkbox" data-group="c_source" value="Events"><span data-t>Events</span></label><label class="opt box"><input type="checkbox" data-group="c_source" value="WhatsApp groups"><span data-t>WhatsApp groups</span></label></div><p class="err" data-t>Pick one to keep going</p></fieldset>
+</section>
+<section class="card single" data-i="5" data-auto hidden><p class="kick" data-t>Scenario time.</p>
+  <fieldset class="q" data-type="radio" data-required><legend><span class="qt"><span data-t>A new client stops after 3 sessions. Most likely reason?</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_sc_drop" value="Busy or travelling"><span data-t>Busy or travelling</span></label><label class="opt"><input type="radio" name="c_sc_drop" value="Price"><span data-t>Price</span></label><label class="opt"><input type="radio" name="c_sc_drop" value="Lost motivation between sessions"><span data-t>Lost motivation between sessions</span></label><label class="opt"><input type="radio" name="c_sc_drop" value="Didn’t click with the group"><span data-t>Didn’t click with the group</span></label><label class="opt"><input type="radio" name="c_sc_drop" value="They never really started"><span data-t>They never really started</span></label></div><p class="err" data-t>Pick one to keep going</p></fieldset>
+</section>
+<section class="card single" data-i="6" data-auto hidden>
+  <fieldset class="q compact" data-type="radio" data-required><legend><span class="qt"><span data-t>Your price for a 1-to-1 session?</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_price" value="Under 150 AED"><span data-t>Under 150 AED</span></label><label class="opt"><input type="radio" name="c_price" value="150–250"><span dir="ltr">150–250</span></label><label class="opt"><input type="radio" name="c_price" value="250–350"><span dir="ltr">250–350</span></label><label class="opt"><input type="radio" name="c_price" value="350+"><span dir="ltr">350+</span></label></div><p class="err" data-t>Pick one to keep going</p></fieldset>
+</section>
+<section class="card single" data-i="7" data-auto hidden><p class="kick" data-t>Scenario time.</p>
+  <fieldset class="q" data-type="radio" data-required><legend><span class="qt"><span data-t>Six people who don’t know each other, all at a similar level, want a session with you. You…</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_sc_mix" value="Love it, I’d run that"><span data-t>Love it, I’d run that</span></label><label class="opt"><input type="radio" name="c_sc_mix" value="Maybe, if the levels really match"><span data-t>Maybe, if the levels really match</span></label><label class="opt"><input type="radio" name="c_sc_mix" value="I prefer people I know"><span data-t>I prefer people I know</span></label><label class="opt"><input type="radio" name="c_sc_mix" value="I only do 1-to-1"><span data-t>I only do 1-to-1</span></label></div><p class="err" data-t>Pick one to keep going</p></fieldset>
+</section>
+<section class="card multi" data-i="8" hidden><p class="kick" data-t>Almost there. Quick taps.</p>
+  <fieldset class="q compact" data-type="radio" data-required><legend><span class="qt"><span data-t>Emirate</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_emirate" value="Dubai"><span data-t>Dubai</span></label><label class="opt"><input type="radio" name="c_emirate" value="Abu Dhabi"><span data-t>Abu Dhabi</span></label><label class="opt"><input type="radio" name="c_emirate" value="Sharjah"><span data-t>Sharjah</span></label><label class="opt"><input type="radio" name="c_emirate" value="Ajman"><span data-t>Ajman</span></label><label class="opt"><input type="radio" name="c_emirate" value="Ras Al Khaimah"><span data-t>Ras Al Khaimah</span></label><label class="opt"><input type="radio" name="c_emirate" value="Fujairah"><span data-t>Fujairah</span></label><label class="opt"><input type="radio" name="c_emirate" value="Umm Al Quwain"><span data-t>Umm Al Quwain</span></label></div><p class="err" data-t>Pick one to keep going</p></fieldset>
+  <fieldset class="q compact" data-type="radio" data-required><legend><span class="qt"><span data-t>How do you work?</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_setup" value="Independent"><span data-t>Independent</span></label><label class="opt"><input type="radio" name="c_setup" value="At a gym or club"><span data-t>At a gym or club</span></label><label class="opt"><input type="radio" name="c_setup" value="Both"><span data-t>Both</span></label></div><p class="err" data-t>Pick one to keep going</p></fieldset>
+</section>
+<section class="card multi" data-i="9" hidden><p class="kick" data-t>Last one.</p>
+  <fieldset class="q compact" data-type="radio" data-required><legend><span class="qt"><span data-t>Would you coach a free community session?</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="c_host" value="Yes"><span data-t>Yes</span></label><label class="opt"><input type="radio" name="c_host" value="Maybe"><span data-t>Maybe</span></label><label class="opt"><input type="radio" name="c_host" value="No"><span data-t>No</span></label></div><p class="err" data-t>Pick one to keep going</p></fieldset>
+  <fieldset class="q" data-type="text"><legend><span class="qt"><span data-t>Name and WhatsApp or Instagram</span> <em data-t>optional</em></span><span class="qh" data-t>Only used to get in touch about a session.</span></legend><input class="field" type="text" name="c_contact" placeholder="Name, +971… or @handle" data-tp autocomplete="on" dir="auto"><p class="err" data-t>Pick one to keep going</p></fieldset>
 </section>
 <p class="fail" id="fail" hidden data-t>That didn't send. Check your connection and try again.</p>
 </form>
 <section class="done" id="done" hidden>
-  <h2 data-t>Thank you.</h2>
-  <p data-t>That really helps. If you asked for an invite, you'll get a message with dates.</p>
-  <button type="button" class="btn btn-line" id="share" data-t>Send it to a friend who trains</button>
-  <a class="more" href="workout.html" data-keep="workout.html" data-t>Do you train yourself too? Fill in the workout one →</a>
+  <p class="kick" id="d-kick"></p>
+  <div class="tcard">
+    <div class="tc-top"><span data-t>Your type</span><i></i></div>
+    <h2 class="disp" id="t-name"></h2>
+    <p class="tl" id="t-line"></p>
+    <dl class="facts" id="facts"></dl>
+    <div class="tc-foot"><span data-t>How the UAE moves</span><span dir="ltr">UAE · 2026</span></div>
+  </div>
+  <div class="after">
+    <p class="dt" data-t>Your answers are now part of the first real picture of how the UAE plays and trains. Thanks for the 3 minutes.</p>
+    <p class="inv" id="d-invite" hidden data-t>You’re on the list. Watch your messages for dates.</p>
+    <button type="button" class="btn btn-red" id="share" data-t>Send it to your crew</button>
+    <p class="hint" data-t>Screenshot your card and see what your crew gets.</p>
+    <a class="more" href="workout.html" data-keep="workout.html" data-t>Play or train yourself? Take the players’ one →</a>
+  </div>
 </section>
 </main>
 <div class="dock"><div class="dock-in"><button type="button" class="btn btn-back" id="back" hidden>Back</button><button type="button" class="btn btn-red" id="next">Next</button></div></div>
 <script>
 (function(){
-  var L=window.LOCKIN,form=document.getElementById('f'),steps=[].slice.call(form.querySelectorAll('.step'));
+  var L=window.SURVEY,form=document.getElementById('f'),cards=[].slice.call(form.querySelectorAll('.card'));
   var back=document.getElementById('back'),next=document.getElementById('next'),bar=document.querySelector('.bar i'),count=document.getElementById('count');
-  var i=0,N=steps.length,sending=false;
-  function label(){back.textContent=L.t("Back");if(!sending)next.textContent=L.t(i===N-1?"Send":"Next")}
-  function show(n){i=n;steps.forEach(function(s,k){s.hidden=k!==n});bar.style.width=((n+1)/N*100)+'%';count.textContent=(n+1)+' / '+N;back.hidden=n===0;label();window.scrollTo(0,0)}
+  var nick=document.getElementById('nickname'),i=0,N=cards.length,sending=false,moving=false,name='';
+  var UI={"next":"Next","skip":"Skip","finish":"Finish","back":"Back","sending":"Sending…","retry":"Try again","shareText":"What’s your sport type? A 3-minute survey on how the UAE moves.","copied":"Link copied","doneKick":"That’s a wrap, {name}.","doneKickAnon":"That’s a wrap."};
+  var TYPES={"machine":{"n":"The Machine","l":"34°C at 6am and you still show up. That’s rare. Keep it."},"comeback":{"n":"The Comeback","l":"Every streak starts with one day. Yours is closer than you think."},"wolf":{"n":"The Lone Wolf","l":"You don’t need a crowd to show up. Imagine what you’d do with one."},"captain":{"n":"The Crew Captain","l":"People train harder when you’re around. That’s a gift."},"explorer":{"n":"The Explorer","l":"New sport, new faces, no problem. The whole country is your court."},"allrounder":{"n":"The All-Rounder","l":"A bit of everything and a lot of heart. That’s how great runs start."},"builder":{"n":"The Community Builder","l":"Strangers walk in, a team walks out. That’s your gift."},"engine":{"n":"The Engine","l":"A full roster for a reason. People come back to you."},"rising":{"n":"The Rising Coach","l":"Every big name started with a handful of clients. Keep going."}},COACH=true;
+  function val(n){var e=form.elements[n];return e?(e.value||''):''}
+  function iso(s){return '\u2068'+s+'\u2069'}
+  function fillNames(){[].forEach.call(document.querySelectorAll('[data-name]'),function(el){if(el._en==null)el._en=el.textContent;el.hidden=!name;if(name)el.textContent=L.t(el._en).replace('{name}',iso(name))})}
+  try{name=sessionStorage.getItem('survey-name')||''}catch(e){}
+  if(nick){nick.value=name;nick.addEventListener('input',function(){name=nick.value.trim();try{sessionStorage.setItem('survey-name',name)}catch(e){}label()})}
   function answered(q){var t=q.dataset.type;if(t==='check')return !!q.querySelector('input[type=checkbox]:checked');if(t==='radio'||t==='scale')return !!q.querySelector('input:checked');var f=q.querySelector('.field');return f?!!f.value.trim():true}
-  function check(){var bad=null;[].forEach.call(steps[i].querySelectorAll('.q[data-required]'),function(q){var ok=answered(q);q.classList.toggle('invalid',!ok);if(!ok&&!bad)bad=q});if(bad)bad.scrollIntoView({behavior:'smooth',block:'center'});return !bad}
+  function touched(c){return [].some.call(c.querySelectorAll('.q'),answered)}
+  function optional(c){return !c.querySelector('.q[data-required]')}
+  function label(){
+    back.textContent=L.t(UI.back);if(sending)return;
+    var c=cards[i],last=i===N-1,skip=optional(c)&&!touched(c)&&!last;
+    next.textContent=L.t(last?UI.finish:skip?UI.skip:UI.next);next.classList.toggle('ghost',skip);
+  }
+  function show(n,dir){
+    i=n;cards.forEach(function(c,k){c.hidden=k!==n;c.classList.remove('in','in-back')});
+    void cards[n].offsetWidth;cards[n].classList.add(dir<0?'in-back':'in');
+    bar.style.width=(n/N*100)+'%';count.textContent=(n+1)+' / '+N;back.hidden=n===0;label();window.scrollTo(0,0);
+  }
+  function check(){var bad=null;[].forEach.call(cards[i].querySelectorAll('.q[data-required]'),function(q){var ok=answered(q);q.classList.toggle('invalid',!ok);if(!ok&&!bad)bad=q});if(bad)bad.scrollIntoView({behavior:'smooth',block:'center'});return !bad}
+  function go(){if(moving||sending)return;if(!check())return;if(document.activeElement)document.activeElement.blur();if(i<N-1){fillNames();show(i+1,1)}else send()}
   form.addEventListener('change',function(e){
     var q=e.target.closest('.q');if(q&&answered(q))q.classList.remove('invalid');
     if(e.target.dataset.other!==undefined){var b=q.querySelector('.other-text');b.hidden=!e.target.checked;if(e.target.checked)b.focus()}
     var g=e.target.dataset.group;if(g)form.querySelector('input[type=hidden][name="'+g+'"]').value=[].map.call(form.querySelectorAll('input[data-group="'+g+'"]:checked'),function(x){return x.value}).join(' | ');
+    label();
+    if(e.target.type==='radio'&&cards[i].hasAttribute('data-auto')){moving=true;setTimeout(function(){moving=false;go()},300)}
   });
-  back.addEventListener('click',function(){if(i>0)show(i-1)});
-  next.addEventListener('click',function(){if(!check())return;if(i<N-1)return show(i+1);send()});
-  function send(){
-    sending=true;next.disabled=true;next.textContent=L.t("Sending…");document.getElementById('fail').hidden=true;
-    fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()})
-      .then(function(r){if(!r.ok)throw 0;form.hidden=true;document.querySelector('.dock').hidden=true;document.querySelector('.top').hidden=true;document.getElementById('done').hidden=false;window.scrollTo(0,0)})
-      .catch(function(){sending=false;document.getElementById('fail').hidden=false;next.disabled=false;next.textContent=L.t("Try again")});
+  form.addEventListener('input',label);
+  form.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();go()}});
+  back.addEventListener('click',function(){if(i>0)show(i-1,-1)});
+  next.addEventListener('click',go);
+  function pickType(){
+    if(COACH){var m=val('c_sc_mix'),c=val('c_clients');if(m.indexOf('Love it')===0)return 'builder';if(c==='16–30'||c==='30+')return 'engine';return 'rising'}
+    var s=val('status'),h=val('sc_heat'),c=val('circle'),inv=val('sc_invite'),fr=val('sc_friday');
+    if(s.indexOf('I stopped')===0||s.indexOf('Haven')===0)return 'comeback';
+    if(h==='I go anyway'&&s.indexOf('Consistent')===0)return 'machine';
+    if(fr.indexOf('Solo')===0&&(c==='None'||c==='1–2'))return 'wolf';
+    if(c==='3–5'||c==='6+')return 'captain';
+    if(inv.indexOf('I’m in')===0||fr.indexOf('A match')===0)return 'explorer';
+    return 'allrounder';
   }
-  document.getElementById('share').addEventListener('click',function(){var b=this,u=location.origin+'/';if(navigator.share)navigator.share({title:'LOCK IN',text:L.t("Quick survey for people who train in the UAE"),url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){b.textContent=L.t("Link copied")})});
-  document.addEventListener('langchange',label);
-  show(0);
+  function list(n){return val(n).split(' | ').filter(function(x){return x&&x!=='Other'&&x!=='Nothing yet'}).slice(0,3).map(L.t).join(' · ')}
+  // shrink the type name until its longest word fits the card (e.g. long Russian words); needs the card visible
+  function fitName(){
+    var tn=document.getElementById('t-name'),probe=document.createElement('span'),size;
+    tn.style.fontSize='';size=parseFloat(getComputedStyle(tn).fontSize);
+    probe.style.cssText='position:absolute;visibility:hidden;white-space:nowrap';
+    probe.textContent=tn.textContent.split(' ').reduce(function(x,y){return x.length>=y.length?x:y});
+    tn.appendChild(probe);while(probe.offsetWidth>tn.clientWidth&&size>22){size-=2;tn.style.fontSize=size+'px'}probe.remove();
+  }
+  function renderDone(){
+    var k=form.elements.type.value;
+    document.getElementById('d-kick').textContent=name?L.t(UI.doneKick).replace('{name}',iso(name)):L.t(UI.doneKickAnon);
+    document.getElementById('t-name').textContent=L.t(TYPES[k].n);
+    if(!document.getElementById('done').hidden)fitName();
+    document.getElementById('t-line').textContent=L.t(TYPES[k].l);
+    var facts=COACH?[["Coaching",list('c_sport')],["Clients",val('c_clients')]]:[["Plays",list('activities')],["Days a week",val('days')],["Friday pick",L.t(val('sc_friday'))]];
+    var dl=document.getElementById('facts');dl.textContent='';
+    facts.forEach(function(f){if(!f[1])return;var d=document.createElement('div'),t=document.createElement('dt'),v=document.createElement('dd');t.textContent=L.t(f[0]);v.textContent=f[1];if(!/\p{L}/u.test(f[1]))v.dir='ltr';d.appendChild(t);d.appendChild(v);dl.appendChild(d)});
+    document.getElementById('d-invite').hidden=!val(COACH?'c_contact':'contact').trim();
+  }
+  function burst(){
+    var fx=document.createElement('div');fx.className='fx';document.body.appendChild(fx);
+    var colors=['#e0333f','#c4222f','#eeece7','#9a9893','#ff6b74'];
+    for(var j=0;j<46;j++){var b=document.createElement('i');b.style.left=(Math.random()*100)+'%';b.style.background=colors[j%colors.length];
+      b.style.setProperty('--x',((Math.random()-.5)*160)+'px');b.style.setProperty('--r',(Math.random()*900-450)+'deg');
+      b.style.setProperty('--d',(1.6+Math.random()*1.6)+'s');b.style.setProperty('--w',(Math.random()*.5)+'s');fx.appendChild(b)}
+    setTimeout(function(){fx.remove()},4200);
+  }
+  function send(){
+    sending=true;next.disabled=true;next.textContent=L.t(UI.sending);document.getElementById('fail').hidden=true;
+    form.elements.type.value=pickType();
+    fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()})
+      .then(function(r){if(!r.ok)throw 0;bar.style.width='100%';renderDone();
+        setTimeout(function(){form.hidden=true;document.querySelector('.dock').hidden=true;document.querySelector('.top').hidden=true;document.getElementById('done').hidden=false;fitName();window.scrollTo(0,0);burst()},250)})
+      .catch(function(){sending=false;document.getElementById('fail').hidden=false;next.disabled=false;next.textContent=L.t(UI.retry)});
+  }
+  document.getElementById('share').addEventListener('click',function(){var b=this,u=location.origin+'/';if(navigator.share)navigator.share({title:document.title,text:L.t(UI.shareText),url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){b.textContent=L.t(UI.copied)})});
+  document.addEventListener('langchange',function(){label();fillNames();if(!document.getElementById('done').hidden)renderDone()});
+  fillNames();show(0,1);
 })();</script>
 </body>
 </html>
