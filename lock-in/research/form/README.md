@@ -1,5 +1,7 @@
 # LOCK IN: UAE survey (primary research)
 
+**Primary version: the Netlify survey in `lock-in/survey/` (app-styled).** This Google Form builder is the backup.
+
 One Google Form for people who train (or want to) anywhere in the UAE, plus coaches.
 Responses land in a Google Sheet. It's free, works on any phone, and needs no hosting.
 

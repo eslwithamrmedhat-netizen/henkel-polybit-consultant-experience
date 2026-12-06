@@ -1,0 +1,4 @@
+# Netlify: set "Base directory" to lock-in/survey. No build step — the site is pre-built in site/.
+[build]
+  publish = "site"
+  command = ""
