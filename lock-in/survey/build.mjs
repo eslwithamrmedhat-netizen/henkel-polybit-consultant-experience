@@ -38,11 +38,58 @@ for (const [code] of LANGS.slice(1)) {
   dict[code] = Object.fromEntries(en.filter((k) => d[k]).map((k) => [k, RTL.includes(code) ? d[k].replace(/→/g, '←') : d[k]]));
 }
 
+// ---------- money options in the local currency ----------
+// Tier: ['upto', n] | ['under', n] | ['range', a, b] | ['plus', n]. English is the submitted value; each
+// language's label is generated here, so prices need no hand translation.
+const CURS = ['AED', 'SAR', 'EGP', 'EUR', 'USD'];
+const CUR_WORD = { ar: { AED: 'درهم', SAR: 'ريال', EGP: 'جنيه', EUR: 'يورو', USD: 'دولار' }, ur: { AED: 'درہم', SAR: 'ریال', EGP: 'مصری پاؤنڈ', EUR: 'یورو', USD: 'ڈالر' } };
+const SYM = { EUR: '€', USD: '$' };
+const MONEY_T = {
+  en: { upto: 'Up to {x}', under: 'Under {x}', plus: '{x}+' },
+  ar: { upto: 'حتى {x}', under: 'أقل من {x}', plus: 'أكثر من {x}' },
+  ur: { upto: '{x} تک', under: '{x} سے کم', plus: '{x} سے زیادہ' },
+  hi: { upto: '{x} तक', under: '{x} से कम', plus: '{x} से ज़्यादा' },
+  ru: { upto: 'До {x}', under: 'Меньше {x}', plus: 'Больше {x}' },
+  fr: { upto: 'Jusqu’à {x}', under: 'Moins de {x}', plus: 'Plus de {x}' },
+  es: { upto: 'Hasta {x}', under: 'Menos de {x}', plus: 'Más de {x}' },
+};
+function num(lang, n) {
+  if (n < 1000) return String(n);
+  if (lang === 'ru' || lang === 'fr') return String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+  if (lang === 'es') return String(n);
+  return String(n).replace(/\B(?=(\d{3})+$)/g, ',');
+}
+function amount(lang, C, a, b) {
+  const n = b == null ? num(lang, a) : `${num(lang, a)}–${num(lang, b)}`;
+  if (CUR_WORD[lang]) return `${n} ${CUR_WORD[lang][C]}`;
+  if (SYM[C] && (lang === 'en' || lang === 'hi')) return SYM[C] + n;
+  return `${n}${SYM[C] ? '\u00a0' + SYM[C] : ' ' + C}`;
+}
+function moneyLabel(lang, C, t) {
+  if (t[0] === 'range') return amount(lang, C, t[1], t[2]);
+  const x = amount(lang, C, t[1]);
+  return lang === 'en' && t[0] === 'plus' ? x.replace(/^(€|\$)?([\d,]+)/, '$1$2+') : MONEY_T[lang][t[0]].replace('{x}', x);
+}
+// English "100+ AED" / "€20+" style for the plus tier
+const moneyEn = (C, t) => (t[0] === 'plus' ? (SYM[C] ? `${SYM[C]}${num('en', t[1])}+` : `${num('en', t[1])}+ ${C}`) : moneyLabel('en', C, t));
+for (const f of Object.values(FORMS))
+  for (const c of f.cards)
+    for (const q of c.questions)
+      if (q.money)
+        for (const C of CURS)
+          for (const t of q.money[C]) for (const code of Object.keys(dict)) dict[code][moneyEn(C, t)] = moneyLabel(code, C, t);
+
 function question(q) {
-  const head = `<legend><span class="qt">${T(q.title)}${q.required || q.local || q.needIf ? '' : ` ${T(UI.optional, 'em')}`}</span>${q.help ? T(q.help, 'span', 'class="qh"') : ''}</legend>`;
-  const attrs = `class="q${q.compact ? ' compact' : ''}" data-type="${q.type}"${q.required ? ' data-required' : ''}${q.max ? ` data-max="${q.max}"` : ''}${q.needIf ? ` data-need="${q.needIf[0]}" data-need-val="${esc(q.needIf[1])}"` : ''}`;
+  const title = q.titleBy
+    ? T(q.title, 'span', 'data-vdef') + Object.entries(q.titleBy).map(([k, t]) => T(t, 'span', `data-v="${k}" hidden`)).join('')
+    : T(q.title);
+  const head = `<legend><span class="qt">${title}${q.required || q.local || q.needIf ? '' : ` ${T(UI.optional, 'em')}`}</span>${q.help ? T(q.help, 'span', 'class="qh"') : ''}</legend>`;
+  const attrs = `class="q${q.compact ? ' compact' : ''}" data-type="${q.type}"${q.required ? ' data-required' : ''}${q.max ? ` data-max="${q.max}"` : ''}${q.only ? ` data-only="${q.only}" hidden` : ''}${q.not ? ` data-not="${q.not}"` : ''}${q.needIf ? ` data-need="${q.needIf[0]}" data-need-val="${esc(q.needIf[1])}"` : ''}`;
   let body = '';
-  if (q.type === 'radio') {
+  if (q.money) {
+    const opt = (v, lbl) => `<label class="opt"><input type="radio" name="${q.id}" value="${esc(v)}">${lbl}</label>`;
+    body = CURS.map((C) => `<div class="opts" data-cur="${C}"${C === 'AED' ? '' : ' hidden'}>${[...q.money.pre.map((p) => opt(p, T(p))), ...q.money[C].map((t) => opt(moneyEn(C, t), `<span data-t>${esc(moneyEn(C, t))}</span>`))].join('')}</div>`).join('');
+  } else if (q.type === 'radio') {
     body = `<div class="opts">${q.options.map((o) => `<label class="opt"><input type="radio" name="${q.id}" value="${esc(o)}">${T(o)}</label>`).join('')}</div>`;
   } else if (q.type === 'check') {
     // Unnamed boxes + one hidden field per group, so each question is one readable column in Netlify.
@@ -63,6 +110,7 @@ function question(q) {
 }
 
 const CSS = `
+[hidden]{display:none!important}
 @font-face{font-family:'Archivo';src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @font-face{font-family:'Noto Arabic';src:url(fonts/noto-arabic.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E}
 @font-face{font-family:'Noto Devanagari';src:url(fonts/noto-devanagari.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0900-097F,U+1CD0-1CF9,U+A8E0-A8FF,U+200C-200D,U+25CC}
@@ -272,6 +320,7 @@ ${langButtons}
   <h1 class="disp">${T(UI.title)}<span class="dot">.</span></h1>
   ${T(UI.intro, 'p', 'class="lead"')}
   ${T(UI.intro2, 'p', 'class="sub"')}
+  ${T(UI.outside, 'p', 'class="sub out"')}
   <div class="tease"><b>?</b><div>${T(UI.typesAsk, 'strong')}<div class="tchips">${['machine', 'explorer', 'wolf', 'captain', 'comeback', 'allrounder'].map((k) => T(TYPES[k][0])).join('')}</div></div></div>
   ${T(UI.early, 'p', 'class="early"')}
   <div class="pick">
@@ -310,6 +359,15 @@ function formPage(f) {
   if(!code){code=Math.random().toString(36).slice(2,8);try{sessionStorage.setItem('survey-code',code)}catch(e){}}
   form.elements.code.value=code;form.elements.ref.value=ref;
   function val(n){var e=form.elements[n];return e?(e.value||''):''}
+  // Where they live decides which questions, wordings and currency they see. Hidden inputs are disabled, so they aren't sent.
+  var REG={'UAE':['uae','AED'],'Saudi Arabia':['gulf','SAR'],'Another Gulf country':['gulf','AED'],'Egypt':['egypt','EGP'],'Europe':['europe','EUR'],'Somewhere else':['other','USD']};
+  function region(){
+    var r=REG[val('country')]||REG.UAE;
+    [].forEach.call(form.querySelectorAll('.q[data-only],.q[data-not]'),function(q){var on=q.dataset.only?q.dataset.only.split(' ').indexOf(r[0])>=0:q.dataset.not.split(' ').indexOf(r[0])<0;q.hidden=!on;[].forEach.call(q.querySelectorAll('input'),function(x){x.disabled=!on})});
+    [].forEach.call(form.querySelectorAll('.opts[data-cur]'),function(g){var on=g.dataset.cur===r[1];g.hidden=!on;[].forEach.call(g.querySelectorAll('input'),function(x){x.disabled=!on;if(!on)x.checked=false})});
+    [].forEach.call(form.querySelectorAll('.qt'),function(t){var hit=false;[].forEach.call(t.querySelectorAll('[data-v]'),function(v){var on=v.dataset.v.split(' ').indexOf(r[0])>=0;v.hidden=!on;if(on)hit=true});var d=t.querySelector('[data-vdef]');if(d)d.hidden=hit});
+  }
+  region();
   function iso(s){return '\\u2068'+s+'\\u2069'}
   function fillNames(){[].forEach.call(document.querySelectorAll('[data-name]'),function(el){if(el._en==null)el._en=el.textContent;el.hidden=!name;if(name)el.textContent=L.t(el._en).replace('{name}',iso(name))})}
   try{name=sessionStorage.getItem('survey-name')||''}catch(e){}
@@ -327,13 +385,14 @@ function formPage(f) {
     void cards[n].offsetWidth;cards[n].classList.add(dir<0?'in-back':'in');
     bar.style.width=(n/N*100)+'%';count.textContent=(n+1)+' / '+N;back.hidden=n===0;label();window.scrollTo(0,0);
   }
-  function check(){var bad=null;[].forEach.call(cards[i].querySelectorAll('.q[data-required],.q[data-need]'),function(q){var ok=answered(q)||(q.dataset.need&&val(q.dataset.need)!==q.dataset.needVal);q.classList.toggle('invalid',!ok);if(!ok&&!bad)bad=q});if(bad)bad.scrollIntoView({behavior:'smooth',block:'center'});return !bad}
+  function check(){var bad=null;[].forEach.call(cards[i].querySelectorAll('.q[data-required],.q[data-need]'),function(q){if(q.hidden)return;var ok=answered(q)||(q.dataset.need&&val(q.dataset.need)!==q.dataset.needVal);q.classList.toggle('invalid',!ok);if(!ok&&!bad)bad=q});if(bad)bad.scrollIntoView({behavior:'smooth',block:'center'});return !bad}
   function go(){if(moving||sending)return;if(!check())return;if(document.activeElement)document.activeElement.blur();if(i<N-1){fillNames();show(i+1,1)}else send()}
   form.addEventListener('change',function(e){
     if(navigator.vibrate&&(e.target.type==='radio'||e.target.type==='checkbox'))try{navigator.vibrate(8)}catch(_){}
     var q=e.target.closest('.q');
     if(q&&q.dataset.max&&e.target.checked&&q.querySelectorAll('input[type=checkbox]:checked').length>+q.dataset.max){e.target.checked=false;q.classList.remove('shake');void q.offsetWidth;q.classList.add('shake')}
     if(q&&answered(q))q.classList.remove('invalid');
+    if(e.target.name==='country')region();
     if(e.target.dataset.other!==undefined){var b=q.querySelector('.other-text');b.hidden=!e.target.checked;if(e.target.checked)b.focus()}
     var g=e.target.dataset.group;if(g)form.querySelector('input[type=hidden][name="'+g+'"]').value=[].map.call(form.querySelectorAll('input[data-group="'+g+'"]:checked'),function(x){return x.value}).join(' | ');
     label();

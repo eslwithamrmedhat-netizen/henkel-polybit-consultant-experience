@@ -12,6 +12,8 @@ for (const f of Object.values(FORMS))
     for (const q of c.questions) {
       [q.title, q.help, q.placeholder].forEach((x) => x && set.add(x));
       (q.options || []).forEach((x) => set.add(x));
+      (q.money?.pre || []).forEach((x) => set.add(x));
+      Object.values(q.titleBy || {}).forEach((x) => set.add(x));
       (q.labels || []).forEach((x) => set.add(x));
     }
   }

@@ -17,6 +17,7 @@ export const UI = {
   intro2: 'Every sport counts: padel, cricket, football, running, the gym, a walk by the beach.',
   typesAsk: 'Which one are you? Find out at the end.',
   early: 'Early finishers get the first invites.',
+  outside: 'Living outside the UAE? You’re welcome too.',
   yourType: 'Your type',
   workout: 'I play or train',
   workoutSub: 'Any sport or activity, or you want to start. About 3 min.',
@@ -56,7 +57,7 @@ export const UI = {
 
 // End-of-survey "type" cards. build.mjs picks one from the answers (see pickType there).
 export const TYPES = {
-  machine: ['The Machine', '34°C at 6am and you still show up. That’s rare. Keep it.'],
+  machine: ['The Machine', '6am, any weather, and you still show up. That’s rare. Keep it.'],
   comeback: ['The Comeback', 'Every streak starts with one day. Yours is closer than you think.'],
   wolf: ['The Lone Wolf', 'You don’t need a crowd to show up. Imagine what you’d do with one.'],
   captain: ['The Crew Captain', 'People train harder when you’re around. That’s a gift.'],

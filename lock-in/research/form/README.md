@@ -40,7 +40,7 @@ Branching: coaches answer their section first and can then continue to the athle
 
 ## Go / no-go thresholds (proposed, to reassess together)
 
-Survey signals, from complete responses to the Netlify survey (column names in brackets):
+Survey signals, from complete responses to the Netlify survey (column names in brackets). **Score the go / no-go on `country` = UAE rows**; read the other countries separately (below).
 
 The product starts as an **AI fitness assistant**; meetups and coach-led sessions come later. Signals 4 and 5 test that core directly.
 
@@ -50,7 +50,7 @@ The product starts as an **AI fitness assistant**; meetups and coach-led session
 | 2 | People problem | `circle` = None or 1–2 **and** `no_one` = Often or Sometimes | ≥ 30% |
 | 3 | Other people drive their habit | `keeps_going` = The people around me or A coach who pushes me, **or** `sc_cancel` = Push it to another day or Skip it | ≥ 40% |
 | 4 | **AI coach intent** | `sc_ai` = Use it every day or Try it for a few weeks | **≥ 50%** |
-| 5 | **Willingness to pay** | `ai_price` = 25–50 AED, 50–100 AED or 100+ AED | **≥ 30%** |
+| 5 | **Willingness to pay** | `ai_price` = 25–50 AED, 50–100 AED or 100+ AED (UAE rows) | **≥ 30%** |
 | 6 | Action | `waitlist` = Yes, add me to the waitlist (with a contact), **or** `session` = Yes with a contact | ≥ 25% |
 | 7 | Supply | coaches with `c_host` = Yes or Maybe **and** a contact left | ≥ 10 coaches |
 
@@ -70,6 +70,8 @@ Two extra signals, tracked alongside (not counted in the go / no-go score):
 |---|---|---|
 | Waitlist pull | `waitlist` / `c_waitlist` = Yes, add me to the waitlist (with a contact) ÷ completed surveys | ≥ 25% |
 | Word of mouth | completed surveys with a `ref` that matches another person's `code` ÷ all completed | ≥ 15% |
+
+**Outside the UAE** (`country` = Saudi Arabia, Egypt, Another Gulf country, Europe, Somewhere else): people see local prices (SAR, EGP, €, $) and their city instead of the emirate. Use these rows as an early read on where the AI assistant could go next: per country, compare signal 4 (AI intent), the share choosing the top two price tiers in their currency, and waitlist sign-ups. A country with 50+ complete replies and AI intent at or above the UAE level is worth a closer look.
 
 `ref` values that aren't a 6-character code are your own tracking links (for example `?ref=padel-club`), so they also show which channel brought people in.
 
