@@ -7,7 +7,8 @@ Questions live in `questions.mjs`; `node survey/build.mjs` regenerates `site/`. 
 1. Log in at **app.netlify.com** → **Add new site → Deploy manually**, and drop the `site` folder (or the `uae-moves-survey-site.zip`, unzipped).
 2. In the new site go to **Site configuration → Forms** and click **Enable form detection**.
 3. Go to **Deploys** and drop the folder again. Netlify only finds forms on deploys made *after* detection is on.
-4. Open the site, submit one test response, and check **Forms → workout** (and **coach**). Delete the test row.
+4. Open the site, submit one test response to each form, and check **Forms → workout** and **Forms → coach**. Delete the test rows.
+   The thank-you screen only appears once Netlify has accepted the reply. If saving fails (for example, form detection is off), people see "Try again" instead.
 
 ## Deploy, option B: from GitHub (auto-updates on every push)
 1. **Add new site → Import an existing project → GitHub** → pick this repo.
@@ -25,9 +26,9 @@ Questions live in `questions.mjs`; `node survey/build.mjs` regenerates `site/`. 
 
 - **Players form (`workout`):** 17 screens, about 3 minutes. Any sport or activity counts, from padel to cricket, running and the gym. It opens with the person's first name, used on screen only and never submitted. Single-choice screens move on by themselves once answered. Scenario questions ("6am in August, 34°C…") measure discipline, openness to new people and price.
 - **Coach form (`coach`):** 10 screens, about 2 minutes.
-- **Ending:** a personal "type" card (The Machine, The Explorer, The Lone Wolf…) with a confetti reveal, built for screenshots and Instagram stories, plus a share button. That turns finishing into the reward and spreads the survey. The type also goes into the `type` column.
+- **Ending:** a confetti reveal, then "Thank you, {name}" and a personal line based on their answers (The Machine, The Explorer, The Lone Wolf…). Below that are three share buttons: Instagram, WhatsApp and Copy link. On phones, Instagram opens the share sheet; elsewhere it copies the link and opens Instagram. The type also goes into the `type` column.
 
-Required answers are checked before moving on. Each ending links to the other form.
+Required answers are checked before moving on. The survey asks about habits and people but never mentions matching or any product.
 See `../research/form/README.md` for the sampling plan and the go/no-go thresholds mapped to these columns.
 
 ## Languages

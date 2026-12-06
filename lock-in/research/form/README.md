@@ -46,14 +46,16 @@ Survey signals, from complete responses to the Netlify survey (column names in b
 |---|---|---|---|
 | 1 | Discipline problem | `fell_off` = Once or More than once | ≥ 50% |
 | 2 | People problem | `circle` = None or 1–2 **and** `no_one` = Often or Sometimes | ≥ 30% |
-| 3 | Pull toward training with new people | `sc_invite` = I’m in or Depends on their level **and** `sc_friday` = Group run, A match with new people or A coached class | ≥ 30% |
+| 3 | Other people drive their habit | `keeps_going` = The people around me or A coach who pushes me, **or** `sc_cancel` = Push it to another day or Skip it | ≥ 40% |
 | 4 | Willingness to pay | `sc_coach` = 50–100 AED or 100+ AED | ≥ 30% |
 | 5 | Action | `session` = Yes **and** `contact` filled | ≥ 20% |
-| 6 | Supply | coaches with `c_sc_mix` = Love it or Maybe **and** `c_host` = Yes or Maybe | ≥ 10 coaches |
+| 6 | Supply | coaches with `c_host` = Yes or Maybe **and** a contact left | ≥ 10 coaches |
 
 - **5–6 met → go** to test sessions.
 - **3–4 met → iterate** (change the audience, sport or offer, then re-test).
 - **0–2 met → no-go** on this version.
+
+The survey deliberately says nothing about matching people. Test that at the free sessions instead: who comes alone, who comes back, who trains together again.
 
 Split every signal by `lang`, `emirate` and `activities` too: a strong signal in one community or sport is a place to start.
 

@@ -115,8 +115,9 @@ legend{display:contents}
 .fail{margin-top:16px;color:var(--red-hi);font-size:15px}
 /* ending */
 .done{padding:40px 0 40px;text-align:center}
-.done .kick{font-size:16px;opacity:0;animation:rise .5s ease .1s forwards}
-.tcard{position:relative;overflow:hidden;margin:14px auto 0;max-width:360px;aspect-ratio:4/5;display:flex;flex-direction:column;text-align:start;padding:24px 22px;border-radius:22px;background:repeating-radial-gradient(circle at 100% 0%,transparent 0 26px,rgba(255,255,255,.055) 26px 27.5px) top right/100% 62% no-repeat,radial-gradient(120% 80% at 85% 0%,rgba(224,51,63,.45),transparent 60%),radial-gradient(90% 70% at 0% 100%,rgba(196,34,47,.22),transparent 60%),#111113;border:1px solid #3a1a1e;box-shadow:0 30px 80px -30px rgba(224,51,63,.55);animation:pop .8s cubic-bezier(.2,1.25,.35,1) .35s both}
+.thanks-h{font-size:clamp(40px,12vw,58px);opacity:0;animation:rise .55s ease .05s forwards}
+html[lang=ar] .thanks-h,html[lang=ur] .thanks-h,html[lang=hi] .thanks-h{font-size:clamp(34px,10vw,48px)}
+.tcard{position:relative;overflow:hidden;margin:22px auto 0;max-width:360px;min-height:330px;display:flex;flex-direction:column;text-align:start;padding:24px 22px;border-radius:22px;background:repeating-radial-gradient(circle at 100% 0%,transparent 0 26px,rgba(255,255,255,.055) 26px 27.5px) top right/100% 62% no-repeat,radial-gradient(120% 80% at 85% 0%,rgba(224,51,63,.45),transparent 60%),radial-gradient(90% 70% at 0% 100%,rgba(196,34,47,.22),transparent 60%),#111113;border:1px solid #3a1a1e;box-shadow:0 30px 80px -30px rgba(224,51,63,.55);animation:pop .8s cubic-bezier(.2,1.25,.35,1) .35s both}
 .tcard::after{content:'';position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.14) 50%,transparent 58%);transform:translateX(-60%);animation:shine 1.6s ease 1.1s forwards}
 @keyframes pop{from{opacity:0;transform:translateY(40px) scale(.9) rotate(-3deg)}to{opacity:1;transform:none}}
 @keyframes shine{to{transform:translateX(60%)}}
@@ -126,21 +127,21 @@ html[lang=ar] .tc-top,html[lang=ur] .tc-top,html[lang=hi] .tc-top{letter-spacing
 .tc-top i{width:10px;height:10px;border-radius:50%;background:var(--red-hi);box-shadow:0 0 12px var(--red-hi)}
 .tcard h2{margin-top:auto;font-size:clamp(38px,11vw,50px)}
 .tcard .tl{margin-top:12px;font-size:16px;line-height:1.4;color:#d9d6cf}
-.facts{margin-top:18px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px;display:grid;gap:7px}
-.facts div{display:flex;justify-content:space-between;gap:12px;font-size:13px}
-.facts dt{color:rgba(238,236,231,.55)}
-.facts dd{font-weight:650;text-align:end}
-.tc-foot{margin-top:16px;display:flex;justify-content:space-between;font-size:12px;color:rgba(238,236,231,.45)}
-.done .after{opacity:0;animation:rise .5s ease 1.3s forwards}
-.done .dt{margin:26px auto 0;font-size:17px;color:var(--muted);max-width:34ch}
-.done .inv{margin:12px auto 0;font-size:15px;color:var(--text);max-width:34ch}
-.done .btn{width:100%;max-width:360px;margin-top:22px}
-.done .hint{margin-top:10px;font-size:13px;color:var(--dim)}
-.done .more{display:inline-block;margin-top:22px;font-size:15px;color:var(--text)}
+.tc-foot{margin-top:22px;display:flex;justify-content:space-between;font-size:12px;color:rgba(238,236,231,.45)}
+.done .after{opacity:0;animation:rise .5s ease 1.2s forwards}
+.done .dt{margin:24px auto 0;font-size:17px;color:var(--muted);max-width:32ch}
+.done .ask{margin:28px auto 0;font-size:15px;font-weight:650}
+.share{margin:12px auto 0;max-width:360px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.share>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:84px;border-radius:16px;background:var(--chip);border:1px solid var(--line-2);color:var(--text);font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;transition:border-color .15s,transform .1s}
+.share>*:hover,.share>*:focus-visible{border-color:var(--red-hi);outline:none}
+.share>*:active{transform:scale(.97)}
+.share svg{width:26px;height:26px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:calc(100% - 40px);padding:12px 16px;border-radius:12px;background:#eeece7;color:#0a0a0b;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:7}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 .fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:6}
 .fx i{position:absolute;top:-24px;width:7px;height:16px;border-radius:2px;animation:fall var(--d) cubic-bezier(.25,.6,.35,1) var(--w) forwards}
 @keyframes fall{to{transform:translate3d(var(--x),112vh,0) rotate(var(--r))}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.done .kick,.done .after{opacity:1}.fx{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.thanks-h,.done .after{opacity:1}.fx{display:none}}
 </style>
 <script src="i18n.js"></script>
 </head>
@@ -180,10 +181,10 @@ html[lang=ar] .tc-top,html[lang=ur] .tc-top,html[lang=hi] .tc-top{letter-spacing
   <fieldset class="q compact" data-type="radio" data-required><legend><span class="qt"><span data-t>Ever wanted to go, but had no one to go with?</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="no_one" value="Often"><span data-t>Often</span></label><label class="opt"><input type="radio" name="no_one" value="Sometimes"><span data-t>Sometimes</span></label><label class="opt"><input type="radio" name="no_one" value="Rarely"><span data-t>Rarely</span></label><label class="opt"><input type="radio" name="no_one" value="Never"><span data-t>Never</span></label></div><p class="err" data-t>Pick one to keep going</p></fieldset>
 </section>
 <section class="card single" data-i="9" data-auto hidden><p class="kick" data-t>Halfway. Scenario time.</p>
-  <fieldset class="q" data-type="radio" data-required><legend><span class="qt"><span data-t>A friend of a friend invites you to try a new sport with 6 people you’ve never met. You…</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="sc_invite" value="I’m in"><span data-t>I’m in</span></label><label class="opt"><input type="radio" name="sc_invite" value="Only if my friend comes too"><span data-t>Only if my friend comes too</span></label><label class="opt"><input type="radio" name="sc_invite" value="Depends on their level"><span data-t>Depends on their level</span></label><label class="opt"><input type="radio" name="sc_invite" value="Not for me"><span data-t>Not for me</span></label></div><p class="err" data-t>Pick one to keep going</p></fieldset>
+  <fieldset class="q" data-type="radio" data-required><legend><span class="qt"><span data-t>You planned to train with a friend. They cancel an hour before. You…</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="sc_cancel" value="Go alone anyway"><span data-t>Go alone anyway</span></label><label class="opt"><input type="radio" name="sc_cancel" value="Find someone else to go with"><span data-t>Find someone else to go with</span></label><label class="opt"><input type="radio" name="sc_cancel" value="Push it to another day"><span data-t>Push it to another day</span></label><label class="opt"><input type="radio" name="sc_cancel" value="Skip it"><span data-t>Skip it</span></label></div><p class="err" data-t>Pick one to keep going</p></fieldset>
 </section>
-<section class="card single" data-i="10" data-auto hidden><p class="kick" data-name hidden data-t>{name}, your call.</p>
-  <fieldset class="q" data-type="radio" data-required><legend><span class="qt"><span data-t>Free Friday morning. Pick one.</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="sc_friday" value="Group run, then coffee"><span data-t>Group run, then coffee</span></label><label class="opt"><input type="radio" name="sc_friday" value="A match with new people"><span data-t>A match with new people</span></label><label class="opt"><input type="radio" name="sc_friday" value="Solo session, headphones in"><span data-t>Solo session, headphones in</span></label><label class="opt"><input type="radio" name="sc_friday" value="A coached class"><span data-t>A coached class</span></label><label class="opt"><input type="radio" name="sc_friday" value="Sleep in"><span data-t>Sleep in</span></label></div><p class="err" data-t>Pick one to keep going</p></fieldset>
+<section class="card single" data-i="10" data-auto hidden><p class="kick" data-name hidden data-t>{name}, be honest.</p>
+  <fieldset class="q" data-type="radio" data-required><legend><span class="qt"><span data-t>What keeps you going the most?</span></span></legend><div class="opts"><label class="opt"><input type="radio" name="keeps_going" value="Seeing progress"><span data-t>Seeing progress</span></label><label class="opt"><input type="radio" name="keeps_going" value="A goal or an event"><span data-t>A goal or an event</span></label><label class="opt"><input type="radio" name="keeps_going" value="The people around me"><span data-t>The people around me</span></label><label class="opt"><input type="radio" name="keeps_going" value="A coach who pushes me"><span data-t>A coach who pushes me</span></label><label class="opt"><input type="radio" name="keeps_going" value="How it makes me feel"><span data-t>How it makes me feel</span></label></div><p class="err" data-t>Pick one to keep going</p></fieldset>
 </section>
 <section class="card single" data-i="11" data-auto hidden>
   <fieldset class="q" data-type="scale"><legend><span class="qt"><span data-t>Since you moved here, how easy has it been to make friends?</span> <em data-t>optional</em></span><span class="qh" data-t>Skip if you grew up here.</span></legend><div class="scale"><label class="opt"><input type="radio" name="friends" value="1"><span>1</span></label><label class="opt"><input type="radio" name="friends" value="2"><span>2</span></label><label class="opt"><input type="radio" name="friends" value="3"><span>3</span></label><label class="opt"><input type="radio" name="friends" value="4"><span>4</span></label><label class="opt"><input type="radio" name="friends" value="5"><span>5</span></label></div><div class="ends"><span data-t>Really hard</span><span data-t>Really easy</span></div><p class="err" data-t>Pick one to keep going</p></fieldset>
@@ -210,21 +211,23 @@ html[lang=ar] .tc-top,html[lang=ur] .tc-top,html[lang=hi] .tc-top{letter-spacing
 <p class="fail" id="fail" hidden data-t>That didn't send. Check your connection and try again.</p>
 </form>
 <section class="done" id="done" hidden>
-  <p class="kick" id="d-kick"></p>
+  <h1 class="disp thanks-h" id="d-thanks"></h1>
   <div class="tcard">
     <div class="tc-top"><span data-t>Your type</span><i></i></div>
     <h2 class="disp" id="t-name"></h2>
     <p class="tl" id="t-line"></p>
-    <dl class="facts" id="facts"></dl>
     <div class="tc-foot"><span data-t>How the UAE moves</span><span dir="ltr">UAE · 2026</span></div>
   </div>
   <div class="after">
-    <p class="dt" data-t>Your answers are now part of the first real picture of how the UAE plays and trains. Thanks for the 3 minutes.</p>
-    <p class="inv" id="d-invite" hidden data-t>You’re on the list. Watch your messages for dates.</p>
-    <button type="button" class="btn btn-red" id="share" data-t>Send it to your crew</button>
-    <p class="hint" data-t>Screenshot your card and see what your crew gets.</p>
-    <a class="more" href="coach.html" data-keep="coach.html" data-t>Coach as well? There’s a quick one for coaches →</a>
+    <p class="dt" data-t>Your answers help more than you think.</p>
+    <p class="ask" data-t>Know someone who’d be up for this?</p>
+    <div class="share">
+      <button type="button" id="ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></button>
+      <a id="wa" href="https://wa.me/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 20.4l1.2-4.1A8.4 8.4 0 1 1 8 19.3z"/><path d="M9 8.6c.3 2.9 2.5 5.4 5.6 6.3l1.2-1.4-1.7-.9-.8.8c-1.2-.5-2.2-1.5-2.7-2.7l.8-.8-.9-1.7z" fill="currentColor" stroke="none"/></svg><span>WhatsApp</span></a>
+      <button type="button" id="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1 1"/><path d="M14 10a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1-1"/></svg><span data-t>Copy link</span></button>
+    </div>
   </div>
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
 </section>
 </main>
 <div class="dock"><div class="dock-in"><button type="button" class="btn btn-back" id="back" hidden>Back</button><button type="button" class="btn btn-red" id="next">Next</button></div></div>
@@ -233,8 +236,8 @@ html[lang=ar] .tc-top,html[lang=ur] .tc-top,html[lang=hi] .tc-top{letter-spacing
   var L=window.SURVEY,form=document.getElementById('f'),cards=[].slice.call(form.querySelectorAll('.card'));
   var back=document.getElementById('back'),next=document.getElementById('next'),bar=document.querySelector('.bar i'),count=document.getElementById('count');
   var nick=document.getElementById('nickname'),i=0,N=cards.length,sending=false,moving=false,name='';
-  var UI={"next":"Next","skip":"Skip","finish":"Finish","back":"Back","sending":"Sending…","retry":"Try again","shareText":"What’s your sport type? A 3-minute survey on how the UAE moves.","copied":"Link copied","doneKick":"That’s a wrap, {name}.","doneKickAnon":"That’s a wrap."};
-  var TYPES={"machine":{"n":"The Machine","l":"34°C at 6am and you still show up. That’s rare. Keep it."},"comeback":{"n":"The Comeback","l":"Every streak starts with one day. Yours is closer than you think."},"wolf":{"n":"The Lone Wolf","l":"You don’t need a crowd to show up. Imagine what you’d do with one."},"captain":{"n":"The Crew Captain","l":"People train harder when you’re around. That’s a gift."},"explorer":{"n":"The Explorer","l":"New sport, new faces, no problem. The whole country is your court."},"allrounder":{"n":"The All-Rounder","l":"A bit of everything and a lot of heart. That’s how great runs start."},"builder":{"n":"The Community Builder","l":"Strangers walk in, a team walks out. That’s your gift."},"engine":{"n":"The Engine","l":"A full roster for a reason. People come back to you."},"rising":{"n":"The Rising Coach","l":"Every big name started with a handful of clients. Keep going."}},COACH=false;
+  var UI={"next":"Next","skip":"Skip","finish":"Finish","back":"Back","sending":"Sending…","retry":"Try again","shareText":"What’s your sport type? A 3-minute survey on how the UAE moves.","copied":"Link copied","igCopied":"Link copied. Paste it in your story or a DM.","doneThanks":"Thank you, {name}.","thanks":"Thank you."};
+  var TYPES={"machine":{"n":"The Machine","l":"34°C at 6am and you still show up. That’s rare. Keep it."},"comeback":{"n":"The Comeback","l":"Every streak starts with one day. Yours is closer than you think."},"wolf":{"n":"The Lone Wolf","l":"You don’t need a crowd to show up. Imagine what you’d do with one."},"captain":{"n":"The Crew Captain","l":"People train harder when you’re around. That’s a gift."},"explorer":{"n":"The Explorer","l":"Always up for something new. The whole country is your court."},"allrounder":{"n":"The All-Rounder","l":"A bit of everything and a lot of heart. That’s how great runs start."},"builder":{"n":"The Community Builder","l":"Strangers walk in, a team walks out. That’s your gift."},"engine":{"n":"The Engine","l":"A full roster for a reason. People come back to you."},"rising":{"n":"The Rising Coach","l":"Every big name started with a handful of clients. Keep going."}},COACH=false;
   function val(n){var e=form.elements[n];return e?(e.value||''):''}
   function iso(s){return '\u2068'+s+'\u2069'}
   function fillNames(){[].forEach.call(document.querySelectorAll('[data-name]'),function(el){if(el._en==null)el._en=el.textContent;el.hidden=!name;if(name)el.textContent=L.t(el._en).replace('{name}',iso(name))})}
@@ -267,16 +270,15 @@ html[lang=ar] .tc-top,html[lang=ur] .tc-top,html[lang=hi] .tc-top{letter-spacing
   back.addEventListener('click',function(){if(i>0)show(i-1,-1)});
   next.addEventListener('click',go);
   function pickType(){
-    if(COACH){var m=val('c_sc_mix'),c=val('c_clients');if(m.indexOf('Love it')===0)return 'builder';if(c==='16–30'||c==='30+')return 'engine';return 'rising'}
-    var s=val('status'),h=val('sc_heat'),c=val('circle'),inv=val('sc_invite'),fr=val('sc_friday');
+    if(COACH){var hst=val('c_host'),cl=val('c_clients');if(hst==='Yes')return 'builder';if(cl==='16–30'||cl==='30+')return 'engine';return 'rising'}
+    var s=val('status'),h=val('sc_heat'),c=val('circle'),cx=val('sc_cancel'),kg=val('keeps_going'),n=val('activities').split(' | ').filter(Boolean).length;
     if(s.indexOf('I stopped')===0||s.indexOf('Haven')===0)return 'comeback';
     if(h==='I go anyway'&&s.indexOf('Consistent')===0)return 'machine';
-    if(fr.indexOf('Solo')===0&&(c==='None'||c==='1–2'))return 'wolf';
-    if(c==='3–5'||c==='6+')return 'captain';
-    if(inv.indexOf('I’m in')===0||fr.indexOf('A match')===0)return 'explorer';
+    if(cx==='Go alone anyway'&&(c==='None'||c==='1–2'))return 'wolf';
+    if(c==='3–5'||c==='6+'||kg==='The people around me')return 'captain';
+    if(n>=3)return 'explorer';
     return 'allrounder';
   }
-  function list(n){return val(n).split(' | ').filter(function(x){return x&&x!=='Other'&&x!=='Nothing yet'}).slice(0,3).map(L.t).join(' · ')}
   // shrink the type name until its longest word fits the card (e.g. long Russian words); needs the card visible
   function fitName(){
     var tn=document.getElementById('t-name'),probe=document.createElement('span'),size;
@@ -287,15 +289,24 @@ html[lang=ar] .tc-top,html[lang=ur] .tc-top,html[lang=hi] .tc-top{letter-spacing
   }
   function renderDone(){
     var k=form.elements.type.value;
-    document.getElementById('d-kick').textContent=name?L.t(UI.doneKick).replace('{name}',iso(name)):L.t(UI.doneKickAnon);
+    document.getElementById('d-thanks').textContent=name?L.t(UI.doneThanks).replace('{name}',iso(name)):L.t(UI.thanks);
     document.getElementById('t-name').textContent=L.t(TYPES[k].n);
     if(!document.getElementById('done').hidden)fitName();
     document.getElementById('t-line').textContent=L.t(TYPES[k].l);
-    var facts=COACH?[["Coaching",list('c_sport')],["Clients",val('c_clients')]]:[["Plays",list('activities')],["Days a week",val('days')],["Friday pick",L.t(val('sc_friday'))]];
-    var dl=document.getElementById('facts');dl.textContent='';
-    facts.forEach(function(f){if(!f[1])return;var d=document.createElement('div'),t=document.createElement('dt'),v=document.createElement('dd');t.textContent=L.t(f[0]);v.textContent=f[1];if(!/\p{L}/u.test(f[1]))v.dir='ltr';d.appendChild(t);d.appendChild(v);dl.appendChild(d)});
-    document.getElementById('d-invite').hidden=!val(COACH?'c_contact':'contact').trim();
+    document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent(L.t(UI.shareText)+' '+link());
   }
+  function link(){return location.origin+'/'}
+  var toastT;function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},2600)}
+  function copy(){var u=link();
+    if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(u).catch(fallback);return Promise.resolve(fallback());
+    function fallback(){var ta=document.createElement('textarea');ta.value=u;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()}}
+  document.getElementById('copy').addEventListener('click',function(){copy().then(function(){toast(L.t(UI.copied))})});
+  // Instagram has no web link for sharing: on phones the share sheet lists Instagram; elsewhere copy the link and open Instagram.
+  document.getElementById('ig').addEventListener('click',function(){
+    copy();
+    if(navigator.share&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){navigator.share({text:L.t(UI.shareText),url:link()}).catch(function(){toast(L.t(UI.igCopied))})}
+    else{toast(L.t(UI.igCopied));window.open('https://www.instagram.com/direct/inbox/','_blank','noopener')}
+  });
   function burst(){
     var fx=document.createElement('div');fx.className='fx';document.body.appendChild(fx);
     var colors=['#e0333f','#c4222f','#eeece7','#9a9893','#ff6b74'];
@@ -312,7 +323,6 @@ html[lang=ar] .tc-top,html[lang=ur] .tc-top,html[lang=hi] .tc-top{letter-spacing
         setTimeout(function(){form.hidden=true;document.querySelector('.dock').hidden=true;document.querySelector('.top').hidden=true;document.getElementById('done').hidden=false;fitName();window.scrollTo(0,0);burst()},250)})
       .catch(function(){sending=false;document.getElementById('fail').hidden=false;next.disabled=false;next.textContent=L.t(UI.retry)});
   }
-  document.getElementById('share').addEventListener('click',function(){var b=this,u=location.origin+'/';if(navigator.share)navigator.share({title:document.title,text:L.t(UI.shareText),url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){b.textContent=L.t(UI.copied)})});
   document.addEventListener('langchange',function(){label();fillNames();if(!document.getElementById('done').hidden)renderDone()});
   fillNames();show(0,1);
 })();</script>
