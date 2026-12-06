@@ -5,7 +5,7 @@
 //   kicker      small line above the question ("Scenario time.")
 //   nameKicker  same, but uses the person's first name ({name}); hidden if they skipped it
 //   A card with one radio/scale question moves on by itself once answered.
-// Question types: radio, check (`other` adds a text box), text, scale.
+// Question types: radio, check (`other` adds a text box, `max` caps how many can be ticked), text, scale.
 // `local: true` fields are never submitted (no name attribute).
 // `needIf: [id, value]` makes a field required only when question `id` has that answer.
 // Wording rules: describe situations, never a product. Sport means any sport or activity.
@@ -36,9 +36,10 @@ export const FORMS = {
       { questions: [{ id: 'no_one', type: 'radio', required: true, compact: true, title: 'Ever wanted to go, but had no one to go with?', options: ['Often', 'Sometimes', 'Rarely', 'Never'] }] },
       { kicker: 'Halfway. Scenario time.', questions: [{ id: 'sc_cancel', type: 'radio', required: true, title: 'You planned to train with a friend. They cancel an hour before. You…', options: ['Go alone anyway', 'Find someone else to go with', 'Push it to another day', 'Skip it'] }] },
       { nameKicker: '{name}, be honest.', questions: [{ id: 'keeps_going', type: 'radio', required: true, title: 'What keeps you going the most?', options: ['Seeing progress', 'A goal or an event', 'The people around me', 'A coach who pushes me', 'How it makes me feel'] }] },
-      { questions: [{ id: 'friends', type: 'scale', min: 1, max: 5, title: 'Since you moved here, how easy has it been to make friends?', help: 'Skip if you grew up here.', labels: ['Really hard', 'Really easy'] }] },
       { questions: [{ id: 'spend', type: 'radio', required: true, compact: true, title: 'Roughly what do you spend on sport a month?', help: 'Memberships, classes, courts, kit. All of it.', options: ['Nothing', 'Under 200 AED', '200–500', '500–1,000', '1,000+'] }] },
-      { kicker: 'Scenario time.', questions: [{ id: 'sc_coach', type: 'radio', required: true, title: 'A good coach runs a session near you for 4–6 people at your level. What’s a fair price per session?', options: ['Only if it’s free', 'Up to 50 AED', '50–100 AED', '100+ AED'] }] },
+      { kicker: 'One more scenario.', questions: [{ id: 'sc_ai', type: 'radio', required: true, title: 'Imagine a coach in your pocket. It plans your week around your job, the heat and your sport, and checks in when you slip. You’d…', options: ['Use it every day', 'Try it for a few weeks', 'Only if it’s free', 'Not for me'] }] },
+      { questions: [{ id: 'ai_wants', type: 'check', required: true, max: 2, title: 'What would you want it to handle most?', help: 'Pick up to 2.', options: ['A plan that fits my week', 'Staying consistent', 'Food and recovery', 'Tracking my progress', 'Finding people to train with', 'Finding coaches and classes'] }] },
+      { questions: [{ id: 'ai_price', type: 'radio', required: true, compact: true, title: 'What’s a fair monthly price for that?', options: ['Only if it’s free', 'Up to 25 AED', '25–50 AED', '50–100 AED', '100+ AED'] }] },
       { questions: [{ id: 'tools', type: 'check', compact: true, title: 'Anything you already use?', help: 'Pick any.', options: ['Apple Watch', 'Garmin', 'WHOOP', 'Fitbit', 'Strava', 'Playtomic', 'ClassPass', 'Privilee', 'A fitness app', 'None of these'] }] },
       {
         kicker: 'Almost there. Quick taps.',

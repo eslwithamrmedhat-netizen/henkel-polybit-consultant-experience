@@ -40,7 +40,7 @@ for (const [code] of LANGS.slice(1)) {
 
 function question(q) {
   const head = `<legend><span class="qt">${T(q.title)}${q.required || q.local || q.needIf ? '' : ` ${T(UI.optional, 'em')}`}</span>${q.help ? T(q.help, 'span', 'class="qh"') : ''}</legend>`;
-  const attrs = `class="q${q.compact ? ' compact' : ''}" data-type="${q.type}"${q.required ? ' data-required' : ''}${q.needIf ? ` data-need="${q.needIf[0]}" data-need-val="${esc(q.needIf[1])}"` : ''}`;
+  const attrs = `class="q${q.compact ? ' compact' : ''}" data-type="${q.type}"${q.required ? ' data-required' : ''}${q.max ? ` data-max="${q.max}"` : ''}${q.needIf ? ` data-need="${q.needIf[0]}" data-need-val="${esc(q.needIf[1])}"` : ''}`;
   let body = '';
   if (q.type === 'radio') {
     body = `<div class="opts">${q.options.map((o) => `<label class="opt"><input type="radio" name="${q.id}" value="${esc(o)}">${T(o)}</label>`).join('')}</div>`;
@@ -151,7 +151,7 @@ legend{display:contents}
 .ends{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--dim);direction:ltr}
 .err{display:none;margin-top:12px;font-size:14px;color:var(--red-hi)}
 .q.invalid .err{display:block}
-.q.invalid .opts{animation:shake .3s}
+.q.invalid .opts,.q.shake .opts{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 /* dock */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(transparent,var(--bg) 30%);padding:22px 20px calc(14px + env(safe-area-inset-bottom))}
@@ -331,7 +331,9 @@ function formPage(f) {
   function go(){if(moving||sending)return;if(!check())return;if(document.activeElement)document.activeElement.blur();if(i<N-1){fillNames();show(i+1,1)}else send()}
   form.addEventListener('change',function(e){
     if(navigator.vibrate&&(e.target.type==='radio'||e.target.type==='checkbox'))try{navigator.vibrate(8)}catch(_){}
-    var q=e.target.closest('.q');if(q&&answered(q))q.classList.remove('invalid');
+    var q=e.target.closest('.q');
+    if(q&&q.dataset.max&&e.target.checked&&q.querySelectorAll('input[type=checkbox]:checked').length>+q.dataset.max){e.target.checked=false;q.classList.remove('shake');void q.offsetWidth;q.classList.add('shake')}
+    if(q&&answered(q))q.classList.remove('invalid');
     if(e.target.dataset.other!==undefined){var b=q.querySelector('.other-text');b.hidden=!e.target.checked;if(e.target.checked)b.focus()}
     var g=e.target.dataset.group;if(g)form.querySelector('input[type=hidden][name="'+g+'"]').value=[].map.call(form.querySelectorAll('input[data-group="'+g+'"]:checked'),function(x){return x.value}).join(' | ');
     label();

@@ -106,7 +106,7 @@ legend{display:contents}
 .ends{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--dim);direction:ltr}
 .err{display:none;margin-top:12px;font-size:14px;color:var(--red-hi)}
 .q.invalid .err{display:block}
-.q.invalid .opts{animation:shake .3s}
+.q.invalid .opts,.q.shake .opts{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 /* dock */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(transparent,var(--bg) 30%);padding:22px 20px calc(14px + env(safe-area-inset-bottom))}

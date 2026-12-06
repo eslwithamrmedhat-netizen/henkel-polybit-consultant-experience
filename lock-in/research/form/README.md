@@ -42,18 +42,23 @@ Branching: coaches answer their section first and can then continue to the athle
 
 Survey signals, from complete responses to the Netlify survey (column names in brackets):
 
+The product starts as an **AI fitness assistant**; meetups and coach-led sessions come later. Signals 4 and 5 test that core directly.
+
 | # | Signal | How to read it | Threshold |
 |---|---|---|---|
 | 1 | Discipline problem | `fell_off` = Once or More than once | ≥ 50% |
 | 2 | People problem | `circle` = None or 1–2 **and** `no_one` = Often or Sometimes | ≥ 30% |
 | 3 | Other people drive their habit | `keeps_going` = The people around me or A coach who pushes me, **or** `sc_cancel` = Push it to another day or Skip it | ≥ 40% |
-| 4 | Willingness to pay | `sc_coach` = 50–100 AED or 100+ AED | ≥ 30% |
-| 5 | Action | `session` = Yes **and** `contact` filled | ≥ 20% |
-| 6 | Supply | coaches with `c_host` = Yes or Maybe **and** a contact left | ≥ 10 coaches |
+| 4 | **AI coach intent** | `sc_ai` = Use it every day or Try it for a few weeks | **≥ 50%** |
+| 5 | **Willingness to pay** | `ai_price` = 25–50 AED, 50–100 AED or 100+ AED | **≥ 30%** |
+| 6 | Action | `waitlist` = Yes, add me to the waitlist (with a contact), **or** `session` = Yes with a contact | ≥ 25% |
+| 7 | Supply | coaches with `c_host` = Yes or Maybe **and** a contact left | ≥ 10 coaches |
 
-- **5–6 met → go** to test sessions.
-- **3–4 met → iterate** (change the audience, sport or offer, then re-test).
-- **0–2 met → no-go** on this version.
+- **Signals 4 and 5 both met, plus 3 of the rest → go:** build the AI assistant MVP and run test sessions.
+- **Only one of 4 and 5 met → iterate:** change the promise, the price or the audience, then re-test.
+- **Neither 4 nor 5 met → no-go** on the AI assistant as described, even if the people signals are strong.
+
+`ai_wants` (up to 2 picks) ranks what the assistant must do first. "Staying consistent" near the top confirms the discipline problem; "Finding people to train with" and "Finding coaches and classes" show how much pull the later social steps have.
 
 The survey deliberately says nothing about matching people. Test that at the free sessions instead: who comes alone, who comes back, who trains together again.
 

@@ -24,7 +24,7 @@ Questions live in `questions.mjs`; `node survey/build.mjs` regenerates `site/`. 
 ## What's in it
 "How the UAE moves": a neutral, game-like survey. Nothing on the site names or describes an app, and the icon is a plain red dot.
 
-- **Players form (`workout`):** 17 screens, about 3 minutes. Any sport or activity counts, from padel to cricket, running and the gym. It opens with the person's first name, used on screen only and never submitted. Single-choice screens move on by themselves once answered. Scenario questions ("6am in August, 34°C…") measure discipline, openness to new people and price.
+- **Players form (`workout`):** 17 screens, about 3 minutes. Any sport or activity counts, from padel to cricket, running and the gym. It opens with the person's first name, used on screen only and never submitted. Single-choice screens move on by themselves once answered. Scenario questions ("6am in August, 34°C…") measure discipline and openness to new people. A "coach in your pocket" scenario, a pick-2 list of what it should handle, and a monthly price question test demand for an AI fitness assistant without naming a product.
 - **Coach form (`coach`):** 10 screens, about 2 minutes.
 - **Start page:** a "Which one are you?" teaser with the type names, and the line "Early finishers get the first invites."
 - **Ending:** a confetti reveal, then "Thank you, {name}" and a personal line based on their answers (The Machine, The Explorer, The Lone Wolf…). The type also goes into the `type` column.
