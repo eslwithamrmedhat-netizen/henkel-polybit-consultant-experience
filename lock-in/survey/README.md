@@ -26,3 +26,16 @@ Questions live in `questions.mjs`; `node survey/build.mjs` regenerates `site/`. 
 - **Coach form:** 20 questions in 4 steps (About you, Your clients, Money, Last thing).
 Required answers are checked before moving on. Each thank-you screen links to the other form.
 See `../research/form/README.md` for the sampling plan and go/no-go thresholds.
+
+The wording is neutral on purpose: the survey asks how people train, stay consistent and meet others, without describing any app, so answers aren't steered by a pitch.
+
+## Languages
+English, Arabic (right-to-left), Hindi and Russian. People pick a language from the pills on the start page or the menu in the form's top bar. The site also follows the phone's language, remembers the choice, and keeps it across pages via `?lang=ar` (useful for links: `…/?lang=ar` for Arabic-speaking groups).
+
+- **Results stay in English whatever the reader's language**, so each question stays one column in the export. The `lang` column shows which language they used.
+- Translations live in `i18n/<lang>.json`, keyed by the exact English text. After changing wording in `questions.mjs` or `strings.mjs`:
+  1. Run `node extract.mjs` to refresh `i18n/en.json`.
+  2. Add the new strings to each language file.
+  3. Run `node build.mjs`. It warns about anything missing, which then shows in English.
+- To add a language, add it to `LANGS` in `strings.mjs` and create `i18n/<code>.json`. Arabic and Devanagari fonts are bundled in `fonts/` (Noto Sans, OFL licence).
+- The translations were machine-drafted. A native speaker should give Arabic a quick read before you share it widely.

@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-title="Survey">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0b">
-<title>LOCK IN · survey</title>
-<meta name="description" content="A short survey for people who train in the UAE, and for coaches.">
-<meta property="og:title" content="LOCK IN · survey">
-<meta property="og:description" content="A short survey for people who train in the UAE, and for coaches.">
+<title>LOCK IN · Survey</title>
+<meta name="description" content="Quick survey for people who train in the UAE">
+<meta property="og:title" content="LOCK IN">
+<meta property="og:description" content="Quick survey for people who train in the UAE">
 <meta property="og:type" content="website">
 
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -15,24 +15,35 @@
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:'Archivo';src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:'Noto Arabic';src:url(fonts/noto-arabic.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E}
+@font-face{font-family:'Noto Devanagari';src:url(fonts/noto-devanagari.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0900-097F,U+1CD0-1CF9,U+A8E0-A8FF,U+200C-200D,U+25CC}
 :root{--bg:#0a0a0b;--panel:#121214;--chip:#17171a;--line:#232327;--line-2:#2e2e33;--text:#eeece7;--muted:#9a9893;--dim:#66645f;--red:#c4222f;--red-hi:#e0333f;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html,body{background:var(--bg)}
-body{color:var(--text);font-family:'Archivo',system-ui,-apple-system,sans-serif;font-stretch:100%;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{color:var(--text);font-family:'Archivo','Noto Arabic','Noto Devanagari',system-ui,-apple-system,'Segoe UI',sans-serif;font-stretch:100%;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+html[lang=ar] body{font-size:17px;line-height:1.6}
+html[lang=hi] body{line-height:1.6}
 a{color:inherit}
 .wrap{max-width:540px;margin:0 auto;padding:0 20px 130px}
-.word{font-stretch:72%;font-weight:830;text-transform:uppercase;letter-spacing:-.01em;line-height:.88}
+.word{font-family:'Archivo',sans-serif;font-stretch:72%;font-weight:830;text-transform:uppercase;letter-spacing:-.01em;line-height:.88;direction:ltr;unicode-bidi:isolate}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.top-in{max-width:540px;margin:0 auto;height:54px;padding:0 20px;display:flex;align-items:center;justify-content:space-between}
+.top-in{max-width:540px;margin:0 auto;height:54px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .top .word{font-size:20px;text-decoration:none}
-.top .word b{color:var(--red-hi)}
-.count{font-size:13px;color:var(--muted)}
+.top .word b,.land .word b{color:var(--red-hi)}
+.top-r{display:flex;align-items:center;gap:12px}
+.count{font-size:13px;color:var(--muted);direction:ltr}
 .bar{height:2px}
 .bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s ease}
-.land{padding:64px 0 0}
+[dir=rtl] .bar i{margin-inline-start:0}
+.lang-sel{appearance:none;-webkit-appearance:none;background:var(--chip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239a9893' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center/10px 6px;color:var(--text);border:1px solid var(--line-2);border-radius:8px;height:32px;padding:0 28px 0 10px;font:inherit;font-size:13px}
+[dir=rtl] .lang-sel{background-position:left 10px center;padding:0 10px 0 28px}
+.langs{display:flex;flex-wrap:wrap;gap:6px;padding-top:22px}
+.langs button{background:transparent;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;height:34px;padding:0 14px;font:inherit;font-size:14px;cursor:pointer}
+.langs button[aria-pressed=true]{color:#fff;border-color:var(--red-hi);background:rgba(196,34,47,.2)}
+.land{padding:40px 0 0}
 .land .word{font-size:clamp(88px,28vw,128px)}
-.land .word b{color:var(--red-hi)}
+[dir=rtl] .land .word{text-align:right}
 .land p{margin-top:26px;font-size:18px;max-width:32ch}
 .land p+p{margin-top:12px;font-size:16px;color:var(--muted)}
 .pick{margin-top:34px;display:flex;flex-direction:column;gap:12px}
@@ -42,18 +53,18 @@ a{color:inherit}
 .choice strong{display:block;font-size:19px;font-weight:680}
 .choice small{display:block;margin-top:3px;font-size:14px;color:var(--muted)}
 .choice .arrow{font-size:22px;color:var(--muted)}
-.fine{margin-top:28px;font-size:13px;color:var(--dim)}
-.land p.fine{font-size:13px;color:var(--dim)}
+[dir=rtl] .choice .arrow{transform:scaleX(-1)}
+.land p.fine{margin-top:28px;font-size:13px;color:var(--dim)}
 .step{animation:in .25s ease both}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .sh{padding:30px 0 4px}
-.sh h2{font-size:30px;font-weight:740;letter-spacing:-.01em;line-height:1.1}
+.sh h2{font-size:30px;font-weight:740;letter-spacing:-.01em;line-height:1.15}
 .sh p{margin-top:8px;color:var(--muted);font-size:15px}
 fieldset.q{border:0;border-bottom:1px solid var(--line);padding:24px 0}
 fieldset.q:last-child{border-bottom:0}
 legend{display:contents}
-.qt{display:block;font-size:17px;font-weight:620;line-height:1.3}
-.qt em{font-style:normal;font-weight:400;font-size:13px;color:var(--dim);margin-left:4px}
+.qt{display:block;font-size:17px;font-weight:620;line-height:1.35}
+.qt em{font-style:normal;font-weight:400;font-size:13px;color:var(--dim);margin-inline-start:4px}
 .qh{display:block;font-size:14px;color:var(--muted);margin-top:4px}
 .opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .compact .opts{flex-direction:row;flex-wrap:wrap}
@@ -61,23 +72,24 @@ legend{display:contents}
 .opt input{position:absolute;opacity:0;pointer-events:none}
 .opt span{display:flex;align-items:center;min-height:46px;padding:10px 14px;border-radius:10px;background:var(--chip);border:1px solid var(--line-2);font-size:15px;transition:background .12s,border-color .12s}
 .compact .opt span{min-height:42px;padding:8px 13px}
+[dir=rtl] .opt span[dir=ltr]{justify-content:flex-end}
 .opt input:checked+span{background:rgba(196,34,47,.2);border-color:var(--red-hi);color:#fff}
 .opt input:focus-visible+span{outline:2px solid var(--red-hi);outline-offset:2px}
-.box span::before{content:'';flex:none;width:15px;height:15px;margin-right:10px;border-radius:4px;border:1.5px solid #4a4a50}
+.box span::before{content:'';flex:none;width:15px;height:15px;margin-inline-end:10px;border-radius:4px;border:1.5px solid #4a4a50}
 .box input:checked+span::before{background:var(--red-hi) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/13px no-repeat;border-color:var(--red-hi)}
 .field{width:100%;min-height:48px;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--chip);border:1px solid var(--line-2);color:var(--text);font:inherit;font-size:16px;outline:none;resize:vertical}
 .field:focus{border-color:var(--red-hi)}
 .field::placeholder{color:var(--dim)}
 .other-text{margin-top:8px}
-.scale{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:14px}
+.scale{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:14px;direction:ltr}
 .scale span{justify-content:center;padding:0}
-.ends{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--dim)}
+.ends{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--dim);direction:ltr}
 .grid{margin-top:8px}
 .row{padding:14px 0;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
 .rl{font-size:15px}
 .rc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.rc span{justify-content:center;min-height:40px;padding:6px;font-size:14px}
+.rc span{justify-content:center;text-align:center;min-height:40px;padding:6px;font-size:14px}
 .err{display:none;margin-top:10px;font-size:14px;color:var(--red-hi)}
 .q.invalid .qt{color:var(--red-hi)}
 .q.invalid .err{display:block}
@@ -91,27 +103,29 @@ legend{display:contents}
 .btn-back{flex:none;background:transparent;color:var(--muted);padding:0 14px}
 .btn[disabled]{opacity:.55;pointer-events:none}
 .btn:focus-visible{outline:2px solid var(--red-hi);outline-offset:3px}
-.hp{position:absolute;left:-9999px}
+.hp{position:absolute;inset-inline-start:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .done{padding:70px 0 0}
-.done h2{font-size:34px;font-weight:740;line-height:1.1}
+.done h2{font-size:34px;font-weight:740;line-height:1.15}
 .done p{margin-top:14px;color:var(--muted);font-size:17px;max-width:34ch}
 .done .btn{width:100%;margin-top:26px}
 .done .more{display:block;margin-top:18px;font-size:15px;color:var(--text)}
 .fail{margin-top:14px;color:var(--red-hi);font-size:15px}
 @media (prefers-reduced-motion:reduce){.step{animation:none}}
 </style>
+<script src="i18n.js"></script>
 </head>
 <body>
 <main class="wrap">
+<div class="langs" role="group" aria-label="Language"><button type="button" value="en" lang="en" aria-pressed="true">English</button><button type="button" value="ar" lang="ar" aria-pressed="false">العربية</button><button type="button" value="hi" lang="hi" aria-pressed="false">हिन्दी</button><button type="button" value="ru" lang="ru" aria-pressed="false">Русский</button></div>
 <section class="land">
   <h1 class="word">Lock<br>in<b>.</b></h1>
-  <p>I'm building an app for people who train in the UAE, to help you stay consistent and find people to train with.</p>
-  <p>Before I build more, I want to hear how it actually is for you. It takes about 5 minutes.</p>
+  <p data-t>A short survey about how people in the UAE train, stay consistent and meet others through sport.</p>
+  <p data-t>For anyone who trains or wants to, and for coaches. About 5 minutes.</p>
   <div class="pick">
-    <a class="choice" href="workout.html"><div><strong>I work out</strong><small>Gym, running, padel, fighting, anything. Or you want to start.</small></div><span class="arrow">→</span></a>
-    <a class="choice" href="coach.html"><div><strong>I coach</strong><small>PT, classes, teams or online. About 4 minutes.</small></div><span class="arrow">→</span></a>
+    <a class="choice" href="workout.html" data-keep="workout.html"><div><strong data-t>I work out</strong><small data-t>Gym, running, padel, fighting, anything. Or you want to start.</small></div><span class="arrow">→</span></a>
+    <a class="choice" href="coach.html" data-keep="coach.html"><div><strong data-t>I coach</strong><small data-t>PT, classes, teams or online. About 4 minutes.</small></div><span class="arrow">→</span></a>
   </div>
-  <p class="fine">Anonymous unless you leave your number at the end. I only use the answers for this research and delete them if you ask.</p>
+  <p class="fine" data-t>Anonymous unless you leave a contact at the end. Answers are only used for this research and deleted on request.</p>
 </section>
 </main>
 </body>
