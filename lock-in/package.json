@@ -25,6 +25,7 @@
     "@capacitor/status-bar": "^7.0.1",
     "@fontsource-variable/archivo": "^5.1.0",
     "@fontsource-variable/jetbrains-mono": "^5.1.1",
+    "@mediapipe/tasks-vision": "^1.3.0",
     "framer-motion": "^11.15.0",
     "idb-keyval": "^6.2.1",
     "lockin-health": "file:native/lockin-health",
