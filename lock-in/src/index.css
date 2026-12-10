@@ -250,6 +250,37 @@ input[type='date'] {
 }
 
 @media print {
+  :root {
+    --bg: #fff;
+    --surface: #fff;
+    --surface-2: #f5f5f4;
+    --surface-3: #ebebea;
+    --line: rgba(0, 0, 0, 0.14);
+    --line-2: rgba(0, 0, 0, 0.24);
+    --text: #111;
+    --muted: #3d3d3b;
+    --dim: #5f5e5b;
+    color-scheme: light;
+  }
+  html,
+  body {
+    color: var(--text);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .card {
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+  .pb-nav {
+    padding-bottom: 0 !important;
+  }
+  .print-avoid {
+    break-inside: avoid;
+  }
+  .print-break {
+    break-before: page;
+  }
   body::before {
     display: none;
   }

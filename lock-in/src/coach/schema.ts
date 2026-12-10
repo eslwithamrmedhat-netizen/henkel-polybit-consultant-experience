@@ -84,3 +84,15 @@ export const PHASE_SCHEMA = obj({
   ),
   weeks: arr(obj({ week: int, name: str, intro: str, setsDelta: int, rpe: nstr, loadCue: nstr, deload: bool })),
 });
+
+/** Coaching notes on a measured form check (stills + numbers from the on-device pose model). */
+export const FORM_NOTES_SCHEMA = obj({
+  headline: str,
+  assessment: str,
+  keep: str,
+  priorities: arr(obj({ title: str, evidence: str, cue: str, drill: str })),
+  proTips: arr(obj({ title: str, body: str })),
+  fromStills: arr(obj({ still: str, note: str })),
+  load: str,
+  caveats: str,
+});

@@ -213,6 +213,23 @@ export function turningPoints(s: number[], h: number): Extreme[] {
 
 const gradeOf = (score: number): RepResult['grade'] => (score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 60 ? 'D' : 'F');
 
+/** Bar point over time, the way the analysis sees it: filtered pixels, metres, and speed (m/s, + = up). */
+export function barMotion(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOptions = {}) {
+  const spec = EXERCISES[exercise];
+  const p = prepare(track);
+  const { mpp } = metresPerPixel(p, opts.heightCm, spec.scale);
+  const L = SIDE.left;
+  const R = SIDE.right;
+  const barJ = spec.bar === 'shoulders' ? [L.shoulder, R.shoulder] : [L.wrist, R.wrist];
+  const xpx = mid(p.x[barJ[0]], p.x[barJ[1]]);
+  const ypx = mid(p.y[barJ[0]], p.y[barJ[1]]);
+  const speed = derivative(
+    ypx.map((v) => -v * mpp),
+    p.fs,
+  );
+  return { p, near: nearSide(p), xpx, ypx, speed, mpp };
+}
+
 export function analyze(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOptions = {}): FormAnalysis {
   const spec = EXERCISES[exercise];
   const p = prepare(track);

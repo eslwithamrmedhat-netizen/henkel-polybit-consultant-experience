@@ -126,6 +126,8 @@ export interface Settings {
   /** Other sports you do alongside the program, and the days you usually do them (1 = Mon … 7 = Sun). */
   sports?: Record<Sport, { enabled: boolean; days: number[] }>;
   notifications?: NotificationSettings;
+  /** Used by the form check to turn pixels into metres. */
+  heightCm?: number;
 }
 
 export type Sport = 'kickboxing' | 'football';

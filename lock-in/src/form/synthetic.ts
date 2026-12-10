@@ -323,3 +323,76 @@ export function pushup(reps: PushupRep[], cam: CameraOpts, heightM = 1.78): { tr
       centerXM: cam.centerXM ?? 0.75,
     }), truth: truthFrom(bar, repTimes) };
 }
+
+export interface DeadliftRep {
+  ascentSec: number;
+  descentSec?: number;
+  /** Seconds the bar rests on the floor before this rep. */
+  restSec?: number;
+  /** Knees and hips left bent at the top, degrees short of straight. */
+  softLockoutDeg?: number;
+}
+
+/** Conventional deadlift from the side: the bar starts on the floor, rises over mid-foot, goes back down. */
+export function deadlift(reps: DeadliftRep[], cam: CameraOpts, heightM = 1.78): { track: PoseTrack; truth: Truth } {
+  const H = heightM;
+  const Ls = 0.246 * H;
+  const Lt = 0.245 * H;
+  const Ltr = 0.288 * H;
+  const arm = (0.186 + 0.146) * H;
+  const ankle: V3 = [0, 0.039 * H, 0];
+  const barX = 0.05;
+  type Seg = { t0: number; t1: number; kind: 'floor' | 'up' | 'top' | 'down'; rep: number };
+  const segs: Seg[] = [];
+  let t = 0;
+  const push = (d: number, kind: Seg['kind'], rep: number) => {
+    segs.push({ t0: t, t1: t + d, kind, rep });
+    t += d;
+  };
+  reps.forEach((r, k) => {
+    push(r.restSec ?? (k === 0 ? 0.8 : 0.5), 'floor', k);
+    push(r.ascentSec, 'up', k);
+    push(0.4, 'top', k);
+    push(r.descentSec ?? 0.9, 'down', k);
+  });
+  push(0.6, 'floor', reps.length - 1);
+  const total = t;
+  const pose = (tt: number) => {
+    const seg = segs.find((g) => tt >= g.t0 && tt < g.t1) ?? segs[segs.length - 1];
+    const r = reps[seg.rep] ?? reps[0];
+    const u = (tt - seg.t0) / (seg.t1 - seg.t0);
+    // s: 1 = bar on the floor, 0 = locked out
+    const s = seg.kind === 'floor' ? 1 : seg.kind === 'top' ? 0 : seg.kind === 'up' ? 0.5 + 0.5 * Math.cos(Math.PI * u) : 0.5 - 0.5 * Math.cos(Math.PI * u);
+    const soft = rad((r.softLockoutDeg ?? 0) * (1 - s));
+    const as = rad(s * 25) + soft * 0.5;
+    const at = rad(s * 80) + soft;
+    const knee = add(ankle, [Ls * Math.sin(as), Ls * Math.cos(as), 0]);
+    const hip = add(knee, [-Lt * Math.sin(at), Lt * Math.cos(at), 0]);
+    const shoulderX = barX + 0.03 * s;
+    const lean = Math.asin(Math.max(-0.95, Math.min(0.95, (shoulderX - hip[0]) / Ltr))) - soft;
+    const shoulder = add(hip, [Ltr * Math.sin(lean), Ltr * Math.cos(lean), 0]);
+    const wrist: V3 = [shoulder[0], shoulder[1] - arm, 0];
+    const elbow: V3 = [shoulder[0], shoulder[1] - 0.186 * H, 0];
+    const dir: V3 = [Math.sin(lean), Math.cos(lean), 0];
+    const ear = add(shoulder, [dir[0] * 0.2, dir[1] * 0.2, 0]);
+    const nose = add(ear, [0.09 * Math.cos(lean), -0.09 * Math.sin(lean), 0]);
+    return body({
+      ankle, knee, hip, shoulder, elbow, wrist, ear, nose,
+      heel: [-0.06, 0.02, 0],
+      toe: [0.15, 0.02, 0],
+      z: { ankle: 0.15, knee: 0.15, hip: 0.09, shoulder: 0.19, elbow: 0.21, wrist: 0.22, foot: 0.16, ear: 0.07 },
+    });
+  };
+  const fps = cam.fps ?? 30;
+  const n = Math.round(total * fps);
+  const ts = Array.from({ length: n }, (_, i) => i / fps);
+  const bar = (x: number) => {
+    const p = pose(x);
+    return (p[15][1] + p[16][1]) / 2;
+  };
+  const repTimes = reps.map((_, k) => {
+    const up = segs.find((g) => g.kind === 'up' && g.rep === k)!;
+    return { a: up.t0, b: up.t1, bottomT: up.t0 };
+  });
+  return { track: film(ts.map(pose), ts, cam), truth: truthFrom(bar, repTimes) };
+}

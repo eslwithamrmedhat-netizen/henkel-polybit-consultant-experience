@@ -5,18 +5,35 @@
  */
 import type { BetaContentBlockParam, BetaMessageStreamParams } from '@anthropic-ai/sdk/resources/beta/messages/messages';
 import { blueprintRequest, COACH_MODEL, fileLabel, phaseRequest, SYSTEM_PROMPT } from './prompt';
-import { BLUEPRINT_SCHEMA, PHASE_SCHEMA } from './schema';
+import type { FormAnalysis } from '@/form/types';
+import { FORM_SYSTEM, formRequestText, stillLabel, type FormContext } from './formPrompt';
+import { BLUEPRINT_SCHEMA, FORM_NOTES_SCHEMA, PHASE_SCHEMA } from './schema';
 import type { Blueprint, CoachAnswers, CoachFile } from './types';
 
 /** Server-side fallbacks: if a request is refused, the API retries it on a fallback model. */
 export const COACH_BETAS = ['server-side-fallback-2026-07-01'];
 
-export const MAX_TOKENS = { blueprint: 8000, phase: 32000 } as const;
-export const EFFORT = { blueprint: 'high', phase: 'medium' } as const;
+export const MAX_TOKENS = { blueprint: 8000, phase: 32000, form: 6000 } as const;
+export const EFFORT = { blueprint: 'high', phase: 'medium', form: 'high' } as const;
+
+type Kind = keyof typeof MAX_TOKENS;
+const SYSTEM: Record<Kind, string> = { blueprint: SYSTEM_PROMPT, phase: SYSTEM_PROMPT, form: FORM_SYSTEM };
+const SCHEMA: Record<Kind, unknown> = { blueprint: BLUEPRINT_SCHEMA, phase: PHASE_SCHEMA, form: FORM_NOTES_SCHEMA };
+
+/** A still from a form-check clip: JPEG (base64, no data: prefix) with the skeleton drawn on. */
+export interface FormStill {
+  t: number;
+  label: string;
+  data: string;
+}
 
 export type CoachCall =
   | { kind: 'blueprint'; answers: CoachAnswers; files?: CoachFile[] }
-  | { kind: 'phase'; answers: CoachAnswers; blueprint: Blueprint; index: number };
+  | { kind: 'phase'; answers: CoachAnswers; blueprint: Blueprint; index: number }
+  | { kind: 'form'; analysis: FormAnalysis; context: FormContext; stills?: FormStill[] };
+
+/** Stills sent with a form check, enforced in the app and again on the server. */
+export const STILL_LIMITS = { count: 4, chars: 700_000 } as const;
 
 /** Limits on attached files, enforced in the app and again on the server. */
 export const FILE_LIMITS = {
@@ -54,33 +71,44 @@ function blueprintContent(answers: CoachAnswers, files: CoachFile[]): string | B
   ];
 }
 
-export function coachParams(call: CoachCall): BetaMessageStreamParams {
-  const blueprint = call.kind === 'blueprint';
+/** The form-check message: each still with its label first, then the measurements. */
+function formContent(call: Extract<CoachCall, { kind: 'form' }>): string | BetaContentBlockParam[] {
+  const text = formRequestText(call.analysis, call.context);
+  const stills = (call.stills ?? []).slice(0, STILL_LIMITS.count);
+  if (!stills.length) return text;
+  return [
+    ...stills.flatMap((s, i): BetaContentBlockParam[] => [
+      { type: 'text', text: stillLabel(s, i) },
+      { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: s.data } },
+    ]),
+    { type: 'text', text },
+  ];
+}
+
+function build(kind: Kind, content: string | BetaContentBlockParam[]): BetaMessageStreamParams {
   return {
     model: COACH_MODEL,
-    max_tokens: MAX_TOKENS[call.kind],
-    system: SYSTEM_PROMPT,
+    max_tokens: MAX_TOKENS[kind],
+    system: SYSTEM[kind],
     thinking: { type: 'adaptive' },
-    messages: [
-      {
-        role: 'user',
-        content:
-          call.kind === 'blueprint' ? blueprintContent(call.answers, call.files ?? []) : phaseRequest(call.answers, call.blueprint, call.index),
-      },
-    ],
-    output_config: {
-      effort: EFFORT[call.kind],
-      format: { type: 'json_schema', schema: blueprint ? BLUEPRINT_SCHEMA : PHASE_SCHEMA },
-    },
+    messages: [{ role: 'user', content }],
+    output_config: { effort: EFFORT[kind], format: { type: 'json_schema', schema: SCHEMA[kind] as Record<string, unknown> } },
     betas: COACH_BETAS,
     fallbacks: 'default',
   };
 }
 
-const SCHEMA_KEYS = new Map<string, 'blueprint' | 'phase'>([
-  [JSON.stringify(BLUEPRINT_SCHEMA), 'blueprint'],
-  [JSON.stringify(PHASE_SCHEMA), 'phase'],
-]);
+export function coachParams(call: CoachCall): BetaMessageStreamParams {
+  const content =
+    call.kind === 'blueprint'
+      ? blueprintContent(call.answers, call.files ?? [])
+      : call.kind === 'phase'
+        ? phaseRequest(call.answers, call.blueprint, call.index)
+        : formContent(call);
+  return build(call.kind, content);
+}
+
+const SCHEMA_KEYS = new Map<string, Kind>((Object.keys(SCHEMA) as Kind[]).map((k) => [JSON.stringify(SCHEMA[k]), k]));
 
 /** Longest athlete message the server accepts (the intake plus the free prompt). */
 export const MAX_MESSAGE_CHARS = 24_000;
@@ -92,12 +120,12 @@ export const MAX_MESSAGE_CHARS = 24_000;
 export function vetCoachBody(body: unknown): BetaMessageStreamParams | null {
   if (!body || typeof body !== 'object') return null;
   const b = body as Record<string, unknown>;
-  if (b.model !== COACH_MODEL || b.system !== SYSTEM_PROMPT) return null;
+  if (b.model !== COACH_MODEL) return null;
   const allowed = new Set(['model', 'max_tokens', 'system', 'thinking', 'messages', 'output_config', 'fallbacks', 'stream']);
   if (Object.keys(b).some((k) => !allowed.has(k))) return null;
   const oc = b.output_config as { format?: { schema?: unknown }; effort?: unknown } | undefined;
   const kind = SCHEMA_KEYS.get(JSON.stringify(oc?.format?.schema ?? null));
-  if (!kind) return null;
+  if (!kind || b.system !== SYSTEM[kind]) return null;
   const msgs = b.messages;
   if (!Array.isArray(msgs) || msgs.length !== 1) return null;
   const m = msgs[0] as { role?: unknown; content?: unknown };
@@ -107,25 +135,36 @@ export function vetCoachBody(body: unknown): BetaMessageStreamParams | null {
     if (m.content.length > MAX_MESSAGE_CHARS) return null;
     content = m.content;
   } else {
-    // Only the blueprint request carries files.
-    if (kind !== 'blueprint') return null;
-    const blocks = vetFileBlocks(m.content);
+    // Only the blueprint request carries files, and only the form check carries stills.
+    const blocks = kind === 'blueprint' ? vetFileBlocks(m.content) : kind === 'form' ? vetStillBlocks(m.content) : null;
     if (!blocks) return null;
     content = blocks;
   }
-  return {
-    model: COACH_MODEL,
-    max_tokens: MAX_TOKENS[kind],
-    system: SYSTEM_PROMPT,
-    thinking: { type: 'adaptive' },
-    messages: [{ role: 'user', content }],
-    output_config: {
-      effort: EFFORT[kind],
-      format: { type: 'json_schema', schema: kind === 'blueprint' ? BLUEPRINT_SCHEMA : PHASE_SCHEMA },
-    },
-    betas: COACH_BETAS,
-    fallbacks: 'default',
-  };
+  return build(kind, content);
+}
+
+const STILL_LABEL = /^<still index="[1-4]" t="\d{1,3}\.\d{2}">[^<>"\n\r]{0,60}<\/still>$/;
+
+/** Checks form-check blocks: [label, JPEG] pairs (at most 4) and the request text last. */
+export function vetStillBlocks(content: unknown): BetaContentBlockParam[] | null {
+  if (!Array.isArray(content) || content.length < 3 || content.length % 2 !== 1) return null;
+  const pairs = (content.length - 1) / 2;
+  if (pairs > STILL_LIMITS.count) return null;
+  const out: BetaContentBlockParam[] = [];
+  for (let k = 0; k < pairs; k++) {
+    const label = content[2 * k] as { type?: unknown; text?: unknown };
+    if (label?.type !== 'text' || typeof label.text !== 'string' || !STILL_LABEL.test(label.text)) return null;
+    out.push({ type: 'text', text: label.text });
+    const img = content[2 * k + 1] as { type?: unknown; source?: { type?: unknown; media_type?: unknown; data?: unknown } };
+    const src = img?.source;
+    if (img?.type !== 'image' || src?.type !== 'base64' || src.media_type !== 'image/jpeg') return null;
+    if (typeof src.data !== 'string' || !src.data || src.data.length > STILL_LIMITS.chars || !BASE64.test(src.data)) return null;
+    out.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: src.data } });
+  }
+  const last = content[content.length - 1] as { type?: unknown; text?: unknown };
+  if (last?.type !== 'text' || typeof last.text !== 'string' || last.text.length > MAX_MESSAGE_CHARS) return null;
+  out.push({ type: 'text', text: last.text });
+  return out;
 }
 
 const LABEL = /^<file index="\d{1,2}" name="[^"<>\n\r]{0,80}">[^<>\n\r]{0,200}<\/file>$/;

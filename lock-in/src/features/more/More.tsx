@@ -1,4 +1,4 @@
-import { Award, Bell, BookOpen, Timer, ChevronRight, ClipboardCheck, Download, FileUp, FlaskConical, HeartPulse, Settings, Sparkles, Utensils } from 'lucide-react';
+import { Award, Bell, ScanLine, BookOpen, Timer, ChevronRight, ClipboardCheck, Download, FileUp, FlaskConical, HeartPulse, Settings, Sparkles, Utensils } from 'lucide-react';
 import { isDefaultProgram, PROGRAM } from '@/program/program';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -33,6 +33,7 @@ export default function More() {
           {Row({ icon: <Award size={18} />, title: 'XP & ACHIEVEMENTS', sub: `${lvl.name} · ${xp} XP · ${earned}/7 EARNED`, to: '/more/achievements' })}
           {Row({ icon: <Sparkles size={18} />, title: 'AI COACH', sub: isDefaultProgram() ? 'BUILD A PROGRAM FOR ANY SPORT' : `RUNNING ${PROGRAM.name} · YOUR PROGRAMS`, to: isDefaultProgram() ? '/coach' : '/coach/programs' })}
           {isDefaultProgram() && Row({ icon: <ClipboardCheck size={18} />, title: 'BLOCK REVIEW', sub: 'RE-TESTS · DECISION RULES · EXPORT', to: '/review' })}
+          {Row({ icon: <ScanLine size={18} />, title: 'FORM CHECK', sub: 'FILM A SET · EVERY REP GRADED · BAR SPEED', to: '/form' })}
           {Row({ icon: <Utensils size={18} />, title: 'FUEL THE BUILD', sub: 'MAINTENANCE PHASE', to: '/more/fuel' })}
           {Row({ icon: <BookOpen size={18} />, title: 'HOW THIS BLOCK WORKS', sub: 'RULES · WARM-UP TRACKS · AT A GLANCE', to: '/more/rules' })}
         </Card>

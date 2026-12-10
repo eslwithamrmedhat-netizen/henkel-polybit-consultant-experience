@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { analyze, turningPoints } from './analyze';
 import { exerciseFromName } from './exercises';
 import { fillGaps, lowpass } from './signal';
-import { pushup, squat, type SquatRep } from './synthetic';
+import { deadlift, pushup, squat, type DeadliftRep, type SquatRep } from './synthetic';
 import type { FormAnalysis, PoseTrack } from './types';
 
 const FATIGUE = [1.0, 1.1, 1.25, 1.5, 1.9].map((ascentSec): SquatRep => ({ ascentSec }));
@@ -180,5 +180,81 @@ describe('clips cut mid-rep', () => {
     const res = analyze(squat(reps, { view: 'side', noisePx: 1, seed: 8 }).track, 'back_squat', { heightCm: 178 });
     expect(res.reps.length).toBe(4);
     expect(res.confidence.notes.join(' ')).not.toMatch(/part-way|stops before/);
+  });
+});
+
+describe('deadlift from the side (bar starts on the floor)', () => {
+  const PULLS: DeadliftRep[] = [{ ascentSec: 0.9 }, { ascentSec: 1 }, { ascentSec: 1.15 }, { ascentSec: 1.35 }, { ascentSec: 1.7 }];
+
+  it('counts every pull, speed within 10%, velocity loss within 5 points', () => {
+    const errs: number[] = [];
+    for (let seed = 1; seed <= 6; seed++) {
+      const { track, truth } = deadlift(PULLS, { view: 'side', noisePx: 1.5, seed });
+      const r = analyze(track, 'deadlift', { heightCm: 178 });
+      expect(r.reps).toHaveLength(5);
+      expect(r.confidence.notes.join(' ')).not.toMatch(/part-way|stops before/);
+      r.reps.forEach((x, i) => errs.push(pctErr(x.mcv, truth.reps[i].mcv)));
+      expect(Math.abs(r.velocity.lossPct! - trueLoss(truth.reps.map((t) => t.mcv)))).toBeLessThan(5);
+    }
+    expect(Math.max(...errs.map(Math.abs))).toBeLessThan(10);
+  });
+
+  it('flags a soft lockout and passes full ones', () => {
+    const reps: DeadliftRep[] = [{ ascentSec: 1 }, { ascentSec: 1, softLockoutDeg: 30 }, { ascentSec: 1.1 }];
+    const r = analyze(deadlift(reps, { view: 'side', noisePx: 1, seed: 3 }).track, 'deadlift', { heightCm: 178 });
+    expect(r.reps).toHaveLength(3);
+    expect(statuses(r, 'lockout')).toEqual(['good', 'fault', 'good']);
+  });
+
+  it('drops a pull the clip starts in the middle of', () => {
+    const { track, truth } = deadlift(PULLS.slice(0, 3), { view: 'side', noisePx: 1, seed: 4 });
+    const a = Math.round((truth.reps[0].bottomT + 0.45) * track.fps);
+    const frames = track.frames.slice(a).map((f, i) => ({ ...f, t: i / track.fps }));
+    const r = analyze({ ...track, frames }, 'deadlift', { heightCm: 178 });
+    expect(r.reps).toHaveLength(2);
+    expect(r.confidence.notes.join(' ')).toMatch(/starts part-way/);
+  });
+});
+
+describe('assessment and pro tips', () => {
+  it('names the faulty reps and reads the effort from bar speed', async () => {
+    const { assessSet } = await import('./assess');
+    const reps: SquatRep[] = [{ ascentSec: 0.8 }, { ascentSec: 0.9 }, { ascentSec: 1.1, depthDeg: -15 }, { ascentSec: 1.6 }];
+    const r = analyze(squat(reps, { view: 'side', noisePx: 1, seed: 5 }).track, 'back_squat', { heightCm: 178 });
+    const a = assessSet(r);
+    expect(a.summary).toMatch(/4 reps, grade [A-F]/);
+    expect(a.fixes[0].title).toMatch(/rep 3\b/);
+    expect(a.effort).toMatch(/dropped \d+%/);
+  });
+
+  it('says what to do when no reps were found', async () => {
+    const { assessSet } = await import('./assess');
+    const empty = { fps: 30, width: 1080, height: 1920, frames: Array.from({ length: 60 }, (_, i) => ({ t: i / 30, img: null, world: null })) };
+    expect(assessSet(analyze(empty, 'back_squat')).summary).toMatch(/No full reps/);
+  });
+
+  it('every lift has pro tips', async () => {
+    const { PRO_TIPS } = await import('./proTips');
+    const { EXERCISE_LIST } = await import('./exercises');
+    for (const id of EXERCISE_LIST) expect(PRO_TIPS[id].length).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('on-screen overlay numbers', () => {
+  it('counts reps, shows the drive phase and real knee angles', async () => {
+    const { hudSeries } = await import('./hud');
+    const reps: SquatRep[] = Array.from({ length: 3 }, () => ({ ascentSec: 1 }));
+    const { track, truth } = squat(reps, { view: 'side', noisePx: 1, seed: 11 });
+    const a = analyze(track, 'back_squat', { heightCm: 178 });
+    const hud = hudSeries(track, 'back_squat', a, 178);
+    expect(Math.max(...hud.rep)).toBe(3);
+    expect(hud.rep[0]).toBe(0);
+    const bottom = Math.round(truth.reps[1].bottomT * track.fps);
+    const midUp = Math.round((truth.reps[1].bottomT + 0.5) * track.fps);
+    expect(hud.knee[2]).toBeGreaterThan(165);
+    expect(hud.knee[bottom]).toBeLessThan(90);
+    expect(hud.phase[midUp]).toBe('up');
+    expect(hud.speed[midUp]).toBeGreaterThan(0.3);
+    expect(hud.rep[midUp]).toBe(2);
   });
 });

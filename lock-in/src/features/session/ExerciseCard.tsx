@@ -1,5 +1,8 @@
 import { motion } from 'framer-motion';
-import { Check, Plus, Zap, Hash } from 'lucide-react';
+import { Check, Plus, Zap, Hash, ScanLine } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { exerciseFromName } from '@/form/exercises';
+import { FORM_AVAILABLE } from '../form/FormCheck';
 import { cx, Eyebrow, haptic } from '@/components/ui';
 import { compareTop, previousPerformance, suggestedLoad, topSet, type Trend } from '@/domain/metrics';
 import type { Exercise, Section } from '@/program/types';
@@ -51,6 +54,8 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
   const hold = e.log === 'hold' ? parseHold(e.reps) : undefined;
   const [counting, setCounting] = useState(false);
   const doneCount = sets.filter((s) => s.done).length;
+  const nav = useNavigate();
+  const formLift = FORM_AVAILABLE ? exerciseFromName(e.name) : null;
 
   const toggleDone = (i: number, countedReps?: number) => {
     const cur = sets[i];
@@ -109,6 +114,11 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
             {e.tempo && (
               <button onClick={() => onTempo(e.tempo!, e.name)} className="chip !border-accent/60 !text-ink bg-accent-soft">
                 TEMPO <span className="font-semibold">{e.tempo}</span>
+              </button>
+            )}
+            {formLift && (
+              <button onClick={() => nav(`/form?lift=${formLift}`)} className="chip !text-ink/90" aria-label={`Check your ${e.name} form`}>
+                <ScanLine size={11} /> CHECK FORM
               </button>
             )}
           </div>

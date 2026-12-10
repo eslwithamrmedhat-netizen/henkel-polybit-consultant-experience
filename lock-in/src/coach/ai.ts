@@ -11,7 +11,9 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import { generateLocally } from './engine';
 import { sanitiseBlueprint, sanitisePhase } from './expand';
-import { coachParams, type CoachCall } from './request';
+import type { FormAnalysis } from '@/form/types';
+import type { FormContext } from './formPrompt';
+import { coachParams, STILL_LIMITS, type CoachCall, type FormStill } from './request';
 import type { Blueprint, CoachAnswers, CoachFile, GeneratedPlan, PhasePlan } from './types';
 
 export type CoachMode = { kind: 'server'; url: string } | { kind: 'key'; apiKey: string } | { kind: 'engine' };
@@ -81,13 +83,14 @@ async function ask<T>(client: Anthropic, call: CoachCall, signal: AbortSignal | 
     onChars(chars);
   });
   const msg = await stream.finalMessage();
-  if (msg.stop_reason === 'refusal') throw new CoachError('The coach declined to write this program.', 'refused');
-  if (msg.stop_reason === 'max_tokens') throw new CoachError('The program came out too long.', 'too_long');
+  const what = call.kind === 'form' ? 'these notes' : 'this program';
+  if (msg.stop_reason === 'refusal') throw new CoachError(`The coach declined to write ${what}.`, 'refused');
+  if (msg.stop_reason === 'max_tokens') throw new CoachError(call.kind === 'form' ? 'The notes came out too long.' : 'The program came out too long.', 'too_long');
   const text = msg.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
   try {
     return JSON.parse(text) as T;
   } catch {
-    throw new CoachError('The coach returned an unreadable program.', 'bad_output');
+    throw new CoachError(call.kind === 'form' ? 'The coach returned unreadable notes.' : 'The coach returned an unreadable program.', 'bad_output');
   }
 }
 
@@ -167,4 +170,62 @@ export async function generatePlan(
   }
   opts.onProgress?.({ stage: 'building', done: 0, total: 0, chars: 0 });
   return { plan: generateLocally(a) };
+}
+
+/** Coaching notes on a form check, written by Claude from the measurements and stills. */
+export interface FormNotes {
+  headline: string;
+  assessment: string;
+  keep: string;
+  priorities: { title: string; evidence: string; cue: string; drill: string }[];
+  proTips: { title: string; body: string }[];
+  fromStills: { still: string; note: string }[];
+  load: string;
+  caveats: string;
+}
+
+const clip = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+
+export function sanitiseFormNotes(raw: unknown): FormNotes {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const list = (v: unknown) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []) as Record<string, unknown>[];
+  return {
+    headline: clip(r.headline, 300),
+    assessment: clip(r.assessment, 900),
+    keep: clip(r.keep, 600),
+    priorities: list(r.priorities)
+      .slice(0, 3)
+      .map((p) => ({ title: clip(p.title, 120), evidence: clip(p.evidence, 600), cue: clip(p.cue, 200), drill: clip(p.drill, 400) }))
+      .filter((p) => p.title),
+    proTips: list(r.proTips)
+      .slice(0, 4)
+      .map((p) => ({ title: clip(p.title, 120), body: clip(p.body, 500) }))
+      .filter((p) => p.title && p.body),
+    fromStills: list(r.fromStills)
+      .slice(0, STILL_LIMITS.count)
+      .map((p) => ({ still: clip(p.still, 80), note: clip(p.note, 500) }))
+      .filter((p) => p.note),
+    load: clip(r.load, 600),
+    caveats: clip(r.caveats, 600),
+  };
+}
+
+/** Asks Claude for coaching notes on a measured set. Throws CoachError (or the AbortError). */
+export async function formNotes(
+  analysis: FormAnalysis,
+  context: FormContext,
+  stills: FormStill[],
+  mode: Exclude<CoachMode, { kind: 'engine' }>,
+  signal?: AbortSignal,
+): Promise<FormNotes> {
+  try {
+    const client = await makeClient(mode);
+    const raw = await ask<unknown>(client, { kind: 'form', analysis, context, stills: stills.slice(0, STILL_LIMITS.count) }, signal, () => {});
+    const notes = sanitiseFormNotes(raw);
+    if (!notes.headline) throw new CoachError('The coach returned empty notes.', 'bad_output');
+    return notes;
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    throw await explain(err);
+  }
 }

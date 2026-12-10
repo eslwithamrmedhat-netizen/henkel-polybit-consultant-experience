@@ -13,6 +13,8 @@ import CoachLibrary from './features/coach/CoachLibrary';
 import CoachPage from './features/coach/CoachPage';
 import ProgramPreview from './features/coach/ProgramPreview';
 import Validation from './features/dev/Validation';
+import FormCheck from './features/form/FormCheck';
+import FormReport from './features/form/FormReport';
 import ImportProgram from './features/import/ImportProgram';
 import Integrations from './features/integrations/Integrations';
 import NotificationsPage from './features/notifications/NotificationsPage';
@@ -113,6 +115,8 @@ function Shell() {
             <Route path="/more/notifications" element={<NotificationsPage />} />
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/timer" element={<TimerPage />} />
+            <Route path="/form" element={<FormCheck />} />
+            <Route path="/form/r/:id" element={<FormReport />} />
             <Route path="/coach" element={<CoachPage />} />
             <Route path="/coach/programs" element={<CoachLibrary />} />
             <Route path="/coach/p/:id" element={<ProgramPreview />} />

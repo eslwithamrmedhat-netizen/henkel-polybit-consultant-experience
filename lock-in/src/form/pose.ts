@@ -1,6 +1,7 @@
 /**
  * Browser side of the form check: runs MediaPipe's BlazePose (33 landmarks) on every frame of a
- * video, on the phone. Nothing here leaves the device.
+ * video, on the phone. The video and the pose data never leave the device; only stills the person
+ * chooses to send for AI coaching notes do (see ai.ts).
  */
 import type { PoseLandmarker } from '@mediapipe/tasks-vision';
 import { BONES } from './landmarks';
@@ -9,6 +10,8 @@ import type { PoseFrame, PoseTrack } from './types';
 export type ModelVariant = 'heavy' | 'full';
 
 const cache = new Map<ModelVariant, Promise<PoseLandmarker>>();
+/** VIDEO mode needs strictly increasing timestamps for the life of a landmarker, across clips. */
+let clockMs = 0;
 
 function assetBase(): string {
   return new URL('mediapipe/', document.baseURI).href;
@@ -107,39 +110,63 @@ async function seek(video: HTMLVideoElement, t: number, signal?: AbortSignal): P
   await p;
 }
 
+export interface ExtractProgress {
+  done: number;
+  total: number;
+  /** Seconds left, once a few frames have been timed. */
+  etaSec: number | null;
+  model: ModelVariant;
+}
+
 export interface ExtractOptions {
-  onProgress?: (done: number, total: number) => void;
+  onProgress?: (p: ExtractProgress) => void;
+  /** Called after every frame while the video is on that frame, for a live overlay. */
+  onFrame?: (video: HTMLVideoElement, frames: PoseFrame[], total: number) => void;
   signal?: AbortSignal;
   /** Frames analysed per second of video. */
   fps?: number;
   maxSec?: number;
-  variant?: ModelVariant;
+  /** 'auto' starts with heavy and drops to full when the phone would take over a minute. */
+  variant?: ModelVariant | 'auto';
 }
 
+export interface ExtractResult {
+  track: PoseTrack;
+  model: ModelVariant;
+}
+
+const SLOW_TOTAL_SEC = 60;
+const TIMED_FRAMES = 8;
+
 /** Video → one PoseFrame per 1/fps seconds. */
-export async function extractPose(file: Blob, opts: ExtractOptions = {}): Promise<PoseTrack> {
+export async function extractPose(file: Blob, opts: ExtractOptions = {}): Promise<ExtractResult> {
   const fps = opts.fps ?? 30;
   const maxSec = opts.maxSec ?? 60;
-  let landmarker: PoseLandmarker;
-  try {
-    landmarker = await loadLandmarker(opts.variant ?? 'heavy');
-  } catch {
-    throw new FormCheckError('model', 'The pose model could not load. Connect to the internet once so it can download, then try again.');
-  }
+  const auto = (opts.variant ?? 'auto') === 'auto';
+  let model: ModelVariant = opts.variant === 'full' ? 'full' : 'heavy';
+  const load = async (v: ModelVariant) => {
+    try {
+      return await loadLandmarker(v);
+    } catch {
+      throw new FormCheckError('model', 'The pose model could not load. Connect to the internet once so it can download, then try again.');
+    }
+  };
+  let landmarker = await load(model);
   const { video, close } = await openVideo(file, opts.signal);
   try {
     const duration = video.duration;
     if (!Number.isFinite(duration) || duration <= 0) throw new FormCheckError('video', 'This video has no readable length.');
     if (duration > maxSec + 0.5) throw new FormCheckError('too_long', `Keep the clip under ${maxSec} seconds: just the set.`);
     const total = Math.max(1, Math.floor(duration * fps));
-    const frames: PoseFrame[] = [];
-    // VIDEO mode needs strictly increasing timestamps across calls on the same landmarker.
-    const tsBase = performance.now();
+    let frames: PoseFrame[] = [];
+    let started = performance.now();
     for (let i = 0; i < total; i++) {
       if (opts.signal?.aborted) throw new FormCheckError('aborted', 'Stopped.');
-      const t = Math.min(i / fps, duration - 0.001);
+      // Mid-frame: seeking exactly onto a frame boundary can land on the previous frame.
+      const t = Math.min((i + 0.5) / fps, duration - 0.001);
       await seek(video, t, opts.signal);
-      const res = landmarker.detectForVideo(video, tsBase + i * (1000 / fps));
+      clockMs += 1000 / fps;
+      const res = landmarker.detectForVideo(video, clockMs);
       const lm = res.landmarks[0];
       const wl = res.worldLandmarks[0];
       let img: Float32Array | null = null;
@@ -153,13 +180,24 @@ export async function extractPose(file: Blob, opts: ExtractOptions = {}): Promis
         wl.forEach((p, k) => world!.set([p.x, p.y, p.z], k * 3));
       }
       frames.push({ t, img, world });
+      opts.onFrame?.(video, frames, total);
+      const perFrame = (performance.now() - started) / (i + 1) / 1000;
+      // A slow phone: the most accurate model would take minutes. Start again with the faster one.
+      if (auto && model === 'heavy' && i + 1 === TIMED_FRAMES && perFrame * total > SLOW_TOTAL_SEC && total > TIMED_FRAMES) {
+        model = 'full';
+        landmarker = await load(model);
+        frames = [];
+        i = -1;
+        started = performance.now();
+        continue;
+      }
       if (i % 3 === 0 || i === total - 1) {
-        opts.onProgress?.(i + 1, total);
+        opts.onProgress?.({ done: i + 1, total, etaSec: i + 1 >= TIMED_FRAMES ? Math.round(perFrame * (total - i - 1)) : null, model });
         // Let the UI paint.
         await new Promise((r) => setTimeout(r, 0));
       }
     }
-    return { fps, width: video.videoWidth, height: video.videoHeight, frames };
+    return { track: { fps, width: video.videoWidth, height: video.videoHeight, frames }, model };
   } finally {
     close();
   }
@@ -236,6 +274,6 @@ export async function grabStills(
 }
 
 export function nearestFrame(track: PoseTrack, t: number): PoseFrame | null {
-  const i = Math.round(t * track.fps);
+  const i = Math.floor(t * track.fps);
   return track.frames[Math.min(Math.max(i, 0), track.frames.length - 1)] ?? null;
 }

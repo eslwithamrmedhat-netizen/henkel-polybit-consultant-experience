@@ -85,6 +85,31 @@ A full program takes 1–3 minutes to write. That's longer than the 30–60 s li
    - `VITE_COACH_URL`: `/api/coach` for the app hosted on the same site, or the full `https://<site>.netlify.app/api/coach` when building the app elsewhere (GitHub Pages, iOS).
 3. Deploy. A drag-and-drop deploy doesn't include edge functions, so use a Git-connected site or `netlify deploy --build`.
 
+## Form check: film a set, get a rep-by-rep report
+
+**More → Form Check**, or **CHECK FORM** on an exercise in the session player. Pick the lift, film the set from the side (or upload a clip), and the phone runs a 33-point body-pose model on every frame. You get reps, bar speed per rep, speed loss across the set, an estimate of reps in reserve, a grade per rep for each technique check, a written assessment, pro tips for the lift and a printable 2-page report. While it runs, the skeleton, joint angles and bar path are drawn live over the video. On the report, a replay shows the same overlay with rep, phase (drive / lower / hold) and bar speed.
+
+```
+src/form/
+  pose.ts       MediaPipe PoseLandmarker (VIDEO mode, GPU → CPU), frame-accurate seeking,
+                auto-switch to the faster model on slow phones, stills for the report
+  analyze.ts    filtering (zero-phase Butterworth), rep detection, metre scale from body
+                proportions, bar speed, speed loss, reps in reserve, technique checks
+  exercises.ts  per-lift checks, which camera view each check needs, filming tips
+  assess.ts     plain-language assessment from the numbers
+  proTips.ts    expert cues per lift
+  hud.ts        live and replay overlay drawing
+  history.ts    last 30 checks in IndexedDB (no video)
+  synthetic.ts  simulated squats / deadlifts / push-ups with known answers (tests)
+src/features/form/  picker, filming, report, replay
+```
+
+**Accuracy.** Measured against simulated lifts with known answers (`form.test.ts`): rep count, bottom position, bar speed within 10%, speed loss within 5 points, and a fault on a chosen rep caught on that rep only. A check that the camera angle can't see (for example knee caving when filmed from the side) is marked *not measured*, never guessed. Reps cut off at the start or end of the clip are dropped and the report says so. This hasn't yet been checked against a velocity device on real lifts. Back squat, front squat, deadlift and push-up are tested; other lifts show a warning.
+
+**Privacy.** The video never leaves the phone and isn't stored: only the numbers, the pose points and up to 4 small stills are saved. The replay over the video lasts while the app stays open; after that it shows the skeleton only. **Get coach notes** is a separate tap that says what it sends: the measurements and up to 4 stills go to Claude (your own key or the coach server; same routing as the AI coach). The server accepts only the form-check prompt with labelled JPEG stills (`vetStillBlocks`).
+
+**Model files.** `npm run build` (and `npm run dev`) first runs `scripts/fetch-pose-model.mjs`, which copies the MediaPipe wasm out of `node_modules` and downloads the pose models from Google's model storage into `public/mediapipe/` (gitignored, about 55 MB including the 30 MB accurate and 9 MB fast models). The web app downloads them the first time someone opens Form Check, then the service worker caches them (`lockin-pose-model`), so later checks work offline. The iOS app bundles them, which adds about 55 MB to the download. The single-file build (`build:artifact`) leaves Form Check out.
+
 ### Adding Blocks 2–4
 
 In the app: **More → Import program PDF**. The PDF is parsed on-device (`src/import/`), every session is shown side by side with the PDF, and nothing goes live until you activate it. Unplaced lines are listed, never dropped. `src/import/parseBlock.test.ts` proves the importer reproduces the hand-verified Block 1 field by field from the original PDF.

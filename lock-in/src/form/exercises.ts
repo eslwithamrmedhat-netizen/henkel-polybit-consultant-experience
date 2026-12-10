@@ -18,6 +18,18 @@ export interface ExerciseSpec {
   tips: string[];
 }
 
+/** Lifts whose rep counting, bar speed and checks have been tested against simulated sets. */
+export const TESTED: ReadonlySet<ExerciseId> = new Set<ExerciseId>(['back_squat', 'front_squat', 'deadlift', 'pushup']);
+
+/** Filming advice for every lift. */
+export const FILMING_TIPS = [
+  'Record at normal speed: slow-motion or time-lapse clips throw off the bar speed.',
+  'Prop the phone up so it doesn’t move, at about hip height.',
+  'Keep your whole body and the bar in frame for the whole set.',
+  'Start just before the first rep and stop after the last one: under 60 seconds.',
+  'Good light, and nobody walking between you and the camera.',
+];
+
 const SIDE_TIPS = [
   'Film from the side, about 3–4 m away, phone at hip height.',
   'Whole body in frame for the whole set, feet included.',
