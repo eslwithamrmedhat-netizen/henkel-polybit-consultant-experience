@@ -87,7 +87,7 @@ A full program takes 1–3 minutes to write. That's longer than the 30–60 s li
 
 ## Form check: film a set, get a rep-by-rep report
 
-**More → Form Check**, or **CHECK FORM** on an exercise in the session player. Pick the lift, film the set from the side (or upload a clip), and the phone runs a 33-point body-pose model on every frame. You get reps, bar speed per rep, speed loss across the set, an estimate of reps in reserve, a grade per rep for each technique check, a written assessment, pro tips for the lift and a printable 2-page report. While it runs, the skeleton, joint angles and bar path are drawn live over the video. On the report, a replay shows the same overlay with rep, phase (drive / lower / hold) and bar speed.
+**More → Form Check**, or **CHECK FORM** on an exercise in the session player. Pick the lift, film the set from the side (or upload a clip), and the phone runs a 33-point body-pose model on every frame. You get reps, bar speed per rep, speed loss across the set, an estimate of reps in reserve, a grade per rep for each technique check, a written assessment, pro tips for the lift and a printable report (about 3 A4 pages for a full set with coach notes). While it runs, the skeleton, joint angles and bar path are drawn live over the video. On the report, a replay shows the same overlay with rep, phase (drive / lower / hold) and bar speed.
 
 ```
 src/form/

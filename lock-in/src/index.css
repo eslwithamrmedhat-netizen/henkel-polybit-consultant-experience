@@ -275,6 +275,9 @@ input[type='date'] {
   .pb-nav {
     padding-bottom: 0 !important;
   }
+  body {
+    zoom: 0.88;
+  }
   .print-avoid {
     break-inside: avoid;
   }

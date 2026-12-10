@@ -36,11 +36,11 @@
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>LOCK IN uses the camera to film a set for Form Check. The video is analysed on your phone and is not uploaded.</string>
+	<string>LOCK IN uses the camera to film a set for Form Check. The video stays on your phone; you choose whether to send a few stills to the coach.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>iOS records sound with any video you film. LOCK IN does not use or keep the audio.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>LOCK IN opens a video you pick for Form Check. It is analysed on your phone and is not uploaded.</string>
+	<string>LOCK IN opens a video you pick for Form Check. The video stays on your phone; you choose whether to send a few stills to the coach.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>LOCK IN reads resting heart rate, HRV, sleep, workouts and body mass (including data your Garmin and WHOOP sync to Apple Health) to inform your daily readiness check-in. Nothing leaves your phone.</string>
 	<key>CFBundleURLTypes</key>

@@ -186,7 +186,7 @@ function Speed({ a }: { a: FormAnalysis }) {
   const max = Math.max(...a.reps.map((r) => r.mcv), 0.01);
   const best = Math.max(...a.reps.filter((r) => !r.partial).map((r) => r.mcv), 0);
   return (
-    <Card className="p-4 print-avoid">
+    <Card className="p-4">
       <Eyebrow>BAR SPEED · EVERY REP</Eyebrow>
       <div className="mt-3 space-y-2">
         {a.reps.map((r) => (
@@ -255,7 +255,7 @@ function Checks({ checks }: { checks: CheckResult[] }) {
             </summary>
             {c.cue && c.status !== 'good' && c.status !== 'not_visible' && <p className="text-[13px] mt-2 leading-snug">{c.cue}</p>}
             {c.status !== 'not_visible' && (
-              <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11.5px] mono text-muted">
+              <ul className="mt-2 grid grid-cols-2 print:grid-cols-4 gap-x-3 gap-y-0.5 text-[11.5px] print:text-[10px] mono text-muted">
                 {c.perRep.map((p, i) => (
                   <li key={i}>
                     R{i + 1}: {p.text}
@@ -263,7 +263,7 @@ function Checks({ checks }: { checks: CheckResult[] }) {
                 ))}
               </ul>
             )}
-            <p className={cx('text-[11.5px] text-dim mt-2 leading-relaxed', c.status === 'not_visible' && 'print:hidden')}>How it’s measured: {c.method}</p>
+            <p className="text-[11.5px] text-dim mt-2 leading-relaxed print:hidden">How it’s measured: {c.method}</p>
           </details>
         ))}
       </div>
@@ -321,11 +321,11 @@ function CoachNotes({ check, onChange }: { check: SavedCheck; onChange: (c: Save
           </ol>
         )}
         {n.proTips.length > 0 && (
-          <div className="mt-4 print-avoid">
+          <div className="mt-4">
             <Eyebrow>PRO TIPS FOR YOU</Eyebrow>
             <div className="mt-2 space-y-2.5">
               {n.proTips.map((t) => (
-                <div key={t.title}>
+                <div key={t.title} className="print-avoid">
                   <p className="display-wide text-[11.5px]">{t.title}</p>
                   <p className="text-[13px] text-muted mt-0.5 leading-relaxed">{t.body}</p>
                 </div>
