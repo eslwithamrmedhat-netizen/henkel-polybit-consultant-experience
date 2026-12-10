@@ -15,7 +15,7 @@ export function RestTimerBar({ t }: { t: RestTimer }) {
           transition={{ type: 'spring', damping: 26, stiffness: 300 }}
           className="fixed left-0 right-0 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-40 px-4 flex justify-center"
         >
-          <div className="glass rounded-lg w-full max-w-lg p-3 pr-3.5 flex items-center gap-3.5 shadow-[0_20px_50px_-10px_rgba(0,0,0,0.9)]">
+          <div className="glass rounded-lg w-full max-w-lg p-3 pr-3.5 flex items-center gap-3.5 shadow-[var(--pop-shadow)]">
             <Ring value={t.total ? t.remaining / t.total : 0} size={56} stroke={4} color={t.remaining === 0 ? 'var(--go)' : 'var(--accent)'}>
               <span className="mono text-[13px]">{t.remaining === 0 ? 'Go' : fmtTime(t.remaining)}</span>
             </Ring>

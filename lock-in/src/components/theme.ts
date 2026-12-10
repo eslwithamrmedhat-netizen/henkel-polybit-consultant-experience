@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { StatusBar, Style } from '@capacitor/status-bar';
+import { isNative } from '@/native/platform';
 import { useStore, type ThemeSetting } from '@/store/store';
 
 /**
@@ -19,6 +21,8 @@ export function applyTheme(t: Theme) {
   root.dataset.theme = t;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR[t]);
   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', t === 'day' ? 'light' : 'dark');
+  // iOS app: dark status bar text in Day, light in Night.
+  if (isNative()) StatusBar.setStyle({ style: t === 'day' ? Style.Light : Style.Dark }).catch(() => undefined);
 }
 
 export function useTheme(): Theme {

@@ -329,7 +329,7 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
 export function Switch({ on, danger }: { on: boolean; danger?: boolean }) {
   return (
     <span className={cx('relative h-[28px] w-[48px] rounded-full transition-colors shrink-0', on ? (danger ? 'bg-stop' : 'bg-accent') : 'bg-surface-3')}>
-      <motion.span layout className={cx('absolute top-[3px] h-[22px] w-[22px] rounded-full bg-white', on ? 'right-[3px]' : 'left-[3px]')} />
+      <motion.span layout className={cx('absolute top-[3px] h-[22px] w-[22px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.25)]', on ? 'right-[3px]' : 'left-[3px]')} />
     </span>
   );
 }

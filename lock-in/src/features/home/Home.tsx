@@ -256,7 +256,7 @@ function Mission({ refs, title, deload }: { refs: SessionRef[]; title: string; d
         <div className="mt-4 rounded-[16px] bg-[var(--tile-2)] divide-y divide-[var(--line)]">
           {rows.map((r, i) => (
             <div key={i} className="flex items-center gap-3 px-3.5 py-3">
-              <span className={cx('h-7 w-7 rounded-full grid place-items-center text-[13px] font-bold shrink-0', r.tag === 'P' ? 'bg-accent text-white' : 'bg-[var(--tile-3)] text-ink')}>
+              <span className={cx('h-7 w-7 rounded-full grid place-items-center text-[13px] font-bold shrink-0', r.tag === 'P' ? 'bg-accent text-on-accent' : 'bg-[var(--tile-3)] text-ink')}>
                 {r.tag || '•'}
               </span>
               <span className="flex-1 min-w-0 text-[15px] leading-snug">{r.label}</span>
@@ -479,7 +479,7 @@ function WeekCard() {
             <span
               className={cx(
                 'h-9 w-9 rounded-full grid place-items-center text-[13px] font-semibold',
-                d.done ? 'bg-go text-bg' : d.missed ? 'bg-caution/20 text-caution' : d.isToday ? 'bg-accent text-white' : d.count ? 'bg-[var(--tile-3)] text-ink' : 'text-muted',
+                d.done ? 'bg-go text-bg' : d.missed ? 'bg-caution/20 text-caution' : d.isToday ? 'bg-accent text-on-accent' : d.count ? 'bg-[var(--tile-3)] text-ink' : 'text-muted',
               )}
             >
               {d.done ? <Check size={16} strokeWidth={3} /> : d.count ? Number(d.date.slice(8)) : '–'}

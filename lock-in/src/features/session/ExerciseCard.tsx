@@ -229,7 +229,7 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
                   onClick={() => toggleDone(i)}
                   className={cx(
                     'justify-self-end grid place-items-center transition-all',
-                    cur ? 'h-16 w-14 rounded-[10px] bg-accent text-white' : 'h-11 w-11 rounded-full',
+                    cur ? 'h-16 w-14 rounded-[10px] bg-accent text-on-accent' : 'h-11 w-11 rounded-full',
                     x.done ? 'text-go' : !cur && 'text-dim',
                   )}
                 >

@@ -187,7 +187,7 @@ function PhotoSlot({ week, angle, has, onSaved }: { week: number; angle: Angle; 
             await deletePhoto(key);
             onSaved(false);
           }}
-          className="absolute top-1 right-1 h-6 w-6 grid place-items-center rounded-md bg-black/50 text-muted"
+          className="absolute top-1 right-1 h-6 w-6 grid place-items-center rounded-md bg-black/60 text-white"
         >
           <Trash2 size={11} />
         </button>

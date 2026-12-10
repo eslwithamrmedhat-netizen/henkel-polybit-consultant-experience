@@ -1,5 +1,4 @@
 import { App } from '@capacitor/app';
-import { StatusBar, Style } from '@capacitor/status-bar';
 import { useStore } from '@/store/store';
 import { healthAvailable, readHealthDays } from './health';
 import { isNative } from './platform';
@@ -35,10 +34,9 @@ export async function syncDevices(days = 10) {
   }
 }
 
-/** Native bootstrap: status bar, OAuth deep links, sync on launch and on every return to the app. */
+/** Native bootstrap (the status bar follows the theme, see components/theme.ts): OAuth deep links, sync on launch and on every return to the app. */
 export function initNative() {
   if (!isNative()) return;
-  StatusBar.setStyle({ style: Style.Dark }).catch(() => undefined);
   App.addListener('appUrlOpen', async ({ url }) => {
     if (!url.startsWith('lockin://whoop')) return;
     try {

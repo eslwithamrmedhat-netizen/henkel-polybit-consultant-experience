@@ -17,8 +17,10 @@
   --dim: #8c8a86;
   --accent: #c4222f;
   --accent-hi: #f2525c;
-  /* small text on a solid accent block: cream on red (5:1), black on the green deload (6:1) */
+  /* text on a solid accent: buttons and badges (--on-accent), small poster text (--on-accent-2) */
+  --on-accent: #fff;
   --on-accent-2: #f2efe8;
+  --pop-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.9);
   --accent-soft: rgba(196, 34, 47, 0.14);
   --accent-glow: rgba(196, 34, 47, 0.35);
   --go: #4cae7e;
@@ -64,6 +66,7 @@
   --tile-3: #e6e4e0;
   --track: rgba(18, 18, 20, 0.08);
   --fill: rgba(18, 18, 20, 0.05);
+  --pop-shadow: 0 12px 32px -8px rgba(18, 18, 20, 0.18);
   color-scheme: light;
 }
 
@@ -71,17 +74,19 @@
 :root[data-phase='deload'] {
   --accent: #6f9c86;
   --accent-hi: #8bb8a1;
+  --on-accent: #0b0b0c;
   --on-accent-2: #0b0b0c;
   --accent-soft: rgba(111, 156, 134, 0.14);
   --accent-glow: rgba(111, 156, 134, 0.32);
 }
 /* Day deload: a deeper green so white text and green labels stay readable on light tiles. */
 :root[data-theme='day'][data-phase='deload'] {
-  --accent: #4b7c65;
-  --accent-hi: #3d6a55;
+  --accent: #41745c;
+  --accent-hi: #355e4b;
+  --on-accent: #fff;
   --on-accent-2: #f2efe8;
-  --accent-soft: rgba(75, 124, 101, 0.12);
-  --accent-glow: rgba(75, 124, 101, 0.24);
+  --accent-soft: rgba(65, 116, 92, 0.12);
+  --accent-glow: rgba(65, 116, 92, 0.24);
 }
 
 @theme {
@@ -107,6 +112,7 @@
   --color-accent: var(--accent);
   --color-accent-hi: var(--accent-hi);
   --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
   --color-go: var(--go);
   --color-caution: var(--caution);
   --color-stop: var(--stop);
@@ -231,13 +237,13 @@ body {
   }
   .btn-primary {
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
   }
   .btn-primary:active {
     background: var(--accent-hi);
   }
   .btn-primary:focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid var(--text);
     outline-offset: 2px;
   }
   .btn-ghost {
