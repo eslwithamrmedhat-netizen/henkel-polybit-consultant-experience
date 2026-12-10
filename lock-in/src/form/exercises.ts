@@ -13,6 +13,8 @@ export interface ExerciseSpec {
   bestView: View;
   /** Smallest believable range of motion for one rep, metres. */
   minRom: number;
+  /** Limbs that set the metre scale: ones square to the camera and level with the bar point. */
+  scale?: 'legs' | 'arms';
   tips: string[];
 }
 
@@ -30,7 +32,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseSpec> = {
   bench: { id: 'bench', name: 'Bench press', bar: 'wrists', startsWith: 'eccentric', mvt: 0.17, bestView: 'side', minRom: 0.12, tips: ['Film from the side at bench height, about 2–3 m away.', 'Bar, shoulders and elbows in frame all set.', 'Film from behind your head to check an uneven press.'] },
   ohp: { id: 'ohp', name: 'Overhead press', bar: 'wrists', startsWith: 'concentric', mvt: 0.19, bestView: 'side', minRom: 0.2, tips: [...SIDE_TIPS, 'Leave room above your head for the lockout.'] },
   pullup: { id: 'pullup', name: 'Pull-up', bar: 'shoulders', startsWith: 'concentric', mvt: 0.23, bestView: 'front', minRom: 0.2, tips: ['Film from the front or behind, bar and feet in frame.', 'Start the clip from a dead hang.'] },
-  pushup: { id: 'pushup', name: 'Push-up', bar: 'shoulders', startsWith: 'eccentric', mvt: 0.3, bestView: 'side', minRom: 0.1, tips: ['Film from the side at floor level, about 2 m away.', 'Head to heels in frame.'] },
+  pushup: { id: 'pushup', name: 'Push-up', bar: 'shoulders', startsWith: 'eccentric', mvt: 0.3, bestView: 'side', minRom: 0.1, scale: 'arms', tips: ['Film from the side at floor level, about 2 m away.', 'Head to heels in frame.'] },
   other: { id: 'other', name: 'Other lift', bar: 'wrists', startsWith: 'eccentric', mvt: 0.2, bestView: 'side', minRom: 0.12, tips: ['Film from the side, whole body in frame.', 'Reps and bar speed are measured; technique checks need one of the listed lifts.'] },
 };
 

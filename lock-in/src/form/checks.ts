@@ -123,13 +123,13 @@ export function runChecks(c: CheckContext): CheckResult[] {
   const depth: CheckDef = {
     id: 'depth',
     title: 'Depth',
-    method: 'Lowest hip-joint height against the knee joint, as an angle of the thigh to the floor (0° = parallel). Measured from the thigh’s standing length, so it works from the side or the front.',
-    views: ['side', 'oblique', 'front'],
+    method: 'Lowest hip-joint height against the knee joint, as an angle of the thigh to the floor (0° = parallel). Side view only: from the front, perspective makes the knee look lower than it is.',
+    views: ['side', 'oblique'],
     joints: ['hip', 'knee'],
     measure: (_k, r) => {
       const thigh = (i: number) => {
         const a = Math.asin(Math.max(-1, Math.min(1, (p.y[S.hip][i] - p.y[S.knee][i]) / thighL)));
-        if (view !== 'front') return deg(a);
+        if (view === 'side') return deg(a);
         const b = Math.asin(Math.max(-1, Math.min(1, (p.y[O.hip][i] - p.y[O.knee][i]) / thighR)));
         return Number.isFinite(b) ? deg((a + b) / 2) : deg(a);
       };
@@ -144,12 +144,17 @@ export function runChecks(c: CheckContext): CheckResult[] {
   const hipsShoot: CheckDef = {
     id: 'hips_shoot',
     title: 'Hips rising first',
-    method: 'Change in forward trunk lean during the first 40% of the way up. If the hips rise faster than the shoulders, the chest tips forward.',
+    method: 'Change in forward trunk lean from the hips’ lowest point through the first 40% of the way up. If the hips rise faster than the shoulders, the chest tips forward.',
     views: ['side', 'oblique'],
     joints: ['shoulder', 'hip'],
     measure: (_k, r) => {
-      const t0 = trunk(r.lo);
-      const v = maxOf(range(r.lo, r.early), trunk) - t0;
+      // Start from the hips' lowest point: when the hips shoot up the bar can keep sinking,
+      // so the bar's low point already has some of the tip in it.
+      let bottomI = r.lo;
+      for (const i of range(r.lo - sec(0.5), r.lo + sec(0.3))) if (p.y[S.hip][i] > (p.y[S.hip][bottomI] ?? -Infinity)) bottomI = i;
+      const from = Math.min(bottomI, r.lo);
+      const t0 = trunk(bottomI);
+      const v = maxOf(range(from, Math.max(r.early, bottomI)), trunk) - t0;
       return grade(v, 8, 15, `Chest tipped ${Math.max(0, Math.round(v))}° forward`);
     },
     cue: () => 'Drive chest and hips up together. Push the floor away; don’t lift the hips first.',

@@ -19,8 +19,9 @@ export interface AnalyzeOptions {
 
 /** Below this visibility a landmark is treated as not seen. */
 const MIN_VIS = 0.5;
-/** Velocity that counts as moving (m/s). */
-const V_ON = 0.05;
+/** Velocity that counts as moving: 0.05 m/s, or 10% of the rep's peak when that is higher
+ * (keeps pose jitter at the slow start and finish of a fast rep out of the timing). */
+export const movingThreshold = (peak: number) => Math.max(0.05, 0.1 * peak);
 
 export interface Prepared {
   n: number;
@@ -126,27 +127,37 @@ const SEGMENTS: { a: 'shoulder' | 'elbow' | 'hip' | 'knee'; b: 'elbow' | 'wrist'
  * is divided by its longest on-screen length over the clip, when it is most square to the
  * camera. The median over limbs ignores ones that never face the camera.
  */
-export function metresPerPixel(p: Prepared, heightCm?: number): { mpp: number; from: 'height' | 'model' } {
-  const ratios: number[] = [];
-  for (const side of ['left', 'right'] as const) {
-    const S = SIDE[side];
-    for (const seg of SEGMENTS) {
-      const a = S[seg.a];
-      const b = S[seg.b];
-      const px: number[] = [];
-      const w: number[] = [];
-      for (let i = 0; i < p.n; i++) {
-        const d = Math.hypot(p.x[a][i] - p.x[b][i], p.y[a][i] - p.y[b][i]);
-        if (fin(d)) px.push(d);
-        const dw = Math.hypot(p.wx[a][i] - p.wx[b][i], p.wy[a][i] - p.wy[b][i], p.wz[a][i] - p.wz[b][i]);
-        if (fin(dw)) w.push(dw);
+export function metresPerPixel(p: Prepared, heightCm?: number, prefer: 'legs' | 'arms' = 'legs'): { mpp: number; from: 'height' | 'model' } {
+  // Legs first: in most lifts the thigh and shin face the camera square at some point in the
+  // clip (standing, or lying for a push-up). Arms are often pointed at the camera (gripping a
+  // bar), which would make them look short, so they are only a fallback.
+  const ratiosFor = (segs: typeof SEGMENTS) => {
+    const out: number[] = [];
+    for (const side of ['left', 'right'] as const) {
+      const S = SIDE[side];
+      for (const seg of segs) {
+        const a = S[seg.a];
+        const b = S[seg.b];
+        if (p.vis[a] < 0.5 || p.vis[b] < 0.5) continue;
+        const px: number[] = [];
+        const w: number[] = [];
+        for (let i = 0; i < p.n; i++) {
+          const d = Math.hypot(p.x[a][i] - p.x[b][i], p.y[a][i] - p.y[b][i]);
+          if (fin(d)) px.push(d);
+          const dw = Math.hypot(p.wx[a][i] - p.wx[b][i], p.wy[a][i] - p.wy[b][i], p.wz[a][i] - p.wz[b][i]);
+          if (fin(dw)) w.push(dw);
+        }
+        if (px.length < p.n * 0.3) continue;
+        const len = heightCm ? (heightCm / 100) * seg.ratio : median(w);
+        const longest = percentile(px, 0.9);
+        if (fin(len, longest) && longest > 0) out.push(len / longest);
       }
-      if (px.length < p.n * 0.3) continue;
-      const len = heightCm ? (heightCm / 100) * seg.ratio : median(w);
-      const longest = percentile(px, 0.9);
-      if (fin(len, longest) && longest > 0) ratios.push(len / longest);
     }
-  }
+    return out;
+  };
+  const isLeg = (s: (typeof SEGMENTS)[number]) => s.a === 'hip' || s.a === 'knee';
+  const first = ratiosFor(SEGMENTS.filter((s) => (prefer === 'legs' ? isLeg(s) : !isLeg(s))));
+  const ratios = first.length ? first : ratiosFor(SEGMENTS);
   return { mpp: ratios.length ? median(ratios) : NaN, from: heightCm ? 'height' : 'model' };
 }
 
@@ -208,7 +219,7 @@ export function analyze(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOpt
   const fs = p.fs;
   const { view } = detectView(p);
   const near = nearSide(p);
-  const { mpp, from } = metresPerPixel(p, opts.heightCm);
+  const { mpp, from } = metresPerPixel(p, opts.heightCm, spec.scale);
 
   const L = SIDE.left;
   const R = SIDE.right;
@@ -218,6 +229,9 @@ export function analyze(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOpt
   const h = barYpx.map((v) => -v * mpp);
   const xb = barXpx.map((v) => v * mpp);
   const v = derivative(h, fs);
+  // Rep start/end are found on a smoother speed (3 Hz): a rep's own motion is under 1.5 Hz,
+  // and pose jitter near the threshold would otherwise move the boundaries by a frame or two.
+  const vb = derivative(lowpass(h, fs, 3), fs);
 
   // ── reps ──
   const range = percentile(h, 0.97) - percentile(h, 0.03);
@@ -235,13 +249,25 @@ export function analyze(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOpt
   for (const m of kept) {
     let pv = m.lo;
     for (let i = m.lo; i <= m.hi; i++) if (fin(v[i]) && v[i] > (fin(v[pv]) ? v[pv] : -Infinity)) pv = i;
-    let cs = pv;
-    while (cs - 1 >= m.lo && fin(v[cs - 1]) && v[cs - 1] > V_ON) cs--;
-    let ce = pv;
-    while (ce + 1 <= m.hi && fin(v[ce + 1]) && v[ce + 1] > V_ON) ce++;
+    let pb = m.lo;
+    for (let i = m.lo; i <= m.hi; i++) if (fin(vb[i]) && vb[i] > (fin(vb[pb]) ? vb[pb] : -Infinity)) pb = i;
+    const von = movingThreshold(vb[pb]);
+    let cs = pb;
+    while (cs - 1 >= m.lo && fin(vb[cs - 1]) && vb[cs - 1] > von) cs--;
+    let ce = pb;
+    while (ce + 1 <= m.hi && fin(vb[ce + 1]) && vb[ce + 1] > von) ce++;
     if (ce <= cs) continue;
-    const dur = p.t[ce] - p.t[cs];
-    const mcv = (h[ce] - h[cs]) / dur;
+    // Sub-frame timing: where speed actually crosses the threshold between two frames.
+    const cross = (i0: number, i1: number) => {
+      const a = vb[i0];
+      const b = vb[i1];
+      const f = fin(a, b) && b !== a ? Math.max(0, Math.min(1, (von - a) / (b - a))) : 0;
+      return { t: p.t[i0] + f * (p.t[i1] - p.t[i0]), h: h[i0] + f * (h[i1] - h[i0]) };
+    };
+    const c0 = cs > m.lo && fin(vb[cs - 1]) ? cross(cs - 1, cs) : { t: p.t[cs], h: h[cs] };
+    const c1 = ce < m.hi && fin(vb[ce + 1]) ? cross(ce, ce + 1) : { t: p.t[ce], h: h[ce] };
+    const dur = c1.t - c0.t;
+    const mcv = (c1.h - c0.h) / dur;
 
     // eccentric: the descent into this rep (squat, bench) or out of it (deadlift, OHP, pull-up)
     let es = -1;
@@ -250,17 +276,17 @@ export function analyze(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOpt
       const prevHigh = [...ext].reverse().find((e) => e.kind === 'high' && e.i < m.lo);
       if (prevHigh) {
         es = prevHigh.i;
-        while (es < m.lo && !(fin(v[es]) && v[es] < -V_ON)) es++;
+        while (es < m.lo && !(fin(v[es]) && v[es] < -0.05)) es++;
         ee = m.lo;
-        while (ee > es && !(fin(v[ee]) && v[ee] < -V_ON)) ee--;
+        while (ee > es && !(fin(v[ee]) && v[ee] < -0.05)) ee--;
       }
     } else {
       const nextLow = ext.find((e) => e.kind === 'low' && e.i > m.hi);
       if (nextLow) {
         es = m.hi;
-        while (es < nextLow.i && !(fin(v[es]) && v[es] < -V_ON)) es++;
+        while (es < nextLow.i && !(fin(v[es]) && v[es] < -0.05)) es++;
         ee = nextLow.i;
-        while (ee > es && !(fin(v[ee]) && v[ee] < -V_ON)) ee--;
+        while (ee > es && !(fin(v[ee]) && v[ee] < -0.05)) ee--;
       }
     }
     const eccentricSec = es >= 0 && ee > es ? p.t[ee] - p.t[es] : null;
