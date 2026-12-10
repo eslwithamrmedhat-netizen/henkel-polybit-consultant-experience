@@ -162,7 +162,7 @@ export default function CoachPage() {
         </div>
         <div className="flex gap-1.5 mt-1" aria-label={`Step ${step + 1} of ${STEPS.length}`}>
           {STEPS.map((s, i) => (
-            <div key={s} className={cx('h-1 flex-1 rounded-full transition-colors', i <= step ? 'bg-accent' : 'bg-surface-3')} />
+            <div key={s} className={cx('h-1 flex-1 rounded-[1px] transition-colors', i <= step ? 'bg-accent' : 'bg-surface-3')} />
           ))}
         </div>
         <Eyebrow className="mt-5 !text-accent-hi">

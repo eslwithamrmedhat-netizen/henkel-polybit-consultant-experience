@@ -100,7 +100,7 @@ export function MissionComplete({ info, session, onDone }: { info: CompleteInfo;
             </span>
             <span className="eyebrow">{info.leveledUp ? `LEVEL UP · ${info.level.name}` : info.level.name}</span>
           </div>
-          <div className="mt-3 h-1.5 rounded-full bg-surface-3 overflow-hidden">
+          <div className="mt-3 h-1.5 rounded-[1px] bg-surface-3 overflow-hidden">
             <motion.div className="h-full bg-accent" initial={{ width: 0 }} animate={{ width: `${info.level.progress * 100}%` }} transition={{ delay: 1, duration: 1.2, ease: [0.16, 1, 0.3, 1] }} />
           </div>
           {info.level.next && <div className="eyebrow !text-[9.5px] mt-2">{info.level.toNext} XP TO {info.level.next}</div>}

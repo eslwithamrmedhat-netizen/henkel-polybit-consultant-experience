@@ -66,7 +66,7 @@ export function TempoCoach({ tempo, exercise, onClose }: { tempo: string | null;
               </div>
             ))}
           </div>
-          <div className="mt-5 h-1.5 rounded-full bg-surface-3 overflow-hidden">
+          <div className="mt-5 h-1.5 rounded-[1px] bg-surface-3 overflow-hidden">
             <motion.div key={active} className="h-full bg-accent" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: Math.max(phases[active].seconds, 0.35), ease: 'linear' }} />
           </div>
           <button

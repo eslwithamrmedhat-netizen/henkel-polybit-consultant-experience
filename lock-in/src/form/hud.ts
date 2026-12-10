@@ -133,7 +133,11 @@ export function liveReadout(frames: PoseFrame[], exercise: ExerciseId, w: number
 
 // ── drawing ──
 
-const ACCENT = '#e0333f';
+/** The live accent (--accent-hi), so the deload week's calmer accent reaches the canvas too. */
+function accent(): string {
+  if (typeof document === 'undefined') return '#e0333f';
+  return getComputedStyle(document.documentElement).getPropertyValue('--accent-hi').trim() || '#e0333f';
+}
 // Bone white from the palette (--power): reads on any footage without a coloured glow.
 const BONE = 'rgba(232,226,212,0.95)';
 
@@ -231,7 +235,7 @@ function trail(ctx: CanvasRenderingContext2D, pts: [number, number][], s: number
     ctx.stroke();
   }
   const [x, y] = pts[pts.length - 1];
-  ctx.fillStyle = ACCENT;
+  ctx.fillStyle = accent();
   ctx.beginPath();
   ctx.arc(x, y, 6 * s, 0, Math.PI * 2);
   ctx.fill();
@@ -260,7 +264,7 @@ function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
   ctx.stroke();
   // corner brackets, the app's "live" mark
   const t = 9 * s;
-  ctx.strokeStyle = ACCENT;
+  ctx.strokeStyle = accent();
   ctx.lineWidth = 1.5 * s;
   ctx.beginPath();
   ctx.moveTo(x, y + t);

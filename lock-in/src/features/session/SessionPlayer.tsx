@@ -424,7 +424,7 @@ function BlockPosition({ week, total }: { week: number; total: number }) {
       <div className="mt-1.5 flex justify-between mono text-[9.5px] text-dim">
         {Array.from({ length: n }, (_, i) => (
           <span key={i} className="flex-1 text-center">
-            {(i + 1) % 4 === 0 ? i + 1 : ''}
+            {n <= 8 || (i + 1) % 4 === 0 || i + 1 === n ? i + 1 : ''}
           </span>
         ))}
       </div>

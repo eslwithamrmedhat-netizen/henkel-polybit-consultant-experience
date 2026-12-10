@@ -125,7 +125,7 @@ export default function FormCheck() {
         </div>
         <Card className="mx-4 p-5">
           <Eyebrow>{phase.stage}</Eyebrow>
-          <div className="mt-4 h-2 rounded-full bg-surface-3 overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+          <div className="mt-4 h-2 rounded-[1px] bg-surface-3 overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
             <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${p ? pct : 4}%` }} />
           </div>
           <p className="mono text-[12px] text-muted mt-3">

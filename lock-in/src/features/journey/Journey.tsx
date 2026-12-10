@@ -20,7 +20,7 @@ export default function Journey() {
         <Eyebrow>THE JOURNEY</Eyebrow>
         <h1 className="display text-[52px] mt-2">{total} WEEKS</h1>
         <div className="mt-4 flex items-center gap-3">
-          <div className="flex-1 h-1.5 rounded-full bg-surface-3 overflow-hidden">
+          <div className="flex-1 h-1.5 rounded-[1px] bg-surface-3 overflow-hidden">
             <motion.div className="h-full bg-accent" initial={{ width: 0 }} animate={{ width: `${progress * 100}%` }} transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }} />
           </div>
           <span className="mono text-[12px] text-muted">{ctx.beforeStart ? 'W0' : `W${Math.min(total, current)}`}/{total}</span>

@@ -114,7 +114,7 @@ export function WorkoutClock({ spec, onLap, onFinish }: { spec: ClockSpec; onLap
         <div className="text-center mono text-[12px] text-muted mt-2">ELAPSED {fmtTime(elapsed)}</div>
       )}
       {total !== undefined && (
-        <div className="mt-4 h-1 rounded-full bg-surface-3 overflow-hidden">
+        <div className="mt-4 h-1 rounded-[1px] bg-surface-3 overflow-hidden">
           <div className="h-full bg-accent transition-[width] duration-200" style={{ width: `${Math.min(100, (elapsed / total) * 100)}%` }} />
         </div>
       )}

@@ -176,7 +176,7 @@ export function LiftSectionStep({
             <RotateCcw size={12} /> {roundsDone >= rounds ? `ALL ${rounds} ROUNDS DONE` : `ROUND ${roundsDone + 1} OF ${rounds}`}
             <span className="flex gap-1 ml-1">
               {Array.from({ length: rounds }, (_, i) => (
-                <span key={i} className={cx('h-1.5 w-3 rounded-full', i < roundsDone ? 'bg-go' : 'bg-surface-3')} />
+                <span key={i} className={cx('h-1.5 w-3 rounded-[1px]', i < roundsDone ? 'bg-go' : 'bg-surface-3')} />
               ))}
             </span>
           </span>

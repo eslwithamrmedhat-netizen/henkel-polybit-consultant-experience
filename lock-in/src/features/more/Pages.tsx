@@ -35,7 +35,7 @@ export function AchievementsPage() {
               <Eyebrow className="mt-1">XP</Eyebrow>
             </div>
           </div>
-          <div className="mt-4 h-1.5 rounded-full bg-surface-3 overflow-hidden">
+          <div className="mt-4 h-1.5 rounded-[1px] bg-surface-3 overflow-hidden">
             <div className="h-full bg-accent" style={{ width: `${lvl.progress * 100}%` }} />
           </div>
           <div className="flex justify-between mt-2 eyebrow !text-[9px]">
@@ -44,7 +44,7 @@ export function AchievementsPage() {
           </div>
           <div className="flex gap-1 mt-4">
             {LEVELS.map((l, i) => (
-              <div key={l.name} className={cx('flex-1 h-1 rounded-full', i <= lvl.index ? 'bg-accent' : 'bg-surface-3')} title={l.name} />
+              <div key={l.name} className={cx('flex-1 h-1 rounded-[1px]', i <= lvl.index ? 'bg-accent' : 'bg-surface-3')} title={l.name} />
             ))}
           </div>
         </Card>
