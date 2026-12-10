@@ -7,6 +7,7 @@ import { ALL_SESSIONS, getWeek, lastLoadedWeek } from '@/program/program';
 import { DEFAULT_NOTIFICATIONS, type LockInState, type NotificationSettings } from '@/store/store';
 import { affirmation, type AffirmationContext } from './affirmations';
 import { usualSportsOn } from './extra';
+import { sentence } from '@/components/case';
 import { addDays, diffDays, toISO, type ISODate } from './dates';
 import { deviceSnapshot } from './devices';
 import { consistency, isHandled, planStreak, prEvents, weekSummary } from './metrics';
@@ -43,7 +44,8 @@ function at(date: ISODate, hhmm: string) {
   return new Date(y, m - 1, d, h || 0, min || 0, 0);
 }
 
-const title = (r: SessionRef) => {
+const title = (r: SessionRef) => sentence(rawTitle(r));
+const rawTitle = (r: SessionRef) => {
   const s = r.session;
   if (s.kind === 'lift') return s.shortName.replace(' · ', ' — ');
   if (s.kind === 'night') return s.deload ? `${s.shortName} — EASY` : `${s.shortName} — ${s.workout?.name ?? ''}`;
@@ -56,7 +58,7 @@ function firstMove(r: SessionRef): string {
   const tracks = s.warmup.tracks.map((t) => (t === 'overhead' ? 'overhead track' : t === 'quad' ? 'quad & hip-flexor length' : 'glute activation'));
   const warm = tracks.length ? `Warm-up: ${tracks.join(' + ')}.` : '';
   if (a1) return `${warm} ${a1.label === '★' ? 'RE-TEST' : (a1.label ?? 'A1')}: ${a1.name}${a1.sets && a1.reps ? ` ${a1.sets} × ${a1.reps}` : ''}${a1.percentage ? ` @ ${a1.percentage}` : ''}.`.trim();
-  if (s.workout) return `${warm} ${s.workout.name}: ${s.workout.format}.`.trim();
+  if (s.workout) return `${warm} ${sentence(s.workout.name)}: ${s.workout.format}.`.trim();
   return warm;
 }
 
@@ -261,10 +263,14 @@ export function planNotifications(state: LockInState, now: Date = new Date(), da
         kind: 'weekly',
         at: at(date, cfg.weekly),
         title: `WEEK ${week} · ${done}/${total} SESSIONS`,
-        body: `Consistency ${consistency(state).score}% · ${prs} PR${prs === 1 ? '' : 's'} this week.${next ? ` Week ${week + 1} — ${next.name} starts tomorrow.` : ' Block review is ready.'}`,
+        body: `Consistency ${consistency(state).score}% · ${prs} PR${prs === 1 ? '' : 's'} this week.${next ? ` Week ${week + 1} — ${sentence(next.name)} starts tomorrow.` : ' Block review is ready.'}`,
         route: `/week-complete/${week}`,
       });
     }
   }
-  return out.sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, MAX);
+  // Lock-screen text never passes through the JSX runtime: sentence-case it here.
+  return out
+    .sort((a, b) => a.at.getTime() - b.at.getTime())
+    .slice(0, MAX)
+    .map((n) => ({ ...n, title: sentence(n.title), body: sentence(n.body) }));
 }

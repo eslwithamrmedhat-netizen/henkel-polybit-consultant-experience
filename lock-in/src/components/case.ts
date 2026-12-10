@@ -12,7 +12,7 @@ const KEEP = new Set(
   (
     'AI API AM PM PR PB XP RPE RPM HR HRV RHR SDNN RMSSD PDF CSV JSON ICS HTML URL ID ISO UTC UI SDK GPU CPU MB GB KB DB BB EZ SA ' +
     'SL RDL OHP HSPU DU AMRAP EMOM HIIT WOD TUT ROM BW KPI BJJ MMA GI UAE OK TV GPS USB DEXA VAPID CORS MOV JPEG PNG HEIC IOS ' +
-    'WHOOP NV QM LM ABC XYZ'
+    'WHOOP NV QM LM ABC XYZ GHD TRX OHS SSB HYROX BOSU RM RX HSW'
   ).split(' '),
 );
 
@@ -56,6 +56,9 @@ const PHRASES: [RegExp, string][] = [
 ];
 
 const CAPS_RUN = /[A-Z]{2}/;
+// A word written in lower or title case ("felt", "Gym", "kcal") means a person or the source
+// already chose the casing: leave the whole string alone so emphasis and names survive.
+const HUMAN = /(?:^|[^A-Za-z])[A-Za-z]?[a-z]{2,}/;
 const WORD = /[A-Za-z][A-Za-z0-9]*(?:['’][A-Za-z]+)?/g;
 const UNIT_START = new Set(Object.values(MAP).filter((v) => v === v.toLowerCase()));
 
@@ -77,9 +80,32 @@ function word(w: string, start: boolean, next: string): string {
   return w.toLowerCase();
 }
 
-/** Sentence-case one string. */
+/** Sentence-case one string. Labels joined with · — | are handled part by part. */
 export function sentence(s: string): string {
   if (!CAPS_RUN.test(s)) return s;
+  if (!HUMAN.test(s)) return caps(s);
+  const parts = s.split(/(\s*[·—|\n]\s*)/);
+  return parts.map((p, i) => (i % 2 || !CAPS_RUN.test(p) ? p : HUMAN.test(p) ? mixed(p) : caps(p))).join('');
+}
+
+// Two or more ALL-CAPS words in a row ("SKI / ROW BATTLE", "FOR TIME") inside written text.
+const CAPS_WORDS = /\b[A-Z][A-Z'’]*[A-Z](?:(?:\s*[/+&]\s*|\s+)[A-Z][A-Z'’]*[A-Z]?\b)+/g;
+const UNIT = new RegExp(`(?<=\\d\\s?)(?:${Object.keys(MAP).join('|')})\\b`, 'g');
+
+/**
+ * Text that also has written words. A single capitalised word is left alone (emphasis, a name:
+ * "Felt GREAT today"); a run of caps words is a label from program data and is cased.
+ */
+function mixed(s: string): string {
+  for (const [re, to] of PHRASES) s = s.replace(re, to);
+  s = s.replace(CAPS_WORDS, (run, at: number) => {
+    const start = at === 0 || /[.!?:(]\s*$/.test(s.slice(0, at));
+    return start ? caps(run) : caps('x\u0001' + run).slice(2);
+  });
+  return s.replace(UNIT, (u) => MAP[u]);
+}
+
+function caps(s: string): string {
   for (const [re, to] of PHRASES) s = s.replace(re, to);
   let out = '';
   let last = 0;
@@ -92,7 +118,8 @@ export function sentence(s: string): string {
     if (segStart && /[0-9]/.test(gap.split(/[·.!?:—|\n]/).pop() ?? '')) segStart = false;
     out += gap;
     const raw = m[0];
-    let w = word(raw, segStart, s.slice(i + raw.length));
+    // glued to a number (1RM, 2K): part of that token, keep it
+    let w = i > 0 && /[0-9]/.test(s[i - 1]) ? raw : word(raw, segStart, s.slice(i + raw.length));
     // first word of a segment that we lowered: capitalise it, unless it is a unit (kg, min)
     if (segStart && w !== raw && w === w.toLowerCase() && !UNIT_START.has(w)) w = w.charAt(0).toUpperCase() + w.slice(1);
     out += w;

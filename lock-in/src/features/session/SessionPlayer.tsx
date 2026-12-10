@@ -374,9 +374,9 @@ function Intro({
           <button aria-label="Close" onClick={onClose} className="h-10 w-10 -ml-2 grid place-items-center">
             <X size={21} />
           </button>
-          <span className="text-[15px] font-medium opacity-80">{fmtShort(planned)}</span>
+          <span className="text-[15px] font-medium text-[var(--on-accent-2)]">{fmtShort(planned)}</span>
         </div>
-        <div className="text-[15px] font-medium opacity-80 mt-4">
+        <div className="text-[15px] font-medium text-[var(--on-accent-2)] mt-4">
           Week {week.number} of {PROGRAM.totalWeeks} · {week.name}
           {session.deload ? ' · Absorb the work' : ''}
         </div>
@@ -387,7 +387,7 @@ function Intro({
             </span>
           ))}
         </h1>
-        <div className="text-[17px] font-medium mt-4 leading-snug">{session.header}</div>
+        <div className="text-[17px] font-medium mt-4 leading-snug text-[var(--on-accent-2)]">{session.header}</div>
       </section>
       <div className="flex-1 px-5 pt-4">
         {readiness && readiness.state !== 'GREEN' && (

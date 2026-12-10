@@ -7,6 +7,7 @@ import { PROGRAM } from '@/program/program';
 import { WARMUP_NOTE } from '@/program/block1';
 import { useAppState } from '@/store/hooks';
 import { useStore } from '@/store/store';
+import { sentence } from '@/components/case';
 import { FuelCard } from '../fuel/FuelCard';
 
 /* ───────────── achievements ───────────── */
@@ -40,7 +41,7 @@ export function AchievementsPage() {
           </div>
           <div className="flex justify-between mt-2 eyebrow !text-[12px]">
             <span>{lvl.name}</span>
-            <span>{lvl.next ? `${lvl.toNext} XP to ${lvl.next}` : 'Max level'}</span>
+            <span>{lvl.next ? `${lvl.toNext} XP to ${sentence(lvl.next)}` : 'Max level'}</span>
           </div>
           <div className="flex gap-1 mt-4">
             {LEVELS.map((l, i) => (

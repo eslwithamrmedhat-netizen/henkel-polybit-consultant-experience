@@ -19,7 +19,7 @@ describe('notification planner', () => {
   it('plans the day: mission, lift, night, evening check', () => {
     const p = planNotifications(st(), mon).filter((n) => n.key.includes('2026-11-30'));
     expect(p.map((n) => n.kind)).toEqual(['mission', 'session', 'night', 'evening']);
-    expect(p[0].title).toBe('WEEK 1 · DAY 1 — UPPER — PUSH');
+    expect(p[0].title).toBe('Week 1 · Day 1 — Upper — Push');
     expect(p[0].body).toContain('40 min lift + 30 min night engine');
     expect(p[0].body).toContain('Check in first');
     expect(p[1].body).toContain('A1: DB Bench Press 4 × 10–12');
@@ -40,19 +40,19 @@ describe('notification planner', () => {
   it('asks for the program’s follow-up readings', () => {
     const tue = new Date(2026, 11, 22, 5, 0); // W4 Tue, the morning after the overhead re-test
     const p = planNotifications(st({ sessions: { 'w4-mon-am': done('2026-12-21') } }), tue);
-    expect(p.some((n) => n.title === 'OVERHEAD RE-TEST · MORNING SCORE')).toBe(true);
+    expect(p.some((n) => n.title === 'Overhead re-test · Morning score')).toBe(true);
   });
 
   it('sends a Sunday progress summary and a rest-day note only when enabled', () => {
     const p = planNotifications(st(), mon);
-    expect(p.find((n) => n.kind === 'weekly')?.title).toBe('WEEK 1 · 0/7 SESSIONS');
+    expect(p.find((n) => n.kind === 'weekly')?.title).toBe('Week 1 · 0/7 sessions');
     expect(p.some((n) => n.kind === 'rest')).toBe(false);
     expect(planNotifications(st({}, { types: { ...DEFAULT_NOTIFICATIONS.types, rest: true } }), mon).some((n) => n.kind === 'rest')).toBe(true);
   });
 
   it('counts down before the block starts', () => {
     const p = planNotifications(st(), new Date(2026, 10, 27, 6, 0));
-    expect(p.filter((n) => n.kind === 'countdown').map((n) => n.title)).toEqual(['3 DAYS UNTIL LOCK IN', '2 DAYS UNTIL LOCK IN', '1 DAY UNTIL LOCK IN']);
+    expect(p.filter((n) => n.kind === 'countdown').map((n) => n.title)).toEqual(['3 days until Lock In', '2 days until Lock In', '1 day until Lock In']);
   });
 
   it('stays within the iOS pending limit with unique ids', () => {
@@ -116,7 +116,7 @@ describe('sleep & recovery reminders from devices', () => {
   it('sends a wind-down 30 minutes before lights out after short sleep', () => {
     const p = planNotifications(with_(day('2026-11-30', { recovery: 70, sleepHours: 5.4 })), mon);
     const w = p.find((x) => x.kind === 'recovery' && x.key.startsWith('winddown'))!;
-    expect(w.title).toBe('WIND DOWN · LIGHTS OUT 22:30');
+    expect(w.title).toBe('Wind down · Lights out 22:30');
     expect([w.at.getHours(), w.at.getMinutes()]).toEqual([22, 0]);
     expect(w.body).toMatch(/^5\.4 h sleep last night\. .*before tomorrow’s /);
     const late = planNotifications(with_(day('2026-11-30', { sleepHours: 5.4 }), {}, { bedtime: '23:15' }), mon).find((x) => x.key.startsWith('winddown'))!;
@@ -135,7 +135,7 @@ describe('sleep & recovery reminders from devices', () => {
   it('nudges a sync when a connected watch has gone quiet for 2+ days', () => {
     const integrations = { whoop: { enabled: true }, health: { enabled: true } };
     const stale = planNotifications(with_(day('2026-11-27', { recovery: 50 }), { integrations }), mon).find((x) => x.key.startsWith('stale'))!;
-    expect(stale.title).toBe('NO WATCH DATA SINCE 27/11');
+    expect(stale.title).toBe('No watch data since 27/11');
     expect(stale.body).toContain('Open WHOOP and Garmin Connect / Apple Health');
     expect(stale.at.getDate()).toBe(1); // tomorrow morning: today they are in the app
     expect(stale.route).toBe('/more/devices');
@@ -150,7 +150,7 @@ describe('sleep & recovery reminders from devices', () => {
     const { recovery: _r, ...oldTypes } = DEFAULT_NOTIFICATIONS.types;
     const { bedtime: _b, ...oldCfg } = DEFAULT_NOTIFICATIONS;
     const old = planNotifications(with_(devices, {}, { ...oldCfg, enabled: true, types: oldTypes }), mon);
-    expect(old.find((x) => x.key.startsWith('winddown'))?.title).toBe('WIND DOWN · LIGHTS OUT 22:30');
+    expect(old.find((x) => x.key.startsWith('winddown'))?.title).toBe('Wind down · Lights out 22:30');
   });
 
   it('stays under the pending limit with everything on', () => {

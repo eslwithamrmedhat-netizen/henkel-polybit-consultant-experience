@@ -359,7 +359,7 @@ function StepSchedule({ a, set }: StepProps) {
       <div className="flex gap-1.5 mt-2">
         {DAY_CODES.map((d) => (
           <Pill key={d} label={d} on={a.preferredDays.includes(d)} onClick={() => toggleDay(d)}>
-            {d.slice(0, 2)}
+            {d.charAt(0) + d.charAt(1).toLowerCase()}
           </Pill>
         ))}
       </div>

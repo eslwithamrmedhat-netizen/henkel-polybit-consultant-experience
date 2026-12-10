@@ -137,7 +137,7 @@ export default function ProgramPreview() {
           <div className="grid grid-cols-7 gap-1 mt-3">
             {bp.split.map((d) => (
               <div key={d.day} className={cx('rounded-lg border px-1 py-2 text-center min-h-[64px]', d.focus === 'OFF' ? 'border-line text-dim' : 'border-line-2 bg-surface-2')}>
-                <div className="eyebrow !text-[12px]">{d.day.slice(0, 2)}</div>
+                <div className="eyebrow !text-[12px]">{d.day.charAt(0) + d.day.charAt(1).toLowerCase()}</div>
                 <div className={cx('text-[12px] leading-tight mt-1 break-words', d.focus === 'OFF' ? 'text-dim' : 'text-ink')}>{d.focus === 'OFF' ? 'Rest' : d.title}</div>
               </div>
             ))}

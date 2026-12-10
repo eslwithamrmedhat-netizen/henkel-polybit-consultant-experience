@@ -210,8 +210,8 @@ function Poster({
   return (
     <section className={cx('pt-safe px-5 pb-6', calm ? 'bg-surface-2 text-ink' : 'bg-accent text-[#0b0b0c]')}>
       <div className="flex items-center justify-between h-10 mt-1">
-        <span className="text-[15px] font-medium opacity-80">{meta}</span>
-        <button aria-label="Timer" onClick={() => nav('/timer')} className="-mr-2 h-10 w-10 grid place-items-center opacity-80">
+        <span className={cx('text-[15px] font-medium', calm ? 'text-muted' : 'text-[var(--on-accent-2)]')}>{meta}</span>
+        <button aria-label="Timer" onClick={() => nav('/timer')} className="-mr-2 h-10 w-10 grid place-items-center">
           <TimerIcon size={19} />
         </button>
       </div>
@@ -222,7 +222,7 @@ function Poster({
           </span>
         ))}
       </h1>
-      {summary && <div className="text-[17px] font-medium mt-4 leading-snug">{summary}</div>}
+      {summary && <div className={cx('text-[17px] font-medium mt-4 leading-snug', !calm && 'text-[var(--on-accent-2)]')}>{summary}</div>}
       {children}
     </section>
   );
@@ -260,8 +260,8 @@ function Mission({ refs, title, meta }: { refs: SessionRef[]; title: string; met
         <span key={i}>
           {i > 0 && ' · '}
           {states[i] === 'complete' && <Check size={16} className="inline -mt-1 mr-1" />}
-          <span className={cx(states[i] === 'complete' && 'opacity-60')}>{l}</span>
-          {statusLabel(states[i]) && states[i] !== 'complete' && <span className="opacity-60"> ({statusLabel(states[i])})</span>}
+          <span>{l}</span>
+          {statusLabel(states[i]) && states[i] !== 'complete' && <span> ({statusLabel(states[i])})</span>}
         </span>
       ))}
     >
@@ -276,7 +276,7 @@ function Mission({ refs, title, meta }: { refs: SessionRef[]; title: string; met
         </div>
       )}
       {!readiness && (
-        <button className="mt-3 h-10 text-[15px] font-medium underline underline-offset-4 decoration-1" onClick={() => nav('/checkin')}>
+        <button className="mt-3 h-10 text-[15px] font-medium underline underline-offset-4 decoration-1 text-[var(--on-accent-2)]" onClick={() => nav('/checkin')}>
           Check in first · 15 sec
         </button>
       )}
@@ -348,7 +348,7 @@ function SaturdayEvent({ refs, meta }: { refs: SessionRef[]; meta: string }) {
           )}
         </button>
         {!ctx.state.readiness[ctx.today] && (
-          <button className="mt-3 h-10 text-[15px] font-medium underline underline-offset-4 decoration-1" onClick={() => nav('/checkin')}>
+          <button className="mt-3 h-10 text-[15px] font-medium underline underline-offset-4 decoration-1 text-[var(--on-accent-2)]" onClick={() => nav('/checkin')}>
             Check in first · 15 sec
           </button>
         )}

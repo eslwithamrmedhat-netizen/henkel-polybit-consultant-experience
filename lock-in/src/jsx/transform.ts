@@ -25,8 +25,11 @@ function children(c: unknown): unknown {
 }
 
 export function caseProps(type: unknown, props: Record<string, unknown> | null | undefined) {
-  if (!props || !(typeof type === 'string' || type === Fragment)) return props;
-  if (typeof type === 'string' && (SKIP.has(type) || props['data-raw'] !== undefined)) return props;
+  if (!props || props['data-raw'] !== undefined) return props;
+  if (typeof type === 'string' && SKIP.has(type)) return props;
+  // Library components (motion.div, Link) render their children outside this runtime, so
+  // their string children are cased here. Attributes are only touched on DOM elements.
+  if (typeof type !== 'string' && type !== Fragment && typeof props.children !== 'string' && !Array.isArray(props.children)) return props;
   let out = props;
   const c = children(props.children);
   if (c !== props.children) out = { ...props, children: c };

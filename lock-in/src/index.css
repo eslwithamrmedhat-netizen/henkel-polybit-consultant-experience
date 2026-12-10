@@ -16,6 +16,8 @@
   --dim: #5c5b58;
   --accent: #c4222f;
   --accent-hi: #e0333f;
+  /* small text on a solid accent block: cream on red (5:1), black on the green deload (6:1) */
+  --on-accent-2: #f2efe8;
   --accent-soft: rgba(196, 34, 47, 0.14);
   --accent-glow: rgba(196, 34, 47, 0.35);
   --go: #4cae7e;
@@ -33,6 +35,7 @@
 :root[data-phase='deload'] {
   --accent: #6f9c86;
   --accent-hi: #8bb8a1;
+  --on-accent-2: #0b0b0c;
   --accent-soft: rgba(111, 156, 134, 0.14);
   --accent-glow: rgba(111, 156, 134, 0.32);
 }
