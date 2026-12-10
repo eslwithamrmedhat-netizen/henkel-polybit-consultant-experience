@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { cx, Eyebrow, haptic } from '@/components/ui';
+import { cx, Eyebrow, haptic, Readout } from '@/components/ui';
 import { dowLabel, fmtShort, fmtTime } from '@/domain/dates';
 import { isHandled, levelFor, prEvents, scoreValue, totalXp, weekHandled } from '@/domain/metrics';
 import { plannedDate, todayISO } from '@/domain/schedule';
@@ -378,7 +378,8 @@ function Intro({
           WEEK {week.number} · {week.name}
           {session.deload ? ' · ABSORB THE WORK' : ''}
         </Eyebrow>
-        <h1 className={cx('display mt-3', isEvent ? 'text-[78px]' : 'text-[64px]')}>{isEvent ? session.workout!.name : session.kind === 'night' ? `${session.shortName}` : session.shortName.replace(' · ', ' — ')}</h1>
+        <Readout week={week.number} day={refData.day.index} size={72} className="mt-4" />
+        <h1 className={cx('display mt-5', isEvent ? 'text-[78px]' : 'text-[64px]')}>{isEvent ? session.workout!.name : session.kind === 'night' ? `${session.shortName}` : session.shortName.replace(' · ', ' — ')}</h1>
         <div className="mono text-[12px] text-muted mt-3 leading-relaxed">{session.header}</div>
         <div className="mt-6 flex flex-wrap gap-1.5">
           {['WARM-UP', ...session.sections.map((s) => (s.type === 'power' ? 'POWER' : s.type)), ...(session.skill ? ['SKILL'] : []), ...(session.workout ? [isEvent ? 'EVENT' : 'PIECE'] : [])].map((l, i) => (

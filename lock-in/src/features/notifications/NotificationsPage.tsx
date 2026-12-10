@@ -88,7 +88,8 @@ export default function NotificationsPage() {
                   <input
                     type="time"
                     aria-label={`${t.label} time`}
-                    className="field !w-[96px] !h-10 !text-[13px] shrink-0"
+                    className="field !w-[112px] !h-10 !px-2 !text-[13px] shrink-0"
+                    style={{ fontStretch: "75%" }}
                     value={(cfg[t.time] as string | undefined) ?? (DEFAULT_NOTIFICATIONS[t.time] as string)}
                     onChange={(e) => e.target.value && update({ [t.time!]: e.target.value } as Partial<NotificationSettings>)}
                   />

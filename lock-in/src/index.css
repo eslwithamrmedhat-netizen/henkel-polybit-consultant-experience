@@ -1,5 +1,7 @@
-@import '@fontsource-variable/archivo/wdth.css';
-@import '@fontsource-variable/jetbrains-mono/wght.css';
+/* Tektur: angular techno face with cut letter corners (wdth 75-100, wght 400-900).
+   Martian Mono: instrument readouts (wdth 75-112.5, wght 100-800). Both self-hosted. */
+@import '@fontsource-variable/tektur/standard.css';
+@import '@fontsource-variable/martian-mono/standard.css';
 @import 'tailwindcss';
 
 :root {
@@ -64,8 +66,8 @@
   --color-go: var(--go);
   --color-caution: var(--caution);
   --color-stop: var(--stop);
-  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-sans: 'Tektur Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Martian Mono Variable', ui-monospace, monospace;
 }
 
 html,
@@ -82,7 +84,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
-  font-feature-settings: 'ss01', 'tnum';
+  letter-spacing: 0.005em;
 }
 
 /* measurement field: a fine dot grid that fades out down the screen */
@@ -105,28 +107,43 @@ body::before {
 
 @layer components {
   .display {
-    font-stretch: 72%;
-    font-weight: 820;
+    font-stretch: 75%;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: -0.01em;
-    line-height: 0.9;
+    letter-spacing: 0;
+    line-height: 0.92;
   }
   .display-wide {
-    font-stretch: 118%;
-    font-weight: 760;
+    font-stretch: 100%;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.04em;
+  }
+  /* Thin instrument readout, e.g. 02.3 for week 2, day 3. */
+  .readout {
+    font-family: var(--font-mono);
+    font-stretch: 75%;
+    font-weight: 200;
+    font-variant-numeric: tabular-nums;
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    color: var(--text);
+  }
+  .readout .pt {
+    color: var(--accent-hi);
   }
   .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-family: var(--font-sans);
+    font-stretch: 100%;
+    font-size: 11px;
     font-weight: 500;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--muted);
   }
   .mono {
     font-family: var(--font-mono);
+    font-stretch: 87.5%;
     font-variant-numeric: tabular-nums;
   }
   .card {
@@ -205,8 +222,8 @@ body::before {
     height: 54px;
     padding: 0 22px;
     border-radius: var(--r-btn);
-    font-stretch: 112%;
-    font-weight: 760;
+    font-stretch: 100%;
+    font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     font-size: 14px;

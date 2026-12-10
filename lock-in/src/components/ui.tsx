@@ -365,3 +365,24 @@ export function Switch({ on, danger }: { on: boolean; danger?: boolean }) {
 export function Divider({ className }: { className?: string }) {
   return <div className={cx('h-px bg-line', className)} />;
 }
+
+/**
+ * The instrument readout: week.day as a thin mono numeral (02.3), with a caption under it.
+ * The visible digits are decorative; the label carries the meaning for screen readers.
+ */
+export function Readout({ week, day, caption, size = 86, className }: { week: number; day: number; caption?: string; size?: number; className?: string }) {
+  return (
+    <div className={className} role="img" aria-label={`Week ${week}, day ${day}`}>
+      <div className="readout" style={{ fontSize: size }} aria-hidden>
+        {String(week).padStart(2, '0')}
+        <span className="pt">.</span>
+        {day}
+      </div>
+      {caption && (
+        <div className="mono text-[10px] tracking-[0.1em] text-muted mt-2 uppercase" aria-hidden>
+          {caption}
+        </div>
+      )}
+    </div>
+  );
+}

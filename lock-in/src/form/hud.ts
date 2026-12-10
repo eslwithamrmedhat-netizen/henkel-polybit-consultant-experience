@@ -142,7 +142,7 @@ function accent(): string {
 const BONE = 'rgba(232,226,212,0.95)';
 
 function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, s: number, color = '#fff') {
-  ctx.font = `600 ${Math.round(12 * s)}px "JetBrains Mono Variable", ui-monospace, monospace`;
+  ctx.font = `600 ${Math.round(12 * s)}px "Martian Mono Variable", ui-monospace, monospace`;
   const w = ctx.measureText(text).width + 10 * s;
   const hh = 18 * s;
   ctx.fillStyle = 'rgba(8,8,10,0.72)';
@@ -277,7 +277,7 @@ function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
 }
 
 function text(ctx: CanvasRenderingContext2D, t: string, x: number, y: number, size: number, color: string, weight = 600, align: CanvasTextAlign = 'left') {
-  ctx.font = `${weight} ${Math.round(size)}px "JetBrains Mono Variable", ui-monospace, monospace`;
+  ctx.font = `${weight} ${Math.round(size)}px "Martian Mono Variable", ui-monospace, monospace`;
   ctx.fillStyle = color;
   ctx.textAlign = align;
   ctx.textBaseline = 'alphabetic';

@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Check, ChevronRight, Lock, Moon, Sparkles, Sun, Timer as TimerIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Card, Counter, cx, Eyebrow, Ring, TrendMark } from '@/components/ui';
+import { Card, Counter, cx, Eyebrow, Readout, Ring, TrendMark } from '@/components/ui';
 import { addDays, fmtShort } from '@/domain/dates';
 import {
   consistency,
@@ -97,10 +97,8 @@ export default function Home() {
         ) : (
           <>
             <Eyebrow>LOCK IN · {fmtShort(today)}</Eyebrow>
-            <div className="display text-[22px] text-muted mt-3">
-              WEEK {week} · DAY {dayIdx}
-            </div>
-            <h1 className="display text-[62px] mt-1">{isRest ? 'RECOVERY' : dayTitle}</h1>
+            <Readout week={week} day={dayIdx} caption={`WEEK · DAY — ${PROGRAM.name}`} className="mt-4" />
+            <h1 className="display text-[62px] mt-5">{isRest ? 'RECOVERY' : dayTitle}</h1>
           </>
         )}
         <div className="ruler mt-4" aria-hidden />
