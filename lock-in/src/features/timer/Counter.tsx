@@ -93,7 +93,7 @@ export function RepCounter({
             </button>
           </div>
 
-          <button aria-label="Add one rep" onClick={() => tap(1)} className="flex-1 mx-4 rounded-[28px] border border-line-2 bg-surface relative overflow-hidden active:bg-surface-2 select-none">
+          <button aria-label="Add one rep" onClick={() => tap(1)} className="flex-1 mx-4 rounded-[4px] border border-line-2 bg-surface relative overflow-hidden active:bg-surface-2 select-none">
             <div className={cx('absolute inset-0 transition-colors', hit ? 'bg-go/10' : '')} />
             <div className="relative h-full flex flex-col items-center justify-center">
               <Ring value={target ? Math.min(1, n / target[1]) : 0} size={260} stroke={8} color={hit ? 'var(--go)' : 'var(--accent)'}>

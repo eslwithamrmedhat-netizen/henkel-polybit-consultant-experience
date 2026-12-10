@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { cx, Eyebrow, haptic, Scale, ScreenHeader } from '@/components/ui';
+import { cx, Eyebrow, haptic, Scale, ScreenHeader, Switch } from '@/components/ui';
 import { fmtShort } from '@/domain/dates';
 import { XP } from '@/domain/metrics';
 import { CONCERN_DISCLAIMER, READINESS_COPY, readinessState, type ReadinessInput } from '@/domain/readiness';
@@ -84,8 +84,8 @@ export default function CheckIn() {
     return (
       <div className="min-h-screen flex flex-col px-5 pt-safe pb-safe">
         <div className="flex-1 flex flex-col justify-center">
-          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', damping: 14 }} className="h-20 w-20 rounded-full grid place-items-center" style={{ background: `color-mix(in srgb, ${color} 18%, transparent)`, boxShadow: `0 0 60px -10px ${color}` }}>
-            <div className="h-6 w-6 rounded-full" style={{ background: color }} />
+          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', damping: 14 }} className="h-20 w-20 rounded-[4px] grid place-items-center border" style={{ background: `color-mix(in srgb, ${color} 12%, transparent)`, borderColor: `color-mix(in srgb, ${color} 55%, transparent)` }}>
+            <div className="h-6 w-6 rounded-[2px]" style={{ background: color }} />
           </motion.div>
           <Eyebrow className="mt-8">READINESS · {fmtShort(today)}</Eyebrow>
           <motion.h1 initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }} className="display text-[72px] mt-2">
@@ -180,9 +180,7 @@ export default function CheckIn() {
               <span className="display-wide text-[13px] block">ILLNESS / GI / INJURY CONCERN</span>
               <span className="text-[12px] text-muted">Flags today as recovery priority.</span>
             </span>
-            <span className={cx('relative h-7 w-12 rounded-full transition-colors shrink-0', concernOn ? 'bg-stop' : 'bg-surface-3 border border-line-2')}>
-              <motion.span layout className={cx('absolute top-1 h-5 w-5 rounded-full bg-white', concernOn ? 'right-1' : 'left-1')} />
-            </span>
+            <Switch on={concernOn} danger />
           </button>
           <AnimatePresence>
             {concernOn && (
@@ -200,7 +198,7 @@ export default function CheckIn() {
           </AnimatePresence>
         </div>
 
-        <div className="sticky bottom-0 -mx-5 px-5 pt-3 pb-4 bg-bg/95 backdrop-blur border-t border-line">
+        <div className="sticky bottom-0 -mx-5 px-5 pt-3 pb-4 bg-bg border-t border-line">
           {result && (
             <div className="flex items-center justify-between mb-3 px-1">
               <span className="eyebrow">STATE{lowered ? ` · ${subjective} → DEVICES` : ''}</span>

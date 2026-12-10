@@ -49,7 +49,7 @@ export function WeekStrip() {
   const states = refs.map((r) => sessionState(state, r));
   const done = states.filter((s) => s === 'complete' || s === 'recovery').length;
   return (
-    <Card className="p-4" onClick={() => nav('/week')}>
+    <section className="rule-top !mt-6 cursor-pointer" onClick={() => nav('/week')}>
       <div className="flex items-center justify-between">
         <Eyebrow>THIS WEEK</Eyebrow>
         <span className="mono text-[12px]">
@@ -57,10 +57,10 @@ export function WeekStrip() {
           <span className="text-dim"> / {refs.length} SESSIONS</span>
         </span>
       </div>
-      <div className="flex gap-1.5 mt-3">
+      <div className="flex gap-[3px] mt-3">
         {refs.map((r, i) => (
           <div key={r.session.id} className="flex-1">
-            <div className={cx('h-1.5 rounded-full', DOT[states[i]])} />
+            <div className={cx('h-2.5 rounded-[1px]', DOT[states[i]])} />
             <div className="mono text-[9px] text-dim mt-1.5 text-center">
               {r.day.code.slice(0, 2)}
               {r.session.slot === 'PM' ? '·PM' : ''}
@@ -68,7 +68,7 @@ export function WeekStrip() {
           </div>
         ))}
       </div>
-    </Card>
+    </section>
   );
 }
 

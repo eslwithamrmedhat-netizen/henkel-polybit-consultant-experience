@@ -6,7 +6,7 @@ import { cx, Eyebrow, haptic } from '@/components/ui';
 import { dowLabel, fmtShort, fmtTime } from '@/domain/dates';
 import { isHandled, levelFor, prEvents, scoreValue, totalXp, weekHandled } from '@/domain/metrics';
 import { plannedDate, todayISO } from '@/domain/schedule';
-import { findSession } from '@/program/program';
+import { findSession, PROGRAM } from '@/program/program';
 import type { Section } from '@/program/types';
 import { useAppState } from '@/store/hooks';
 import { useStore, type Feel } from '@/store/store';
@@ -287,7 +287,7 @@ export default function SessionPlayer() {
 
       {/* bottom nav */}
       {step.kind !== 'finish' && (
-        <div className="fixed bottom-0 left-0 right-0 z-30 pb-safe px-4 pt-3 bg-gradient-to-t from-bg via-bg/95 to-transparent">
+        <div className="fixed bottom-0 left-0 right-0 z-30 pb-safe px-4 pt-3 bg-bg border-t border-line">
           <div className="max-w-lg mx-auto flex gap-2.5">
             <button aria-label="Previous section" onClick={() => go(-1)} disabled={stepIdx === 0} className={cx('btn btn-ghost !w-16 !px-0', stepIdx === 0 && 'opacity-30')}>
               <ArrowLeft size={18} />
@@ -366,13 +366,13 @@ function Intro({
   const isEvent = session.kind === 'long';
   return (
     <div className="min-h-screen flex flex-col pt-safe pb-safe px-5 relative overflow-hidden">
-      <div className="absolute inset-x-0 top-0 h-[60vh] bg-[radial-gradient(80%_60%_at_80%_0%,var(--accent-soft),transparent_70%)] pointer-events-none" />
       <div className="relative flex items-center justify-between h-12">
         <button aria-label="Close" onClick={onClose} className="h-10 w-10 -ml-2 grid place-items-center text-muted">
           <X size={20} />
         </button>
         <span className="chip">{fmtShort(planned)}</span>
       </div>
+      <BlockPosition week={week.number} total={PROGRAM.totalWeeks} />
       <div className="relative flex-1 flex flex-col justify-end pb-6">
         <Eyebrow className="!text-accent-hi">
           WEEK {week.number} · {week.name}
@@ -398,6 +398,36 @@ function Intro({
       <button className="relative btn btn-primary w-full !h-16 !text-[16px]" onClick={onStart}>
         {handled ? 'REOPEN' : isEvent ? 'START EVENT' : 'START SESSION'} <ArrowRight size={20} />
       </button>
+    </div>
+  );
+}
+
+/** Where this session sits in the program: one tick per week, filled up to this one. */
+function BlockPosition({ week, total }: { week: number; total: number }) {
+  const n = Math.max(1, total);
+  return (
+    <div className="relative mt-8" aria-hidden>
+      <div className="flex items-baseline justify-between mono text-[10.5px] tracking-[0.18em] text-muted">
+        <span>PROGRAM POSITION</span>
+        <span>
+          <span className="text-ink">{String(week).padStart(2, '0')}</span> / {String(n).padStart(2, '0')}
+        </span>
+      </div>
+      <div className="mt-2.5 flex gap-[3px]">
+        {Array.from({ length: n }, (_, i) => (
+          <div
+            key={i}
+            className={cx('h-6 flex-1 rounded-[1px]', i + 1 === week ? 'bg-accent' : i + 1 < week ? 'bg-ink/35' : 'bg-white/[0.06]')}
+          />
+        ))}
+      </div>
+      <div className="mt-1.5 flex justify-between mono text-[9.5px] text-dim">
+        {Array.from({ length: n }, (_, i) => (
+          <span key={i} className="flex-1 text-center">
+            {(i + 1) % 4 === 0 ? i + 1 : ''}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

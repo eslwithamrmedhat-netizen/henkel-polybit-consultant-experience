@@ -46,17 +46,16 @@ const FOCUS_ROUTES = ['/coach', '/session/', '/checkin', '/week-complete', '/blo
 
 function BottomNav() {
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-40 pb-safe pt-2 glass !border-x-0 !border-b-0 no-print">
-      <div className="max-w-lg mx-auto grid grid-cols-5">
-        {TABS.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} end={to === '/'} className="flex flex-col items-center gap-1 py-1.5">
+    <nav className="fixed bottom-0 inset-x-0 z-40 pb-safe glass !border-x-0 !border-b-0 no-print">
+      <div className="max-w-lg mx-auto grid grid-cols-5 divide-x divide-line">
+        {TABS.map(({ to, label, icon: Icon }, i) => (
+          <NavLink key={to} to={to} end={to === '/'} className="relative flex flex-col items-center gap-1 pt-3 pb-1.5">
             {({ isActive }) => (
               <>
-                <span className="relative">
-                  <Icon size={20} strokeWidth={isActive ? 2.2 : 1.7} className={isActive ? 'text-ink' : 'text-dim'} />
-                  {isActive && <motion.span layoutId="nav-dot" className="absolute -bottom-2 left-1/2 -translate-x-1/2 h-1 w-1 rounded-full bg-accent" />}
-                </span>
-                <span className={cx('text-[9.5px] tracking-[0.14em] mt-1', isActive ? 'text-ink' : 'text-dim')} style={{ fontStretch: '110%', fontWeight: 650 }}>
+                {isActive && <motion.span layoutId="nav-bar" className="absolute -top-px left-3 right-3 h-[2px] bg-accent" />}
+                <span className={cx('absolute top-1 left-1.5 mono text-[8px] tracking-normal', isActive ? 'text-accent-hi' : 'text-dim/70')}>0{i + 1}</span>
+                <Icon size={19} strokeWidth={isActive ? 2 : 1.6} className={isActive ? 'text-ink' : 'text-dim'} />
+                <span className={cx('text-[9px] tracking-[0.08em] min-[380px]:text-[9.5px] min-[380px]:tracking-[0.14em] mt-0.5', isActive ? 'text-ink' : 'text-dim')} style={{ fontStretch: '110%', fontWeight: 650 }}>
                   {label}
                 </span>
               </>

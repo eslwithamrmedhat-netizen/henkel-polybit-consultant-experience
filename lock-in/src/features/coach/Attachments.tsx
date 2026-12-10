@@ -129,11 +129,11 @@ export function Attachments({ files, onChange, canRead }: { files: CoachFile[]; 
       {files.length > 0 && (
         <ul className="grid gap-2 mt-3" aria-label="Attached files">
           {files.map((f) => (
-            <li key={f.id} className="flex gap-3 items-start rounded-[14px] border border-line p-2.5">
+            <li key={f.id} className="flex gap-3 items-start rounded-[3px] border border-line p-2.5">
               {f.kind === 'image' ? (
-                <img src={`data:${f.mediaType};base64,${f.data}`} alt="" className="h-14 w-14 rounded-[10px] object-cover shrink-0" />
+                <img src={`data:${f.mediaType};base64,${f.data}`} alt="" className="h-14 w-14 rounded-[3px] object-cover shrink-0" />
               ) : (
-                <div className="h-14 w-14 rounded-[10px] bg-surface-2 grid place-items-center shrink-0">
+                <div className="h-14 w-14 rounded-[3px] bg-surface-2 grid place-items-center shrink-0">
                   <FileText size={20} className="text-muted" />
                   <span className="mono text-[8.5px] text-dim -mt-2">{f.kind === 'pdf' ? 'PDF' : 'TEXT'}</span>
                 </div>

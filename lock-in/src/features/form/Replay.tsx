@@ -108,7 +108,7 @@ export default function Replay({ check }: { check: SavedCheck }) {
       <div className="p-3.5">
         <div className="flex items-center gap-3">
           <button
-            className="h-10 w-10 rounded-full bg-accent grid place-items-center shrink-0"
+            className="h-10 w-10 rounded-[3px] bg-accent grid place-items-center shrink-0"
             onClick={() => setPlaying((p) => !p)}
             aria-label={playing ? 'Pause' : 'Play'}
           >

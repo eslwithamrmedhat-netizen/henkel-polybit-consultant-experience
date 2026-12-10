@@ -31,7 +31,6 @@ export default function BlockComplete() {
 
   return (
     <div className="min-h-screen flex flex-col px-6 pt-safe pb-safe relative overflow-hidden">
-      <div className="absolute inset-x-0 top-0 h-[70vh] bg-[radial-gradient(70%_60%_at_50%_0%,var(--accent-soft),transparent_70%)]" />
       <div className="relative flex-1 pt-12">
         <motion.div initial={{ opacity: 0, letterSpacing: '0.5em' }} animate={{ opacity: 1, letterSpacing: '0.16em' }} transition={{ duration: 1.2 }}>
           <Eyebrow className="!text-accent-hi">{PROGRAM.name}</Eyebrow>

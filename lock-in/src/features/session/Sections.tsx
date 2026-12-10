@@ -139,7 +139,7 @@ export function LiftSectionStep({
   return (
     <div>
       {isPower && (
-        <div className="mb-3 flex items-center justify-between rounded-xl border border-white/15 px-4 py-3 bg-[linear-gradient(90deg,rgba(255,255,255,0.06),transparent)]">
+        <div className="mb-3 flex items-center justify-between rounded-xl border border-white/15 border-l-2 border-l-accent px-4 py-3 bg-surface-2">
           <span className="display-wide text-[13px]">QUALITY &gt; FATIGUE</span>
           <span className="eyebrow">{section.exercises.length > 1 ? 'ALTERNATE' : 'EVERY REP FAST'}</span>
         </div>

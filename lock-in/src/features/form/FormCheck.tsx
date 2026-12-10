@@ -120,7 +120,7 @@ export default function FormCheck() {
     return (
       <div className="pb-nav">
         <ScreenHeader eyebrow={`${EXERCISES[phase.lift].name.toUpperCase()} · ANALYSING`} title="FORM CHECK" />
-        <div className="mx-4 mb-3 rounded-[18px] overflow-hidden border border-line bg-black grid place-items-center">
+        <div className="mx-4 mb-3 rounded-[4px] overflow-hidden border border-line bg-black grid place-items-center">
           <canvas ref={liveRef} width={360} height={640} className="block w-full max-h-[56vh] object-contain" aria-label="Live view of the tracked body points" />
         </div>
         <Card className="mx-4 p-5">
@@ -231,7 +231,7 @@ export default function FormCheck() {
               <button
                 key={id}
                 onClick={() => setPhase({ kind: 'setup', lift: id })}
-                className="text-left rounded-[12px] border border-line bg-surface-2 px-3.5 py-3 active:bg-surface-3"
+                className="text-left rounded-[3px] border border-line bg-surface-2 px-3.5 py-3 active:bg-surface-3"
               >
                 <span className="block display-wide text-[12px]">{EXERCISES[id].name}</span>
                 <span className="block eyebrow !text-[9px] mt-1">{EXERCISES[id].bestView === 'front' ? 'FILM FROM THE FRONT' : 'FILM FROM THE SIDE'}</span>

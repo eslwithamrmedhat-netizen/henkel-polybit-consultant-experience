@@ -199,7 +199,7 @@ export default function CoachPage() {
         </AnimatePresence>
       </div>
 
-      <div className="sticky bottom-0 px-5 pt-4 pb-5 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)] to-transparent">
+      <div className="sticky bottom-0 px-5 pt-4 pb-5 bg-bg border-t border-line">
         {last ? (
           <button
             className="btn btn-primary w-full !h-14"
@@ -245,7 +245,7 @@ function Option({ on, onClick, title, sub, className }: { on: boolean; onClick: 
       }}
       aria-pressed={on}
       className={cx(
-        'text-left rounded-[14px] border px-3.5 py-3 transition-colors',
+        'text-left rounded-[3px] border px-3.5 py-3 transition-colors',
         on ? 'border-accent bg-accent-soft' : 'border-line bg-surface-2',
         className,
       )}
@@ -269,7 +269,7 @@ function Pill({ on, onClick, children, label }: { on: boolean; onClick: () => vo
         onClick();
       }}
       className={cx(
-        'h-11 min-w-11 px-3 rounded-[12px] border mono text-[14px] transition-colors',
+        'h-11 min-w-11 px-3 rounded-[3px] border mono text-[14px] transition-colors',
         on ? 'border-accent bg-accent-soft text-ink' : 'border-line bg-surface-2 text-muted',
       )}
     >
@@ -309,7 +309,7 @@ function StepGoal({ a, set }: StepProps) {
           <button
             key={g}
             onClick={() => set({ goal: g })}
-            className={cx('rounded-full border px-3.5 py-2 text-[13px] transition-colors', a.goal === g ? 'border-accent bg-accent-soft text-ink' : 'border-line-2 text-muted')}
+            className={cx('rounded-[3px] border px-3.5 py-2 text-[13px] transition-colors', a.goal === g ? 'border-accent bg-accent-soft text-ink' : 'border-line-2 text-muted')}
           >
             {g}
           </button>
@@ -404,7 +404,7 @@ function StepBody({ a, set }: StepProps) {
             key={l}
             aria-pressed={a.limits.includes(l)}
             onClick={() => toggle(l)}
-            className={cx('rounded-full border px-3.5 py-2 text-[13px] capitalize transition-colors', a.limits.includes(l) ? 'border-accent bg-accent-soft text-ink' : 'border-line-2 text-muted')}
+            className={cx('rounded-[3px] border px-3.5 py-2 text-[13px] capitalize transition-colors', a.limits.includes(l) ? 'border-accent bg-accent-soft text-ink' : 'border-line-2 text-muted')}
           >
             {LIMIT_LABEL[l]}
           </button>
@@ -452,7 +452,7 @@ function StepPrompt({
       <Eyebrow className="mt-6">IDEAS</Eyebrow>
       <div className="grid gap-2 mt-2">
         {EXAMPLES.map((ex) => (
-          <button key={ex} onClick={() => set({ prompt: a.prompt ? `${a.prompt} ${ex}` : ex })} className="text-left text-[13px] text-muted rounded-[12px] border border-line px-3.5 py-2.5">
+          <button key={ex} onClick={() => set({ prompt: a.prompt ? `${a.prompt} ${ex}` : ex })} className="text-left text-[13px] text-muted rounded-[3px] border border-line px-3.5 py-2.5">
             “{ex}”
           </button>
         ))}
@@ -502,7 +502,6 @@ function Generating() {
 
   return (
     <div className="min-h-screen flex flex-col px-6 pt-safe pb-safe relative overflow-hidden">
-      <div className="absolute inset-x-0 top-0 h-[60vh] bg-[radial-gradient(70%_60%_at_50%_0%,var(--accent-soft),transparent_70%)]" />
       <div className="relative flex-1 pt-16">
         <Eyebrow className="!text-accent-hi">{MODE_LABEL[run.mode ?? 'engine']}</Eyebrow>
         <h1 className="display text-[64px] mt-3 leading-[0.86]">
@@ -515,7 +514,7 @@ function Generating() {
         <div className="mt-10 space-y-3.5">
           {steps.map((s) => (
             <div key={s.label} className="flex items-center gap-3">
-              <span className={cx('h-5 w-5 rounded-full grid place-items-center border shrink-0', s.state === 'done' ? 'bg-accent border-accent' : s.state === 'now' ? 'border-accent' : 'border-line-2')}>
+              <span className={cx('h-5 w-5 rounded-[2px] grid place-items-center border shrink-0', s.state === 'done' ? 'bg-accent border-accent' : s.state === 'now' ? 'border-accent' : 'border-line-2')}>
                 {s.state === 'done' ? <Check size={12} /> : s.state === 'now' ? <motion.span className="h-2 w-2 rounded-full bg-accent" animate={{ opacity: [1, 0.2, 1] }} transition={{ repeat: Infinity, duration: 1.1 }} /> : null}
               </span>
               <span className={cx('text-[14.5px]', s.state === 'next' ? 'text-dim' : 'text-ink')}>{s.label}</span>

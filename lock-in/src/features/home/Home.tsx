@@ -54,11 +54,11 @@ export default function Home() {
       {/* top bar */}
       <div className="pt-safe px-5 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="h-2 w-2 rounded-full bg-accent shadow-[0_0_12px_var(--accent-glow)]" />
+          <div className="h-2 w-2 rounded-[1px] bg-accent" />
           <span className="mono text-[11px] tracking-[0.3em] text-ink">LOCK IN</span>
         </div>
         <div className="flex items-center gap-2">
-        <button aria-label="Timer" onClick={() => nav('/timer')} className="h-8 w-8 grid place-items-center rounded-full border border-line-2 text-muted">
+        <button aria-label="Timer" onClick={() => nav('/timer')} className="h-8 w-8 grid place-items-center rounded-[3px] border border-line-2 text-muted">
           <TimerIcon size={14} />
         </button>
         {!beforeStart && (
@@ -103,6 +103,7 @@ export default function Home() {
             <h1 className="display text-[62px] mt-1">{isRest ? 'RECOVERY' : dayTitle}</h1>
           </>
         )}
+        <div className="ruler mt-4" aria-hidden />
       </motion.section>
 
       {state.settings.affirmations !== false && (
@@ -173,28 +174,28 @@ export default function Home() {
           </motion.div>
         )}
 
-        {/* stats strip */}
-        <motion.div {...fade(4)} className="grid grid-cols-3 gap-3">
-          <Card className="p-3.5 flex flex-col items-center text-center" onClick={() => nav('/journey')}>
-            <Ring value={Math.max(0, Math.min(PROGRAM.totalWeeks, week - (beforeStart ? 1 : 0))) / PROGRAM.totalWeeks} size={58}>
-              <span className="mono text-[13px]">{beforeStart ? 0 : Math.min(week, PROGRAM.totalWeeks)}</span>
+        {/* instruments: three gauges on one ruled row, no boxes */}
+        <motion.div {...fade(4)} className="rule-top !mt-6 grid grid-cols-3 divide-x divide-line">
+          <button className="flex flex-col items-center text-center pt-2 pb-1" onClick={() => nav('/journey')}>
+            <Ring value={Math.max(0, Math.min(PROGRAM.totalWeeks, week - (beforeStart ? 1 : 0))) / PROGRAM.totalWeeks} size={64}>
+              <span className="mono text-[14px]">{beforeStart ? 0 : Math.min(week, PROGRAM.totalWeeks)}</span>
             </Ring>
             <Eyebrow className="mt-2 !text-[9.5px]">WEEK / {PROGRAM.totalWeeks}</Eyebrow>
-          </Card>
-          <Card className="p-3.5 flex flex-col items-center text-center" onClick={() => nav('/progress')}>
-            <Ring value={cons.score / 100} size={58} color="var(--text)">
-              <span className="mono text-[13px]">
+          </button>
+          <button className="flex flex-col items-center text-center pt-2 pb-1" onClick={() => nav('/progress')}>
+            <Ring value={cons.score / 100} size={64} color="var(--text)">
+              <span className="mono text-[14px]">
                 <Counter value={cons.score} />
               </span>
             </Ring>
             <Eyebrow className="mt-2 !text-[9.5px]">CONSISTENCY</Eyebrow>
-          </Card>
-          <Card className="p-3.5 flex flex-col items-center text-center" onClick={() => nav('/more/achievements')}>
-            <Ring value={lvl.progress} size={58} color="var(--accent)">
-              <span className="mono text-[11px]">{lvl.index + 1}</span>
+          </button>
+          <button className="flex flex-col items-center text-center pt-2 pb-1 min-w-0" onClick={() => nav('/more/achievements')}>
+            <Ring value={lvl.progress} size={64} color="var(--accent)">
+              <span className="mono text-[12px]">L{lvl.index + 1}</span>
             </Ring>
-            <Eyebrow className="mt-2 !text-[9.5px] truncate max-w-full">{lvl.name}</Eyebrow>
-          </Card>
+            <Eyebrow className="mt-2 !text-[9.5px] truncate max-w-full px-1">{lvl.name}</Eyebrow>
+          </button>
         </motion.div>
 
         {/* progressing? */}
@@ -227,9 +228,9 @@ function CoachCard() {
   const nav = useNavigate();
   const custom = !isDefaultProgram();
   return (
-    <Card className="p-4 flex items-center justify-between gap-3" onClick={() => nav(custom ? '/coach/programs' : '/coach')}>
+    <button className="w-full rule-top !mt-6 pb-1 flex items-center justify-between gap-3 text-left" onClick={() => nav(custom ? '/coach/programs' : '/coach')}>
       <div className="flex items-center gap-3 min-w-0">
-        <span className="h-10 w-10 rounded-[12px] bg-accent-soft grid place-items-center shrink-0">
+        <span className="h-10 w-10 rounded-[3px] border border-accent/40 bg-accent-soft grid place-items-center shrink-0">
           <Sparkles size={18} className="text-accent-hi" />
         </span>
         <div className="min-w-0">
@@ -238,7 +239,7 @@ function CoachCard() {
         </div>
       </div>
       <ArrowRight size={16} className="text-dim shrink-0" />
-    </Card>
+    </button>
   );
 }
 
@@ -267,8 +268,7 @@ function Mission({ refs }: { refs: SessionRef[] }) {
   const obj = objectives(refs);
 
   return (
-    <Card className="p-5 overflow-hidden relative">
-      <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-accent/10 blur-3xl pointer-events-none" />
+    <Card className="p-5 live">
       <Eyebrow className="!text-accent-hi">TODAY’S MISSION</Eyebrow>
       <div className="display text-[30px] mt-2 leading-[0.95]">
         {missionLine(refs).map((l, i) => (
@@ -342,8 +342,7 @@ function SaturdayEvent({ refs }: { refs: SessionRef[] }) {
   const st = sessionState(ctx.state, r);
   const done = st === 'complete';
   return (
-    <div className="relative overflow-hidden rounded-[22px] border border-line-2 bg-[radial-gradient(120%_80%_at_100%_0%,var(--accent-soft),transparent_60%),linear-gradient(180deg,#141416,#0b0b0d)] p-5">
-      <div className="absolute inset-0 opacity-[0.07] bg-[repeating-linear-gradient(135deg,#fff_0_1px,transparent_1px_14px)] pointer-events-none" />
+    <div className="card live p-5">
       <div className="relative">
         <Eyebrow className="!text-accent-hi">{r.session.retest ? 'SATURDAY · RE-TEST' : 'SATURDAY EVENT'}</Eyebrow>
         <div className="mono text-[10.5px] tracking-[0.08em] uppercase text-muted mt-1.5">{r.session.flavor}</div>
@@ -398,7 +397,7 @@ function RestDay() {
   const nav = useNavigate();
   const tomorrow = sessionsOn(ctx.state, addDays(ctx.today, 1));
   return (
-    <Card className="p-5">
+    <Card className="p-5 live">
       <Eyebrow>SCHEDULED</Eyebrow>
       <div className="display text-[40px] mt-2">RECOVERY</div>
       <div className="display-wide text-[12px] text-accent-hi mt-1">PART OF THE PROGRAM</div>
@@ -423,8 +422,7 @@ function RestDay() {
 function Countdown({ days, start }: { days: number; start: string }) {
   const nav = useNavigate();
   return (
-    <Card className="p-5 relative overflow-hidden">
-      <div className="absolute -right-10 -bottom-10 h-44 w-44 rounded-full bg-accent/10 blur-3xl" />
+    <Card className="p-5 live">
       <Eyebrow className="!text-accent-hi">DAYS UNTIL LOCK IN</Eyebrow>
       <div className="flex items-end gap-3 mt-2">
         <Counter value={days} className="text-[96px] leading-none font-semibold tracking-tight" />
@@ -451,7 +449,7 @@ function Countdown({ days, start }: { days: number; start: string }) {
 function LockedWeek({ week }: { week: number }) {
   const nav = useNavigate();
   return (
-    <Card className="p-5">
+    <Card className="p-5 live">
       <div className="flex items-center gap-2 text-muted">
         <Lock size={14} />
         <Eyebrow>WEEK {Math.min(week, PROGRAM.totalWeeks)}</Eyebrow>
@@ -485,7 +483,7 @@ function Progressing() {
   const rows = KPI_DEFS.filter((d) => ['deadlift', 'pullup', 'bench', 'row2k'].includes(d.id)).map((d) => kpiSummary(state, d));
   const any = rows.some((r) => r.points.length);
   return (
-    <Card className="p-4" onClick={() => nav('/progress')}>
+    <section className="rule-top !mt-6 cursor-pointer" onClick={() => nav('/progress')}>
       <div className="flex items-center justify-between">
         <Eyebrow>AM I PROGRESSING?</Eyebrow>
         <ChevronRight size={16} className="text-dim" />
@@ -515,7 +513,7 @@ function Progressing() {
           ))}
         </div>
       )}
-    </Card>
+    </section>
   );
 }
 
@@ -523,7 +521,7 @@ function Focus({ refs }: { refs: SessionRef[] }) {
   const notes = refs.map((r) => r.session.coachNote ?? r.session.workout?.note).filter(Boolean) as string[];
   if (!notes.length) return null;
   return (
-    <Card className="p-4">
+    <section className="rule-top !mt-6">
       <Eyebrow>FOCUS</Eyebrow>
       <div className="mt-3 space-y-3">
         {notes.map((n) => (
@@ -533,6 +531,6 @@ function Focus({ refs }: { refs: SessionRef[] }) {
         ))}
       </div>
       <div className="eyebrow !text-[9px] mt-3 !text-dim">FROM THE PROGRAM</div>
-    </Card>
+    </section>
   );
 }

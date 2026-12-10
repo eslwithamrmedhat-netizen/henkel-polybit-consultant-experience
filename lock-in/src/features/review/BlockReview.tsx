@@ -103,7 +103,6 @@ export default function BlockReview() {
         </Card>
 
         <div className="card p-5 text-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,var(--accent-soft),transparent)]" />
           <div className="relative">
             <Eyebrow>{complete ? fmtShort(todayISO(state)) : 'WHEN WEEK 4 IS DONE'}</Eyebrow>
             <div className="display text-[38px] mt-2">{complete ? 'BLOCK 1 COMPLETE' : 'BLOCK 1 IN PROGRESS'}</div>

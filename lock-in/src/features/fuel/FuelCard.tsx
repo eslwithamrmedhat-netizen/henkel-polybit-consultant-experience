@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Eyebrow } from '@/components/ui';
 import { loadsDroppingTwoSessions } from '@/domain/metrics';
@@ -13,7 +14,7 @@ export function FuelCard({ compact }: { compact?: boolean }) {
   const today = todayISO(state);
   const extraKcal = dayLoad(state, today).extraKcal;
   return (
-    <Card className="p-4" onClick={compact ? () => nav('/more/fuel') : undefined}>
+    <Shell compact={compact} onClick={compact ? () => nav('/more/fuel') : undefined}>
       <div className="flex items-center justify-between">
         <Eyebrow>{isDefaultProgram() ? 'FUEL THE BUILD' : 'FUEL'}</Eyebrow>
         {isDefaultProgram() && <span className="chip">MAINTENANCE PHASE</span>}
@@ -41,6 +42,17 @@ export function FuelCard({ compact }: { compact?: boolean }) {
           + ≈{extraKcal} kcal for today’s kickboxing / football — maintenance includes it.
         </p>
       )}
-    </Card>
+    </Shell>
   );
+}
+
+/** On Today it's an unboxed ruled section; on its own page a card. */
+function Shell({ compact, onClick, children }: { compact?: boolean; onClick?: () => void; children: ReactNode }) {
+  if (compact)
+    return (
+      <section className="rule-top !mt-6 cursor-pointer" onClick={onClick}>
+        {children}
+      </section>
+    );
+  return <Card className="p-4">{children}</Card>;
 }

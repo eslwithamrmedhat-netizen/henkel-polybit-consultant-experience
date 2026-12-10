@@ -47,7 +47,7 @@ export default function Journey() {
                   <div
                     className={cx(
                       'relative z-10 mt-4 h-12 w-12 shrink-0 rounded-2xl grid place-items-center border mono text-[13px] font-semibold',
-                      loaded ? (active ? 'bg-accent border-accent text-white shadow-[0_0_30px_-6px_var(--accent-glow)]' : 'bg-surface-3 border-line-2') : 'bg-bg border-line text-dim',
+                      loaded ? (active ? 'bg-accent border-accent text-white' : 'bg-surface-3 border-line-2') : 'bg-bg border-line text-dim',
                     )}
                   >
                     {loaded ? `B${b.number}` : <Lock size={15} />}

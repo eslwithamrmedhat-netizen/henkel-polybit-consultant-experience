@@ -50,7 +50,7 @@ export function ExtraEditor({ date, open, initial, onClose }: { date: ISODate; o
           <Eyebrow className="mb-2">HOW LONG · MIN</Eyebrow>
           <div className="grid grid-cols-6 gap-1.5">
             {MINUTES.map((m) => (
-              <button key={m} onClick={() => set({ minutes: m })} className={cx('h-11 rounded-[10px] mono text-[14px] border', a.minutes === m ? 'bg-ink text-bg border-ink' : 'bg-surface-3 border-line text-muted')}>
+              <button key={m} onClick={() => set({ minutes: m })} className={cx('h-11 rounded-[3px] mono text-[14px] border', a.minutes === m ? 'bg-ink text-bg border-ink' : 'bg-surface-3 border-line text-muted')}>
                 {m}
               </button>
             ))}
@@ -63,7 +63,7 @@ export function ExtraEditor({ date, open, initial, onClose }: { date: ISODate; o
           </div>
           <div className="flex gap-1">
             {[3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-              <button key={n} onClick={() => set({ rpe: n })} className={cx('flex-1 h-11 rounded-[10px] mono text-[14px] border', a.rpe === n ? (n >= 8 ? 'bg-caution text-black border-caution' : 'bg-ink text-bg border-ink') : 'bg-surface-3 border-line text-muted')}>
+              <button key={n} onClick={() => set({ rpe: n })} className={cx('flex-1 h-11 rounded-[3px] mono text-[14px] border', a.rpe === n ? (n >= 8 ? 'bg-caution text-black border-caution' : 'bg-ink text-bg border-ink') : 'bg-surface-3 border-line text-muted')}>
                 {n}
               </button>
             ))}
@@ -116,12 +116,12 @@ function fresh(initial?: Partial<ExtraActivity>): ExtraActivity {
 
 function Seg<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
-    <div className="flex p-1 rounded-[13px] bg-surface-2 border border-line">
+    <div className="flex p-1 rounded-[3px] bg-surface-2 border border-line">
       {options.map((o) => (
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
-          className={cx('flex-1 h-10 rounded-[10px] text-[11.5px] font-semibold tracking-[0.12em]', value === o.value ? 'bg-surface-3 border border-line-2 text-ink' : 'text-dim')}
+          className={cx('flex-1 h-10 rounded-[3px] text-[11.5px] font-semibold tracking-[0.12em]', value === o.value ? 'bg-surface-3 border border-line-2 text-ink' : 'text-dim')}
           style={{ fontStretch: '110%' }}
         >
           {o.label}

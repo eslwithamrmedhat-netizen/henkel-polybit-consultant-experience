@@ -138,7 +138,7 @@ function WeekDays({ week }: { week: number }) {
               if (id) setMoving({ id, target: date });
             }}
             className={cx(
-              'rounded-[18px] border transition-colors',
+              'rounded-[4px] border transition-colors',
               isToday ? 'border-accent/60 bg-accent-soft/40' : rest ? 'border-line border-dashed bg-transparent' : 'card',
               dragOver === date && '!border-accent !bg-accent-soft',
             )}

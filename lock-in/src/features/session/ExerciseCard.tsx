@@ -83,10 +83,10 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
   if (e.rest) chips.push(`REST ${e.rest}`);
 
   return (
-    <div className={cx('card p-4', e.power && 'border-white/15 bg-[linear-gradient(135deg,rgba(255,255,255,0.05),transparent_50%)]', e.retest && '!border-accent/50')}>
+    <div className={cx('card p-4', e.power && '!border-white/15 border-l-2 !border-l-accent', e.retest && '!border-accent/50')}>
       <div className="flex items-start gap-3">
         {e.label && (
-          <div className={cx('shrink-0 h-9 min-w-9 px-2 rounded-[10px] grid place-items-center mono text-[13px] font-semibold', e.retest ? 'bg-accent text-white' : 'bg-surface-3 border border-line-2')}>
+          <div className={cx('shrink-0 h-9 min-w-9 px-2 rounded-[3px] grid place-items-center mono text-[13px] font-semibold', e.retest ? 'bg-accent text-white' : 'bg-surface-3 border border-line-2')}>
             {e.label}
           </div>
         )}

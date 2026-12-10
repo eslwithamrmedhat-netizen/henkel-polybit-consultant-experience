@@ -192,8 +192,8 @@ function Speed({ a }: { a: FormAnalysis }) {
         {a.reps.map((r) => (
           <div key={r.index} className="flex items-center gap-2.5">
             <span className="mono text-[11px] text-muted w-10">REP {r.index}</span>
-            <div className="flex-1 h-5 rounded-[6px] bg-surface-3 overflow-hidden">
-              <div className={cx('h-full rounded-[6px]', r.partial ? 'bg-stop/70' : 'bg-accent')} style={{ width: `${(r.mcv / max) * 100}%` }} />
+            <div className="flex-1 h-5 rounded-[2px] bg-surface-3 overflow-hidden">
+              <div className={cx('h-full rounded-[2px]', r.partial ? 'bg-stop/70' : 'bg-accent')} style={{ width: `${(r.mcv / max) * 100}%` }} />
             </div>
             <span className="mono text-[12px] w-[70px] text-right">{r.mcv.toFixed(2)} m/s</span>
             <span className={cx('mono text-[12px] w-4 text-right', GRADE_COLOR[r.grade])}>{r.grade}</span>

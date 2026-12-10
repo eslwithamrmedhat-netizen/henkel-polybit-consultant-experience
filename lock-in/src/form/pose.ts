@@ -214,7 +214,7 @@ export function drawSkeleton(ctx: CanvasRenderingContext2D, frame: PoseFrame, w:
   ctx.lineWidth = lw;
   for (const [a, b] of BONES) {
     if (vis(a) < 0.5 || vis(b) < 0.5) continue;
-    ctx.strokeStyle = 'rgba(200,255,0,0.9)';
+    ctx.strokeStyle = 'rgba(232,226,212,0.9)';
     const [ax, ay] = pt(a);
     const [bx, by] = pt(b);
     ctx.beginPath();

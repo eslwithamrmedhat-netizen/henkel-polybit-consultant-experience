@@ -134,14 +134,15 @@ export function liveReadout(frames: PoseFrame[], exercise: ExerciseId, w: number
 // ── drawing ──
 
 const ACCENT = '#e0333f';
-const LIME = 'rgba(200,255,0,0.95)';
+// Bone white from the palette (--power): reads on any footage without a coloured glow.
+const BONE = 'rgba(232,226,212,0.95)';
 
 function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, s: number, color = '#fff') {
   ctx.font = `600 ${Math.round(12 * s)}px "JetBrains Mono Variable", ui-monospace, monospace`;
   const w = ctx.measureText(text).width + 10 * s;
   const hh = 18 * s;
   ctx.fillStyle = 'rgba(8,8,10,0.72)';
-  roundRect(ctx, x - w / 2, y - hh / 2, w, hh, 5 * s);
+  roundRect(ctx, x - w / 2, y - hh / 2, w, hh, 1.5 * s);
   ctx.fill();
   ctx.fillStyle = color;
   ctx.textAlign = 'center';
@@ -172,15 +173,15 @@ function jointAngle(ctx: CanvasRenderingContext2D, a: number[], b: number[], c: 
   ctx.moveTo(b[0], b[1]);
   ctx.arc(b[0], b[1], r, a1, a1 + d, d < 0);
   ctx.closePath();
-  ctx.fillStyle = 'rgba(200,255,0,0.18)';
+  ctx.fillStyle = 'rgba(232,226,212,0.14)';
   ctx.fill();
-  ctx.strokeStyle = LIME;
+  ctx.strokeStyle = BONE;
   ctx.lineWidth = 1.5 * s;
   ctx.beginPath();
   ctx.arc(b[0], b[1], r, a1, a1 + d, d < 0);
   ctx.stroke();
   const mid = a1 + d / 2 + Math.PI;
-  label(ctx, `${Math.round(deg)}°`, b[0] + Math.cos(mid) * r * 1.9, b[1] + Math.sin(mid) * r * 1.9, s, LIME);
+  label(ctx, `${Math.round(deg)}°`, b[0] + Math.cos(mid) * r * 1.9, b[1] + Math.sin(mid) * r * 1.9, s, BONE);
 }
 
 export function drawBones(ctx: CanvasRenderingContext2D, img: Float32Array, w: number, h: number, s: number) {
@@ -188,9 +189,9 @@ export function drawBones(ctx: CanvasRenderingContext2D, img: Float32Array, w: n
   const pt = (k: number): [number, number] => [img[k * 4] * w, img[k * 4 + 1] * h];
   ctx.lineCap = 'round';
   ctx.save();
-  ctx.shadowColor = 'rgba(200,255,0,0.6)';
-  ctx.shadowBlur = 8 * s;
-  ctx.strokeStyle = LIME;
+  ctx.shadowColor = 'rgba(0,0,0,0.7)'; // dark edge for legibility, not a glow
+  ctx.shadowBlur = 3 * s;
+  ctx.strokeStyle = BONE;
   ctx.lineWidth = 3 * s;
   for (const [a, b] of BONES) {
     if (vis(a) < 0.5 || vis(b) < 0.5) continue;
@@ -252,10 +253,22 @@ function angles(ctx: CanvasRenderingContext2D, img: Float32Array, side: Side, ex
 
 function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, s: number) {
   ctx.fillStyle = 'rgba(8,8,10,0.68)';
-  roundRect(ctx, x, y, w, h, 10 * s);
+  roundRect(ctx, x, y, w, h, 2 * s);
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.12)';
   ctx.lineWidth = 1 * s;
+  ctx.stroke();
+  // corner brackets, the app's "live" mark
+  const t = 9 * s;
+  ctx.strokeStyle = ACCENT;
+  ctx.lineWidth = 1.5 * s;
+  ctx.beginPath();
+  ctx.moveTo(x, y + t);
+  ctx.lineTo(x, y);
+  ctx.lineTo(x + t, y);
+  ctx.moveTo(x + w - t, y + h);
+  ctx.lineTo(x + w, y + h);
+  ctx.lineTo(x + w, y + h - t);
   ctx.stroke();
 }
 
@@ -325,7 +338,7 @@ export function drawReplay(
   ctx.moveTo(10 * s, zero);
   ctx.lineTo(w - 10 * s, zero);
   ctx.stroke();
-  ctx.strokeStyle = LIME;
+  ctx.strokeStyle = BONE;
   ctx.lineWidth = 2 * s;
   ctx.beginPath();
   let started = false;
@@ -353,12 +366,12 @@ export function drawLive(ctx: CanvasRenderingContext2D, w: number, h: number, fr
   // scan line
   const y = ((done % 30) / 30) * h;
   const g = ctx.createLinearGradient(0, y - 30 * s, 0, y);
-  g.addColorStop(0, 'rgba(200,255,0,0)');
-  g.addColorStop(1, 'rgba(200,255,0,0.22)');
+  g.addColorStop(0, 'rgba(232,226,212,0)');
+  g.addColorStop(1, 'rgba(232,226,212,0.12)');
   ctx.fillStyle = g;
   ctx.fillRect(0, y - 30 * s, w, 30 * s);
   panel(ctx, 10 * s, 10 * s, 150 * s, 62 * s, s);
-  text(ctx, frame?.img ? '● TRACKING' : '○ SEARCHING', 20 * s, 28 * s, 10 * s, frame?.img ? '#c8ff00' : '#d8a13e', 700);
+  text(ctx, frame?.img ? '● TRACKING' : '○ SEARCHING', 20 * s, 28 * s, 10 * s, frame?.img ? '#4cae7e' : '#d8a13e', 700);
   text(ctx, `${live ? live.reps : 0}`, 20 * s, 60 * s, 30 * s, '#fff', 800);
   text(ctx, 'REPS SO FAR', 56 * s, 58 * s, 9 * s, '#8f8d89', 500);
   const mw = 112 * s;

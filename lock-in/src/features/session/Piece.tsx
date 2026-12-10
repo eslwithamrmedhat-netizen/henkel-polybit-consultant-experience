@@ -99,7 +99,6 @@ export function PieceStep({ session, sessionId }: { session: Session; sessionId:
   return (
     <div className="space-y-3">
       <div className="card p-5 relative overflow-hidden">
-        <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-accent/10 blur-3xl" />
         <Eyebrow className="!text-accent-hi">{w.benchmark ? 'THE PIECE' : 'EASY · UNSCORED'}</Eyebrow>
         <h3 className="display text-[46px] mt-2 leading-[0.88]">{w.name}</h3>
         <div className="mono text-[12.5px] text-muted mt-2">{w.format}</div>

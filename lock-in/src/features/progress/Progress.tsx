@@ -211,7 +211,7 @@ function PrRoom() {
               {items.map((p, i) => (
                 <motion.div key={p.def.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
                   <Card className={cx('p-4 h-full relative overflow-hidden', p.isNew && '!border-accent/50')}>
-                    {p.isNew && <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-accent/20 blur-2xl" />}
+                    
                     <div className="eyebrow !text-[9px]">{p.def.name}</div>
                     <div className="display text-[30px] mt-2 leading-none">{p.best!.display}</div>
                     <div className="flex items-center justify-between mt-3">

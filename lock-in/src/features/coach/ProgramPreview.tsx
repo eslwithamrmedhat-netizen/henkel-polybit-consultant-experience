@@ -78,7 +78,7 @@ export default function ProgramPreview() {
                     key={d}
                     onClick={() => setStart(d)}
                     aria-pressed={start === d}
-                    className={cx('rounded-[11px] border py-2 text-center', start === d ? 'border-accent bg-accent-soft' : 'border-line bg-surface-2')}
+                    className={cx('rounded-[3px] border py-2 text-center', start === d ? 'border-accent bg-accent-soft' : 'border-line bg-surface-2')}
                   >
                     <div className="eyebrow !text-[8.5px]">{d === today ? 'TODAY' : 'MON'}</div>
                     <div className="mono text-[12.5px] mt-0.5">{fmtShort(d)}</div>
@@ -136,7 +136,7 @@ export default function ProgramPreview() {
           <Eyebrow>YOUR WEEK</Eyebrow>
           <div className="grid grid-cols-7 gap-1 mt-3">
             {bp.split.map((d) => (
-              <div key={d.day} className={cx('rounded-[9px] border px-1 py-2 text-center min-h-[64px]', d.focus === 'OFF' ? 'border-line text-dim' : 'border-line-2 bg-surface-2')}>
+              <div key={d.day} className={cx('rounded-[3px] border px-1 py-2 text-center min-h-[64px]', d.focus === 'OFF' ? 'border-line text-dim' : 'border-line-2 bg-surface-2')}>
                 <div className="eyebrow !text-[8.5px]">{d.day.slice(0, 2)}</div>
                 <div className={cx('text-[9.5px] leading-tight mt-1 break-words', d.focus === 'OFF' ? 'text-dim' : 'text-ink')}>{d.focus === 'OFF' ? 'Rest' : d.title}</div>
               </div>
@@ -173,7 +173,7 @@ export default function ProgramPreview() {
               key={w.number}
               onClick={() => setWeekNo(w.number)}
               aria-pressed={w.number === week.number}
-              className={cx('shrink-0 h-9 px-3 rounded-[10px] border mono text-[12.5px]', w.number === week.number ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted', w.deload && 'italic')}
+              className={cx('shrink-0 h-9 px-3 rounded-[3px] border mono text-[12.5px]', w.number === week.number ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted', w.deload && 'italic')}
             >
               W{w.number}
             </button>

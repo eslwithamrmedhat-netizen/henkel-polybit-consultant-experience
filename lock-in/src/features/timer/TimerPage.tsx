@@ -66,7 +66,7 @@ export default function TimerPage() {
         {mode === 'countdown' && (
           <div className="grid grid-cols-5 gap-1.5">
             {COUNTDOWNS.map((m) => (
-              <button key={m} onClick={() => setMinutes(m)} className={cx('h-11 rounded-[10px] mono text-[14px] border', minutes === m ? 'bg-ink text-bg border-ink' : 'bg-surface-3 border-line text-muted')}>
+              <button key={m} onClick={() => setMinutes(m)} className={cx('h-11 rounded-[3px] mono text-[14px] border', minutes === m ? 'bg-ink text-bg border-ink' : 'bg-surface-3 border-line text-muted')}>
                 {m}′
               </button>
             ))}
