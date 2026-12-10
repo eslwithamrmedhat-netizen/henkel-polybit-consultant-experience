@@ -195,7 +195,7 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
                 <span className={cx('mono text-[13px] pl-1.5', s.done ? 'text-go' : 'text-muted')}>{i + 1}</span>
                 {showLoad && (
                   <input
-                    className="field !h-11"
+                    className="field !h-11 !px-1"
                     inputMode="decimal"
                     placeholder={prevSet?.load ?? (e.load === 'bodyweight' ? 'BW' : '—')}
                     value={s.load ?? ''}
@@ -204,7 +204,7 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
                 )}
                 {showDist && (
                   <input
-                    className="field !h-11"
+                    className="field !h-11 !px-1"
                     inputMode="decimal"
                     placeholder={prevSet?.distance ?? 'opt.'}
                     value={s.distance ?? ''}
@@ -213,7 +213,7 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
                 )}
                 {showReps && (
                   <input
-                    className="field !h-11"
+                    className="field !h-11 !px-1"
                     inputMode="numeric"
                     placeholder={repsHint ?? prevSet?.reps ?? e.reps ?? '—'}
                     value={s.reps ?? ''}
@@ -222,7 +222,7 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
                 )}
                 {showRpe && (
                   <input
-                    className="field !h-11"
+                    className="field !h-11 !px-1"
                     inputMode="decimal"
                     placeholder={e.rpe ?? prevSet?.rpe ?? '—'}
                     value={s.rpe ?? ''}

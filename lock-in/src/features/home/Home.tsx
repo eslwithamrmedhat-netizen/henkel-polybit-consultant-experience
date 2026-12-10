@@ -97,8 +97,8 @@ export default function Home() {
         ) : (
           <>
             <Eyebrow>LOCK IN · {fmtShort(today)}</Eyebrow>
-            <Readout week={week} day={dayIdx} caption={`WEEK · DAY — ${PROGRAM.name}`} className="mt-4" />
-            <h1 className="display text-[62px] mt-5">{isRest ? 'RECOVERY' : dayTitle}</h1>
+            <Readout week={week} day={dayIdx} size={64} side caption={`WEEK · DAY\n${PROGRAM.name}`} className="mt-3" />
+            <h1 className="display text-[62px] mt-3">{isRest ? 'RECOVERY' : dayTitle}</h1>
           </>
         )}
         <div className="ruler mt-4" aria-hidden />

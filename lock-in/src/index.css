@@ -275,6 +275,7 @@ body::before {
     border-radius: var(--r-btn);
     padding: 0 12px;
     font-family: var(--font-mono);
+    font-stretch: 75%; /* condensed Martian Mono so 122.5 fits a narrow set field */
     font-size: 16px;
     color: var(--text);
     text-align: center;

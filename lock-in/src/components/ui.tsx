@@ -370,16 +370,16 @@ export function Divider({ className }: { className?: string }) {
  * The instrument readout: week.day as a thin mono numeral (02.3), with a caption under it.
  * The visible digits are decorative; the label carries the meaning for screen readers.
  */
-export function Readout({ week, day, caption, size = 86, className }: { week: number; day: number; caption?: string; size?: number; className?: string }) {
+export function Readout({ week, day, caption, size = 86, side, className }: { week: number; day: number; caption?: string; size?: number; side?: boolean; className?: string }) {
   return (
-    <div className={className} role="img" aria-label={`Week ${week}, day ${day}`}>
-      <div className="readout" style={{ fontSize: size }} aria-hidden>
+    <div className={cx(side && 'flex items-end gap-3', className)} role="img" aria-label={`Week ${week}, day ${day}`}>
+      <div className="readout shrink-0" style={{ fontSize: size }} aria-hidden>
         {String(week).padStart(2, '0')}
         <span className="pt">.</span>
         {day}
       </div>
       {caption && (
-        <div className="mono text-[10px] tracking-[0.1em] text-muted mt-2 uppercase" aria-hidden>
+        <div className={cx('mono text-[10px] tracking-[0.1em] text-muted uppercase leading-snug whitespace-pre-line', side ? 'pb-0.5 min-w-0' : 'mt-2')} aria-hidden>
           {caption}
         </div>
       )}
