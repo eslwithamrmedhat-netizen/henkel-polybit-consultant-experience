@@ -9,6 +9,7 @@ import { notificationPermission, requestNotificationPermission, rescheduleNow } 
 import { useAppState } from '@/store/hooks';
 import { DEFAULT_NOTIFICATIONS, useStore, type NotificationSettings } from '@/store/store';
 import { CalendarExportCard } from '../web/CalendarExport';
+import { WebPushCard } from './WebPushCard';
 
 const TYPES: { k: keyof NotificationSettings['types']; label: string; sub: string; time?: keyof NotificationSettings }[] = [
   { k: 'mission', label: 'Morning mission', sub: 'Today’s sessions + check-in nudge', time: 'morning' },
@@ -57,13 +58,7 @@ export default function NotificationsPage() {
     <div className="pb-nav">
       <ScreenHeader back eyebrow="REMINDERS · CHECK-INS · PROGRESS" title="NOTIFICATIONS" />
       <div className="px-4 space-y-3">
-        {!native && (
-          <Card className="p-4">
-            <p className="text-[13.5px] leading-relaxed">
-              On iPhone, a home-screen web app can’t schedule its own notifications — so LOCK IN puts them in your <b>Calendar</b>, which alerts you natively. Set times and types below, then add them. The same nudges also appear as cards on the Today screen.
-            </p>
-          </Card>
-        )}
+        {!native && <WebPushCard />}
         {native && (
         <Card className="p-5">
             <div className="flex items-center justify-between">

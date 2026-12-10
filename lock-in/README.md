@@ -85,6 +85,23 @@ A full program takes 1–3 minutes to write. That's longer than the 30–60 s li
    - `VITE_COACH_URL`: `/api/coach` for the app hosted on the same site, or the full `https://<site>.netlify.app/api/coach` when building the app elsewhere (GitHub Pages, iOS).
 3. Deploy. A drag-and-drop deploy doesn't include edge functions, so use a Git-connected site or `netlify deploy --build`.
 
+### Web push (website and home-screen app)
+
+**More → Notifications → Turn on notifications.** Reminders then arrive on Android, desktop browsers and the iPhone home-screen app (iOS 16.4+, added via Share → Add to Home Screen) even when LOCK IN is closed. The iOS app from the App Store build keeps using local notifications and doesn't use this.
+
+How it works: the phone plans its reminders exactly as before (`src/domain/notifications.ts`) and sends the next 7 days of them (time, title, text, screen to open) with its push subscription to `/api/push/sync`, again whenever the plan changes. A scheduled function (`netlify/functions/push-send.mts`, every 5 minutes, so a reminder can be up to 5 minutes late) delivers each one when it's due and marks it sent. **Turn off** deletes everything stored for that browser. Sent reminders are dropped, and a subscription is deleted when the browser's push service says it's gone or after 30 days without a sync.
+
+The server only accepts what it can check (`src/push/shared.ts`): up to 60 reminders within 15 days, short plain text, links to app screens only, and subscriptions on the browsers' own push services (Google, Mozilla, Apple, Microsoft), so it can't be used to send requests anywhere else. Records are stored in Netlify Blobs (`lockin-push`) under a hash of the subscription. The API is rate-limited per visitor. The reminder text can include the session names and, on days your watch flags, sleep or recovery numbers; the Notifications screen says so next to the switch.
+
+Setup on Netlify (once):
+1. Make a key pair: `npx web-push generate-vapid-keys`.
+2. Site configuration → Environment variables: `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` (secret; never commit it). Optional: `VAPID_SUBJECT` (`mailto:` or `https://` contact for push services; defaults to the site URL) and `PUSH_ALLOWED_ORIGINS` (falls back to `COACH_ALLOWED_ORIGINS`).
+3. Deploy from Git or with `netlify deploy --build`. A drag-and-drop deploy doesn't include functions or the schedule.
+4. App built elsewhere (GitHub Pages): set `VITE_PUSH_URL=https://<site>.netlify.app/api/push` at build time and add that app's origin to `PUSH_ALLOWED_ORIGINS`.
+5. Open the app → Notifications → Turn on → **Send a test**.
+
+Changing the key pair later means every browser has to turn notifications off and on again.
+
 ## Form check: film a set, get a rep-by-rep report
 
 **More → Form Check**, or **CHECK FORM** on an exercise in the session player. Pick the lift, film the set from the side (or upload a clip), and the phone runs a 33-point body-pose model on every frame. You get reps, bar speed per rep, speed loss across the set, an estimate of reps in reserve, a grade per rep for each technique check, a written assessment, pro tips for the lift and a printable report (about 3 A4 pages for a full set with coach notes). While it runs, the skeleton, joint angles and bar path are drawn live over the video. On the report, a replay shows the same overlay with rep, phase (drive / lower / hold) and bar speed.

@@ -4,3 +4,9 @@
   command = "npm run build && npm run build:edge"
   publish = "dist"
   edge_functions = "netlify/edge-functions"
+
+# Web push reminders: /api/push/* and a scheduled sender (netlify/functions).
+# Set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY in environment variables (see README → Web push).
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

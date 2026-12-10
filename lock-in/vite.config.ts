@@ -43,6 +43,8 @@ export default defineConfig(({ mode }) => {
               globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2}'],
               maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
               navigateFallback: 'index.html',
+              // Web push: show reminders sent by the server and open the right screen on tap.
+              importScripts: ['push-sw.js'],
               // The form-check pose model (~55 MB) is fetched only when someone opens the form check,
               // then kept in its own cache for offline use.
               globIgnores: ['mediapipe/**'],
