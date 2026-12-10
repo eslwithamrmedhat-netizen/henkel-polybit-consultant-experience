@@ -2,6 +2,10 @@
    Tektur: only for the poster headline on Today and the session intro. Both self-hosted. */
 @import '@fontsource-variable/schibsted-grotesk/index.css';
 @import '@fontsource-variable/tektur/standard.css';
+/* font candidates under review: one stays */
+@import '@fontsource-variable/geist/index.css';
+@import '@fontsource-variable/archivo/index.css';
+@import '@fontsource-variable/manrope/index.css';
 @import 'tailwindcss';
 
 :root {
@@ -28,6 +32,10 @@
   --r-btn: 10px;
   --r-field: 10px;
   --edge: rgba(255, 255, 255, 0.08);
+  /* filled tiles (Today): no outlines, contrast does the separating */
+  --tile: #161619;
+  --tile-2: #1f1f23;
+  --tile-3: #2a2a2f;
   color-scheme: dark;
 }
 
@@ -127,6 +135,22 @@ body {
   }
   .glass {
     background: var(--bg);
+  }
+  /* A filled, rounded tile. */
+  .tile {
+    display: block;
+    background: var(--tile);
+    border-radius: 22px;
+    padding: 16px;
+  }
+  /* Older sections placed on Today take the tile look too. */
+  .today .card,
+  .today .rule-top {
+    background: var(--tile);
+    border: 0 !important;
+    border-radius: 22px;
+    padding: 16px !important;
+    margin-top: 0 !important;
   }
   .rule-top {
     border-top: 1px solid var(--line-2);

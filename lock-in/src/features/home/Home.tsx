@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, Check, ChevronRight, Moon, Sparkles, Sun, Timer as TimerIcon } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, Flame, Moon, Sparkles, Sun, Timer as TimerIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import { Card, Counter, cx, Eyebrow, posterSize, Ring, TrendMark } from '@/components/ui';
+import { Counter, cx, Ring } from '@/components/ui';
 import { addDays, fmtShort } from '@/domain/dates';
 import {
   consistency,
@@ -13,104 +13,100 @@ import {
   planStreak,
   sessionState,
   totalXp,
+  type KpiSummary,
   type SessionState,
 } from '@/domain/metrics';
 import { READINESS_COPY } from '@/domain/readiness';
-import { sessionsOn } from '@/domain/schedule';
+import { plannedDate, sessionsOn, weekSessions } from '@/domain/schedule';
 import { isDefaultProgram, LOCKED_LABEL, PROGRAM } from '@/program/program';
 import { useTodayContext } from '@/store/hooks';
 import type { SessionRef } from '@/domain/schedule';
 import { FuelCard } from '../fuel/FuelCard';
 import { DeviceCard } from '../integrations/DeviceCard';
-import { FollowUps, ReminderPrompt, WeekStrip } from './Nudges';
+import { FollowUps, ReminderPrompt } from './Nudges';
 import { ExtraToday } from '../extra/ExtraActivity';
 import { affirmation, type AffirmationContext } from '@/domain/affirmations';
 import { missionLine, planRows, sessionTitle } from './mission';
 import { MissedSessions } from './MissedSessions';
 import { RecoveryChoice } from './RecoveryChoice';
 
+/*
+ * Today. Filled, rounded tiles on the dark page; one hero tile holds what you do today.
+ * Red is the action and data colour (the Start button, rings, progress), never a full-bleed field.
+ */
+
 const fade = (i: number) => ({
-  initial: { opacity: 0, y: 14 },
+  initial: { opacity: 0, y: 12 },
   animate: { opacity: 1, y: 0 },
-  transition: { delay: 0.04 * i, duration: 0.5, ease: [0.16, 1, 0.3, 1] as const },
+  transition: { delay: 0.04 * i, duration: 0.45, ease: [0.16, 1, 0.3, 1] as const },
 });
+
+const TILE = 'tile';
 
 export default function Home() {
   const ctx = useTodayContext();
   const { state, today, week, beforeStart, sessions, template, deload } = ctx;
   const nav = useNavigate();
-  const readiness = state.readiness[today];
-  const streak = planStreak(state);
-  const cons = consistency(state);
-  const xp = totalXp(state);
-  const lvl = levelFor(xp);
   const pendingReview = pendingWeekReview(state);
 
   const isRest = !beforeStart && !ctx.afterLoaded && sessions.length === 0;
   const isSaturday = sessions.some((s) => s.session.kind === 'long');
-  const weekLine = `${fmtShort(today)} · Week ${Math.min(week, PROGRAM.totalWeeks)} of ${PROGRAM.totalWeeks}`;
+  const training = !beforeStart && !ctx.afterLoaded;
 
   return (
-    <div className="pb-nav">
-      <motion.div {...fade(0)}>
-        {beforeStart ? (
-          <Countdown days={ctx.daysUntilStart} start={ctx.start} />
-        ) : ctx.afterLoaded ? (
-          <LockedWeek week={week} />
-        ) : isRest ? (
-          <RestDay meta={weekLine} />
-        ) : isSaturday ? (
-          <SaturdayEvent refs={sessions} meta={weekLine} />
-        ) : (
-          <Mission refs={sessions} title={template?.title ?? ''} meta={deload ? `${weekLine} · Deload` : weekLine} />
-        )}
-      </motion.div>
+    <div className="today pb-nav">
+      <header className="pt-safe px-5">
+        <div className="flex items-center justify-between h-12 mt-1">
+          <span className="text-[15px] text-muted">{weekday(today)}</span>
+          <button aria-label="Timer" onClick={() => nav('/timer')} className="h-10 w-10 -mr-1 rounded-full bg-[var(--tile)] grid place-items-center">
+            <TimerIcon size={18} />
+          </button>
+        </div>
+        <h1 className="text-[34px] font-bold tracking-[-0.03em] leading-none">Today</h1>
+      </header>
 
-      {state.settings.affirmations !== false && (
-        <motion.p {...fade(1)} className="px-5 mt-5 text-[15px] text-muted leading-snug">
-          {affirmation(affirmationContext(beforeStart, deload, isRest, isSaturday, week), today)}
-        </motion.p>
-      )}
+      <div className="px-4 mt-5 space-y-3">
+        <motion.div {...fade(0)}>
+          {beforeStart ? (
+            <Countdown days={ctx.daysUntilStart} start={ctx.start} />
+          ) : ctx.afterLoaded ? (
+            <LockedWeek />
+          ) : isRest ? (
+            <RestDay />
+          ) : isSaturday ? (
+            <SaturdayEvent refs={sessions} />
+          ) : (
+            <Mission refs={sessions} title={template?.title ?? ''} deload={deload} />
+          )}
+        </motion.div>
 
-      <div className="px-5 mt-6 space-y-4">
-        {!beforeStart && !ctx.afterLoaded && !isRest && <Plan refs={sessions} />}
         {!beforeStart && <FollowUps />}
-        {pendingReview && (
+        {training && <MissedSessions />}
+
+        {!beforeStart && (
           <motion.div {...fade(1)}>
-            <Card className="pt-4 flex items-center justify-between" onClick={() => nav(`/week-complete/${pendingReview}`)}>
-              <div>
-                <div className="text-[14px] text-accent-hi font-medium">Week {pendingReview} complete</div>
-                <div className="display text-[22px] mt-0.5">See the week</div>
-              </div>
-              <ArrowRight className="text-accent-hi" />
-            </Card>
+            <Stats />
           </motion.div>
         )}
 
-        {!beforeStart && !ctx.afterLoaded && <MissedSessions />}
-        {!beforeStart && !ctx.afterLoaded && <WeekStrip />}
+        {training && (
+          <motion.div {...fade(2)}>
+            <WeekCard />
+          </motion.div>
+        )}
+
+        {pendingReview && (
+          <button className={cx(TILE, 'w-full flex items-center justify-between text-left')} onClick={() => nav(`/week-complete/${pendingReview}`)}>
+            <div>
+              <div className="text-[13px] text-accent-hi font-semibold">Week {pendingReview} complete</div>
+              <div className="text-[19px] font-semibold mt-0.5">See your week</div>
+            </div>
+            <ArrowRight className="text-accent-hi" />
+          </button>
+        )}
+
         {!beforeStart && <ExtraToday date={today} title="Extra today" compact />}
         <ReminderPrompt />
-
-        {/* readiness */}
-        {!beforeStart && readiness && (
-          <motion.div {...fade(3)}>
-            <Card className="pt-4" onClick={() => nav('/checkin')}>
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <Eyebrow>Readiness</Eyebrow>
-                  <div className="flex items-center gap-2.5 mt-1">
-                    <span className={cx('h-2.5 w-2.5 rounded-full', readiness.state === 'GREEN' ? 'bg-go' : readiness.state === 'YELLOW' ? 'bg-caution' : 'bg-stop')} />
-                    <span className="display text-[24px]">{readiness.state}</span>
-                  </div>
-                  <div className="text-[14px] mt-1 text-ink/85">{READINESS_COPY[readiness.state].title}</div>
-                </div>
-                <span className="text-[14px] text-muted">Edit</span>
-              </div>
-              {readiness.state === 'RED' && sessions.length > 0 && <RecoveryChoice refs={sessions} />}
-            </Card>
-          </motion.div>
-        )}
 
         {!beforeStart && (
           <motion.div {...fade(3)}>
@@ -118,51 +114,32 @@ export default function Home() {
           </motion.div>
         )}
 
-        {/* the block so far: three gauges on one row */}
-        <motion.div {...fade(4)} className="rule-top !mt-6 grid grid-cols-3">
-          <button className="flex flex-col items-center text-center pt-2 pb-1" onClick={() => nav('/journey')}>
-            <Ring value={Math.max(0, Math.min(PROGRAM.totalWeeks, week - (beforeStart ? 1 : 0))) / PROGRAM.totalWeeks} size={64}>
-              <span className="mono text-[16px] font-semibold">{beforeStart ? 0 : Math.min(week, PROGRAM.totalWeeks)}</span>
-            </Ring>
-            <span className="mt-2 text-[13px] text-muted">of {PROGRAM.totalWeeks} weeks</span>
-          </button>
-          <button className="flex flex-col items-center text-center pt-2 pb-1" onClick={() => nav('/progress')}>
-            <Ring value={cons.score / 100} size={64} color="var(--text)">
-              <span className="mono text-[16px] font-semibold">
-                <Counter value={cons.score} />
-              </span>
-            </Ring>
-            <span className="mt-2 text-[13px] text-muted">Consistency</span>
-          </button>
-          <button className="flex flex-col items-center text-center pt-2 pb-1 min-w-0" onClick={() => nav('/more/achievements')}>
-            <Ring value={lvl.progress} size={64} color="var(--accent)">
-              <span className="mono text-[14px] font-semibold">L{lvl.index + 1}</span>
-            </Ring>
-            <span className="mt-2 text-[13px] text-muted truncate max-w-full px-1">{lvl.name}</span>
-          </button>
-        </motion.div>
         {!beforeStart && (
-          <button onClick={() => nav('/more/achievements')} className="w-full flex justify-between text-[15px] pt-1">
-            <span className="text-muted">On plan</span>
-            <span>
-              <b className="font-semibold">{streak.current}</b> <span className="text-muted">{streak.current === 1 ? 'day' : 'days'} in a row</span>
-            </span>
-          </button>
+          <motion.div {...fade(4)}>
+            <Progressing />
+          </motion.div>
         )}
 
-        {!beforeStart && <Progressing />}
-        {!beforeStart && !ctx.afterLoaded && <Focus refs={sessions} />}
+        {training && <Focus refs={sessions} />}
 
-        <motion.div {...fade(6)}>
+        <motion.div {...fade(5)}>
           <FuelCard compact />
         </motion.div>
 
-        <motion.div {...fade(7)}>
+        <motion.div {...fade(6)}>
           <CoachCard />
         </motion.div>
+
+        {state.settings.affirmations !== false && (
+          <p className="px-1 pt-2 text-[15px] text-muted leading-snug">{affirmation(affirmationContext(beforeStart, deload, isRest, isSaturday, week), today)}</p>
+        )}
       </div>
     </div>
   );
+}
+
+function weekday(d: string) {
+  return new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 function affirmationContext(before: boolean, deload: boolean, rest: boolean, saturday: boolean, week: number): AffirmationContext {
@@ -173,62 +150,54 @@ function affirmationContext(before: boolean, deload: boolean, rest: boolean, sat
   return week === 3 ? 'heavy' : 'train';
 }
 
-function CoachCard() {
-  const nav = useNavigate();
-  const custom = !isDefaultProgram();
-  return (
-    <button className="w-full rule-top !mt-6 pb-1 flex items-center justify-between gap-3 text-left" onClick={() => nav(custom ? '/coach/programs' : '/coach')}>
-      <div className="min-w-0">
-        <div className="text-[17px] font-semibold flex items-center gap-2">
-          <Sparkles size={16} className="text-accent-hi" /> AI coach
-        </div>
-        <div className="text-[14px] text-muted mt-0.5 truncate">{custom ? 'Your programs, or build a new one' : 'Hypertrophy, calisthenics, CrossFit, any sport'}</div>
-      </div>
-      <ChevronRight size={18} className="text-dim shrink-0" />
-    </button>
-  );
+/* ───────────────── hero ───────────────── */
+
+function weekLabel(week: number, deload: boolean) {
+  const n = Math.min(week, PROGRAM.totalWeeks);
+  return `Week ${n} of ${PROGRAM.totalWeeks}${deload ? ' · Deload' : ''}`;
 }
 
-/* ───────────────── the poster ───────────────── */
+/** Sessions handled this week / planned this week: the ring on the hero. */
+function useWeekRing() {
+  const { state, week } = useTodayContext();
+  const refs = weekSessions(week);
+  const done = refs.filter((r) => ['complete', 'recovery'].includes(sessionState(state, r))).length;
+  return { done, total: refs.length };
+}
 
-
-function Poster({
-  meta,
-  lines,
-  summary,
-  calm,
-  children,
-}: {
-  meta: string;
-  lines: string[];
-  summary?: ReactNode;
-  /** Rest days and the countdown: a quiet surface instead of red. */
-  calm?: boolean;
-  children?: ReactNode;
-}) {
-  const nav = useNavigate();
+function Hero({ kicker, title, sub, ring, children }: { kicker: ReactNode; title: ReactNode; sub?: ReactNode; ring?: ReactNode; children?: ReactNode }) {
   return (
-    <section className={cx('pt-safe px-5 pb-6', calm ? 'bg-surface-2 text-ink' : 'bg-accent text-[#0b0b0c]')}>
-      <div className="flex items-center justify-between h-10 mt-1">
-        <span className={cx('text-[15px] font-medium', calm ? 'text-muted' : 'text-[var(--on-accent-2)]')}>{meta}</span>
-        <button aria-label="Timer" onClick={() => nav('/timer')} className="-mr-2 h-10 w-10 grid place-items-center">
-          <TimerIcon size={19} />
-        </button>
+    <section className={cx(TILE, '!p-5')}>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="text-[13px] font-semibold text-accent-hi">{kicker}</div>
+          <h2 className="text-[28px] font-bold tracking-[-0.025em] leading-[1.08] mt-1.5">{title}</h2>
+          {sub && <div className="text-[15px] text-muted mt-1.5 leading-snug">{sub}</div>}
+        </div>
+        {ring}
       </div>
-      <h1 className="poster mt-6" style={{ fontSize: posterSize(lines) }}>
-        {lines.map((l, i) => (
-          <span key={i} className="block">
-            {l}
-          </span>
-        ))}
-      </h1>
-      {summary && <div className={cx('text-[17px] font-medium mt-4 leading-snug', !calm && 'text-[var(--on-accent-2)]')}>{summary}</div>}
       {children}
     </section>
   );
 }
 
-const POSTER_BTN = 'btn w-full mt-6 !bg-[#0b0b0c] !text-[#f2efe8] !h-[56px] !text-[17px]';
+function WeekRing() {
+  const { done, total } = useWeekRing();
+  if (!total) return null;
+  return (
+    <div className="shrink-0 flex flex-col items-center">
+      <Ring value={done / total} size={68} stroke={7}>
+        <span className="mono text-[17px] font-bold leading-none">
+          {done}
+          <span className="text-[12px] text-muted font-medium">/{total}</span>
+        </span>
+      </Ring>
+      <span className="text-[12px] text-muted mt-1.5">This week</span>
+    </div>
+  );
+}
+
+const START_BTN = 'btn btn-primary w-full !h-[54px] !rounded-[16px] !text-[17px] !font-semibold mt-5';
 
 function statusLabel(s: SessionState) {
   switch (s) {
@@ -243,208 +212,285 @@ function statusLabel(s: SessionState) {
   }
 }
 
-function Mission({ refs, title, meta }: { refs: SessionRef[]; title: string; meta: string }) {
+function CheckInLink() {
+  const nav = useNavigate();
+  return (
+    <button className="w-full mt-2 h-10 text-[15px] font-medium text-muted" onClick={() => nav('/checkin')}>
+      Check in first <span className="text-dim">· 15 sec</span>
+    </button>
+  );
+}
+
+function Mission({ refs, title, deload }: { refs: SessionRef[]; title: string; deload: boolean }) {
   const ctx = useTodayContext();
   const nav = useNavigate();
   const states = refs.map((r) => sessionState(ctx.state, r));
-  const next = refs.find((_, i) => states[i] !== 'complete' && states[i] !== 'recovery');
+  const nextIdx = states.findIndex((s) => s !== 'complete' && s !== 'recovery');
+  const next = nextIdx >= 0 ? refs[nextIdx] : undefined;
   const readiness = ctx.state.readiness[ctx.today];
-  const lines = title.split(' · ').map((l) => l.toUpperCase());
   const parts = missionLine(refs);
+  const rows = planRows(refs.filter((r) => r.session.kind === 'lift'));
 
   return (
-    <Poster
-      meta={meta}
-      lines={lines}
-      summary={parts.map((l, i) => (
-        <span key={i}>
-          {i > 0 && ' · '}
-          {states[i] === 'complete' && <Check size={16} className="inline -mt-1 mr-1" />}
-          <span>{l}</span>
-          {statusLabel(states[i]) && states[i] !== 'complete' && <span> ({statusLabel(states[i])})</span>}
-        </span>
-      ))}
-    >
+    <Hero kicker={weekLabel(ctx.week, deload)} title={title.split(' · ').join(' — ')} sub={parts.join(' · ')} ring={<WeekRing />}>
+      {readiness?.state === 'RED' && <RecoveryChoice refs={refs} />}
+
+      {rows.length > 0 && (
+        <div className="mt-4 rounded-[16px] bg-[var(--tile-2)] divide-y divide-[var(--line)]">
+          {rows.map((r, i) => (
+            <div key={i} className="flex items-center gap-3 px-3.5 py-3">
+              <span className={cx('h-7 w-7 rounded-full grid place-items-center text-[13px] font-bold shrink-0', r.tag === 'P' ? 'bg-accent text-white' : 'bg-[var(--tile-3)] text-ink')}>
+                {r.tag || '•'}
+              </span>
+              <span className="flex-1 min-w-0 text-[15px] leading-snug">{r.label}</span>
+              <span className="text-[13px] text-muted whitespace-nowrap">{r.dose}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {refs.length > 1 && (
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {refs.map((r, i) => (
+            <button key={r.session.id} onClick={() => nav(`/session/${r.session.id}`)} className="rounded-[14px] bg-[var(--tile-2)] px-3 py-2.5 text-left min-w-0">
+              <div className="flex items-center gap-1.5 text-[12px] text-muted">
+                {r.session.slot === 'AM' ? <Sun size={13} /> : <Moon size={13} />}
+                {r.session.slot === 'PM' ? 'Tonight' : 'Morning'}
+                {states[i] === 'complete' && <Check size={13} className="text-go ml-auto" />}
+              </div>
+              <div className="text-[14px] font-semibold mt-1 truncate">{sessionTitle(r)}</div>
+              <div className={cx('text-[12px] mt-0.5', states[i] === 'complete' ? 'text-go' : states[i] === 'in_progress' ? 'text-accent-hi' : 'text-dim')}>
+                {statusLabel(states[i]) || `${r.session.kind === 'night' ? 30 : r.session.durationMin} min`}
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
+
       {next ? (
-        <button className={POSTER_BTN} onClick={() => nav(`/session/${next.session.id}`)}>
-          {states[refs.indexOf(next)] === 'in_progress' ? 'Continue session' : next.session.slot === 'PM' ? 'Start night session' : 'Start session'}
+        <button className={START_BTN} onClick={() => nav(`/session/${next.session.id}`)}>
+          {states[nextIdx] === 'in_progress' ? 'Continue session' : next.session.slot === 'PM' ? 'Start night session' : 'Start session'}
           <ArrowRight size={18} />
         </button>
       ) : (
-        <div className="mt-6 text-[17px] font-semibold flex items-center gap-2">
-          <Check size={18} /> Mission complete
+        <div className="mt-5 h-[54px] rounded-[16px] bg-[var(--tile-2)] flex items-center justify-center gap-2 text-[16px] font-semibold text-go">
+          <Check size={18} /> Day complete
         </div>
       )}
-      {!readiness && (
-        <button className="mt-3 h-10 text-[15px] font-medium underline underline-offset-4 decoration-1 text-[var(--on-accent-2)]" onClick={() => nav('/checkin')}>
-          Check in first · 15 sec
-        </button>
-      )}
-    </Poster>
+      {next && !readiness && <CheckInLink />}
+    </Hero>
   );
 }
 
-/** Today's plan: one plain row per block of work. */
-function Plan({ refs }: { refs: SessionRef[] }) {
-  const ctx = useTodayContext();
-  const nav = useNavigate();
-  const rows = planRows(refs.filter((r) => r.session.kind !== 'long'));
-  if (!rows.length && refs.length < 2) return null;
-  return (
-    <section>
-      {refs.length > 1 &&
-        refs.map((r) => {
-          const st = sessionState(ctx.state, r);
-          return (
-            <button key={r.session.id} onClick={() => nav(`/session/${r.session.id}`)} className="w-full flex items-center justify-between gap-4 py-3 border-b border-line text-left">
-              <span className="flex items-center gap-2.5 text-[16px] font-semibold min-w-0">
-                {r.session.slot === 'AM' ? <Sun size={15} className="text-muted shrink-0" /> : <Moon size={15} className="text-muted shrink-0" />}
-                <span className="truncate">{sessionTitle(r)}</span>
-              </span>
-              <span className={cx('text-[14px] whitespace-nowrap', st === 'complete' ? 'text-go' : st === 'in_progress' ? 'text-accent-hi' : 'text-muted')}>
-                {statusLabel(st) || (r.session.slot === 'PM' ? 'Tonight' : 'Morning')}
-              </span>
-            </button>
-          );
-        })}
-      {rows.map((r, i) =>
-        r.dose.length > 12 ? (
-          <div key={i} className="py-3 border-b border-line">
-            <div className="text-[16px] leading-snug">{r.label}</div>
-            <div className="text-[14px] text-muted mt-0.5">{r.dose}</div>
-          </div>
-        ) : (
-          <div key={i} className="flex items-baseline justify-between gap-4 py-3 border-b border-line">
-            <span className="text-[16px] leading-snug">{r.label}</span>
-            <span className="text-[14px] text-muted whitespace-nowrap">{r.dose}</span>
-          </div>
-        ),
-      )}
-    </section>
-  );
-}
-
-function SaturdayEvent({ refs, meta }: { refs: SessionRef[]; meta: string }) {
+function SaturdayEvent({ refs }: { refs: SessionRef[] }) {
   const ctx = useTodayContext();
   const nav = useNavigate();
   const r = refs.find((x) => x.session.kind === 'long')!;
   const w = r.session.workout!;
   const st = sessionState(ctx.state, r);
-  const done = st === 'complete';
+  const facts = [
+    ['Time cap', w.capMin ? `${w.capMin} min` : '—'],
+    ['Score', w.scoreLabel.replace(/^score: /i, '')],
+    ['Target', w.target ? w.target.replace('Should land ', '').replace('.', '') : 'Baseline'],
+  ];
   return (
-    <>
-      <Poster meta={r.session.retest ? `Saturday re-test · ${meta}` : `Saturday · ${meta}`} lines={w.name.toUpperCase().split(' ')} summary={w.format}>
-        <button className={POSTER_BTN} onClick={() => nav(`/session/${r.session.id}`)}>
-          {done ? (
-            <>
-              <Check size={18} /> Done · View
-            </>
-          ) : st === 'in_progress' ? (
-            'Continue event'
-          ) : (
-            <>
-              Start event <ArrowRight size={18} />
-            </>
-          )}
-        </button>
-        {!ctx.state.readiness[ctx.today] && (
-          <button className="mt-3 h-10 text-[15px] font-medium underline underline-offset-4 decoration-1 text-[var(--on-accent-2)]" onClick={() => nav('/checkin')}>
-            Check in first · 15 sec
-          </button>
-        )}
-      </Poster>
-      <div className="px-5 mt-5">
-        <div className="text-[14px] text-muted">{r.session.flavor}</div>
-        <div className="mt-2">
-          {w.lines.map((l) => (
-            <div key={l} className="text-[16px] py-2.5 border-b border-line">
-              {l}
-            </div>
-          ))}
-        </div>
-        <div className="mt-1">
-          {[
-            ['Time cap', w.capMin ? `${w.capMin}:00` : '—'],
-            ['Score', w.scoreLabel.replace(/^score: /i, '')],
-            ['Target', w.target ? w.target.replace('Should land ', '').replace('.', '') : 'Baseline'],
-          ].map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-4 py-2.5 border-b border-line text-[15px]">
-              <span className="text-muted">{k}</span>
-              <span className="text-right">{v}</span>
-            </div>
-          ))}
-        </div>
+    <Hero kicker={r.session.retest ? 'Saturday re-test' : 'Saturday event'} title={w.name} sub={w.format} ring={<WeekRing />}>
+      <div className="mt-4 rounded-[16px] bg-[var(--tile-2)] divide-y divide-[var(--line)]">
+        {w.lines.map((l) => (
+          <div key={l} className="px-3.5 py-3 text-[15px] leading-snug">
+            {l}
+          </div>
+        ))}
       </div>
-    </>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {facts.map(([k, v]) => (
+          <div key={k} className="rounded-[14px] bg-[var(--tile-2)] px-3 py-2.5 min-w-0">
+            <div className="text-[12px] text-muted">{k}</div>
+            <div className="text-[14px] font-semibold mt-0.5 truncate">{v}</div>
+          </div>
+        ))}
+      </div>
+      <button className={START_BTN} onClick={() => nav(`/session/${r.session.id}`)}>
+        {st === 'complete' ? (
+          <>
+            <Check size={18} /> Done · View
+          </>
+        ) : st === 'in_progress' ? (
+          'Continue event'
+        ) : (
+          <>
+            Start event <ArrowRight size={18} />
+          </>
+        )}
+      </button>
+      {st !== 'complete' && !ctx.state.readiness[ctx.today] && <CheckInLink />}
+    </Hero>
   );
 }
 
-function RestDay({ meta }: { meta: string }) {
+function RestDay() {
   const ctx = useTodayContext();
   const nav = useNavigate();
   const tomorrow = sessionsOn(ctx.state, addDays(ctx.today, 1));
   return (
-    <Poster calm meta={meta} lines={['RECOVERY']} summary="No session today. Rest days keep your streak alive. This is where the work gets absorbed.">
+    <Hero kicker={weekLabel(ctx.week, ctx.deload)} title="Recovery day" sub="No session today. Rest days keep your streak alive." ring={<WeekRing />}>
       {tomorrow.length > 0 && (
-        <div className="mt-5 text-[15px]">
-          <span className="text-muted">Tomorrow: </span>
-          {tomorrow.map(sessionTitle).join(' + ')}
+        <div className="mt-4 rounded-[16px] bg-[var(--tile-2)] px-3.5 py-3">
+          <div className="text-[12px] text-muted">Tomorrow</div>
+          <div className="text-[15px] font-semibold mt-0.5">{tomorrow.map(sessionTitle).join(' + ')}</div>
         </div>
       )}
       {!ctx.state.readiness[ctx.today] && (
-        <button className="btn btn-primary w-full mt-6" onClick={() => nav('/checkin')}>
+        <button className={START_BTN} onClick={() => nav('/checkin')}>
           Check in
         </button>
       )}
-    </Poster>
+    </Hero>
   );
 }
 
 function Countdown({ days, start }: { days: number; start: string }) {
   const nav = useNavigate();
-  const { today } = useTodayContext();
   return (
-    <Poster
-      calm
-      meta={`${fmtShort(today)} · ${isDefaultProgram() ? 'Block 1' : PROGRAM.name}`}
-      lines={[`${days} ${days === 1 ? 'DAY' : 'DAYS'}`]}
-      summary={`until day 1 · ${fmtShort(start)}`}
-    >
+    <Hero kicker={isDefaultProgram() ? 'Block 1' : PROGRAM.name} title={`${days} ${days === 1 ? 'day' : 'days'} to go`} sub={`Day 1 is ${fmtShort(start)}.`}>
       <p className="text-[15px] text-muted mt-3 leading-relaxed">
         {isDefaultProgram()
           ? 'Enjoy the time away. No compensating before or after. The build runs on maintenance eating.'
           : 'Your program is set. Sleep well, eat well and show up on day 1 fresh.'}
       </p>
-      <div className="flex gap-6 mt-5">
-        <button className="h-10 text-[15px] font-medium text-accent-hi" onClick={() => nav('/week')}>
-          Preview week 1
-        </button>
-        <button className="h-10 text-[15px] font-medium text-muted" onClick={() => nav('/more/settings')}>
-          Change date
-        </button>
-      </div>
-    </Poster>
+      <button className={START_BTN} onClick={() => nav('/week')}>
+        Preview week 1 <ArrowRight size={18} />
+      </button>
+      <button className="w-full mt-2 h-10 text-[15px] font-medium text-muted" onClick={() => nav('/more/settings')}>
+        Change start date
+      </button>
+    </Hero>
   );
 }
 
-function LockedWeek({ week }: { week: number }) {
+function LockedWeek() {
   const nav = useNavigate();
   const def = isDefaultProgram();
   return (
-    <Poster
-      calm
-      meta={`Week ${Math.min(week, PROGRAM.totalWeeks)} · ${PROGRAM.name}`}
-      lines={def ? ['BLOCK 1', 'DONE'] : ['PROGRAM', 'DONE']}
-      summary={def ? `${LOCKED_LABEL}. Results are ready for block 2.` : `You finished ${PROGRAM.name}. Have the coach build what comes next.`}
+    <Hero
+      kicker={PROGRAM.name}
+      title={def ? 'Block 1 done' : 'Program done'}
+      sub={def ? `${LOCKED_LABEL}. Results are ready for block 2.` : `You finished ${PROGRAM.name}. Have the coach build what comes next.`}
     >
-      <button className="btn btn-primary w-full mt-6" onClick={() => nav(def ? '/review' : '/coach')}>
+      <button className={START_BTN} onClick={() => nav(def ? '/review' : '/coach')}>
         {def ? 'Block review' : 'Build the next program'} <ArrowRight size={18} />
       </button>
-    </Poster>
+    </Hero>
   );
 }
 
-/* ───────────────── progressing / focus ───────────────── */
+/* ───────────────── stats ───────────────── */
+
+function Stats() {
+  const { state, today } = useTodayContext();
+  const nav = useNavigate();
+  const streak = planStreak(state);
+  const cons = consistency(state);
+  const lvl = levelFor(totalXp(state));
+  const readiness = state.readiness[today];
+  const dot = readiness?.state === 'GREEN' ? 'bg-go' : readiness?.state === 'YELLOW' ? 'bg-caution' : 'bg-stop';
+  return (
+    <div className="grid grid-cols-3 gap-3">
+      <button className={cx(TILE, 'text-left')} onClick={() => nav('/more/achievements')}>
+        <Flame size={18} className="text-accent-hi" />
+        <div className="mono text-[26px] font-bold leading-none mt-3">{streak.current}</div>
+        <div className="text-[12px] text-muted mt-1.5">{streak.current === 1 ? 'Day' : 'Days'} on plan</div>
+      </button>
+      <button className={cx(TILE, 'text-left')} onClick={() => nav('/progress')}>
+        <Ring value={cons.score / 100} size={20} stroke={3.5} />
+        <div className="mono text-[26px] font-bold leading-none mt-3">
+          <Counter value={cons.score} />
+          <span className="text-[15px] text-muted">%</span>
+        </div>
+        <div className="text-[12px] text-muted mt-1.5">Consistency</div>
+      </button>
+      {readiness ? (
+        <button className={cx(TILE, 'text-left')} onClick={() => nav('/checkin')}>
+          <span className={cx('block h-[18px] w-[18px] rounded-full', dot)} />
+          <div className="text-[19px] font-bold leading-none mt-[15px]">{readiness.state === 'GREEN' ? 'Green' : readiness.state === 'YELLOW' ? 'Yellow' : 'Red'}</div>
+          <div className="text-[12px] text-muted mt-1.5 leading-tight line-clamp-1">{READINESS_COPY[readiness.state].title}</div>
+        </button>
+      ) : (
+        <button className={cx(TILE, 'text-left')} onClick={() => nav('/more/achievements')}>
+          <div className="h-[18px] flex items-center">
+            <div className="h-1.5 w-full rounded-full bg-[var(--tile-3)] overflow-hidden">
+              <div className="h-full bg-accent rounded-full" style={{ width: `${Math.round(lvl.progress * 100)}%` }} />
+            </div>
+          </div>
+          <div className="mono text-[26px] font-bold leading-none mt-3">L{lvl.index + 1}</div>
+          <div className="text-[12px] text-muted mt-1.5 truncate">{lvl.name}</div>
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ───────────────── the week ───────────────── */
+
+const DAY_LETTER = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+function WeekCard() {
+  const { state, week, start, today } = useTodayContext();
+  const nav = useNavigate();
+  const refs = weekSessions(week);
+  if (!refs.length) return null;
+  const monday = addDays(start, (week - 1) * 7);
+  const days = DAY_LETTER.map((letter, i) => {
+    const date = addDays(monday, i);
+    const st = refs.filter((r) => plannedDate(state, r) === date).map((r) => sessionState(state, r));
+    const done = st.length > 0 && st.every((s) => s === 'complete' || s === 'recovery');
+    return { letter, date, count: st.length, done, missed: st.includes('missed'), isToday: date === today };
+  });
+  const handled = refs.filter((r) => ['complete', 'recovery'].includes(sessionState(state, r))).length;
+  return (
+    <button className={cx(TILE, 'w-full text-left')} onClick={() => nav('/week')}>
+      <div className="flex items-baseline justify-between">
+        <span className="text-[17px] font-semibold">This week</span>
+        <span className="text-[13px] text-muted">
+          {handled} of {refs.length} sessions
+        </span>
+      </div>
+      <div className="grid grid-cols-7 gap-1 mt-4">
+        {days.map((d) => (
+          <div key={d.date} className="flex flex-col items-center gap-2">
+            <span className={cx('text-[12px]', d.isToday ? 'text-ink font-semibold' : 'text-dim')}>{d.letter}</span>
+            <span
+              className={cx(
+                'h-9 w-9 rounded-full grid place-items-center text-[13px] font-semibold',
+                d.done ? 'bg-go text-[#08080a]' : d.missed ? 'bg-caution/20 text-caution' : d.isToday ? 'bg-accent text-white' : d.count ? 'bg-[var(--tile-3)] text-ink' : 'text-dim',
+              )}
+            >
+              {d.done ? <Check size={16} strokeWidth={3} /> : d.count ? Number(d.date.slice(8)) : '–'}
+            </span>
+          </div>
+        ))}
+      </div>
+    </button>
+  );
+}
+
+/* ───────────────── progress ───────────────── */
+
+function Spark({ s }: { s: KpiSummary }) {
+  const v = s.points.map((p) => p.value);
+  if (v.length < 2) return <span className="block h-6 w-16 shrink-0" />;
+  const min = Math.min(...v);
+  const max = Math.max(...v);
+  const span = max - min || 1;
+  const xy = v.map((x, i) => [(i / (v.length - 1)) * 60 + 2, 22 - ((x - min) / span) * 18]);
+  const [lx, ly] = xy[xy.length - 1];
+  return (
+    <svg width="64" height="24" className="shrink-0" aria-hidden>
+      <polyline points={xy.map((p) => p.join(',')).join(' ')} fill="none" stroke="var(--accent-hi)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={lx} cy={ly} r="2.75" fill="var(--accent-hi)" />
+    </svg>
+  );
+}
 
 function Progressing() {
   const { state } = useTodayContext();
@@ -452,37 +498,34 @@ function Progressing() {
   const rows = KPI_DEFS.filter((d) => ['deadlift', 'pullup', 'bench', 'row2k'].includes(d.id)).map((d) => kpiSummary(state, d));
   const any = rows.some((r) => r.points.length);
   return (
-    <section className="rule-top !mt-6 cursor-pointer" onClick={() => nav('/progress')}>
+    <button className={cx(TILE, 'w-full text-left')} onClick={() => nav('/progress')}>
       <div className="flex items-center justify-between">
-        <Eyebrow>Am I progressing?</Eyebrow>
-        <ChevronRight size={16} className="text-dim" />
+        <span className="text-[17px] font-semibold">Strength</span>
+        <ChevronRight size={18} className="text-dim" />
       </div>
       {!any ? (
-        <p className="text-[13px] text-muted mt-3">Your first logged sets become the baseline.</p>
+        <p className="text-[14px] text-muted mt-2">Your first logged sets become the baseline.</p>
       ) : (
-        <div className="mt-3 divide-y divide-line">
-          {rows.map((r) => (
-            <div key={r.def.id} className="flex items-center justify-between py-2.5">
-              <span className="text-[15px]">{r.def.name}</span>
-              <span className="flex items-center gap-2 mono text-[15px]">
-                {r.current?.display ?? '—'}
-                <TrendMark
-                  trend={
-                    r.points.length < 2
-                      ? 'none'
-                      : r.change === 0
-                        ? 'same'
-                        : (r.change! > 0) !== !!r.def.lowerBetter
-                          ? 'up'
-                          : 'down'
-                  }
-                />
-              </span>
-            </div>
-          ))}
+        <div className="mt-1 divide-y divide-[var(--line)]">
+          {rows.map((r) => {
+            const better = r.change === undefined || r.points.length < 2 || r.change === 0 ? undefined : r.change > 0 !== !!r.def.lowerBetter;
+            return (
+              <div key={r.def.id} className="flex items-center gap-3 py-3">
+                <div className="flex-1 min-w-0">
+                  <div className="text-[15px] truncate">{r.def.name.replace(/(\d)M\b/i, '$1 m')}</div>
+                  <div className="text-[12px] text-muted mt-0.5">{r.points.length ? `Since week ${r.points[0].week}` : 'Not logged yet'}</div>
+                </div>
+                <Spark s={r} />
+                <div className="w-[76px] text-right">
+                  <div className="mono text-[15px] font-semibold">{r.current?.display ?? '—'}</div>
+                  {better !== undefined && <div className={cx('text-[12px] mt-0.5', better ? 'text-go' : 'text-caution')}>{better ? 'Up' : 'Down'}</div>}
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
-    </section>
+    </button>
   );
 }
 
@@ -490,16 +533,32 @@ function Focus({ refs }: { refs: SessionRef[] }) {
   const notes = refs.map((r) => r.session.coachNote ?? r.session.workout?.note).filter(Boolean) as string[];
   if (!notes.length) return null;
   return (
-    <section className="rule-top !mt-6">
-      <Eyebrow>Focus</Eyebrow>
-      <div className="mt-3 space-y-3">
+    <section className={TILE}>
+      <div className="text-[17px] font-semibold">Focus today</div>
+      <div className="mt-2 space-y-2.5">
         {notes.map((n) => (
-          <p key={n} className="text-[15px] leading-relaxed text-ink/90">
+          <p key={n} className="text-[15px] leading-relaxed text-ink/85">
             {n}
           </p>
         ))}
       </div>
-      <div className="text-[13px] mt-3 text-dim">From the program</div>
     </section>
+  );
+}
+
+function CoachCard() {
+  const nav = useNavigate();
+  const custom = !isDefaultProgram();
+  return (
+    <button className={cx(TILE, 'w-full flex items-center gap-3.5 text-left')} onClick={() => nav(custom ? '/coach/programs' : '/coach')}>
+      <span className="h-11 w-11 rounded-full bg-accent/15 text-accent-hi grid place-items-center shrink-0">
+        <Sparkles size={20} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="text-[16px] font-semibold">AI coach</div>
+        <div className="text-[13px] text-muted mt-0.5 truncate">{custom ? 'Your programs, or build a new one' : 'Hypertrophy, calisthenics, CrossFit, any sport'}</div>
+      </div>
+      <ChevronRight size={18} className="text-dim shrink-0" />
+    </button>
   );
 }
