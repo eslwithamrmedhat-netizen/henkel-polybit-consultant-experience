@@ -43,6 +43,16 @@ export default defineConfig(({ mode }) => {
               globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2}'],
               maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
               navigateFallback: 'index.html',
+              // The form-check pose model (~55 MB) is fetched only when someone opens the form check,
+              // then kept in its own cache for offline use.
+              globIgnores: ['mediapipe/**'],
+              runtimeCaching: [
+                {
+                  urlPattern: ({ url }: { url: URL }) => url.pathname.includes('/mediapipe/'),
+                  handler: 'CacheFirst',
+                  options: { cacheName: 'lockin-pose-model', expiration: { maxEntries: 8 } },
+                },
+              ],
             },
           }),
     ],

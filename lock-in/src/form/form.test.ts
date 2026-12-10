@@ -157,3 +157,28 @@ describe('exercise names', () => {
     expect(exerciseFromName('Strict pull-up')).toBe('pullup');
   });
 });
+
+describe('clips cut mid-rep', () => {
+  it('ignores a rep the clip starts or ends inside, and says so', () => {
+    const reps: SquatRep[] = Array.from({ length: 5 }, () => ({ ascentSec: 1 }));
+    const { track, truth } = squat(reps, { view: 'side', noisePx: 1, seed: 7 });
+    const fs = track.fps;
+    // Start half-way up rep 1; stop half-way up rep 5.
+    const a = Math.round((truth.reps[0].bottomT + 0.5) * fs);
+    const b = Math.round((truth.reps[4].bottomT + 0.5) * fs);
+    const frames = track.frames.slice(a, b).map((f, i) => ({ ...f, t: i / fs }));
+    const res = analyze({ ...track, frames }, 'back_squat', { heightCm: 178 });
+    expect(res.reps.length).toBe(3);
+    expect(res.reps.every((r) => !r.partial)).toBe(true);
+    const notes = res.confidence.notes.join(' ');
+    expect(notes).toMatch(/starts part-way/);
+    expect(notes).toMatch(/stops before the last rep/);
+  });
+
+  it('keeps every rep of a clip that starts and ends standing', () => {
+    const reps: SquatRep[] = Array.from({ length: 4 }, () => ({ ascentSec: 1 }));
+    const res = analyze(squat(reps, { view: 'side', noisePx: 1, seed: 8 }).track, 'back_squat', { heightCm: 178 });
+    expect(res.reps.length).toBe(4);
+    expect(res.confidence.notes.join(' ')).not.toMatch(/part-way|stops before/);
+  });
+});

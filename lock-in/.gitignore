@@ -4,3 +4,4 @@ dist
 dist-artifact
 netlify/edge-functions/coach.js
 .netlify
+public/mediapipe

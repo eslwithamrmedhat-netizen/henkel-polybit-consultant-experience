@@ -11,7 +11,10 @@
     "icons": "node scripts/make-icons.mjs",
     "build:artifact": "vite build --mode artifact && node scripts/artifact-page.mjs",
     "survey": "node survey/build.mjs",
-    "build:edge": "node scripts/build-coach-edge.mjs"
+    "build:edge": "node scripts/build-coach-edge.mjs",
+    "pose-model": "node scripts/fetch-pose-model.mjs",
+    "prebuild": "node scripts/fetch-pose-model.mjs",
+    "predev": "node scripts/fetch-pose-model.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

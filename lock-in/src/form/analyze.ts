@@ -240,8 +240,31 @@ export function analyze(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOpt
   for (let k = 0; k + 1 < ext.length; k++) {
     if (ext[k].kind === 'low' && ext[k + 1].kind === 'high') moves.push({ lo: ext[k].i, hi: ext[k + 1].i, amp: h[ext[k + 1].i] - h[ext[k].i] });
   }
-  const maxAmp = Math.max(0, ...moves.map((m) => m.amp));
-  const kept = moves.filter((m) => m.amp >= Math.max(spec.minRom * 0.5, 0.35 * maxAmp));
+  // A clip that starts mid-way up a rep, or stops before the top, shows only part of that rep:
+  // drop it rather than grade it as a short rep.
+  const firstFin = h.findIndex((x) => fin(x));
+  let lastFin = h.length - 1;
+  while (lastFin > 0 && !fin(h[lastFin])) lastFin--;
+  const edge = Math.max(2, Math.round(0.1 * fs));
+  // Still clearly moving up over the first / last 0.2 s (a fit, so pose jitter and filter edge
+  // effects don't count; a bar resting on the floor or a lifter standing still reads ~0).
+  const span = Math.max(4, Math.round(0.2 * fs));
+  const slopeAt = (from: number) => {
+    const xs: number[] = [];
+    const ys: number[] = [];
+    for (let i = from; i < from + span && i < h.length; i++) if (fin(h[i])) (xs.push(p.t[i]), ys.push(h[i]));
+    return xs.length >= 3 ? linearFit(xs, ys).slope : 0;
+  };
+  const rising = (i: number) => slopeAt(i === firstFin ? firstFin : Math.max(0, lastFin - span + 1)) > 0.15;
+  let cutStart = false;
+  let cutEnd = false;
+  const whole = moves.filter((m) => {
+    if (m.lo - firstFin <= edge && rising(firstFin)) return !(cutStart = true);
+    if (lastFin - m.hi <= edge && rising(lastFin)) return !(cutEnd = true);
+    return true;
+  });
+  const maxAmp = Math.max(0, ...whole.map((m) => m.amp));
+  const kept = whole.filter((m) => m.amp >= Math.max(spec.minRom * 0.5, 0.35 * maxAmp));
   const fullAmp = median(kept.map((m) => m.amp));
 
   const windows: RepWindow[] = [];
@@ -358,6 +381,8 @@ export function analyze(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOpt
   const notes: string[] = [];
   if (!viewOk) notes.push(`Filmed from the ${view}; this lift reads best from the ${spec.bestView}. Checks that need the ${spec.bestView} view are skipped.`);
   if (from === 'model') notes.push('Add your height for more accurate distances and bar speed.');
+  if (cutStart) notes.push('The clip starts part-way through a rep; that rep isn’t counted. Start recording before the first rep.');
+  if (cutEnd) notes.push('The clip stops before the last rep finished; that rep isn’t counted. Keep recording until you re-rack.');
   if (p.tracked < 0.9) notes.push(`A person was found in ${Math.round(p.tracked * 100)}% of frames.`);
   if (jointVisibility < 0.7) notes.push('Some key joints were hard to see. Better light and the whole body in frame help.');
   if (['back_squat', 'front_squat', 'deadlift', 'rdl'].includes(exercise)) notes.push('Spine shape (rounding) is not in the 33 body points, so it isn’t graded.');
