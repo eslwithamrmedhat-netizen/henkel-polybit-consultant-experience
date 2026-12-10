@@ -51,18 +51,18 @@ export function WeekStrip() {
   return (
     <section className="rule-top !mt-6 cursor-pointer" onClick={() => nav('/week')}>
       <div className="flex items-center justify-between">
-        <Eyebrow>THIS WEEK</Eyebrow>
+        <Eyebrow>This week</Eyebrow>
         <span className="mono text-[12px]">
           {done}
-          <span className="text-dim"> / {refs.length} SESSIONS</span>
+          <span className="text-dim"> / {refs.length} sessions</span>
         </span>
       </div>
       <div className="flex gap-[3px] mt-3">
         {refs.map((r, i) => (
           <div key={r.session.id} className="flex-1">
-            <div className={cx('h-2.5 rounded-[1px]', DOT[states[i]])} />
-            <div className="mono text-[9px] text-dim mt-1.5 text-center">
-              {r.day.code.slice(0, 2)}
+            <div className={cx('h-2.5 rounded-lg', DOT[states[i]])} />
+            <div className="mono text-[12px] text-dim mt-1.5 text-center">
+              {r.day.code.charAt(0) + r.day.code.charAt(1).toLowerCase()}
               {r.session.slot === 'PM' ? '·PM' : ''}
             </div>
           </div>
@@ -82,7 +82,7 @@ export function ReminderPrompt() {
     <Card className="p-4">
       <div className="flex items-center gap-2">
         <Bell size={15} className="text-accent-hi" />
-        <Eyebrow className="!text-ink">REMINDERS</Eyebrow>
+        <Eyebrow className="!text-ink">Reminders</Eyebrow>
       </div>
       <p className="text-[13px] text-muted mt-2 leading-relaxed">Morning mission, session time, an evening check if today isn’t logged, and a Sunday progress summary.</p>
       <div className="grid grid-cols-2 gap-2 mt-3">
@@ -94,10 +94,10 @@ export function ReminderPrompt() {
             rescheduleNow().catch(() => undefined);
           }}
         >
-          TURN ON
+          Turn on
         </button>
         <button className="btn btn-ghost !h-11 !text-[12px]" onClick={() => nav('/more/notifications')}>
-          CUSTOMISE
+          Customise
         </button>
       </div>
     </Card>

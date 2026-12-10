@@ -9,7 +9,7 @@ import { useStore } from '@/store/store';
 
 function Verdict({ v }: { v: string }) {
   const cls = v === 'PASS' || v === 'LOGGED' ? 'text-go border-go/50' : v === 'PENDING' ? 'text-muted border-line-2' : 'text-caution border-caution/50';
-  return <span className={cx('chip !h-7 !text-[11px]', cls)}>{v}</span>;
+  return <span className={cx('chip !h-7 !text-[13px]', cls)}>{v}</span>;
 }
 
 function retestTop(state: ReturnType<typeof useAppState>, id: 'overhead' | 'quad') {
@@ -27,7 +27,7 @@ export function OverheadRetestCard({ inSession }: { inSession?: boolean }) {
   return (
     <div className="card p-4 !border-accent/40">
       <div className="flex items-center justify-between">
-        <Eyebrow className="!text-accent-hi">★ OVERHEAD RE-TEST · MON</Eyebrow>
+        <Eyebrow className="!text-accent-hi">★ Overhead re-test · Mon</Eyebrow>
         <Verdict v={overheadResult(state)} />
       </div>
       <p className="text-[12.5px] text-muted mt-2 leading-relaxed">
@@ -35,15 +35,15 @@ export function OverheadRetestCard({ inSession }: { inSession?: boolean }) {
       </p>
       {!inSession && (
         <button className="mono text-[12.5px] mt-3 text-ink" onClick={() => nav(`/session/${ref.session.id}`)}>
-          SEATED NEUTRAL-GRIP DB PRESS · {top ? `${top.load} KG × ${top.reps}` : 'LOG IN SESSION →'}
+          Seated neutral-grip DB press · {top ? `${top.load} kg × ${top.reps}` : 'log in session →'}
         </button>
       )}
       <div className="mt-4">
-        <div className="display-wide text-[11px] mb-2">PAIN DURING · 0–10</div>
+        <div className="display-wide text-[13px] mb-2">Pain during · 0–10</div>
         <Scale min={0} max={10} value={o.painDuring} danger={2} onChange={(n) => setRetest('overhead', { painDuring: n })} />
       </div>
       <div className="mt-4">
-        <div className="display-wide text-[11px] mb-2">TOMORROW MORNING · 0–10</div>
+        <div className="display-wide text-[13px] mb-2">Tomorrow morning · 0–10</div>
         <Scale min={0} max={10} value={o.painMorning} danger={2} onChange={(n) => setRetest('overhead', { painMorning: n })} />
       </div>
       <Toggle on={!!o.plateHold} onChange={(v) => setRetest('overhead', { plateHold: v })} label={<span className="text-[13px]">30s overhead plate hold (light) done</span>} />
@@ -60,7 +60,7 @@ export function QuadRetestCard({ inSession }: { inSession?: boolean }) {
   return (
     <div className="card p-4 !border-accent/40">
       <div className="flex items-center justify-between">
-        <Eyebrow className="!text-accent-hi">★ QUAD RE-TEST · THU</Eyebrow>
+        <Eyebrow className="!text-accent-hi">★ Quad re-test · Thu</Eyebrow>
         <Verdict v={quadResult(state)} />
       </div>
       <p className="text-[12.5px] text-muted mt-2 leading-relaxed">
@@ -68,7 +68,7 @@ export function QuadRetestCard({ inSession }: { inSession?: boolean }) {
       </p>
       {!inSession && (
         <button className="mono text-[12.5px] mt-3 text-ink" onClick={() => nav(`/session/${ref.session.id}`)}>
-          FRONT SQUAT · BUILD TO 70% × 3 · {top ? `${top.load} KG × ${top.reps}` : 'LOG IN SESSION →'}
+          Front squat · Build to 70% × 3 · {top ? `${top.load} kg × ${top.reps}` : 'log in session →'}
         </button>
       )}
       {(
@@ -80,12 +80,12 @@ export function QuadRetestCard({ inSession }: { inSession?: boolean }) {
         ] as const
       ).map(([k, label]) => (
         <div className="mt-4" key={k}>
-          <div className="display-wide text-[11px] mb-2">QUAD TIGHTNESS · {label} · 0–10</div>
+          <div className="display-wide text-[13px] mb-2">Quad tightness · {label} · 0–10</div>
           <Scale min={0} max={10} value={q[k]} onChange={(n) => setRetest('quad', { [k]: n })} />
         </div>
       ))}
       <div className="mt-5">
-        <div className="display-wide text-[11px] mb-2">ESCALATION VS WEEK 1?</div>
+        <div className="display-wide text-[13px] mb-2">Escalation vs week 1?</div>
         <div className="grid grid-cols-2 gap-2">
           {[
             [false, 'NO ESCALATION'],
@@ -94,7 +94,7 @@ export function QuadRetestCard({ inSession }: { inSession?: boolean }) {
             <button
               key={String(v)}
               onClick={() => setRetest('quad', { escalation: v as boolean })}
-              className={cx('h-11 rounded-xl border text-[12px] font-semibold tracking-[0.1em]', q.escalation === v ? (v ? 'bg-caution/15 border-caution text-caution' : 'bg-go/15 border-go text-go') : 'border-line-2 text-muted')}
+              className={cx('h-11 rounded-xl border text-[12px] font-semibold ', q.escalation === v ? (v ? 'bg-caution/15 border-caution text-caution' : 'bg-go/15 border-go text-go') : 'border-line-2 text-muted')}
             >
               {l as string}
             </button>
@@ -113,16 +113,16 @@ export function EngineRetestCard() {
   return (
     <div className="card p-4 !border-accent/40" onClick={() => nav(`/session/${ref.session.id}`)}>
       <div className="flex items-center justify-between">
-        <Eyebrow className="!text-accent-hi">★ ENGINE RE-TEST · SAT</Eyebrow>
+        <Eyebrow className="!text-accent-hi">★ Engine re-test · Sat</Eyebrow>
         <Verdict v={e.time !== undefined ? 'LOGGED' : 'PENDING'} />
       </div>
       <div className="grid grid-cols-2 gap-3 mt-4">
         <div>
-          <Eyebrow className="!text-[9px]">2000M ROW</Eyebrow>
+          <Eyebrow className="!text-[12px]">2000M row</Eyebrow>
           <div className="mono text-[28px] mt-1">{fmtTime(e.time)}</div>
         </div>
         <div>
-          <Eyebrow className="!text-[9px]">AVG SPLIT</Eyebrow>
+          <Eyebrow className="!text-[12px]">Avg split</Eyebrow>
           <div className="mono text-[28px] mt-1">{e.split !== undefined ? fmtTime(e.split) : '—'}</div>
         </div>
       </div>

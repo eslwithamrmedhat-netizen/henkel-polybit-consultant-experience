@@ -41,14 +41,14 @@ export default function ImportProgram() {
 
   return (
     <div className="pb-nav">
-      <ScreenHeader back eyebrow="BLOCKS 2–4" title="IMPORT PROGRAM" />
+      <ScreenHeader back eyebrow="Blocks 2–4" title="Import program" />
       <div className="px-4 space-y-3">
         <Card className="p-5">
           <p className="text-[13.5px] text-ink/85 leading-relaxed">
-            Upload the next block’s PDF. LOCK IN reads it on this device, rebuilds every session, and shows it side by side with the PDF. Nothing becomes active until you approve it.
+            Upload the next block’s PDF. Lock In reads it on this device, rebuilds every session, and shows it side by side with the PDF. Nothing becomes active until you approve it.
           </p>
           <button className="btn btn-primary w-full mt-4" onClick={() => file.current?.click()} disabled={busy}>
-            {busy ? <Loader2 size={18} className="animate-spin" /> : <FileUp size={18} />} {busy ? 'READING PDF…' : 'CHOOSE PDF'}
+            {busy ? <Loader2 size={18} className="animate-spin" /> : <FileUp size={18} />} {busy ? 'reading PDF…' : 'choose PDF'}
           </button>
           <input
             ref={file}
@@ -68,15 +68,15 @@ export default function ImportProgram() {
 
         {imported.length > 0 && (
           <>
-            <Eyebrow className="px-1 pt-3">ACTIVE IMPORTED BLOCKS</Eyebrow>
+            <Eyebrow className="px-1 pt-3">Active imported blocks</Eyebrow>
             <Card className="divide-y divide-line">
               {imported.map((b) => (
                 <div key={b.block.number} className="flex items-center justify-between px-4 py-3">
                   <div>
                     <div className="display-wide text-[13px]">
-                      BLOCK {b.block.number} · {b.block.name}
+                      Block {b.block.number} · {b.block.name}
                     </div>
-                    <div className="eyebrow !text-[9.5px] mt-0.5">
+                    <div className="eyebrow !text-[12px] mt-0.5">
                       {b.fileName} · {fmtShort(b.importedAt.slice(0, 10))}
                     </div>
                   </div>
@@ -90,7 +90,7 @@ export default function ImportProgram() {
         )}
       </div>
 
-      <Sheet open={confirm && !!res} onClose={() => setConfirm(false)} title={`ACTIVATE BLOCK ${res?.block.number}`}>
+      <Sheet open={confirm && !!res} onClose={() => setConfirm(false)} title={`Activate block ${res?.block.number}`}>
         {res && (
           <>
             <p className="text-[14px] leading-relaxed">
@@ -104,13 +104,13 @@ export default function ImportProgram() {
                 nav('/journey');
               }}
             >
-              ACTIVATE
+              Activate
             </button>
           </>
         )}
       </Sheet>
-      <Sheet open={removing !== null} onClose={() => setRemoving(null)} title={`REMOVE BLOCK ${removing}`}>
-        <p className="text-[14px] leading-relaxed">These weeks go back to LOCKED. Your logs stay on the device and return if you import the PDF again.</p>
+      <Sheet open={removing !== null} onClose={() => setRemoving(null)} title={`Remove block ${removing}`}>
+        <p className="text-[14px] leading-relaxed">These weeks go back to locked. Your logs stay on the device and return if you import the PDF again.</p>
         <button
           className="btn w-full mt-5 bg-stop text-white"
           onClick={() => {
@@ -118,7 +118,7 @@ export default function ImportProgram() {
             setRemoving(null);
           }}
         >
-          REMOVE
+          Remove
         </button>
       </Sheet>
     </div>
@@ -140,9 +140,9 @@ function Review({ res, onActivate }: { res: ImportResult; onActivate: () => void
     <div className="space-y-3">
       <Card className="p-5">
         <Eyebrow className="!text-accent-hi">{res.fileName}</Eyebrow>
-        <div className="display text-[38px] mt-2">BLOCK {b.number || '?'}</div>
+        <div className="display text-[38px] mt-2">Block {b.number || '?'}</div>
         <div className="display-wide text-[13px] text-muted mt-1">{b.name}</div>
-        {b.subtitle && <div className="mono text-[11px] text-muted mt-2">{b.subtitle}</div>}
+        {b.subtitle && <div className="mono text-[13px] text-muted mt-2">{b.subtitle}</div>}
         <div className="grid grid-cols-4 gap-2 mt-5">
           {[
             ['WEEKS', res.stats.weeks],
@@ -151,12 +151,12 @@ function Review({ res, onActivate }: { res: ImportResult; onActivate: () => void
             ['LINES', `${res.stats.placed}/${res.stats.lines}`],
           ].map(([l, v]) => (
             <div key={l as string}>
-              <Eyebrow className="!text-[9px]">{l as string}</Eyebrow>
+              <Eyebrow className="!text-[12px]">{l as string}</Eyebrow>
               <div className="mono text-[16px] mt-1">{v}</div>
             </div>
           ))}
         </div>
-        <div className="mt-4 space-y-1.5 mono text-[11.5px]">
+        <div className="mt-4 space-y-1.5 mono text-[13px]">
           <div className={srcBad ? 'text-stop' : 'text-go'}>
             {srcBad ? '✗' : '✓'} {sources.length - srcBad}/{sources.length} source lines found in the PDF text
           </div>
@@ -178,7 +178,7 @@ function Review({ res, onActivate }: { res: ImportResult; onActivate: () => void
         <Card className="p-4 !border-caution/40">
           <div className="flex items-center gap-2 text-caution">
             <AlertTriangle size={14} />
-            <Eyebrow className="!text-caution">CHECK BEFORE ACTIVATING</Eyebrow>
+            <Eyebrow className="!text-caution">Check before activating</Eyebrow>
           </div>
           {res.warnings.map((w) => (
             <p key={w} className="text-[13px] mt-2 leading-relaxed">
@@ -191,7 +191,7 @@ function Review({ res, onActivate }: { res: ImportResult; onActivate: () => void
               {u.text}
             </p>
           ))}
-          <p className="text-[11.5px] text-muted mt-3">Unplaced lines inside a session are kept as that session’s notes, so nothing is dropped.</p>
+          <p className="text-[13px] text-muted mt-3">Unplaced lines inside a session are kept as that session’s notes, so nothing is dropped.</p>
         </Card>
       )}
 
@@ -201,11 +201,11 @@ function Review({ res, onActivate }: { res: ImportResult; onActivate: () => void
         </Card>
       ) : (
         <button className={cx('btn w-full', clean ? 'btn-primary' : 'btn-ghost !text-caution', !canActivate && 'opacity-40 pointer-events-none')} onClick={onActivate}>
-          {clean ? `ACTIVATE BLOCK ${b.number}` : `ACTIVATE BLOCK ${b.number} ANYWAY`}
+          {clean ? `Activate block ${b.number}` : `Activate block ${b.number} anyway`}
         </button>
       )}
 
-      <Eyebrow className="px-1 pt-3">PDF VS PARSED DATA · REVIEW EVERY SESSION</Eyebrow>
+      <Eyebrow className="px-1 pt-3">PDF vs parsed data · Review every session</Eyebrow>
       <BlockValidation block={b} rawText={res.rawText} />
     </div>
   );

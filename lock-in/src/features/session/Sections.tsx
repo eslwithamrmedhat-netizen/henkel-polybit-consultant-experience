@@ -47,7 +47,7 @@ export function WarmupStep({ session, sessionId }: { session: Session; sessionId
         <div key={t.id} className="card p-4">
           <div className="flex items-center justify-between">
             <div className="display-wide text-[13px]">{t.name.toUpperCase()}</div>
-            {t.minutes && <span className="chip">{t.minutes} MIN</span>}
+            {t.minutes && <span className="chip">{t.minutes} min</span>}
           </div>
           <div className="mt-2 divide-y divide-line">
             {t.items.map((i) => {
@@ -61,7 +61,7 @@ export function WarmupStep({ session, sessionId }: { session: Session; sessionId
       ))}
       {session.warmup.extras.length > 0 && (
         <div className="card p-4">
-          <div className="display-wide text-[13px]">THEN</div>
+          <div className="display-wide text-[13px]">Then</div>
           <div className="mt-2 divide-y divide-line">
             {session.warmup.extras.map((i) => {
               const k = `x:${i.id}`;
@@ -80,10 +80,10 @@ export function WarmupStep({ session, sessionId }: { session: Session; sessionId
       <button onClick={markAll} className={cx('btn w-full', allDone ? 'btn-ghost !text-go' : 'btn-ghost')}>
         {allDone ? (
           <>
-            <Check size={18} /> WARM-UP COMPLETE
+            <Check size={18} /> Warm-up complete
           </>
         ) : (
-          `MARK WARM-UP COMPLETE · ${doneCount}/${allItems.length}`
+          `Mark warm-up complete · ${doneCount}/${allItems.length}`
         )}
       </button>
     </div>
@@ -139,13 +139,13 @@ export function LiftSectionStep({
   return (
     <div>
       {isPower && (
-        <div className="mb-3 flex items-center justify-between rounded-xl border border-white/15 border-l-2 border-l-accent px-4 py-3 bg-surface-2">
-          <span className="display-wide text-[13px]">QUALITY &gt; FATIGUE</span>
-          <span className="eyebrow">{section.exercises.length > 1 ? 'ALTERNATE' : 'EVERY REP FAST'}</span>
+        <div className="mb-3 flex items-center justify-between rounded-xl border-l-2 border-l-accent px-4 py-3 bg-surface-2">
+          <span className="display-wide text-[13px]">Quality &gt; fatigue</span>
+          <span className="eyebrow">{section.exercises.length > 1 ? 'Alternate' : 'Every rep fast'}</span>
         </div>
       )}
       {section.chained && (
-        <div className="mb-3 eyebrow">CHAIN · {section.exercises.map((e) => e.name).join(' → ')}</div>
+        <div className="mb-3 eyebrow">Chain · {section.exercises.map((e) => e.name).join(' → ')}</div>
       )}
       <div>
         {section.exercises.map((e, i) => (
@@ -164,24 +164,24 @@ export function LiftSectionStep({
               <div className="flex items-center gap-3 pl-[22px] py-1.5">
                 <div className="w-px h-6 bg-gradient-to-b from-accent to-accent/20" />
                 <ArrowDown size={13} className="text-accent -ml-[19px]" />
-                <span className="eyebrow !text-[9.5px]">{isPower ? 'ALTERNATE' : section.chained ? 'THEN' : e.rest ? `${e.label ? e.label + ' REST' : 'REST'} ${e.rest} — DO THIS IN IT` : 'STRAIGHT INTO'}</span>
+                <span className="eyebrow !text-[12px]">{isPower ? 'Alternate' : section.chained ? 'Then' : e.rest ? `${e.label ? e.label + ' REST' : 'REST'} ${e.rest} — Do this in it` : 'Straight into'}</span>
               </div>
             )}
           </Fragment>
         ))}
       </div>
       {(section.superset || section.chained) && (
-        <div className="mt-3 flex items-center justify-between rounded-xl border border-dashed border-line-2 px-4 py-3">
+        <div className="mt-3 flex items-center justify-between rounded-xl px-4 py-3 bg-surface-2">
           <span className="flex items-center gap-2 eyebrow !text-ink">
-            <RotateCcw size={12} /> {roundsDone >= rounds ? `ALL ${rounds} ROUNDS DONE` : `ROUND ${roundsDone + 1} OF ${rounds}`}
+            <RotateCcw size={12} /> {roundsDone >= rounds ? `All ${rounds} rounds done` : `Round ${roundsDone + 1} of ${rounds}`}
             <span className="flex gap-1 ml-1">
               {Array.from({ length: rounds }, (_, i) => (
-                <span key={i} className={cx('h-1.5 w-3 rounded-[1px]', i < roundsDone ? 'bg-go' : 'bg-surface-3')} />
+                <span key={i} className={cx('h-1.5 w-3 rounded-lg', i < roundsDone ? 'bg-go' : 'bg-surface-3')} />
               ))}
             </span>
           </span>
           <span className="mono text-[12px] text-muted">
-            {section.restNote ? `REST ${section.restNote}` : section.exercises[0].rest ? `REST ${section.exercises[0].rest}` : ''}
+            {section.restNote ? `Rest ${section.restNote}` : section.exercises[0].rest ? `Rest ${section.exercises[0].rest}` : ''}
           </span>
         </div>
       )}
@@ -203,11 +203,11 @@ export function StopRulePanel({ rule, sessionId, compact }: { rule: StopRule; se
     <div className={cx('card p-4', fired && '!border-stop/60')}>
       <div className="flex items-center justify-between">
         <Eyebrow className={fired ? '!text-stop' : ''}>{rule.title}</Eyebrow>
-        <span className="mono text-[11px] text-muted">ABOVE {rule.threshold}/10 → RULE</span>
+        <span className="mono text-[13px] text-muted">Above {rule.threshold}/10 → rule</span>
       </div>
       {!compact && <p className="text-[12.5px] text-muted mt-2 leading-relaxed">{rule.source}</p>}
       <div className="mt-3">
-        <div className="display-wide text-[11px] mb-2">{rule.area.toUpperCase()} RIGHT NOW · 0–10</div>
+        <div className="display-wide text-[13px] mb-2">{rule.area.toUpperCase()} right now · 0–10</div>
         <Scale
           min={0}
           max={10}
@@ -225,7 +225,7 @@ export function StopRulePanel({ rule, sessionId, compact }: { rule: StopRule; se
         <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-xl bg-stop/10 border border-stop/40 p-3.5 flex gap-3">
           <ShieldAlert className="text-stop shrink-0" size={20} />
           <div>
-            <div className="display-wide text-[13px] text-stop">STOP RULE ACTIVE</div>
+            <div className="display-wide text-[13px] text-stop">Stop rule active</div>
             <p className="text-[13.5px] mt-1 leading-relaxed">→ {rule.action.charAt(0).toUpperCase() + rule.action.slice(1)}</p>
           </div>
         </motion.div>

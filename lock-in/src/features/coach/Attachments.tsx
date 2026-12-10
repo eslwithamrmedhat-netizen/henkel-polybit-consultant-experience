@@ -74,21 +74,21 @@ export function Attachments({ files, onChange, canRead }: { files: CoachFile[]; 
 
   return (
     <div className="mt-6">
-      <Eyebrow>PHOTOS & DOCUMENTS</Eyebrow>
+      <Eyebrow>Photos & documents</Eyebrow>
       <p className="text-[13px] text-muted mt-1.5 leading-relaxed">
         Physique photos, InBody or DEXA scans, blood work, physio notes, an old program. Your coach assesses them first and builds around what it sees.
       </p>
 
       <div className="grid grid-cols-2 gap-2 mt-3">
         <button className="btn btn-ghost !h-12 !text-[12px]" disabled={busy} onClick={() => photoInput.current?.click()}>
-          <Camera size={16} /> ADD PHOTOS
+          <Camera size={16} /> Add photos
         </button>
         <button className="btn btn-ghost !h-12 !text-[12px]" disabled={busy} onClick={() => docInput.current?.click()}>
-          <FileText size={16} /> ADD DOCUMENT
+          <FileText size={16} /> Add document
         </button>
         {progress && progress.shots.length > 0 && (
           <button className="btn btn-ghost !h-12 !text-[12px] col-span-2" disabled={busy} onClick={addProgress}>
-            <Images size={16} /> USE MY WEEK {progress.week} PROGRESS PHOTOS
+            <Images size={16} /> Use my week {progress.week} progress photos
           </button>
         )}
       </div>
@@ -129,19 +129,19 @@ export function Attachments({ files, onChange, canRead }: { files: CoachFile[]; 
       {files.length > 0 && (
         <ul className="grid gap-2 mt-3" aria-label="Attached files">
           {files.map((f) => (
-            <li key={f.id} className="flex gap-3 items-start rounded-[3px] border border-line p-2.5">
+            <li key={f.id} className="flex gap-3 items-start rounded-lg p-2.5 bg-surface-2">
               {f.kind === 'image' ? (
-                <img src={`data:${f.mediaType};base64,${f.data}`} alt="" className="h-14 w-14 rounded-[3px] object-cover shrink-0" />
+                <img src={`data:${f.mediaType};base64,${f.data}`} alt="" className="h-14 w-14 rounded-lg object-cover shrink-0" />
               ) : (
-                <div className="h-14 w-14 rounded-[3px] bg-surface-2 grid place-items-center shrink-0">
+                <div className="h-14 w-14 rounded-lg bg-surface-2 grid place-items-center shrink-0">
                   <FileText size={20} className="text-muted" />
-                  <span className="mono text-[8.5px] text-dim -mt-2">{f.kind === 'pdf' ? 'PDF' : 'TEXT'}</span>
+                  <span className="mono text-[12px] text-dim -mt-2">{f.kind === 'pdf' ? 'PDF' : 'Text'}</span>
                 </div>
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="text-[13px] truncate flex-1">{f.name}</span>
-                  <span className="mono text-[10px] text-dim shrink-0">{bytesLabel(Math.round(f.kind === 'text' ? f.bytes : (f.bytes * 3) / 4))}</span>
+                  <span className="mono text-[12px] text-dim shrink-0">{bytesLabel(Math.round(f.kind === 'text' ? f.bytes : (f.bytes * 3) / 4))}</span>
                   <button
                     className="h-7 w-7 -mr-1 grid place-items-center text-muted shrink-0"
                     aria-label={`Remove ${f.name}`}
@@ -173,8 +173,8 @@ export function Attachments({ files, onChange, canRead }: { files: CoachFile[]; 
           The on-device coach can’t read files. Turn on the AI coach in Programs → Coach settings to have them assessed.
         </p>
       )}
-      <p className="text-[11.5px] text-dim mt-3 leading-relaxed">
-        Files stay on this phone until you remove them. When you build, they’re sent to the AI coach (Claude) for this program only; the LOCK IN server doesn’t keep them.
+      <p className="text-[13px] text-dim mt-3 leading-relaxed">
+        Files stay on this phone until you remove them. When you build, they’re sent to the AI coach (Claude) for this program only; the Lock In server doesn’t keep them.
       </p>
     </div>
   );

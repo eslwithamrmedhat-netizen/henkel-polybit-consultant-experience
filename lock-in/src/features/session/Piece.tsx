@@ -23,19 +23,19 @@ export function SkillStep({ session, sessionId }: { session: Session; sessionId:
     <div className="space-y-3">
       <div className="card p-5">
         <div className="flex items-center justify-between">
-          <Eyebrow className="!text-accent-hi">SKILL</Eyebrow>
-          {sk.minutes && <span className="chip">{sk.minutes} MIN</span>}
+          <Eyebrow className="!text-accent-hi">Skill</Eyebrow>
+          {sk.minutes && <span className="chip">{sk.minutes} min</span>}
         </div>
         {sk.minutes && (
           <div className="mt-3">
-            <BlockTimer minutes={sk.minutes} label="SKILL" />
+            <BlockTimer minutes={sk.minutes} label="Skill" />
           </div>
         )}
         <h3 className="display text-[34px] mt-2">{sk.name}</h3>
         <p className="text-[14.5px] leading-relaxed mt-3 text-ink/90">{sk.description}</p>
         {restricted && (
           <div className="mt-4 rounded-xl bg-stop/10 border border-stop/40 p-3 text-[13px] leading-relaxed">
-            <span className="display-wide text-[12px] text-stop">HSW RULE ACTIVE · </span>
+            <span className="display-wide text-[12px] text-stop">Hsw rule active · </span>
             Wall-facing holds only until the week-4 re-test ({state.hswRestricted!.reason}).
           </div>
         )}
@@ -46,7 +46,7 @@ export function SkillStep({ session, sessionId }: { session: Session; sessionId:
           <div className={cx('grid gap-2.5 mt-3', sk.logFields.length === 3 ? 'grid-cols-3' : 'grid-cols-1')}>
             {sk.logFields.map((f) => (
               <label key={f.id} className="block">
-                <span className="eyebrow !text-[9px]">{f.label}</span>
+                <span className="eyebrow !text-[12px]">{f.label}</span>
                 <div className="relative mt-1.5">
                   <input
                     className="field"
@@ -64,7 +64,7 @@ export function SkillStep({ session, sessionId }: { session: Session; sessionId:
             const t = sk.logFields.map((f) => parseTime(vals[f.id])).filter((x): x is number => x !== undefined);
             if (t.length < 2) return null;
             const spread = Math.max(...t) - Math.min(...t);
-            return <div className="mono text-[12px] mt-3 text-muted">SPREAD {spread.toFixed(1)}s {spread <= 1 ? '· IDENTICAL — GOAL MET' : ''}</div>;
+            return <div className="mono text-[12px] mt-3 text-muted">Spread {spread.toFixed(1)}s {spread <= 1 ? '· Identical — Goal met' : ''}</div>;
           })()}
         </div>
       )}
@@ -99,7 +99,7 @@ export function PieceStep({ session, sessionId }: { session: Session; sessionId:
   return (
     <div className="space-y-3">
       <div className="card p-5 relative overflow-hidden">
-        <Eyebrow className="!text-accent-hi">{w.benchmark ? 'THE PIECE' : 'EASY · UNSCORED'}</Eyebrow>
+        <Eyebrow className="!text-accent-hi">{w.benchmark ? 'The piece' : 'Easy · Unscored'}</Eyebrow>
         <h3 className="display text-[46px] mt-2 leading-[0.88]">{w.name}</h3>
         <div className="mono text-[12.5px] text-muted mt-2">{w.format}</div>
         <div className="mt-4 space-y-2">
@@ -111,7 +111,7 @@ export function PieceStep({ session, sessionId }: { session: Session; sessionId:
         </div>
         {hswSub && (
           <div className="mt-4 rounded-xl bg-stop/10 border border-stop/40 p-3 text-[13px]">
-            <span className="display-wide text-[12px] text-stop">HSW RULE · </span>take the sub: {w.substitution}
+            <span className="display-wide text-[12px] text-stop">Hsw rule · </span>take the sub: {w.substitution}
           </div>
         )}
         {w.note && <p className="text-[12.5px] italic text-muted mt-4 leading-relaxed">{w.note}</p>}
@@ -119,7 +119,7 @@ export function PieceStep({ session, sessionId }: { session: Session; sessionId:
           <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
             <span className="eyebrow">{w.scoreLabel}</span>
             <span className="mono text-[12px] text-muted">
-              {best ? `PB ${best.display}` : 'FIRST ATTEMPT · BASELINE'}
+              {best ? `PB ${best.display}` : 'First attempt · Baseline'}
             </span>
           </div>
         )}
@@ -136,14 +136,14 @@ export function PieceStep({ session, sessionId }: { session: Session; sessionId:
       />
 
       {w.scoreType === 'rounds_reps' && (
-        <RoundCounter rounds={Number(score.rounds) || 0} reps={Number(score.reps) || 0} onChange={(r, p) => set({ rounds: String(r), reps: String(p) })} title="ROUND COUNTER · FILLS YOUR SCORE" />
+        <RoundCounter rounds={Number(score.rounds) || 0} reps={Number(score.reps) || 0} onChange={(r, p) => set({ rounds: String(r), reps: String(p) })} title="Round counter · Fills your score" />
       )}
       {w.scoreType === 'total_reps' && <WindowCounter n={w.scoreParts ?? 5} parts={score.parts ?? []} setPart={setPart} />}
 
       {w.scoreType !== 'none' && (
         <div className="card p-4">
           <div className="flex items-center justify-between">
-            <Eyebrow>LOG SCORE</Eyebrow>
+            <Eyebrow>Log score</Eyebrow>
             {current && (
               <span className="mono text-[15px] flex items-center gap-1.5">
                 {best && current.value !== undefined && (current.lowerBetter ? current.value < best.value! : current.value > best.value!) && <Trophy size={14} className="text-accent-hi" />}
@@ -174,7 +174,7 @@ function ScoreFields({
   const w = session.workout!;
   const F = ({ label, k, ph, mode = 'numeric' }: { label: string; k: keyof ScoreLog; ph?: string; mode?: 'numeric' | 'text' | 'decimal' }) => (
     <label className="block">
-      <span className="eyebrow !text-[9px]">{label}</span>
+      <span className="eyebrow !text-[12px]">{label}</span>
       <input className="field mt-1.5" inputMode={mode} placeholder={ph ?? '—'} value={(score[k] as string) ?? ''} onChange={(e) => set({ [k]: e.target.value })} />
     </label>
   );
@@ -194,12 +194,12 @@ function ScoreFields({
           <div className="grid grid-cols-5 gap-1.5">
             {Array.from({ length: n }, (_, i) => (
               <label key={i} className="block">
-                <span className="eyebrow !text-[9px]">R{i + 1}</span>
+                <span className="eyebrow !text-[12px]">R{i + 1}</span>
                 <input className="field mt-1.5 !text-[13px] !px-1" placeholder="0:00" value={score.parts?.[i] ?? ''} onChange={(e) => setPart(i, e.target.value)} />
               </label>
             ))}
           </div>
-          <div className="mono text-[12px] text-muted mt-3">SLOWEST ROUND = SCORE {slow !== undefined ? `· ${fmtTime(slow)}` : ''} · ROUND SPLITS FILL FROM THE CLOCK</div>
+          <div className="mono text-[12px] text-muted mt-3">Slowest round = score {slow !== undefined ? `· ${fmtTime(slow)}` : ''} · Round splits fill from the clock</div>
         </div>
       );
     }
@@ -211,15 +211,15 @@ function ScoreFields({
           <div className="grid grid-cols-5 gap-1.5">
             {Array.from({ length: n }, (_, i) => (
               <label key={i} className="block">
-                <span className="eyebrow !text-[9px]">W{i + 1}</span>
+                <span className="eyebrow !text-[12px]">W{i + 1}</span>
                 <input className="field mt-1.5 !text-[13px] !px-1" inputMode="numeric" placeholder="DU" value={score.parts?.[i] ?? ''} onChange={(e) => { setPart(i, e.target.value); }} />
               </label>
             ))}
           </div>
-          <div className="mono text-[12px] text-muted mt-3">TOTAL DU ACROSS ALL {n} WINDOWS: <span className="text-ink">{sum ?? '—'}</span></div>
+          <div className="mono text-[12px] text-muted mt-3">Total DU across all {n} windows: <span className="text-ink">{sum ?? '—'}</span></div>
           {sum !== undefined && String(sum) !== score.total && (
             <button className="eyebrow !text-accent-hi mt-2" onClick={() => set({ total: String(sum) })}>
-              USE {sum} AS SCORE
+              Use {sum} as score
             </button>
           )}
         </div>
@@ -238,7 +238,7 @@ function ScoreFields({
           </div>
           {m1 !== undefined && m14 !== undefined && (
             <div className={cx('mono text-[12px] mt-3', hot ? 'text-caution' : 'text-go')}>
-              {hot ? 'MINUTE 14 IS 20%+ BELOW MINUTE 1 — YOU WENT OUT TOO HOT.' : 'PACED — MINUTE 14 WITHIN 20% OF MINUTE 1.'}
+              {hot ? 'Minute 14 is 20%+ below minute 1 — You went out too hot.' : 'Paced — Minute 14 within 20% of minute 1.'}
             </div>
           )}
         </div>
@@ -276,12 +276,12 @@ function WindowCounter({ n, parts, setPart }: { n: number; parts: string[]; setP
   };
   return (
     <div className="card p-4">
-      <Eyebrow>WINDOW COUNTER · FILLS YOUR SCORE</Eyebrow>
+      <Eyebrow>Window counter · Fills your score</Eyebrow>
       <div className="flex gap-1.5 mt-3">
         {Array.from({ length: n }, (_, i) => (
           <button key={i} onClick={() => setW(i)} className={cx('flex-1 h-10 rounded-lg border mono text-[12px]', i === w ? 'bg-ink text-bg border-ink' : 'border-line-2 text-muted')}>
             W{i + 1}
-            <span className="block text-[9px] opacity-70">{parts[i] || 0}</span>
+            <span className="block text-[12px] opacity-70">{parts[i] || 0}</span>
           </button>
         ))}
       </div>

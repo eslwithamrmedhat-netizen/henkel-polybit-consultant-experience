@@ -55,7 +55,7 @@ export function HealthPaste({ date }: { date: ISODate }) {
 
   return (
     <Card className="p-4">
-      <Eyebrow>APPLE HEALTH · GARMIN</Eyebrow>
+      <Eyebrow>Apple Health · Garmin</Eyebrow>
       <div className="grid grid-cols-2 gap-2 mt-3">
         <a
           className="btn btn-ghost !h-11 !text-[12px]"
@@ -65,10 +65,10 @@ export function HealthPaste({ date }: { date: ISODate }) {
             setMsg(null);
           }}
         >
-          <Play size={14} /> RUN SHORTCUT
+          <Play size={14} /> Run shortcut
         </a>
         <button className="btn btn-primary !h-11 !text-[12px]" onClick={paste}>
-          <ClipboardPaste size={14} /> PASTE
+          <ClipboardPaste size={14} /> Paste
         </button>
       </div>
       <input
@@ -102,14 +102,14 @@ export function WhoopQuickEntry({ date }: { date: ISODate }) {
   };
   return (
     <Card className="p-4">
-      <Eyebrow>WHOOP · OPTIONAL</Eyebrow>
+      <Eyebrow>WHOOP · Optional</Eyebrow>
       <div className="grid grid-cols-2 gap-2 mt-3">
         <label>
-          <span className="eyebrow !text-[9px]">RECOVERY %</span>
+          <span className="eyebrow !text-[12px]">Recovery %</span>
           <input className="field mt-1.5" inputMode="numeric" placeholder="—" value={rec} onChange={(e) => setRec(e.target.value)} onBlur={() => save(rec, hrv)} />
         </label>
         <label>
-          <span className="eyebrow !text-[9px]">HRV (MS)</span>
+          <span className="eyebrow !text-[12px]">HRV (ms)</span>
           <input className="field mt-1.5" inputMode="numeric" placeholder="—" value={hrv} onChange={(e) => setHrv(e.target.value)} onBlur={() => save(rec, hrv)} />
         </label>
       </div>

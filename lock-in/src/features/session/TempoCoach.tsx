@@ -44,7 +44,7 @@ export function TempoCoach({ tempo, exercise, onClose }: { tempo: string | null;
   }, [tempo, cues]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Sheet open={!!tempo} onClose={onClose} title={`TEMPO COACH${exercise ? ` · ${exercise.toUpperCase()}` : ''}`}>
+    <Sheet open={!!tempo} onClose={onClose} title={`Tempo coach${exercise ? ` · ${exercise.toUpperCase()}` : ''}`}>
       {phases && (
         <div>
           <div className="flex justify-center gap-2 mt-2">
@@ -66,7 +66,7 @@ export function TempoCoach({ tempo, exercise, onClose }: { tempo: string | null;
               </div>
             ))}
           </div>
-          <div className="mt-5 h-1.5 rounded-[1px] bg-surface-3 overflow-hidden">
+          <div className="mt-5 h-1.5 rounded-lg bg-surface-3 overflow-hidden">
             <motion.div key={active} className="h-full bg-accent" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: Math.max(phases[active].seconds, 0.35), ease: 'linear' }} />
           </div>
           <button
@@ -76,11 +76,11 @@ export function TempoCoach({ tempo, exercise, onClose }: { tempo: string | null;
             }}
             className={`btn w-full mt-5 ${cues ? 'btn-ghost !text-accent-hi' : 'btn-primary'}`}
           >
-            {cues ? `STOP REP CUES · ${reps} REPS` : 'PLAY REP CUES'}
+            {cues ? `Stop rep cues · ${reps} reps` : 'Play rep cues'}
           </button>
-          <p className="text-[11.5px] text-dim mt-2">Low tone = lower · mid = pause · double high = drive · soft = top. Turn the sound up; timer sounds must be on in Settings.</p>
+          <p className="text-[13px] text-dim mt-2">Low tone = lower · mid = pause · double high = drive · soft = top. Turn the sound up; timer sounds must be on in Settings.</p>
           <p className="text-[12.5px] text-muted mt-4 leading-relaxed">
-            Read as ECCENTRIC · PAUSE · CONCENTRIC · TOP. “X” = explode. Prescribed tempo: <span className="mono text-ink">{tempo}</span>.
+            Read as eccentric · Pause · Concentric · Top. “X” = explode. Prescribed tempo: <span className="mono text-ink">{tempo}</span>.
           </p>
         </div>
       )}

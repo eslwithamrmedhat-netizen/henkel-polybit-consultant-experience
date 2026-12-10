@@ -23,7 +23,7 @@ export function RecoveryChoice({ refs }: { refs: SessionRef[] }) {
             className="btn btn-ghost w-full mt-3 !text-[12px]"
             onClick={() => open.forEach((r) => chooseRecovery(r.session.id, today))}
           >
-            <ShieldCheck size={16} /> CHOOSE RECOVERY TODAY
+            <ShieldCheck size={16} /> Choose recovery today
           </button>
         </>
       )}
@@ -31,9 +31,9 @@ export function RecoveryChoice({ refs }: { refs: SessionRef[] }) {
         <div className="mt-2 space-y-1">
           {chosen.map((r) => (
             <div key={r.session.id} className="flex items-center justify-between text-[12.5px]">
-              <span className="text-muted">{sessionTitle(r)} — RECOVERY</span>
+              <span className="text-muted">{sessionTitle(r)} — Recovery</span>
               <button className="eyebrow !text-accent-hi" onClick={() => clearSession(r.session.id)}>
-                UNDO
+                Undo
               </button>
             </div>
           ))}

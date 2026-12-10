@@ -17,8 +17,8 @@ export default function Progress() {
   return (
     <div className="pb-nav">
       <header className="pt-safe px-5 pt-6">
-        <Eyebrow>PROGRESS</Eyebrow>
-        <h1 className="display text-[52px] mt-2">{tab === 'perf' ? 'PERFORMANCE' : tab === 'prs' ? 'PR ROOM' : 'PHYSIQUE'}</h1>
+        <Eyebrow>Progress</Eyebrow>
+        <h1 className="display text-[52px] mt-2">{tab === 'perf' ? 'Performance' : tab === 'prs' ? 'PR room' : 'Physique'}</h1>
         <Segmented
           className="mt-5"
           value={tab}
@@ -58,26 +58,26 @@ function Performance() {
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-3">
         <Card className="p-4">
-          <Eyebrow>CONSISTENCY · 28D</Eyebrow>
+          <Eyebrow>Consistency · 28D</Eyebrow>
           <div className="mt-2 flex items-baseline gap-1">
             <Counter value={c.score} className="text-[44px] leading-none" />
             <span className="mono text-muted">%</span>
           </div>
-          <div className="mt-3 space-y-1 mono text-[10.5px] text-muted">
-            <div>SESSIONS {c.sessions.done}/{c.sessions.due}</div>
-            <div>WARM-UPS {c.warmups.done}/{c.warmups.due}</div>
-            {c.retests.due > 0 && <div>RE-TESTS {c.retests.done}/{c.retests.due}</div>}
-            {c.recovery.flagged > 0 && <div>RECOVERY {c.recovery.honored}/{c.recovery.flagged}</div>}
+          <div className="mt-3 space-y-1 mono text-[12px] text-muted">
+            <div>Sessions {c.sessions.done}/{c.sessions.due}</div>
+            <div>Warm-ups {c.warmups.done}/{c.warmups.due}</div>
+            {c.retests.due > 0 && <div>Re-tests {c.retests.done}/{c.retests.due}</div>}
+            {c.recovery.flagged > 0 && <div>Recovery {c.recovery.honored}/{c.recovery.flagged}</div>}
           </div>
         </Card>
         <Card className="p-4">
-          <Eyebrow>PLAN ADHERENCE</Eyebrow>
+          <Eyebrow>Plan adherence</Eyebrow>
           <div className="mt-2 flex items-baseline gap-2">
             <Counter value={streak.current} className="text-[44px] leading-none" />
-            <span className="eyebrow">DAYS ON PLAN</span>
+            <span className="eyebrow">Days on plan</span>
           </div>
-          <div className="mono text-[10.5px] text-muted mt-3">BEST {streak.best}</div>
-          <div className="mono text-[10.5px] text-muted mt-1">REST DAYS COUNT. RECOVERY COUNTS.</div>
+          <div className="mono text-[12px] text-muted mt-3">Best {streak.best}</div>
+          <div className="mono text-[12px] text-muted mt-1">Rest days count. Recovery counts.</div>
         </Card>
       </div>
 
@@ -94,19 +94,19 @@ function Performance() {
 
       <WeeklyLoad />
 
-      <Eyebrow className="px-1 pt-4 pb-2">SATURDAY & NIGHT BENCHMARKS</Eyebrow>
+      <Eyebrow className="px-1 pt-4 pb-2">Saturday & night benchmarks</Eyebrow>
       <Card className="divide-y divide-line">
         {benchmarks(state).map((b) => (
           <div key={b.ref.session.id} className="flex items-center justify-between px-4 py-3">
             <div className="min-w-0">
               <div className="display-wide text-[12.5px] truncate">{b.ref.session.workout!.name}</div>
-              <div className="eyebrow !text-[9px] mt-0.5">
+              <div className="eyebrow !text-[12px] mt-0.5">
                 W{b.ref.week.number} {b.ref.day.code} · {b.ref.session.workout!.scoreLabel.replace('SCORE: ', '')}
               </div>
             </div>
             <div className="text-right">
               <div className={cx('mono text-[14px]', !b.score && 'text-dim')}>{b.score?.display ?? '—'}</div>
-              {b.secondary && <div className="mono text-[10.5px] text-muted">JERRY {b.secondary}</div>}
+              {b.secondary && <div className="mono text-[12px] text-muted">Jerry {b.secondary}</div>}
             </div>
           </div>
         ))}
@@ -127,10 +127,10 @@ function WeeklyLoad() {
   return (
     <Card className="p-4 mt-3">
       <div className="flex items-center justify-between">
-        <Eyebrow>WEEKLY LOAD · MIN × RPE</Eyebrow>
-        <span className="flex items-center gap-3 eyebrow !text-[9px]">
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-accent" /> PROGRAM</span>
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-caution" /> EXTRA</span>
+        <Eyebrow>Weekly load · min × RPE</Eyebrow>
+        <span className="flex items-center gap-3 eyebrow !text-[12px]">
+          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-accent" /> Program</span>
+          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-caution" /> Extra</span>
         </span>
       </div>
       <div className="flex items-end gap-3 h-28 mt-4">
@@ -140,11 +140,11 @@ function WeeklyLoad() {
               <div className="bg-accent" style={{ height: `${d.total ? (d.program / d.total) * 100 : 0}%` }} />
               <div className="bg-caution" style={{ height: `${d.total ? (d.extra / d.total) * 100 : 0}%` }} />
             </div>
-            <span className="mono text-[9.5px] text-dim">W{d.w}</span>
+            <span className="mono text-[12px] text-dim">W{d.w}</span>
           </div>
         ))}
       </div>
-      <p className="text-[11px] text-dim mt-3">Program sessions use an estimated RPE (from how the session felt). Extra sport earns no XP — it shows here so the total load is honest.</p>
+      <p className="text-[13px] text-dim mt-3">Program sessions use an estimated RPE (from how the session felt). Extra sport earns no XP — it shows here so the total load is honest.</p>
     </Card>
   );
 }
@@ -157,30 +157,30 @@ function KpiCard({ def }: { def: KpiDef }) {
     <Card className="p-4">
       <div className="flex items-center justify-between">
         <div className="display-wide text-[13px]">{def.name}</div>
-        <span className="eyebrow !text-[9px]">{def.unit === 'time' ? 'TIME' : def.unit.toUpperCase()}</span>
+        <span className="eyebrow !text-[12px]">{def.unit === 'time' ? 'Time' : def.unit.toUpperCase()}</span>
       </div>
       <div className="mt-3">
         <Sparkline values={s.points.map((p) => p.value)} labels={s.points.map((p) => `W${p.week}`)} lowerBetter={def.lowerBetter} height={70} />
       </div>
       <div className="grid grid-cols-3 gap-2 mt-3 border-t border-line pt-3">
         <div>
-          <Eyebrow className="!text-[9px]">START</Eyebrow>
+          <Eyebrow className="!text-[12px]">Start</Eyebrow>
           <div className="mono text-[13px] mt-1">{s.start?.display ?? '—'}</div>
         </div>
         <div>
-          <Eyebrow className="!text-[9px]">CURRENT</Eyebrow>
+          <Eyebrow className="!text-[12px]">Current</Eyebrow>
           <div className="mono text-[13px] mt-1">{s.current?.display ?? '—'}</div>
         </div>
         <div>
-          <Eyebrow className="!text-[9px]">CHANGE</Eyebrow>
+          <Eyebrow className="!text-[12px]">Change</Eyebrow>
           <div className={cx('mono text-[13px] mt-1', good ? 'text-go' : 'text-ink')}>
             {s.points.length > 1 ? `${changeText(def, s.change)}${def.unit === 'kg' ? ' kg' : def.unit === 'm' ? ' m' : ''}` : '—'}
           </div>
         </div>
       </div>
-      {s.points.length === 1 && def.id === 'row2k' && <div className="eyebrow !text-[9px] mt-2">BLOCK 1 ENGINE NUMBER · RE-TESTED IN BLOCK 4</div>}
-      {def.id === 'frontsquat' && <div className="eyebrow !text-[9px] mt-2 !text-dim">HELD ON PURPOSE · 55–65% · NO PROGRESSION UNTIL THE WEEK-4 TEST</div>}
-      {s.best && s.points.length > 1 && <div className="mono text-[10.5px] text-muted mt-2">BEST {fmtVal(def, s.best.value)} · W{s.best.week}</div>}
+      {s.points.length === 1 && def.id === 'row2k' && <div className="eyebrow !text-[12px] mt-2">Block 1 engine number · Re-tested in block 4</div>}
+      {def.id === 'frontsquat' && <div className="eyebrow !text-[12px] mt-2 !text-dim">Held on purpose · 55–65% · No progression until the week-4 test</div>}
+      {s.best && s.points.length > 1 && <div className="mono text-[12px] text-muted mt-2">Best {fmtVal(def, s.best.value)} · W{s.best.week}</div>}
     </Card>
   );
 }
@@ -194,7 +194,7 @@ function PrRoom() {
     return (
       <Card className="p-8 text-center">
         <Trophy className="mx-auto text-dim" />
-        <div className="display text-[28px] mt-4">NO RECORDS YET</div>
+        <div className="display text-[28px] mt-4">No records yet</div>
         <p className="text-[13px] text-muted mt-2">Log your first sessions. Every first result becomes the baseline to beat.</p>
       </Card>
     );
@@ -212,11 +212,11 @@ function PrRoom() {
                 <motion.div key={p.def.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
                   <Card className={cx('p-4 h-full relative overflow-hidden', p.isNew && '!border-accent/50')}>
                     
-                    <div className="eyebrow !text-[9px]">{p.def.name}</div>
+                    <div className="eyebrow !text-[12px]">{p.def.name}</div>
                     <div className="display text-[30px] mt-2 leading-none">{p.best!.display}</div>
                     <div className="flex items-center justify-between mt-3">
-                      <span className="mono text-[10.5px] text-muted">W{p.best!.week}</span>
-                      {p.isNew && <span className="chip !h-5 !text-[9px] !border-accent !text-accent-hi">NEW PR</span>}
+                      <span className="mono text-[12px] text-muted">W{p.best!.week}</span>
+                      {p.isNew && <span className="chip !h-5 !text-[12px] !border-accent !text-accent-hi">New PR</span>}
                     </div>
                   </Card>
                 </motion.div>
@@ -227,13 +227,13 @@ function PrRoom() {
       })}
       {bms.length > 0 && (
         <div>
-          <Eyebrow className="px-1 pb-2">BENCHMARK WODS</Eyebrow>
+          <Eyebrow className="px-1 pb-2">Benchmark wods</Eyebrow>
           <div className="grid grid-cols-2 gap-3">
             {bms.map((b) => (
               <Card key={b.ref.session.id} className="p-4">
-                <div className="eyebrow !text-[9px]">{b.ref.session.workout!.name}</div>
+                <div className="eyebrow !text-[12px]">{b.ref.session.workout!.name}</div>
                 <div className="display text-[30px] mt-2 leading-none">{b.score!.display}</div>
-                <div className="mono text-[10.5px] text-muted mt-3">W{b.ref.week.number} · {b.secondary ? `JERRY ${b.secondary}` : 'BASELINE'}</div>
+                <div className="mono text-[12px] text-muted mt-3">W{b.ref.week.number} · {b.secondary ? `Jerry ${b.secondary}` : 'baseline'}</div>
               </Card>
             ))}
           </div>

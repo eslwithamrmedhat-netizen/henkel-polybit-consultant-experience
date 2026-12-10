@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => {
     base: './',
     resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
     plugins: [
-      react(),
+      react({ jsxImportSource: '@/jsx' }),
       tailwindcss(),
       artifact && {
         name: 'artifact-head',

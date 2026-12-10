@@ -98,12 +98,12 @@ export function WorkoutClock({ spec, onLap, onFinish }: { spec: ClockSpec; onLap
     <div className="card p-5">
       <div className="flex items-center justify-between">
         <Eyebrow>
-          {spec.type === 'countdown' ? 'AMRAP / TIMED' : spec.type === 'intervals' ? 'INTERVALS' : spec.type === 'fortime' ? 'FOR TIME' : 'STOPWATCH'}
+          {spec.type === 'countdown' ? 'AMRAP / timed' : spec.type === 'intervals' ? 'Intervals' : spec.type === 'fortime' ? 'For time' : 'Stopwatch'}
         </Eyebrow>
-        {spec.type === 'fortime' && spec.capSec && <span className="chip">CAP {fmtTime(spec.capSec)}</span>}
+        {spec.type === 'fortime' && spec.capSec && <span className="chip">Cap {fmtTime(spec.capSec)}</span>}
         {phase && (
           <span className={cx('chip', phase.work ? '!text-ink !border-accent' : '')}>
-            {phase.work ? `ROUND ${phase.round}/${(spec as { rounds: number }).rounds} · WORK` : (spec as { restLabel?: string }).restLabel ?? 'REST'}
+            {phase.work ? `Round ${phase.round}/${(spec as { rounds: number }).rounds} · Work` : (spec as { restLabel?: string }).restLabel ?? 'Rest'}
           </span>
         )}
       </div>
@@ -111,10 +111,10 @@ export function WorkoutClock({ spec, onLap, onFinish }: { spec: ClockSpec; onLap
         {fmtTime(Math.ceil(main - 0.001))}
       </div>
       {spec.type !== 'countdown' && spec.type !== 'stopwatch' && (
-        <div className="text-center mono text-[12px] text-muted mt-2">ELAPSED {fmtTime(elapsed)}</div>
+        <div className="text-center mono text-[12px] text-muted mt-2">Elapsed {fmtTime(elapsed)}</div>
       )}
       {total !== undefined && (
-        <div className="mt-4 h-1 rounded-[1px] bg-surface-3 overflow-hidden">
+        <div className="mt-4 h-1 rounded-lg bg-surface-3 overflow-hidden">
           <div className="h-full bg-accent transition-[width] duration-200" style={{ width: `${Math.min(100, (elapsed / total) * 100)}%` }} />
         </div>
       )}
@@ -123,11 +123,11 @@ export function WorkoutClock({ spec, onLap, onFinish }: { spec: ClockSpec; onLap
           <RotateCcw size={18} />
         </button>
         <button onClick={toggle} className="btn btn-primary flex-1">
-          {running ? <Pause size={18} /> : <Play size={18} />} {running ? 'PAUSE' : elapsed ? 'RESUME' : 'START CLOCK'}
+          {running ? <Pause size={18} /> : <Play size={18} />} {running ? 'Pause' : elapsed ? 'Resume' : 'Start clock'}
         </button>
         {canLap && (
           <button onClick={lap} disabled={!running} className={cx('btn btn-ghost !px-4', !running && 'opacity-40')}>
-            <Flag size={16} /> {spec.type === 'stopwatch' ? 'ROUND' : 'SPLIT'}
+            <Flag size={16} /> {spec.type === 'stopwatch' ? 'Round' : 'Split'}
           </button>
         )}
       </div>
@@ -135,7 +135,7 @@ export function WorkoutClock({ spec, onLap, onFinish }: { spec: ClockSpec; onLap
         <div className="mt-4 grid grid-cols-3 gap-2">
           {laps.map((l, i) => (
             <div key={i} className="rounded-lg bg-surface-3 px-2.5 py-2">
-              <div className="eyebrow !text-[9px]">R{i + 1}</div>
+              <div className="eyebrow !text-[12px]">R{i + 1}</div>
               <div className="mono text-[14px]">{fmtTime(l)}</div>
             </div>
           ))}
@@ -143,7 +143,7 @@ export function WorkoutClock({ spec, onLap, onFinish }: { spec: ClockSpec; onLap
       )}
       {spec.type === 'fortime' && running && (
         <button onClick={() => { toggle(); onFinish?.(Math.round(elapsed)); }} className="btn btn-ghost w-full mt-3 !text-go">
-          FINISHED — STOP AT {fmtTime(elapsed)}
+          Finished — Stop at {fmtTime(elapsed)}
         </button>
       )}
     </div>

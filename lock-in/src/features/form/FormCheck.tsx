@@ -42,9 +42,9 @@ export default function FormCheck() {
   if (!FORM_AVAILABLE) {
     return (
       <div className="pb-nav">
-        <ScreenHeader back eyebrow="33-POINT POSE · BAR SPEED · TECHNIQUE" title="FORM CHECK" />
+        <ScreenHeader back eyebrow="33-point pose · Bar speed · Technique" title="Form check" />
         <Card className="mx-4 p-4 text-[14px] text-muted leading-relaxed">
-          The form check runs a pose model on your phone, which this preview can’t load. Open LOCK IN as an app or on the website to use it.
+          The form check runs a pose model on your phone, which this preview can’t load. Open Lock In as an app or on the website to use it.
         </Card>
       </div>
     );
@@ -119,17 +119,17 @@ export default function FormCheck() {
     const pct = p ? Math.round((p.done / p.total) * 100) : 0;
     return (
       <div className="pb-nav">
-        <ScreenHeader eyebrow={`${EXERCISES[phase.lift].name.toUpperCase()} · ANALYSING`} title="FORM CHECK" />
-        <div className="mx-4 mb-3 rounded-[4px] overflow-hidden border border-line bg-black grid place-items-center">
+        <ScreenHeader eyebrow={`${EXERCISES[phase.lift].name.toUpperCase()} · Analysing`} title="Form check" />
+        <div className="mx-4 mb-3 rounded-lg overflow-hidden bg-black grid place-items-center">
           <canvas ref={liveRef} width={360} height={640} className="block w-full max-h-[56vh] object-contain" aria-label="Live view of the tracked body points" />
         </div>
         <Card className="mx-4 p-5">
           <Eyebrow>{phase.stage}</Eyebrow>
-          <div className="mt-4 h-2 rounded-[1px] bg-surface-3 overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+          <div className="mt-4 h-2 rounded-lg bg-surface-3 overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
             <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${p ? pct : 4}%` }} />
           </div>
           <p className="mono text-[12px] text-muted mt-3">
-            {p ? `${p.done} / ${p.total} FRAMES${p.etaSec != null ? ` · ~${fmtEta(p.etaSec)} LEFT` : ''}` : 'FIRST TIME: ABOUT 40 MB DOWNLOADS ONCE'}
+            {p ? `${p.done} / ${p.total} frames${p.etaSec != null ? ` · ~${fmtEta(p.etaSec)} LEFT` : ''}` : 'First time: About 40 MB downloads once'}
           </p>
           {p?.model === 'full' && <p className="text-[12.5px] text-dim mt-2">This phone is slower, so the faster pose model is being used.</p>}
           <p className="text-[13px] text-muted mt-4 leading-relaxed">Everything runs on this phone. The video isn’t uploaded or kept. Keep this screen open.</p>
@@ -140,7 +140,7 @@ export default function FormCheck() {
               setPhase({ kind: 'setup', lift: phase.lift });
             }}
           >
-            CANCEL
+            Cancel
           </button>
         </Card>
       </div>
@@ -151,11 +151,11 @@ export default function FormCheck() {
     const spec = EXERCISES[phase.lift];
     return (
       <div className="pb-nav">
-        <ScreenHeader back eyebrow="FILM ONE SET · GET EVERY REP GRADED" title={spec.name.toUpperCase()} />
+        <ScreenHeader back eyebrow="Film one set · Get every rep graded" title={spec.name.toUpperCase()} />
         <div className="px-4 space-y-3">
           {phase.kind === 'error' && (
             <Card className="p-4 border-stop/40">
-              <Eyebrow className="!text-stop">COULDN’T ANALYSE THAT CLIP</Eyebrow>
+              <Eyebrow className="!text-stop">Couldn’t analyse that clip</Eyebrow>
               <p className="text-[14px] mt-2 leading-relaxed">{phase.message}</p>
             </Card>
           )}
@@ -168,7 +168,7 @@ export default function FormCheck() {
             </Card>
           )}
           <Card className="p-4">
-            <Eyebrow>HOW TO FILM IT</Eyebrow>
+            <Eyebrow>How to film it</Eyebrow>
             <ul className="mt-3 space-y-2 text-[13.5px] leading-snug">
               {[...spec.tips, ...FILMING_TIPS].map((t) => (
                 <li key={t} className="flex gap-2">
@@ -179,7 +179,7 @@ export default function FormCheck() {
             </ul>
           </Card>
           <Card className="p-4">
-            <Eyebrow>PRO TIPS · {spec.name.toUpperCase()}</Eyebrow>
+            <Eyebrow>Pro tips · {spec.name.toUpperCase()}</Eyebrow>
             <div className="mt-3 space-y-3">
               {PRO_TIPS[phase.lift].map((t) => (
                 <div key={t.title}>
@@ -190,7 +190,7 @@ export default function FormCheck() {
             </div>
           </Card>
           <Card className="p-4 space-y-3">
-            <Eyebrow>OPTIONAL · MAKES IT MORE ACCURATE</Eyebrow>
+            <Eyebrow>Optional · Makes it more accurate</Eyebrow>
             <label className="block">
               <span className="text-[13px] text-muted">Your height (cm): turns pixels into real distances and bar speed</span>
               <input className="field field-left mt-1.5 !font-sans !text-[15px]" inputMode="numeric" value={height} onChange={(e) => setHeight(e.target.value.replace(/[^\d.]/g, ''))} placeholder="e.g. 178" />
@@ -208,13 +208,13 @@ export default function FormCheck() {
           <input ref={uploadRef} type="file" accept="video/*" className="hidden" onChange={onFile(phase.lift)} aria-label="Upload a video" />
           <div className="grid grid-cols-2 gap-2">
             <button className="btn btn-primary !h-14" onClick={() => recordRef.current?.click()}>
-              <Camera size={18} /> RECORD
+              <Camera size={18} /> Record
             </button>
             <button className="btn btn-ghost !h-14" onClick={() => uploadRef.current?.click()}>
-              <Upload size={18} /> UPLOAD
+              <Upload size={18} /> Upload
             </button>
           </div>
-          <p className="text-center eyebrow !text-[9px] !text-dim pt-1">ANALYSED ON THIS PHONE · THE VIDEO IS NEVER UPLOADED</p>
+          <p className="text-center eyebrow !text-[12px] !text-dim pt-1">Analysed on this phone · The video is never uploaded</p>
         </div>
       </div>
     );
@@ -222,19 +222,19 @@ export default function FormCheck() {
 
   return (
     <div className="pb-nav">
-      <ScreenHeader back eyebrow="33-POINT POSE · BAR SPEED · TECHNIQUE" title="FORM CHECK" />
+      <ScreenHeader back eyebrow="33-point pose · Bar speed · Technique" title="Form check" />
       <div className="px-4 space-y-3">
         <Card className="p-4">
-          <Eyebrow>PICK THE LIFT</Eyebrow>
+          <Eyebrow>Pick the lift</Eyebrow>
           <div className="grid grid-cols-2 gap-2 mt-3">
             {EXERCISE_LIST.map((id) => (
               <button
                 key={id}
                 onClick={() => setPhase({ kind: 'setup', lift: id })}
-                className="text-left rounded-[3px] border border-line bg-surface-2 px-3.5 py-3 active:bg-surface-3"
+                className="text-left rounded-lg bg-surface-2 px-3.5 py-3 active:bg-surface-3"
               >
                 <span className="block display-wide text-[12px]">{EXERCISES[id].name}</span>
-                <span className="block eyebrow !text-[9px] mt-1">{EXERCISES[id].bestView === 'front' ? 'FILM FROM THE FRONT' : 'FILM FROM THE SIDE'}</span>
+                <span className="block eyebrow !text-[12px] mt-1">{EXERCISES[id].bestView === 'front' ? 'Film from the front' : 'Film from the side'}</span>
               </button>
             ))}
           </div>
@@ -243,24 +243,24 @@ export default function FormCheck() {
           <div className="flex gap-3">
             <Video size={18} className="text-accent-hi shrink-0 mt-0.5" />
             <p className="text-[13px] text-muted leading-relaxed">
-              Film one set. LOCK IN tracks 33 body points on every frame, counts your reps, measures bar speed and how much it drops, checks your technique rep by rep and grades each one. Your AI coach can then add notes and pro tips.
+              Film one set. Lock In tracks 33 body points on every frame, counts your reps, measures bar speed and how much it drops, checks your technique rep by rep and grades each one. Your AI coach can then add notes and pro tips.
             </p>
           </div>
         </Card>
         {history && history.length > 0 && (
           <Card className="divide-y divide-line">
             <div className="px-4 pt-4 pb-2">
-              <Eyebrow>PAST CHECKS</Eyebrow>
+              <Eyebrow>Past checks</Eyebrow>
             </div>
             {history.map((c) => (
               <button key={c.id} onClick={() => nav(`/form/r/${c.id}`)} className="w-full flex items-center gap-3 px-4 py-3 text-left">
                 <span className={cx('display text-[30px] w-8 text-center', GRADE_COLOR[c.analysis.grade])}>{c.analysis.reps.length ? c.analysis.grade : '–'}</span>
                 <span className="flex-1 min-w-0">
                   <span className="block display-wide text-[12px] truncate">{EXERCISES[c.exercise].name}</span>
-                  <span className="block eyebrow !text-[9px] mt-0.5">
-                    {new Date(c.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · {c.analysis.reps.length} REPS
-                    {c.analysis.velocity.lossPct != null ? ` · −${Math.round(c.analysis.velocity.lossPct)}% SPEED` : ''}
-                    {c.notes ? ' · COACH NOTES' : ''}
+                  <span className="block eyebrow !text-[12px] mt-0.5">
+                    {new Date(c.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · {c.analysis.reps.length} reps
+                    {c.analysis.velocity.lossPct != null ? ` · −${Math.round(c.analysis.velocity.lossPct)}% speed` : ''}
+                    {c.notes ? ' · Coach notes' : ''}
                   </span>
                 </span>
                 <ChevronRight size={16} className="text-dim" />

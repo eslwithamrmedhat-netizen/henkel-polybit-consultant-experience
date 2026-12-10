@@ -38,23 +38,23 @@ export default function BlockReview() {
 
   return (
     <div className="pb-nav">
-      <ScreenHeader back eyebrow="BLOCK 1 · WEEKS 1–4" title="BLOCK REVIEW" />
+      <ScreenHeader back eyebrow="Block 1 · Weeks 1–4" title="Block review" />
       <div className="px-4 space-y-3">
         <div className="grid grid-cols-2 gap-3">
-          <ResultTile label="OVERHEAD" value={oh} good={oh === 'PASS'} sub="PASS / FAIL" />
-          <ResultTile label="QUAD" value={qd} good={qd === 'PASS'} sub="PASS / HOLD" />
-          <ResultTile label="ENGINE" value={eng.time !== undefined ? fmtTime(eng.time) : 'PENDING'} good={eng.time !== undefined} sub={eng.split !== undefined ? `${fmtTime(eng.split)} /500M` : '2K ROW RESULT'} />
-          <ResultTile label="RUNNING" value={running === undefined ? 'PENDING' : running ? 'OK' : 'NOT OK'} good={running === true} sub="CALVES / ACHILLES" />
+          <ResultTile label="Overhead" value={oh} good={oh === 'PASS'} sub="Pass / fail" />
+          <ResultTile label="Quad" value={qd} good={qd === 'PASS'} sub="Pass / hold" />
+          <ResultTile label="Engine" value={eng.time !== undefined ? fmtTime(eng.time) : 'PENDING'} good={eng.time !== undefined} sub={eng.split !== undefined ? `${fmtTime(eng.split)} /500M` : '2K row result'} />
+          <ResultTile label="Running" value={running === undefined ? 'PENDING' : running ? 'OK' : 'NOT OK'} good={running === true} sub="Calves / Achilles" />
         </div>
 
-        <Eyebrow className="px-1 pt-3">RE-TESTS</Eyebrow>
+        <Eyebrow className="px-1 pt-3">Re-tests</Eyebrow>
         <OverheadRetestCard />
         <QuadRetestCard />
         <EngineRetestCard />
 
         <Card className="p-4">
-          <Eyebrow className="!text-accent-hi">RUNNING · AFTER JERRY (W3 SAT)</Eyebrow>
-          <div className="display-wide text-[14px] mt-2">CALVES / ACHILLES OK THE NEXT DAY?</div>
+          <Eyebrow className="!text-accent-hi">Running · After Jerry (W3 sat)</Eyebrow>
+          <div className="display-wide text-[14px] mt-2">Calves / Achilles OK the next day?</div>
           <div className="grid grid-cols-2 gap-2 mt-3">
             {[
               [true, 'YES'],
@@ -63,7 +63,7 @@ export default function BlockReview() {
               <button
                 key={String(v)}
                 onClick={() => setRetest('running', { calvesOk: v as boolean })}
-                className={cx('h-12 rounded-xl border text-[13px] font-semibold tracking-[0.12em]', running === v ? (v ? 'bg-go/15 border-go text-go' : 'bg-caution/15 border-caution text-caution') : 'border-line-2 text-muted')}
+                className={cx('h-12 rounded-xl border text-[13px] font-semibold ', running === v ? (v ? 'bg-go/15 border-go text-go' : 'bg-caution/15 border-caution text-caution') : 'border-line-2 text-muted')}
               >
                 {l as string}
               </button>
@@ -71,7 +71,7 @@ export default function BlockReview() {
           </div>
         </Card>
 
-        <Eyebrow className="px-1 pt-3">WHAT DECIDES BLOCK 2 · VERBATIM</Eyebrow>
+        <Eyebrow className="px-1 pt-3">What decides block 2 · Verbatim</Eyebrow>
         <Card className="p-4 space-y-4">
           {block.decisionRules.map((d) => {
             const active =
@@ -83,17 +83,17 @@ export default function BlockReview() {
               <div key={d.id} className={cx('pl-3 border-l-2', active ? 'border-accent' : 'border-line-2')}>
                 <div className="display-wide text-[12.5px]">{d.title}</div>
                 <p className="text-[13.5px] text-ink/85 mt-1 leading-relaxed">{d.body}</p>
-                {d.id === 'overhead' && oh !== 'PENDING' && <Outcome text={oh === 'PASS' ? 'YOUR RESULT: PASS' : 'YOUR RESULT: FAIL'} />}
-                {d.id === 'quad' && qd !== 'PENDING' && <Outcome text={qd === 'PASS' ? 'YOUR RESULT: NO ESCALATION' : 'YOUR RESULT: ESCALATION'} />}
-                {d.id === 'engine' && eng.time !== undefined && <Outcome text={`YOUR 2K: ${fmtTime(eng.time)} · SPLIT ${fmtTime(eng.split)}`} />}
-                {d.id === 'running' && running !== undefined && <Outcome text={running ? 'YOUR RESULT: CALVES & ACHILLES QUIET' : 'YOUR RESULT: CALVES / ACHILLES COMPLAINED'} />}
+                {d.id === 'overhead' && oh !== 'PENDING' && <Outcome text={oh === 'PASS' ? 'Your result: Pass' : 'Your result: Fail'} />}
+                {d.id === 'quad' && qd !== 'PENDING' && <Outcome text={qd === 'PASS' ? 'Your result: No escalation' : 'Your result: Escalation'} />}
+                {d.id === 'engine' && eng.time !== undefined && <Outcome text={`Your 2K: ${fmtTime(eng.time)} · Split ${fmtTime(eng.split)}`} />}
+                {d.id === 'running' && running !== undefined && <Outcome text={running ? 'Your result: Calves & Achilles quiet' : 'Your result: Calves / Achilles complained'} />}
               </div>
             );
           })}
         </Card>
 
         <Card className="p-4">
-          <Eyebrow>HOW THE BLOCK ACTUALLY FELT</Eyebrow>
+          <Eyebrow>How the block actually felt</Eyebrow>
           <textarea
             className="field field-left mt-3 !h-28 !py-3 !text-[14px] !font-sans resize-none"
             placeholder="A few honest lines for whoever builds Block 2."
@@ -104,21 +104,21 @@ export default function BlockReview() {
 
         <div className="card p-5 text-center relative overflow-hidden">
           <div className="relative">
-            <Eyebrow>{complete ? fmtShort(todayISO(state)) : 'WHEN WEEK 4 IS DONE'}</Eyebrow>
-            <div className="display text-[38px] mt-2">{complete ? 'BLOCK 1 COMPLETE' : 'BLOCK 1 IN PROGRESS'}</div>
-            <div className="display-wide text-[12px] text-accent-hi mt-1">RESULTS READY FOR BLOCK 2</div>
+            <Eyebrow>{complete ? fmtShort(todayISO(state)) : 'When week 4 is done'}</Eyebrow>
+            <div className="display text-[38px] mt-2">{complete ? 'Block 1 complete' : 'Block 1 in progress'}</div>
+            <div className="display-wide text-[12px] text-accent-hi mt-1">Results ready for block 2</div>
             <p className="text-[12.5px] text-muted mt-3">This app does not generate Block 2 programming. Export the review and hand it to your coach.</p>
             <div className="grid gap-2 mt-5">
               <button className="btn btn-primary" onClick={copy}>
-                <Copy size={16} /> {copied ? 'COPIED' : 'EXPORT REVIEW (COPY)'}
+                <Copy size={16} /> {copied ? 'Copied' : 'Export review (copy)'}
               </button>
               <div className={isArtifact() ? 'grid gap-2' : 'grid grid-cols-2 gap-2'}>
                 <button className="btn btn-ghost !text-[12px]" onClick={() => downloadText(`lock-in-block-1-review-${todayISO(state)}.md`, md(), 'text/markdown')}>
-                  <Download size={15} /> .MD
+                  <Download size={15} /> .Md
                 </button>
                 {!isArtifact() && (
                   <button className="btn btn-ghost !text-[12px]" onClick={() => nav('/print')}>
-                    <Printer size={15} /> PRINT
+                    <Printer size={15} /> Print
                   </button>
                 )}
               </div>
@@ -133,13 +133,13 @@ export default function BlockReview() {
 function ResultTile({ label, value, sub, good }: { label: string; value: string; sub: string; good: boolean }) {
   return (
     <Card className="p-4">
-      <Eyebrow className="!text-[9.5px]">{label}</Eyebrow>
+      <Eyebrow className="!text-[12px]">{label}</Eyebrow>
       <div className={cx('display text-[30px] mt-2', value === 'PENDING' ? 'text-dim' : good ? 'text-go' : 'text-caution')}>{value}</div>
-      <div className="eyebrow !text-[9px] mt-1">{sub}</div>
+      <div className="eyebrow !text-[12px] mt-1">{sub}</div>
     </Card>
   );
 }
 
 function Outcome({ text }: { text: string }) {
-  return <div className="mono text-[11px] text-accent-hi mt-2">→ {text}</div>;
+  return <div className="mono text-[13px] text-accent-hi mt-2">→ {text}</div>;
 }

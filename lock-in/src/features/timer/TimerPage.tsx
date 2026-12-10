@@ -50,7 +50,7 @@ export default function TimerPage() {
 
   return (
     <div className="pb-nav">
-      <ScreenHeader back eyebrow="SCREEN STAYS ON" title="TIMER" />
+      <ScreenHeader back eyebrow="Screen stays on" title="Timer" />
       <div className="px-4 space-y-3">
         <Segmented
           value={mode}
@@ -66,7 +66,7 @@ export default function TimerPage() {
         {mode === 'countdown' && (
           <div className="grid grid-cols-5 gap-1.5">
             {COUNTDOWNS.map((m) => (
-              <button key={m} onClick={() => setMinutes(m)} className={cx('h-11 rounded-[3px] mono text-[14px] border', minutes === m ? 'bg-ink text-bg border-ink' : 'bg-surface-3 border-line text-muted')}>
+              <button key={m} onClick={() => setMinutes(m)} className={cx('h-11 rounded-lg mono text-[14px] border', minutes === m ? 'bg-ink text-bg border-ink' : 'bg-surface-3 border-line text-muted')}>
                 {m}′
               </button>
             ))}
@@ -95,7 +95,7 @@ export default function TimerPage() {
                 ] as const
               ).map(([k, l, min, max]) => (
                 <label key={k}>
-                  <span className="eyebrow !text-[9px]">{l}</span>
+                  <span className="eyebrow !text-[12px]">{l}</span>
                   <input id={`iv-${k}`} className="field mt-1.5" inputMode="numeric" value={iv[k]} onChange={(e) => setIv((x) => ({ ...x, [k]: num(e.target.value, min, max) }))} />
                 </label>
               ))}
@@ -105,7 +105,7 @@ export default function TimerPage() {
 
         {mode === 'program' && (
           <div>
-            <Eyebrow className="mb-2">PIECES FROM THE PROGRAM</Eyebrow>
+            <Eyebrow className="mb-2">Pieces from the program</Eyebrow>
             <select id="piece" className="field field-left !text-[13px]" value={piece.id} onChange={(e) => setPieceId(e.target.value)}>
               {pieces.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -113,13 +113,13 @@ export default function TimerPage() {
                 </option>
               ))}
             </select>
-            <div className="mono text-[11.5px] text-muted mt-2">{piece.format}</div>
+            <div className="mono text-[13px] text-muted mt-2">{piece.format}</div>
           </div>
         )}
 
         <WorkoutClock key={JSON.stringify(spec)} spec={spec} />
         <StandaloneCounter />
-        <p className="text-[11.5px] text-dim px-1">Time is kept by the clock, not the screen, so it stays right if you lock the phone. Cues sound only while LOCK IN is open — turn sound up and keep it on screen.</p>
+        <p className="text-[13px] text-dim px-1">Time is kept by the clock, not the screen, so it stays right if you lock the phone. Cues sound only while Lock In is open — turn sound up and keep it on screen.</p>
       </div>
     </div>
   );

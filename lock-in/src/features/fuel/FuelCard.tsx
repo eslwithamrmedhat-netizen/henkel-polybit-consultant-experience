@@ -16,15 +16,15 @@ export function FuelCard({ compact }: { compact?: boolean }) {
   return (
     <Shell compact={compact} onClick={compact ? () => nav('/more/fuel') : undefined}>
       <div className="flex items-center justify-between">
-        <Eyebrow>{isDefaultProgram() ? 'FUEL THE BUILD' : 'FUEL'}</Eyebrow>
-        {isDefaultProgram() && <span className="chip">MAINTENANCE PHASE</span>}
+        <Eyebrow>{isDefaultProgram() ? 'Fuel the build' : 'Fuel'}</Eyebrow>
+        {isDefaultProgram() && <span className="chip">Maintenance phase</span>}
       </div>
       {dropping ? (
         <div className="mt-3">
           <div className="display text-[30px] text-accent-hi leading-[0.95]">
-            EAT MORE.
+            Eat more.
             <br />
-            DON’T CUT HARDER.
+            Don’t cut harder.
           </div>
           <p className="text-[12.5px] text-muted mt-2">
             {dropping.kpi} has dropped two sessions running. The program: “if loads drop two sessions running, eat more, not less.”

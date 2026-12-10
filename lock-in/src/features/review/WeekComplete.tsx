@@ -33,11 +33,11 @@ export default function WeekComplete() {
     <div className="min-h-screen flex flex-col px-6 pt-safe pb-safe">
       <div className="flex-1 pt-10">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-          <Eyebrow className="!text-accent-hi">{deload ? 'DELOAD + RE-TESTS' : getWeek(week)?.name}</Eyebrow>
+          <Eyebrow className="!text-accent-hi">{deload ? 'Deload + re-tests' : getWeek(week)?.name}</Eyebrow>
           <h1 className="display text-[68px] mt-3 leading-[0.85]">
-            WEEK {week}
+            Week {week}
             <br />
-            COMPLETE
+            Complete
           </h1>
         </motion.div>
 
@@ -54,7 +54,7 @@ export default function WeekComplete() {
 
         <motion.div className="mt-8 grid grid-cols-2 gap-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>
           <div>
-            <Eyebrow>CONSISTENCY</Eyebrow>
+            <Eyebrow>Consistency</Eyebrow>
             <div className="mono text-[44px] leading-none mt-2">
               <Counter value={s.consistency} />%
             </div>
@@ -68,7 +68,7 @@ export default function WeekComplete() {
         </motion.div>
 
         <motion.div className="mt-10" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}>
-          <Eyebrow>WHAT CHANGED?</Eyebrow>
+          <Eyebrow>What changed?</Eyebrow>
           <div className="mt-3 space-y-2.5">
             {[
               ['STRENGTH', s.strength],
@@ -86,7 +86,7 @@ export default function WeekComplete() {
       </div>
 
       <motion.button className="btn btn-primary w-full mt-8" onClick={next} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}>
-        {isLast ? 'BLOCK 1 SUMMARY' : `ENTER WEEK ${week + 1}`} <ArrowRight size={18} />
+        {isLast ? 'Block 1 summary' : `Enter week ${week + 1}`} <ArrowRight size={18} />
       </motion.button>
     </div>
   );

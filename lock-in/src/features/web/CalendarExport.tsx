@@ -73,7 +73,7 @@ function Buttons({ state }: { state: LockInState }) {
     return (
       <div className="mt-4">
         <button className="btn btn-primary w-full" onClick={async () => setMsg((await saveAsText(ics)) ? 'Saved. Now: Files → find lock-in-calendar.ics.txt → long-press → Rename → delete “.txt” → tap it → Add All.' : 'Saving isn’t available here.')}>
-          <Download size={17} /> SAVE {count} CALENDAR EVENTS
+          <Download size={17} /> Save {count} calendar events
         </button>
         <p className="text-[12px] text-muted mt-2.5 leading-relaxed">
           {msg ?? 'Claude can only save it as a .txt file. In Files, rename it to end in .ics, tap it, and choose Add All — each event comes with an alert.'}
@@ -83,10 +83,10 @@ function Buttons({ state }: { state: LockInState }) {
   return (
     <div className="grid gap-2 mt-4">
       <button className="btn btn-primary" onClick={() => open(ics, false)}>
-        <CalendarPlus size={17} /> ADD {count} EVENTS TO CALENDAR
+        <CalendarPlus size={17} /> Add {count} events to calendar
       </button>
       <button className="btn btn-ghost !text-[12px]" onClick={() => open(ics, true)}>
-        <Download size={15} /> SAVE .ICS FILE INSTEAD
+        <Download size={15} /> Save .ICS file instead
       </button>
     </div>
   );
@@ -97,18 +97,18 @@ export function CalendarExportCard() {
   const state = useAppState();
   return (
     <Card className="p-5">
-      <Eyebrow className="!text-accent-hi">PHONE ALERTS VIA CALENDAR</Eyebrow>
+      <Eyebrow className="!text-accent-hi">Phone alerts via calendar</Eyebrow>
       <p className="text-[13.5px] mt-2 leading-relaxed">
         Adds every planned session, the morning mission, the evening check, the program’s follow-up readings and the Sunday review to your iPhone Calendar — each with an alert. Uses the times and types set above.
       </p>
       <Buttons state={state} />
       {isStandalone() && !isArtifact() && (
         <a className="btn btn-quiet w-full mt-2" href={calendarLink(state)} target="_blank" rel="noreferrer">
-          <ExternalLink size={14} /> NOTHING HAPPENED? OPEN IN SAFARI
+          <ExternalLink size={14} /> Nothing happened? Open in Safari
         </a>
       )}
-      <p className="text-[11.5px] text-dim mt-3 leading-relaxed">
-        Tip: in Calendar, add them to a new calendar called “LOCK IN”. After rescheduling or changing times, delete that calendar and add again. If you saved the file: Files → Downloads → tap lock-in.ics → Add All.
+      <p className="text-[13px] text-dim mt-3 leading-relaxed">
+        Tip: in Calendar, add them to a new calendar called “Lock In”. After rescheduling or changing times, delete that calendar and add again. If you saved the file: Files → Downloads → tap lock-in.ics → Add All.
       </p>
     </Card>
   );
@@ -121,8 +121,8 @@ export default function CalendarPage() {
   const state = stateFromParams(params) ?? own;
   return (
     <div className="min-h-screen px-5 pt-safe pb-safe flex flex-col justify-center">
-      <Eyebrow className="!text-accent-hi">LOCK IN</Eyebrow>
-      <h1 className="display text-[52px] mt-2">ADD TO CALENDAR</h1>
+      <Eyebrow className="!text-accent-hi">Lock In</Eyebrow>
+      <h1 className="display text-[52px] mt-2">Add to calendar</h1>
       <p className="text-[14px] text-muted mt-3 leading-relaxed">Your sessions and reminders as Calendar events with alerts. Tap below, then “Add All”.</p>
       <Buttons state={state} />
     </div>

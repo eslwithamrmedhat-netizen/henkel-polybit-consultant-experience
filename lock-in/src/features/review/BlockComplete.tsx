@@ -36,27 +36,27 @@ export default function BlockComplete() {
           <Eyebrow className="!text-accent-hi">{PROGRAM.name}</Eyebrow>
         </motion.div>
         <motion.h1 className="display text-[78px] mt-3 leading-[0.84]" initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: 0.2, duration: 0.8 }}>
-          {isDefaultProgram() ? 'BLOCK 1' : 'PROGRAM'}
+          {isDefaultProgram() ? 'Block 1' : 'Program'}
           <br />
-          COMPLETE
+          Complete
         </motion.h1>
 
         <motion.div className="grid grid-cols-3 gap-4 mt-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }}>
           <div>
             <div className="mono text-[36px] leading-none">4</div>
-            <Eyebrow className="mt-2">WEEKS</Eyebrow>
+            <Eyebrow className="mt-2">Weeks</Eyebrow>
           </div>
           <div>
             <div className="mono text-[36px] leading-none">
               <Counter value={sessions.length} />
             </div>
-            <Eyebrow className="mt-2">SESSIONS</Eyebrow>
+            <Eyebrow className="mt-2">Sessions</Eyebrow>
           </div>
           <div>
             <div className="mono text-[36px] leading-none">
               <Counter value={hours} decimals={1} />
             </div>
-            <Eyebrow className="mt-2">HOURS</Eyebrow>
+            <Eyebrow className="mt-2">Hours</Eyebrow>
           </div>
         </motion.div>
 
@@ -64,18 +64,18 @@ export default function BlockComplete() {
           {line('DEADLIFT', dl.start?.display, dl.current?.display)}
           {line('PULL-UP', pu.start?.display, pu.current?.display)}
           <div className="flex items-baseline justify-between border-b border-line py-3.5">
-            <span className="display-wide text-[13px]">2K ROW</span>
+            <span className="display-wide text-[13px]">2K row</span>
             <span className="mono text-[15px]">{eng.time !== undefined ? fmtTime(eng.time) : '—'}</span>
           </div>
           <div className="flex items-baseline justify-between py-3.5">
-            <span className="display-wide text-[13px]">CONSISTENCY</span>
+            <span className="display-wide text-[13px]">Consistency</span>
             <span className="mono text-[15px]">{c.score}%</span>
           </div>
         </motion.div>
 
         <motion.div className="mt-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4, duration: 1 }}>
-          <div className="display text-[34px]">THE BASE IS BUILT.</div>
-          <div className="display text-[34px] text-muted">BLOCK 2 AWAITS.</div>
+          <div className="display text-[34px]">The base is built.</div>
+          <div className="display text-[34px] text-muted">Block 2 awaits.</div>
         </motion.div>
       </div>
       <motion.button
@@ -88,7 +88,7 @@ export default function BlockComplete() {
           nav(isDefaultProgram() ? '/review' : '/coach', { replace: true });
         }}
       >
-        {isDefaultProgram() ? 'BLOCK REVIEW' : 'BUILD THE NEXT PROGRAM'} <ArrowRight size={18} />
+        {isDefaultProgram() ? 'Block review' : 'Build the next program'} <ArrowRight size={18} />
       </motion.button>
     </div>
   );

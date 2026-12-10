@@ -49,11 +49,11 @@ export function WebPushCard() {
         <p className="text-[13.5px] leading-relaxed">
           {support === 'ios-install' ? (
             <>
-              To get notifications on iPhone, add LOCK IN to your Home Screen first: <b>Share → Add to Home Screen</b>, then open it from there and come back to this page (iOS 16.4 or later). Or use your <b>Calendar</b> for alerts below.
+              To get notifications on iPhone, add Lock In to your Home Screen first: <b>Share → Add to Home Screen</b>, then open it from there and come back to this page (iOS 16.4 or later). Or use your <b>Calendar</b> for alerts below.
             </>
           ) : (
             <>
-              This browser can’t receive notifications, so LOCK IN can put them in your <b>Calendar</b> instead, which alerts you natively. The same nudges also appear as cards on the Today screen.
+              This browser can’t receive notifications, so Lock In can put them in your <b>Calendar</b> instead, which alerts you natively. The same nudges also appear as cards on the Today screen.
             </>
           )}
         </p>
@@ -66,23 +66,23 @@ export function WebPushCard() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           {on ? <Bell size={18} className="text-accent-hi" /> : <BellOff size={18} className="text-muted" />}
-          <span className="display-wide text-[14px]">NOTIFICATIONS</span>
+          <span className="display-wide text-[14px]">Notifications</span>
         </div>
-        <span className={cx('chip', on && '!text-go !border-go/50')}>{subscribed === null ? '…' : on ? 'ON' : 'OFF'}</span>
+        <span className={cx('chip', on && '!text-go !border-go/50')}>{subscribed === null ? '…' : on ? 'On' : 'Off'}</span>
       </div>
-      <p className="text-[12.5px] text-muted mt-2 leading-relaxed">Reminders arrive on this device even when LOCK IN is closed. They follow the types and times below and re-plan every time you log something.</p>
+      <p className="text-[12.5px] text-muted mt-2 leading-relaxed">Reminders arrive on this device even when Lock In is closed. They follow the types and times below and re-plan every time you log something.</p>
       {!on && pushPermission() === 'denied' && <p className="text-[12.5px] text-stop mt-2">Notifications are blocked for this site. Allow them in your browser’s site settings.</p>}
       <button className={cx('btn w-full mt-4', on ? 'btn-ghost' : 'btn-primary')} disabled={!!busy || subscribed === null} onClick={() => run(on ? 'off' : 'on')}>
-        {busy === 'on' ? 'TURNING ON…' : busy === 'off' ? 'TURNING OFF…' : on ? 'TURN OFF' : 'TURN ON NOTIFICATIONS'}
+        {busy === 'on' ? 'Turning on…' : busy === 'off' ? 'Turning off…' : on ? 'Turn off' : 'Turn on notifications'}
       </button>
       {on && (
         <button className="btn btn-quiet w-full mt-2" disabled={!!busy} onClick={() => run('test')}>
-          <Send size={14} /> {busy === 'test' ? 'SENDING…' : 'SEND A TEST'}
+          <Send size={14} /> {busy === 'test' ? 'Sending…' : 'Send a test'}
         </button>
       )}
       {msg && <p className={cx('text-[12.5px] mt-3', msg.ok ? 'text-go' : 'text-stop')}>{msg.text}</p>}
-      <p className="text-[11.5px] text-dim mt-3 leading-relaxed">
-        To reach you while the app is closed, the LOCK IN server keeps this browser’s push address and the next 7 days of reminders (time and text: session names, and your sleep or recovery numbers on days your watch flags). Each reminder is deleted within an hour of being sent. No name, account or other data is stored. Turning this off deletes it all.
+      <p className="text-[13px] text-dim mt-3 leading-relaxed">
+        To reach you while the app is closed, the Lock In server keeps this browser’s push address and the next 7 days of reminders (time and text: session names, and your sleep or recovery numbers on days your watch flags). Each reminder is deleted within an hour of being sent. No name, account or other data is stored. Turning this off deletes it all.
       </p>
     </Card>
   );

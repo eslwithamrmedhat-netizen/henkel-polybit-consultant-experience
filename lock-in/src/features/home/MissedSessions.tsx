@@ -20,21 +20,21 @@ export function MissedSessions() {
     <Card className="p-4">
       <div className="flex items-center gap-2 text-caution">
         <AlertTriangle size={14} />
-        <Eyebrow className="!text-caution">NOT YET DONE THIS WEEK</Eyebrow>
+        <Eyebrow className="!text-caution">Not yet done this week</Eyebrow>
       </div>
       <div className="mt-2 divide-y divide-line">
         {missed.map((r) => (
           <div key={r.session.id} className="flex items-center justify-between py-2.5">
             <div>
               <div className="display-wide text-[12.5px]">{sessionTitle(r)}</div>
-              <div className="eyebrow !text-[9.5px] mt-0.5">PLANNED {fmtShort(plannedDate(state, r))}</div>
+              <div className="eyebrow !text-[12px] mt-0.5">Planned {fmtShort(plannedDate(state, r))}</div>
             </div>
             <div className="flex gap-1.5">
-              <button className="btn-quiet btn !h-9 !px-3 !text-[11px] !text-ink whitespace-nowrap" onClick={() => nav(`/session/${r.session.id}`)}>
-                LOG IT
+              <button className="btn-quiet btn !h-9 !px-3 !text-[13px] !text-ink whitespace-nowrap" onClick={() => nav(`/session/${r.session.id}`)}>
+                Log it
               </button>
-              <button className="btn-quiet btn !h-9 !px-3 !text-[11px] whitespace-nowrap" onClick={() => setMoving(r.session.id)}>
-                MOVE
+              <button className="btn-quiet btn !h-9 !px-3 !text-[13px] whitespace-nowrap" onClick={() => setMoving(r.session.id)}>
+                Move
               </button>
             </div>
           </div>

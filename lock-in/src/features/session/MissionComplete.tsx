@@ -44,7 +44,7 @@ export function MissionComplete({ info, session, onDone }: { info: CompleteInfo;
 
       <div className="relative flex-1 flex flex-col justify-center">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <Eyebrow className="!text-accent-hi">{isEvent ? `SATURDAY EVENT · ${session.workout?.name}` : `WEEK ${info.week} · ${session.shortName}`}</Eyebrow>
+          <Eyebrow className="!text-accent-hi">{isEvent ? `Saturday event · ${session.workout?.name}` : `Week ${info.week} · ${session.shortName}`}</Eyebrow>
         </motion.div>
         <motion.h1
           className="display text-[76px] mt-3 leading-[0.84]"
@@ -52,26 +52,26 @@ export function MissionComplete({ info, session, onDone }: { info: CompleteInfo;
           animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
           transition={{ delay: 0.2, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         >
-          MISSION
+          Mission
           <br />
-          COMPLETE
+          Complete
         </motion.h1>
 
         <motion.div className="mt-8 grid grid-cols-2 gap-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>
           <div>
-            <Eyebrow>{info.score && isEvent ? 'TIME' : 'SESSION TIME'}</Eyebrow>
+            <Eyebrow>{info.score && isEvent ? 'Time' : 'Session time'}</Eyebrow>
             <div className="mono text-[34px] mt-1">{info.score && isEvent ? info.score.display : fmtTime(info.elapsed)}</div>
           </div>
           {info.score && !isEvent && (
             <div>
-              <Eyebrow>SCORE</Eyebrow>
+              <Eyebrow>Score</Eyebrow>
               <div className="mono text-[34px] mt-1">{info.score.display}</div>
             </div>
           )}
           {isEvent && (
             <div>
-              <Eyebrow>RESULT</Eyebrow>
-              <div className="mono text-[15px] mt-3 text-muted">{info.score ? 'BASELINE SET' : '—'}</div>
+              <Eyebrow>Result</Eyebrow>
+              <div className="mono text-[15px] mt-3 text-muted">{info.score ? 'Baseline set' : '—'}</div>
             </div>
           )}
         </motion.div>
@@ -82,7 +82,7 @@ export function MissionComplete({ info, session, onDone }: { info: CompleteInfo;
               <div key={p.kpi + p.display} className="flex items-center gap-3 rounded-xl border border-accent/40 bg-accent-soft px-4 py-3">
                 <Trophy size={16} className="text-accent-hi" />
                 <div className="flex-1">
-                  <div className="eyebrow !text-ink">NEW PR · {p.name}</div>
+                  <div className="eyebrow !text-ink">New PR · {p.name}</div>
                   <div className="mono text-[15px]">
                     {p.display}
                     {p.previous && <span className="text-muted text-[12px]"> · was {p.previous}</span>}
@@ -98,17 +98,17 @@ export function MissionComplete({ info, session, onDone }: { info: CompleteInfo;
             <span className="mono text-[30px] text-accent-hi font-semibold">
               +<Counter value={info.xp} duration={1.2} /> XP
             </span>
-            <span className="eyebrow">{info.leveledUp ? `LEVEL UP · ${info.level.name}` : info.level.name}</span>
+            <span className="eyebrow">{info.leveledUp ? `Level up · ${info.level.name}` : info.level.name}</span>
           </div>
-          <div className="mt-3 h-1.5 rounded-[1px] bg-surface-3 overflow-hidden">
+          <div className="mt-3 h-1.5 rounded-lg bg-surface-3 overflow-hidden">
             <motion.div className="h-full bg-accent" initial={{ width: 0 }} animate={{ width: `${info.level.progress * 100}%` }} transition={{ delay: 1, duration: 1.2, ease: [0.16, 1, 0.3, 1] }} />
           </div>
-          {info.level.next && <div className="eyebrow !text-[9.5px] mt-2">{info.level.toNext} XP TO {info.level.next}</div>}
+          {info.level.next && <div className="eyebrow !text-[12px] mt-2">{info.level.toNext} XP to {info.level.next}</div>}
         </motion.div>
       </div>
 
       <motion.button className="relative btn btn-primary w-full" onClick={onDone} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }}>
-        {info.weekDone ? `WEEK ${info.week} COMPLETE` : 'DONE'} <ArrowRight size={18} />
+        {info.weekDone ? `Week ${info.week} complete` : 'Done'} <ArrowRight size={18} />
       </motion.button>
     </div>
   );

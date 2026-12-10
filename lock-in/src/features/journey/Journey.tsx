@@ -17,10 +17,10 @@ export default function Journey() {
   return (
     <div className="pb-nav">
       <header className="pt-safe px-5 pt-6">
-        <Eyebrow>THE JOURNEY</Eyebrow>
-        <h1 className="display text-[52px] mt-2">{total} WEEKS</h1>
+        <Eyebrow>The journey</Eyebrow>
+        <h1 className="display text-[52px] mt-2">{total} weeks</h1>
         <div className="mt-4 flex items-center gap-3">
-          <div className="flex-1 h-1.5 rounded-[1px] bg-surface-3 overflow-hidden">
+          <div className="flex-1 h-1.5 rounded-lg bg-surface-3 overflow-hidden">
             <motion.div className="h-full bg-accent" initial={{ width: 0 }} animate={{ width: `${progress * 100}%` }} transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }} />
           </div>
           <span className="mono text-[12px] text-muted">{ctx.beforeStart ? 'W0' : `W${Math.min(total, current)}`}/{total}</span>
@@ -55,15 +55,15 @@ export default function Journey() {
                   <Card className={cx('flex-1 p-4', !loaded && 'opacity-60')}>
                     <div className="flex items-center justify-between">
                       <Eyebrow>
-                        BLOCK {b.number} · WEEKS {b.weekNumbers[0]}–{b.weekNumbers[3]}
+                        Block {b.number} · Weeks {b.weekNumbers[0]}–{b.weekNumbers[3]}
                       </Eyebrow>
-                      {loaded ? <span className="chip !text-accent-hi !border-accent/50">{active ? 'ACTIVE' : current > b.weekNumbers[3] ? 'COMPLETE' : 'LOADED'}</span> : <span className="chip">LOCKED</span>}
+                      {loaded ? <span className="chip !text-accent-hi !border-accent/50">{active ? 'Active' : current > b.weekNumbers[3] ? 'Complete' : 'Loaded'}</span> : <span className="chip">Locked</span>}
                     </div>
-                    <div className="display text-[30px] mt-2">{loaded ? b.name : 'LOCKED'}</div>
-                    {!loaded && <div className="eyebrow !text-[9.5px] mt-1">{LOCKED_LABEL}</div>}
+                    <div className="display text-[30px] mt-2">{loaded ? b.name : 'Locked'}</div>
+                    {!loaded && <div className="eyebrow !text-[12px] mt-1">{LOCKED_LABEL}</div>}
                     {!loaded && (
-                      <button className="btn btn-quiet mt-3 !h-9 !text-[11px]" onClick={() => nav('/more/import')}>
-                        IMPORT BLOCK {b.number} PDF
+                      <button className="btn btn-quiet mt-3 !h-9 !text-[13px]" onClick={() => nav('/more/import')}>
+                        Import block {b.number} PDF
                       </button>
                     )}
                     {loaded && (
@@ -87,7 +87,7 @@ export default function Journey() {
                                 <span className="mono text-[12px] font-semibold">W{w}</span>
                                 {done && <Check size={12} className="text-go" />}
                               </div>
-                              <div className="text-[8.5px] font-semibold tracking-[0.04em] uppercase mt-1.5 leading-tight text-muted break-words">{b.weekNames?.[w]}</div>
+                              <div className="text-[12px] font-medium mt-1.5 leading-tight text-muted truncate">{b.weekNames?.[w]}</div>
                             </button>
                           );
                         })}
@@ -96,7 +96,7 @@ export default function Journey() {
                     {!loaded && (
                       <div className="mt-3 grid grid-cols-4 gap-2">
                         {b.weekNumbers.map((w) => (
-                          <div key={w} className="rounded-xl border border-line border-dashed p-2.5">
+                          <div key={w} className="rounded-xl p-2.5 bg-surface-2">
                             <span className="mono text-[12px] text-dim">W{w}</span>
                           </div>
                         ))}
@@ -104,7 +104,7 @@ export default function Journey() {
                     )}
                     {b.number === 2 && !loaded && preview && (
                       <p className="text-[12px] text-muted mt-3 leading-relaxed">
-                        <span className="eyebrow !text-[9px] block mb-1">FROM THE BLOCK 1 PROGRAM · PREVIEW ONLY</span>
+                        <span className="eyebrow !text-[12px] block mb-1">From the block 1 program · Preview only</span>
                         {preview.body}
                       </p>
                     )}
@@ -121,8 +121,8 @@ export default function Journey() {
           <div className="flex items-center gap-3">
             <BookOpen size={18} className="text-muted" />
             <div>
-              <div className="display-wide text-[13px]">HOW THIS BLOCK WORKS</div>
-              <div className="eyebrow !text-[9.5px] mt-0.5">RULES · WARM-UP TRACKS · STOP RULES</div>
+              <div className="display-wide text-[13px]">How this block works</div>
+              <div className="eyebrow !text-[12px] mt-0.5">Rules · Warm-up tracks · Stop rules</div>
             </div>
           </div>
           <ChevronRight size={16} className="text-dim" />
@@ -130,8 +130,8 @@ export default function Journey() {
         {isDefaultProgram() && (
           <Card className="p-4 flex items-center justify-between" onClick={() => nav('/review')}>
             <div>
-              <div className="display-wide text-[13px]">BLOCK 1 REVIEW</div>
-              <div className="eyebrow !text-[9.5px] mt-0.5">RE-TESTS · DECISION RULES · EXPORT</div>
+              <div className="display-wide text-[13px]">Block 1 review</div>
+              <div className="eyebrow !text-[12px] mt-0.5">Re-tests · Decision rules · Export</div>
             </div>
             <ChevronRight size={16} className="text-dim" />
           </Card>

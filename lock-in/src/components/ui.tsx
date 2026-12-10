@@ -67,27 +67,10 @@ export function Ring({
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const v = Math.max(0, Math.min(1, value));
-  const ticks = 40;
-  const inner = r - stroke / 2 - 2.5;
   return (
     <div className="relative inline-grid place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90 absolute inset-0">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
-        {Array.from({ length: ticks }, (_, i) => {
-          const a = (i / ticks) * 2 * Math.PI;
-          const len = i % 10 === 0 ? 3.5 : 1.8;
-          return (
-            <line
-              key={i}
-              x1={size / 2 + Math.cos(a) * inner}
-              y1={size / 2 + Math.sin(a) * inner}
-              x2={size / 2 + Math.cos(a) * (inner - len)}
-              y2={size / 2 + Math.sin(a) * (inner - len)}
-              stroke={i / ticks < v ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.1)'}
-              strokeWidth={1}
-            />
-          );
-        })}
         <motion.circle
           cx={size / 2}
           cy={size / 2}
@@ -95,7 +78,7 @@ export function Ring({
           fill="none"
           stroke={color}
           strokeWidth={stroke}
-          strokeLinecap="butt"
+          strokeLinecap="round"
           strokeDasharray={c}
           initial={{ strokeDashoffset: c }}
           animate={{ strokeDashoffset: c * (1 - v) }}
@@ -146,7 +129,7 @@ export function Sheet({
           <motion.div
             role="dialog"
             className={cx(
-              'relative w-full max-w-lg glass rounded-t-[6px] md:rounded-[4px] pb-safe overflow-y-auto',
+              'relative w-full max-w-lg glass rounded-t-[18px] md:rounded-[14px] pb-safe overflow-y-auto',
               tall ? 'max-h-[92vh]' : 'max-h-[85vh]',
             )}
             initial={{ y: 60, opacity: 0 }}
@@ -154,11 +137,10 @@ export function Sheet({
             exit={{ y: 60, opacity: 0 }}
             transition={{ type: 'spring', damping: 30, stiffness: 340 }}
           >
-            <div className="sticky top-0 z-10 flex items-center justify-between px-5 pt-4 pb-3 bg-bg border-b border-line">
-              <div className="absolute left-0 top-0 h-px w-10 bg-accent" />
-              <div className="mx-auto absolute left-1/2 -translate-x-1/2 top-2 h-[3px] w-10 rounded-[1px] bg-white/15 md:hidden" />
-              <div className="eyebrow text-ink">{title}</div>
-              <button aria-label="Close" onClick={onClose} className="h-9 w-9 grid place-items-center rounded-[3px] border border-line-2 text-muted">
+            <div className="sticky top-0 z-10 flex items-center justify-between px-5 pt-5 pb-3 bg-bg">
+              <div className="mx-auto absolute left-1/2 -translate-x-1/2 top-2 h-1 w-9 rounded-full bg-white/15 md:hidden" />
+              <div className="text-[17px] font-semibold text-ink">{title}</div>
+              <button aria-label="Close" onClick={onClose} className="-mr-2 h-9 w-9 grid place-items-center rounded-full text-muted">
                 <X size={16} />
               </button>
             </div>
@@ -204,12 +186,8 @@ export function Scale({
                 onChange(n);
               }}
               className={cx(
-                'flex-1 h-11 rounded-[3px] mono text-[15px] border transition-all',
-                active
-                  ? hot
-                    ? 'bg-stop text-white border-stop'
-                    : 'bg-ink text-bg border-ink font-semibold'
-                  : 'bg-surface-3 border-line text-muted',
+                'flex-1 h-11 rounded-[10px] mono text-[16px] transition-all',
+                active ? (hot ? 'bg-stop text-white' : 'bg-ink text-bg font-semibold') : 'bg-surface-2 text-muted',
               )}
             >
               {n}
@@ -218,7 +196,7 @@ export function Scale({
         })}
       </div>
       {(low || high) && (
-        <div className="flex justify-between mt-1.5 eyebrow !text-[9.5px] !text-dim">
+        <div className="flex justify-between mt-1.5 text-[12px] text-dim">
           <span>{low}</span>
           <span>{high}</span>
         </div>
@@ -239,19 +217,15 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div className={cx('flex rounded-[3px] border border-line-2 divide-x divide-line', className)}>
+    <div className={cx('flex border-b border-line-2', className)}>
       {options.map((o) => (
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
-          className={cx(
-            'relative flex-1 h-10 text-[11.5px] font-semibold tracking-[0.12em] uppercase transition-colors',
-            value === o.value ? 'text-ink' : 'text-dim',
-          )}
-          style={{ fontStretch: '110%' }}
+          className={cx('relative flex-1 h-11 text-[15px] font-semibold transition-colors', value === o.value ? 'text-ink' : 'text-muted')}
         >
           {value === o.value && (
-            <motion.div layoutId={`seg-${options.map((x) => x.value).join('')}`} className="absolute inset-0 bg-surface-3 border-b-2 border-accent" />
+            <motion.div layoutId={`seg-${options.map((x) => x.value).join('')}`} className="absolute inset-x-0 -bottom-px h-0.5 bg-accent" />
           )}
           <span className="relative">{o.label}</span>
         </button>
@@ -274,9 +248,8 @@ export function ScreenHeader({ eyebrow, title, back, right }: { eyebrow?: ReactN
         )}
         {right}
       </div>
-      {eyebrow && <Eyebrow className="mt-2">{eyebrow}</Eyebrow>}
-      <h1 className="display text-[44px] mt-2">{title}</h1>
-      <div className="ruler mt-3" aria-hidden />
+      {eyebrow && <Eyebrow className="mt-3">{eyebrow}</Eyebrow>}
+      <h1 className="display text-[34px] mt-1">{title}</h1>
     </header>
   );
 }
@@ -298,7 +271,7 @@ export function Sparkline({
   if (values.length === 0)
     return (
       <div className="grid place-items-center text-dim eyebrow" style={{ height }}>
-        NO DATA YET
+        No data yet
       </div>
     );
   const pad = 8;
@@ -338,8 +311,8 @@ export function Stat({ label, value, sub, className }: { label: string; value: R
   return (
     <div className={className}>
       <Eyebrow>{label}</Eyebrow>
-      <div className="mono text-[22px] mt-1 text-ink leading-none">{value}</div>
-      {sub && <div className="eyebrow !text-[9.5px] mt-1.5">{sub}</div>}
+      <div className="mono text-[24px] font-semibold mt-1 text-ink leading-none">{value}</div>
+      {sub && <div className="text-[12.5px] text-dim mt-1.5">{sub}</div>}
     </div>
   );
 }
@@ -347,17 +320,16 @@ export function Stat({ label, value, sub, className }: { label: string; value: R
 export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: ReactNode }) {
   return (
     <button onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-4 py-3 text-left">
-      <span className="text-[14px] text-ink">{label}</span>
+      <span className="text-[15px] text-ink">{label}</span>
       <Switch on={on} />
     </button>
   );
 }
 
-/** Rectangular switch with a square knob (the look of a hardware toggle). */
 export function Switch({ on, danger }: { on: boolean; danger?: boolean }) {
   return (
-    <span className={cx('relative h-6 w-11 rounded-[2px] border transition-colors shrink-0', on ? (danger ? 'bg-stop border-stop' : 'bg-accent border-accent') : 'bg-surface-3 border-line-2')}>
-      <motion.span layout className={cx('absolute top-[3px] h-4 w-4 rounded-[1px]', on ? 'right-[3px] bg-white' : 'left-[3px] bg-muted')} />
+    <span className={cx('relative h-[28px] w-[48px] rounded-full transition-colors shrink-0', on ? (danger ? 'bg-stop' : 'bg-accent') : 'bg-surface-3')}>
+      <motion.span layout className={cx('absolute top-[3px] h-[22px] w-[22px] rounded-full bg-white', on ? 'right-[3px]' : 'left-[3px]')} />
     </span>
   );
 }
@@ -367,22 +339,10 @@ export function Divider({ className }: { className?: string }) {
 }
 
 /**
- * The instrument readout: week.day as a thin mono numeral (02.3), with a caption under it.
- * The visible digits are decorative; the label carries the meaning for screen readers.
+ * Font size for a poster headline (Tektur at 75% width, capitals ≈ 0.52em each),
+ * so the longest line fills the screen width without overflowing.
  */
-export function Readout({ week, day, caption, size = 86, side, className }: { week: number; day: number; caption?: string; size?: number; side?: boolean; className?: string }) {
-  return (
-    <div className={cx(side && 'flex items-end gap-3', className)} role="img" aria-label={`Week ${week}, day ${day}`}>
-      <div className="readout shrink-0" style={{ fontSize: size }} aria-hidden>
-        {String(week).padStart(2, '0')}
-        <span className="pt">.</span>
-        {day}
-      </div>
-      {caption && (
-        <div className={cx('mono text-[10px] tracking-[0.1em] text-muted uppercase leading-snug whitespace-pre-line', side ? 'pb-0.5 min-w-0' : 'mt-2')} aria-hidden>
-          {caption}
-        </div>
-      )}
-    </div>
-  );
+export function posterSize(lines: string[], max = 104) {
+  const longest = Math.max(4, ...lines.map((l) => l.length));
+  return `min(${max}px, calc((min(100vw, 512px) - 40px) / ${(longest * 0.52).toFixed(2)}))`;
 }

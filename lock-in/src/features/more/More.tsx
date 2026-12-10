@@ -14,10 +14,10 @@ export default function More() {
   const earned = achievements(state).filter((a) => a.earned).length;
   const Row = ({ icon, title, sub, to }: { icon: ReactNode; title: string; sub: string; to: string }) => (
     <button onClick={() => nav(to)} className="w-full flex items-center gap-4 px-4 py-4 text-left">
-      <span className="h-10 w-10 rounded-xl bg-surface-3 border border-line grid place-items-center text-muted">{icon}</span>
+      <span className="h-10 w-10 rounded-xl bg-surface-3 grid place-items-center text-muted">{icon}</span>
       <span className="flex-1 min-w-0">
         <span className="block display-wide text-[13px]">{title}</span>
-        <span className="block eyebrow !text-[9.5px] mt-0.5 truncate">{sub}</span>
+        <span className="block eyebrow !text-[12px] mt-0.5 truncate">{sub}</span>
       </span>
       <ChevronRight size={16} className="text-dim" />
     </button>
@@ -25,8 +25,8 @@ export default function More() {
   return (
     <div className="pb-nav">
       <header className="pt-safe px-5 pt-6">
-        <Eyebrow>LOCK IN</Eyebrow>
-        <h1 className="display text-[52px] mt-2">MORE</h1>
+        <Eyebrow>Lock In</Eyebrow>
+        <h1 className="display text-[52px] mt-2">More</h1>
       </header>
       <div className="px-4 mt-4 space-y-3">
         <Card className="divide-y divide-line">
@@ -46,7 +46,7 @@ export default function More() {
           {Row({ icon: <Settings size={18} />, title: 'SETTINGS', sub: 'DATES · REFERENCE MAXES · SOUND', to: '/more/settings' })}
           {isDefaultProgram() && Row({ icon: <FlaskConical size={18} />, title: 'PROGRAM VALIDATION', sub: 'PDF PRESCRIPTION VS APP DATA', to: '/more/validation' })}
         </Card>
-        <p className="text-center eyebrow !text-[9px] !text-dim pt-4">ALL DATA STAYS ON THIS DEVICE · WORKS OFFLINE</p>
+        <p className="text-center eyebrow !text-[12px] !text-dim pt-4">All data stays on this device · Works offline</p>
       </div>
     </div>
   );

@@ -31,11 +31,11 @@ export function MoveSheet({ sessionId, onClose, initialTarget }: { sessionId: st
   };
 
   return (
-    <Sheet open={!!sessionId} onClose={onClose} title="RESCHEDULE" tall>
+    <Sheet open={!!sessionId} onClose={onClose} title="Reschedule" tall>
       <div className="display text-[30px]">{sessionTitle(ref)}</div>
       <div className="mono text-[12px] text-muted mt-1">
-        WEEK {ref.week.number} · NOW {fmtShort(current)}
-        {current !== original && ` · PLANNED ${fmtShort(original)}`}
+        Week {ref.week.number} · Now {fmtShort(current)}
+        {current !== original && ` · Planned ${fmtShort(original)}`}
       </div>
       <div className="grid grid-cols-4 gap-2 mt-5">
         {days.map((d) => (
@@ -47,7 +47,7 @@ export function MoveSheet({ sessionId, onClose, initialTarget }: { sessionId: st
               d === target ? 'border-accent bg-accent-soft' : d === current ? 'border-line-2 bg-surface-3' : 'border-line',
             )}
           >
-            <div className="eyebrow !text-[9px]">{fmtShort(d).split(' ')[0]}</div>
+            <div className="eyebrow !text-[12px]">{fmtShort(d).split(' ')[0]}</div>
             <div className="mono text-[13px] mt-0.5">{fmtShort(d).split(' ').slice(1).join(' ')}</div>
           </button>
         ))}
@@ -58,7 +58,7 @@ export function MoveSheet({ sessionId, onClose, initialTarget }: { sessionId: st
             <div className="rounded-xl border border-caution/40 bg-caution/10 p-4 space-y-2">
               <div className="flex items-center gap-2 text-caution">
                 <AlertTriangle size={14} />
-                <Eyebrow className="!text-caution">RECOVERY STRUCTURE CHANGES</Eyebrow>
+                <Eyebrow className="!text-caution">Recovery structure changes</Eyebrow>
               </div>
               {warnings.map((w) => (
                 <p key={w} className="text-[13.5px] leading-relaxed">
@@ -70,7 +70,7 @@ export function MoveSheet({ sessionId, onClose, initialTarget }: { sessionId: st
             <p className="text-[13px] text-muted">No conflict with the programmed recovery spacing.</p>
           )}
           <button className={cx('btn w-full mt-4', warnings.length ? 'btn-ghost !text-caution' : 'btn-primary')} onClick={confirm}>
-            {warnings.length ? 'MOVE ANYWAY' : `MOVE TO ${fmtShort(target)}`}
+            {warnings.length ? 'Move anyway' : `Move to ${fmtShort(target)}`}
           </button>
         </div>
       )}
@@ -82,7 +82,7 @@ export function MoveSheet({ sessionId, onClose, initialTarget }: { sessionId: st
             onClose();
           }}
         >
-          RESET TO PLANNED DAY
+          Reset to planned day
         </button>
       )}
     </Sheet>

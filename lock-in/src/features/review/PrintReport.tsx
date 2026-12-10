@@ -16,10 +16,10 @@ function render(md: string) {
   md.split('\n').forEach((line, i) => {
     if (line.startsWith('# ')) {
       flush();
-      out.push(<h1 key={i} className="text-[26px] font-extrabold tracking-tight" style={{ fontStretch: '75%' }}>{line.slice(2)}</h1>);
+      out.push(<h1 key={i} className="text-[26px] font-extrabold tracking-tight">{line.slice(2)}</h1>);
     } else if (line.startsWith('## ')) {
       flush();
-      out.push(<h2 key={i} className="text-[13px] font-bold tracking-[0.12em] uppercase mt-6 mb-1 border-b border-black/20 pb-1">{line.slice(3)}</h2>);
+      out.push(<h2 key={i} className="text-[13px] font-bold mt-6 mb-1 border-b border-black/20 pb-1">{line.slice(3)}</h2>);
     } else if (/^\s*[-\d]+[.)]?\s/.test(line) && (line.trim().startsWith('-') || /^\d+\./.test(line.trim()))) {
       list.push(<li key={i}>{inline(line.trim().replace(/^(-|\d+\.)\s*/, ''))}</li>);
     } else if (line.startsWith('   - ')) {
@@ -46,7 +46,7 @@ export default function PrintReport() {
           <X size={20} />
         </button>
         <button className="flex items-center gap-2 mono text-[12px]" onClick={() => window.print()}>
-          <Printer size={16} /> PRINT / SAVE PDF
+          <Printer size={16} /> Print / save PDF
         </button>
       </div>
       <article className="max-w-2xl mx-auto px-6 py-8 text-[13px] leading-relaxed">{render(blockReviewMarkdown(state))}</article>

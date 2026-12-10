@@ -3,7 +3,7 @@ import { Check, Plus, Zap, Hash, ScanLine } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { exerciseFromName } from '@/form/exercises';
 import { FORM_AVAILABLE } from '../form/FormCheck';
-import { cx, Eyebrow, haptic } from '@/components/ui';
+import { cx, haptic } from '@/components/ui';
 import { compareTop, previousPerformance, suggestedLoad, topSet, type Trend } from '@/domain/metrics';
 import type { Exercise, Section } from '@/program/types';
 import { useAppState } from '@/store/hooks';
@@ -25,9 +25,9 @@ interface Props {
 }
 
 const TREND_COPY: Record<Trend, [string, string]> = {
-  up: ['↑ PROGRESSION', 'text-go'],
-  same: ['= MATCHED', 'text-muted'],
-  down: ['↓ BELOW LAST', 'text-caution'],
+  up: ['↑ progression', 'text-go'],
+  same: ['= matched', 'text-muted'],
+  down: ['↓ below last', 'text-caution'],
   none: ['', ''],
 };
 
@@ -70,173 +70,171 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
         const prevLoad = sets.slice(0, i).reverse().find((s) => s.load)?.load;
         if (prevLoad) patch.load = prevLoad;
       }
-      if (restSec) onRest(restSec, isLastInGroup && section.superset ? `${section.type} — REPEAT` : e.name);
+      if (restSec) onRest(restSec, isLastInGroup && section.superset ? `${section.type} — repeat` : e.name);
     }
     setSet(sessionId, e.id, i, patch);
   };
 
   const chips: string[] = [];
-  if (e.repScheme && e.reps) chips.push(`WAVE ${e.reps}`);
-  else if (e.sets !== undefined && e.reps) chips.push(e.sets === 1 && e.retest === 'quad' ? `BUILD TO × ${e.reps}` : `${e.sets} × ${e.reps}`);
-  if (e.percentage) chips.push(`@ ${e.percentage}`);
+  if (e.repScheme && e.reps) chips.push(`Wave ${e.reps}`);
+  else if (e.sets !== undefined && e.reps) chips.push(e.sets === 1 && e.retest === 'quad' ? `Build to × ${e.reps}` : `${e.sets} × ${e.reps}`);
+  if (e.percentage) chips.push(`at ${e.percentage}`);
   if (e.rpe) chips.push(`RPE ${e.rpe}`);
-  if (e.rest) chips.push(`REST ${e.rest}`);
+  if (e.rest) chips.push(`rest ${e.rest}`);
+
+  const current = sets.findIndex((x) => !x.done);
+  const cols = gridCols(showLoad, showReps, showRpe, showDist);
 
   return (
-    <div className={cx('card p-4', e.power && '!border-white/15 border-l-2 !border-l-accent', e.retest && '!border-accent/50')}>
-      <div className="flex items-start gap-3">
-        {e.label && (
-          <div className={cx('shrink-0 h-9 min-w-9 px-2 rounded-[3px] grid place-items-center mono text-[13px] font-semibold', e.retest ? 'bg-accent text-white' : 'bg-surface-3 border border-line-2')}>
-            {e.label}
-          </div>
-        )}
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            {e.power && (
-              <span className="chip !h-5 !text-[9.5px] !border-white/30 !text-ink">
-                <Zap size={10} /> POWER
-              </span>
-            )}
-            {e.retest && <span className="chip !h-5 !text-[9.5px] !border-accent !text-accent-hi">★ {e.retest.toUpperCase()} RE-TEST</span>}
-          </div>
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="display text-[25px] mt-1 leading-[0.95]">{e.name}</h3>
-            <span className={cx('mono text-[11px] mt-1.5 shrink-0', doneCount === nSets ? 'text-go' : 'text-muted')}>
-              SET {Math.min(doneCount + 1, nSets)}/{nSets}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-1.5 mt-2.5">
-            {chips.map((c) => (
-              <span key={c} className="chip !text-ink/90">
-                {c}
-              </span>
-            ))}
-            {e.tempo && (
-              <button onClick={() => onTempo(e.tempo!, e.name)} className="chip !border-accent/60 !text-ink bg-accent-soft">
-                TEMPO <span className="font-semibold">{e.tempo}</span>
-              </button>
-            )}
-            {formLift && (
-              <button onClick={() => nav(`/form?lift=${formLift}`)} className="chip !text-ink/90" aria-label={`Check your ${e.name} form`}>
-                <ScanLine size={11} /> CHECK FORM
-              </button>
-            )}
-          </div>
-          {(e.load || e.notes) && (
-            <div className="mt-2.5 text-[12.5px] leading-snug text-muted uppercase tracking-[0.04em]">
-              {[e.load, e.notes].filter(Boolean).join(' · ')}
-            </div>
+    <div className="card pt-5 pb-4">
+      {(e.power || e.retest) && (
+        <div className="flex items-center gap-1.5 text-[13px] font-medium text-accent-hi mb-1">
+          {e.power && (
+            <>
+              <Zap size={12} /> Power
+            </>
           )}
-          {e.sets === undefined && <div className="mt-2.5 text-[13px] leading-snug text-ink/90 border-l border-line-2 pl-3">{e.source}</div>}
-          {suggestion && (
-            <div className="mt-1.5 mono text-[11px] text-accent-hi">
-              {e.percentage} → {suggestion}
-            </div>
-          )}
+          {e.retest && <>Re-test · {e.retest}</>}
         </div>
+      )}
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="display text-[24px] leading-[1.08]">
+          {e.label && <span className="text-muted font-medium mr-2">{e.label}</span>}
+          {e.name}
+        </h3>
+        <span className={cx('text-[14px] shrink-0', doneCount === nSets ? 'text-go' : 'text-muted')}>
+          {doneCount === nSets ? 'Done' : `Set ${Math.min(doneCount + 1, nSets)} of ${nSets}`}
+        </span>
       </div>
+      <div className="mt-1.5 text-[15px] text-muted leading-snug flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        {chips.length > 0 && <span className="text-ink/90">{chips.join(' · ')}</span>}
+        {e.tempo && (
+          <button onClick={() => onTempo(e.tempo!, e.name)} className="text-accent-hi font-medium">
+            Tempo {e.tempo}
+          </button>
+        )}
+        {formLift && (
+          <button onClick={() => nav(`/form?lift=${formLift}`)} className="inline-flex items-center gap-1 text-ink/80" aria-label={`Check your ${e.name} form`}>
+            <ScanLine size={13} /> Check form
+          </button>
+        )}
+      </div>
+      {(e.load || e.notes) && <div className="mt-1.5 text-[14px] leading-snug text-muted">{[e.load, e.notes].filter(Boolean).join(' · ')}</div>}
+      {e.sets === undefined && <div className="mt-2 text-[14px] leading-snug text-ink/90">{e.source}</div>}
+      {suggestion && (
+        <div className="mt-1.5 text-[14px] text-accent-hi">
+          {e.percentage} → {suggestion}
+        </div>
+      )}
 
-      {/* comparison */}
+      {/* last time vs today, as one line each */}
       {(prev || today) && (showLoad || showReps) && (
-        <div className="mt-3.5 grid grid-cols-2 gap-2 rounded-xl bg-surface-3/60 border border-line p-3">
-          <div>
-            <Eyebrow className="!text-[9px]">{prev ? `LAST · W${prev.week}` : 'LAST'}</Eyebrow>
-            <div className="mono text-[13px] mt-1">{prev?.top ? `${prev.top.load} KG × ${prev.top.reps}` : prev ? `${prev.sets.length} SETS` : '—'}</div>
-            {prev?.top?.rpe !== undefined && <div className="mono text-[10.5px] text-muted">RPE {prev.top.rpe}</div>}
+        <div className="mt-3 text-[14px] leading-relaxed">
+          <div className="text-muted">
+            {prev ? `Last time (W${prev.week}): ` : 'Last time: '}
+            <span className="text-ink/90">{prev?.top ? `${prev.top.load} kg × ${prev.top.reps}` : prev ? `${prev.sets.length} sets` : '—'}</span>
+            {prev?.top?.rpe !== undefined && <span> · RPE {prev.top.rpe}</span>}
           </div>
-          <div>
-            <Eyebrow className="!text-[9px]">TODAY</Eyebrow>
-            <div className="mono text-[13px] mt-1">{today ? `${today.load} KG × ${today.reps}` : '—'}</div>
-            {deload && prev ? (
-              <div className="mono text-[10.5px] text-accent-hi">DELOAD — LIGHT BY DESIGN</div>
-            ) : (
-              trend !== 'none' && <div className={cx('mono text-[10.5px]', TREND_COPY[trend][1])}>{TREND_COPY[trend][0]}</div>
-            )}
-          </div>
+          {today && (
+            <div className="text-muted">
+              Today: <span className="text-ink/90">{`${today.load} kg × ${today.reps}`}</span>
+              {deload && prev ? (
+                <span className="text-accent-hi"> · light by design</span>
+              ) : (
+                trend !== 'none' && <span className={TREND_COPY[trend][1]}> · {TREND_COPY[trend][0]}</span>
+              )}
+            </div>
+          )}
         </div>
       )}
 
       {hold && (
-        <div className="mt-3.5 flex items-center justify-between rounded-xl border border-line px-3 py-2">
-          <span className="eyebrow !text-[9.5px]">HOLD TIMER · TICKS THE NEXT SET</span>
+        <div className="mt-3 flex items-center justify-between gap-3 py-2 border-y border-line">
+          <span className="text-[14px] text-muted">Hold timer ticks the next set</span>
           <HoldTimer
             sec={hold.sec}
             sides={hold.sides}
             onDone={() => {
-              const next = sets.findIndex((s) => !s.done);
+              const next = sets.findIndex((x) => !x.done);
               if (next >= 0) toggleDone(next);
             }}
           />
         </div>
       )}
 
-      {/* set rows */}
-      <div className="mt-3.5">
-        <div className="grid gap-2 px-1 mb-1.5" style={{ gridTemplateColumns: gridCols(showLoad, showReps, showRpe, showDist) }}>
-          <span className="eyebrow !text-[9px]">SET</span>
-          {showLoad && <span className="eyebrow !text-[9px] text-center">{e.kpi === 'pullup' ? '+KG' : 'KG'}</span>}
-          {showDist && <span className="eyebrow !text-[9px] text-center">DIST (M)</span>}
-          {showReps && <span className="eyebrow !text-[9px] text-center">REPS</span>}
-          {showRpe && <span className="eyebrow !text-[9px] text-center">RPE</span>}
-          {!showLoad && !showReps && !showDist && <span className="eyebrow !text-[9px]">{e.reps ?? ''}</span>}
+      {/* set rows: the set you're on is big, the rest stay small */}
+      <div className="mt-4">
+        <div className="grid gap-2 text-[12.5px] text-dim pb-1.5" style={{ gridTemplateColumns: cols }}>
+          <span>Set</span>
+          {showLoad && <span className="text-center">{e.kpi === 'pullup' ? '+kg' : 'kg'}</span>}
+          {showDist && <span className="text-center">metres</span>}
+          {showReps && <span className="text-center">reps</span>}
+          {showRpe && <span className="text-center">RPE</span>}
+          {!showLoad && !showReps && !showDist && <span>{e.reps ?? ''}</span>}
           <span />
         </div>
-        <div className="space-y-1.5">
-          {sets.map((s, i) => {
+        <div className="border-t border-line">
+          {sets.map((x, i) => {
             const prevSet = prev?.sets[i];
             const repsHint = e.repScheme?.[i] ?? numericReps;
+            const cur = i === current;
+            const field = cur ? 'field !h-16 !text-[28px] !font-bold !px-1' : 'field !h-11 !text-[18px] !px-1 !bg-transparent';
             return (
               <motion.div
                 key={i}
                 layout
-                className={cx('grid gap-2 items-center rounded-xl px-1 py-0.5 transition-colors', s.done && 'bg-go/[0.06]')}
-                style={{ gridTemplateColumns: gridCols(showLoad, showReps, showRpe, showDist) }}
+                className={cx('grid gap-2 items-center border-b border-line', cur ? 'py-3' : 'py-1', !cur && !x.done && 'opacity-60')}
+                style={{ gridTemplateColumns: cols }}
               >
-                <span className={cx('mono text-[13px] pl-1.5', s.done ? 'text-go' : 'text-muted')}>{i + 1}</span>
+                <span className={cx('mono text-[15px]', x.done ? 'text-go' : cur ? 'text-accent-hi font-semibold' : 'text-muted')}>{i + 1}</span>
                 {showLoad && (
                   <input
-                    className="field !h-11 !px-1"
+                    className={field}
                     inputMode="decimal"
                     placeholder={prevSet?.load ?? (e.load === 'bodyweight' ? 'BW' : '—')}
-                    value={s.load ?? ''}
+                    value={x.load ?? ''}
                     onChange={(ev) => setSet(sessionId, e.id, i, { load: ev.target.value })}
                   />
                 )}
                 {showDist && (
                   <input
-                    className="field !h-11 !px-1"
+                    className={field}
                     inputMode="decimal"
                     placeholder={prevSet?.distance ?? 'opt.'}
-                    value={s.distance ?? ''}
+                    value={x.distance ?? ''}
                     onChange={(ev) => setSet(sessionId, e.id, i, { distance: ev.target.value })}
                   />
                 )}
                 {showReps && (
                   <input
-                    className="field !h-11 !px-1"
+                    className={field}
                     inputMode="numeric"
                     placeholder={repsHint ?? prevSet?.reps ?? e.reps ?? '—'}
-                    value={s.reps ?? ''}
+                    value={x.reps ?? ''}
                     onChange={(ev) => setSet(sessionId, e.id, i, { reps: ev.target.value })}
                   />
                 )}
                 {showRpe && (
                   <input
-                    className="field !h-11 !px-1"
+                    className={field}
                     inputMode="decimal"
                     placeholder={e.rpe ?? prevSet?.rpe ?? '—'}
-                    value={s.rpe ?? ''}
+                    value={x.rpe ?? ''}
                     onChange={(ev) => setSet(sessionId, e.id, i, { rpe: ev.target.value })}
                   />
                 )}
-                {!showLoad && !showReps && !showDist && <span className="mono text-[12px] text-muted">{e.reps}</span>}
+                {!showLoad && !showReps && !showDist && <span className={cx(cur ? 'text-[20px] font-semibold' : 'text-[15px] text-muted')}>{e.reps}</span>}
                 <button
                   aria-label={`Set ${i + 1} done`}
                   onClick={() => toggleDone(i)}
-                  className={cx('h-11 w-11 rounded-xl grid place-items-center border transition-all', s.done ? 'bg-go border-go text-black' : 'border-line-2 text-dim')}
+                  className={cx(
+                    'justify-self-end grid place-items-center transition-all',
+                    cur ? 'h-16 w-14 rounded-[10px] bg-accent text-white' : 'h-11 w-11 rounded-full',
+                    x.done ? 'text-go' : !cur && 'text-dim',
+                  )}
                 >
-                  <motion.span animate={{ scale: s.done ? [1.4, 1] : 1 }}>
-                    <Check size={18} strokeWidth={3} />
+                  <motion.span animate={{ scale: x.done ? [1.4, 1] : 1 }}>
+                    <Check size={cur ? 24 : 18} strokeWidth={cur ? 3 : 2.5} />
                   </motion.span>
                 </button>
               </motion.div>
@@ -244,23 +242,23 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
           })}
         </div>
         <div className="mt-2 flex items-center justify-between">
-          <button onClick={() => addSet(sessionId, e.id)} className="eyebrow !text-[9.5px] flex items-center gap-1 px-1.5 py-1 text-dim">
-            <Plus size={11} /> {e.retest === 'quad' ? 'ADD BUILD-UP SET' : 'ADD SET'}
+          <button onClick={() => addSet(sessionId, e.id)} className="text-[14px] flex items-center gap-1 py-1 text-muted">
+            <Plus size={14} /> {e.retest === 'quad' ? 'Add build-up set' : 'Add set'}
           </button>
           {showReps && doneCount < nSets && (
-            <button onClick={() => setCounting(true)} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-line-2 mono text-[11.5px] text-ink">
-              <Hash size={13} /> COUNT REPS · SET {doneCount + 1}
+            <button onClick={() => setCounting(true)} className="inline-flex items-center gap-1.5 h-9 text-[14px] text-ink/85">
+              <Hash size={14} /> Count reps for set {doneCount + 1}
             </button>
           )}
         </div>
         <RepCounter
           open={counting}
           title={e.name}
-          setLabel={`SET ${doneCount + 1} OF ${nSets}`}
+          setLabel={`Set ${doneCount + 1} of ${nSets}`}
           reps={e.repScheme?.[doneCount] ?? e.reps}
           onClose={() => setCounting(false)}
           onLog={(n) => {
-            const next = sets.findIndex((s) => !s.done);
+            const next = sets.findIndex((x) => !x.done);
             if (next >= 0) toggleDone(next, n);
           }}
         />
@@ -270,12 +268,12 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
 }
 
 function gridCols(load: boolean, reps: boolean, rpe: boolean, dist: boolean) {
-  const cols = ['28px'];
+  const cols = ['24px'];
   if (load) cols.push('1fr');
   if (dist) cols.push('1fr');
   if (reps) cols.push('1fr');
   if (rpe) cols.push('0.8fr');
   if (!load && !reps && !dist) cols.push('1fr');
-  cols.push('44px');
+  cols.push('56px');
   return cols.join(' ');
 }

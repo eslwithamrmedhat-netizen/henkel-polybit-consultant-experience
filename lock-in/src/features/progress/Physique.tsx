@@ -32,24 +32,24 @@ export default function Physique() {
     <div className="space-y-3">
       <Card className="p-4">
         <div className="flex items-center justify-between">
-          <Eyebrow>PHASE</Eyebrow>
-          <span className="chip !text-ink">BUILD / MAINTENANCE</span>
+          <Eyebrow>Phase</Eyebrow>
+          <span className="chip !text-ink">Build / maintenance</span>
         </div>
-        <div className="display text-[30px] mt-2">PERFORMANCE FIRST</div>
+        <div className="display text-[30px] mt-2">Performance first</div>
         <p className="text-[13px] text-muted mt-2 leading-relaxed">
           Physique is tracked, not chased. The block runs on maintenance eating — the A-lifts climbing is the signal that matters.
         </p>
       </Card>
 
       <Card className="p-4">
-        <Eyebrow>LOG · {fmtShort(today)} · OPTIONAL</Eyebrow>
+        <Eyebrow>Log · {fmtShort(today)} · Optional</Eyebrow>
         <div className="grid grid-cols-2 gap-2.5 mt-3">
           <label>
-            <span className="eyebrow !text-[9px]">BODYWEIGHT (KG)</span>
+            <span className="eyebrow !text-[12px]">Bodyweight (kg)</span>
             <input className="field mt-1.5" inputMode="decimal" value={bw} placeholder="—" onChange={(e) => setBw(e.target.value)} />
           </label>
           <label>
-            <span className="eyebrow !text-[9px]">WAIST (CM)</span>
+            <span className="eyebrow !text-[12px]">Waist (cm)</span>
             <input className="field mt-1.5" inputMode="decimal" value={waist} placeholder="—" onChange={(e) => setWaist(e.target.value)} />
           </label>
         </div>
@@ -57,13 +57,13 @@ export default function Physique() {
           className={cx('btn btn-ghost w-full mt-3 !h-11 !text-[12px]', !bw && !waist && 'opacity-40 pointer-events-none')}
           onClick={() => add({ date: today, bodyweight: bw || undefined, waist: waist || undefined })}
         >
-          SAVE
+          Save
         </button>
         {bwSeries.length > 0 && (
           <div className="mt-4 border-t border-line pt-4">
-            <Eyebrow className="!text-[9px]">BODYWEIGHT TREND</Eyebrow>
+            <Eyebrow className="!text-[12px]">Bodyweight trend</Eyebrow>
             <Sparkline values={bwSeries.map((x) => x.v)} height={60} />
-            <div className="flex justify-between mono text-[11px] text-muted">
+            <div className="flex justify-between mono text-[13px] text-muted">
               <span>
                 {bwSeries[0].v} kg · {fmtShort(bwSeries[0].date)}
               </span>
@@ -106,8 +106,8 @@ function WeeklyPhotos({ currentWeek }: { currentWeek: number }) {
   return (
     <Card className="p-4">
       <div className="flex items-center justify-between">
-        <Eyebrow>WEEKLY PHOTOS · OPTIONAL</Eyebrow>
-        <span className="eyebrow !text-[9px] !text-dim">STAYS ON THIS DEVICE</span>
+        <Eyebrow>Weekly photos · Optional</Eyebrow>
+        <span className="eyebrow !text-[12px] !text-dim">Stays on this device</span>
       </div>
       <Segmented
         className="mt-3"
@@ -131,10 +131,10 @@ function WeeklyPhotos({ currentWeek }: { currentWeek: number }) {
         ))}
       </div>
       <div className="mt-4 border-t border-line pt-4">
-        <Eyebrow className="!text-[9px]">COMPARE — ONLY WHEN YOU CHOOSE</Eyebrow>
+        <Eyebrow className="!text-[12px]">Compare — Only when you choose</Eyebrow>
         <div className="flex gap-2 mt-2 items-center">
           <select className="field !h-10 !text-[13px]" value={compare?.[0] ?? ''} onChange={(e) => setCompare([Number(e.target.value), compare?.[1] ?? currentWeek])}>
-            <option value="">FROM</option>
+            <option value="">From</option>
             {weeks.filter((w) => taken(w, angle)).map((w) => (
               <option key={w} value={w}>
                 W{w}
@@ -143,7 +143,7 @@ function WeeklyPhotos({ currentWeek }: { currentWeek: number }) {
           </select>
           <span className="text-dim">→</span>
           <select className="field !h-10 !text-[13px]" value={compare?.[1] ?? ''} onChange={(e) => setCompare([compare?.[0] ?? 1, Number(e.target.value)])}>
-            <option value="">TO</option>
+            <option value="">To</option>
             {weeks.filter((w) => taken(w, angle)).map((w) => (
               <option key={w} value={w}>
                 W{w}
@@ -177,7 +177,7 @@ function PhotoSlot({ week, angle, has, onSaved }: { week: number; angle: Angle; 
       />
       <div className="text-center">
         <Camera size={15} className={cx('mx-auto', has ? 'text-go' : 'text-dim')} />
-        <div className="mono text-[10.5px] mt-1">{busy ? '…' : `W${week}`}</div>
+        <div className="mono text-[12px] mt-1">{busy ? '…' : `W${week}`}</div>
       </div>
       {has && (
         <button
@@ -204,9 +204,9 @@ function Comparison({ a, b, angle }: { a: number; b: number; angle: Angle }) {
   return (
     <div className="grid grid-cols-2 gap-2 mt-3">
       {[a, b].map((w, i) => (
-        <div key={i} className="rounded-xl overflow-hidden border border-line bg-surface-3">
+        <div key={i} className="rounded-xl overflow-hidden bg-surface-3">
           {imgs[i] ? <img src={imgs[i]} alt={`Week ${w} ${angle}`} className="w-full aspect-[3/4] object-cover" /> : <div className="aspect-[3/4]" />}
-          <div className="mono text-[11px] text-center py-1.5">W{w}</div>
+          <div className="mono text-[13px] text-center py-1.5">W{w}</div>
         </div>
       ))}
     </div>

@@ -85,7 +85,7 @@ export function RepCounter({
               <X size={20} />
             </button>
             <div className="text-center min-w-0">
-              <div className="eyebrow !text-[9.5px]">{setLabel}</div>
+              <div className="eyebrow !text-[12px]">{setLabel}</div>
               <div className="display-wide text-[12.5px] truncate">{title}</div>
             </div>
             <button aria-label="Reset count" onClick={() => setN(0)} className="h-10 w-10 grid place-items-center text-muted">
@@ -93,7 +93,7 @@ export function RepCounter({
             </button>
           </div>
 
-          <button aria-label="Add one rep" onClick={() => tap(1)} className="flex-1 mx-4 rounded-[4px] border border-line-2 bg-surface relative overflow-hidden active:bg-surface-2 select-none">
+          <button aria-label="Add one rep" onClick={() => tap(1)} className="flex-1 mx-4 rounded-lg bg-surface relative overflow-hidden active:bg-surface-2 select-none">
             <div className={cx('absolute inset-0 transition-colors', hit ? 'bg-go/10' : '')} />
             <div className="relative h-full flex flex-col items-center justify-center">
               <Ring value={target ? Math.min(1, n / target[1]) : 0} size={260} stroke={8} color={hit ? 'var(--go)' : 'var(--accent)'}>
@@ -101,8 +101,8 @@ export function RepCounter({
                   {n}
                 </motion.span>
               </Ring>
-              <div className="eyebrow mt-6">{target ? `TARGET ${reps}` : reps ? `PRESCRIBED ${reps}` : 'TAP ANYWHERE TO COUNT'}</div>
-              <div className="eyebrow !text-[9px] !text-dim mt-2">TAP = +1 REP</div>
+              <div className="eyebrow mt-6">{target ? `Target ${reps}` : reps ? `Prescribed ${reps}` : 'Tap anywhere to count'}</div>
+              <div className="eyebrow !text-[12px] !text-dim mt-2">Tap = +1 rep</div>
             </div>
           </button>
 
@@ -117,7 +117,7 @@ export function RepCounter({
                 onClose();
               }}
             >
-              LOG SET · {n} REPS
+              Log set · {n} reps
             </button>
           </div>
         </motion.div>
@@ -147,32 +147,32 @@ export function RoundCounter({
     <div className="card p-4">
       <div className="flex items-center justify-between">
         <Eyebrow>{title}</Eyebrow>
-        <button className="eyebrow !text-[9px]" onClick={() => onChange(0, 0)}>
-          RESET
+        <button className="eyebrow !text-[12px]" onClick={() => onChange(0, 0)}>
+          Reset
         </button>
       </div>
       <div className="grid grid-cols-2 gap-3 mt-3">
         <div className="text-center">
           <div className="mono text-[56px] leading-none">{rounds}</div>
-          <div className="eyebrow !text-[9px] mt-1">ROUNDS</div>
+          <div className="eyebrow !text-[12px] mt-1">Rounds</div>
         </div>
         <div className="text-center">
           <div className="mono text-[56px] leading-none text-muted">+{reps}</div>
-          <div className="eyebrow !text-[9px] mt-1">REPS</div>
+          <div className="eyebrow !text-[12px] mt-1">Reps</div>
         </div>
       </div>
       <div className="grid grid-cols-[1fr_1fr_56px] gap-2 mt-4">
         <button className="btn btn-primary !h-16 !text-[15px]" onClick={() => bump(1, 0)}>
-          <Plus size={18} /> ROUND
+          <Plus size={18} /> Round
         </button>
         <button className="btn btn-ghost !h-16" onClick={() => bump(0, 1)}>
-          <Plus size={16} /> REP
+          <Plus size={16} /> Rep
         </button>
         <button aria-label="Undo" className="btn btn-ghost !h-16 !px-0" onClick={() => (reps > 0 ? bump(0, -1) : rounds > 0 ? onChange(rounds - 1, 0) : undefined)}>
           <Minus size={16} />
         </button>
       </div>
-      <p className="text-[11px] text-dim mt-2.5">+ ROUND resets partial reps. − removes a rep, then a round.</p>
+      <p className="text-[13px] text-dim mt-2.5">+ Round resets partial reps. − removes a rep, then a round.</p>
     </div>
   );
 }
@@ -180,5 +180,5 @@ export function RoundCounter({
 /** Self-contained tally for the Timer screen. */
 export function StandaloneCounter() {
   const [v, setV] = useState({ rounds: 0, reps: 0 });
-  return <RoundCounter rounds={v.rounds} reps={v.reps} onChange={(rounds, reps) => setV({ rounds, reps })} title="COUNTER" />;
+  return <RoundCounter rounds={v.rounds} reps={v.reps} onChange={(rounds, reps) => setV({ rounds, reps })} title="Counter" />;
 }

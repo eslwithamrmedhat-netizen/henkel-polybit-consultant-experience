@@ -17,10 +17,10 @@ export default function CoachLibrary() {
 
   return (
     <div className="pb-nav">
-      <ScreenHeader back eyebrow="AI COACH" title="YOUR PROGRAMS" />
+      <ScreenHeader back eyebrow="AI coach" title="Your programs" />
       <div className="px-4 space-y-3">
         <button className="btn btn-primary w-full !h-14" onClick={() => nav('/coach')}>
-          <Plus size={18} /> BUILD A NEW PROGRAM
+          <Plus size={18} /> Build a new program
         </button>
 
         <Card className="divide-y divide-line">
@@ -29,10 +29,10 @@ export default function CoachLibrary() {
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="display-wide text-[13.5px] truncate">{p.plan.blueprint.name.toUpperCase()}</span>
-                  {activeId === p.id && <span className="chip !h-5 !text-[9.5px] !text-go !border-go/40">ACTIVE</span>}
+                  {activeId === p.id && <span className="chip !h-5 !text-[12px] !text-go !border-go/40">Active</span>}
                 </div>
-                <div className="eyebrow !text-[9.5px] mt-1 truncate">
-                  {STYLE_LABEL[p.answers.style]} · {p.answers.weeks} WK · {p.answers.days}×/WK · {p.source === 'ai' ? 'CLAUDE' : 'ON-DEVICE'}
+                <div className="eyebrow !text-[12px] mt-1 truncate">
+                  {STYLE_LABEL[p.answers.style]} · {p.answers.weeks} wk · {p.answers.days}×/wk · {p.source === 'ai' ? 'Claude' : 'on-device'}
                 </div>
               </div>
               <ChevronRight size={16} className="text-dim shrink-0" />
@@ -42,13 +42,13 @@ export default function CoachLibrary() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="display-wide text-[13.5px]">{DEFAULT_PROGRAM_NAME}</span>
-                {!activeId && <span className="chip !h-5 !text-[9.5px] !text-go !border-go/40">ACTIVE</span>}
+                {!activeId && <span className="chip !h-5 !text-[12px] !text-go !border-go/40">Active</span>}
               </div>
-              <div className="eyebrow !text-[9.5px] mt-1">THE ORIGINAL BUILD · BLOCK 1 + IMPORTED BLOCKS</div>
+              <div className="eyebrow !text-[12px] mt-1">The original build · Block 1 + imported blocks</div>
             </div>
             {activeId ? (
               <button className="btn btn-quiet shrink-0" onClick={() => activate(null)}>
-                SWITCH BACK
+                Switch back
               </button>
             ) : (
               <Check size={16} className="text-go shrink-0" />
@@ -73,7 +73,7 @@ function CoachSettingsCard() {
 
   return (
     <Card className="p-4">
-      <Eyebrow>WHO WRITES YOUR PROGRAMS</Eyebrow>
+      <Eyebrow>Who writes your programs</Eyebrow>
       <div className="display-wide text-[13.5px] mt-1.5 text-accent-hi">{MODE_LABEL[mode.kind]}</div>
       <p className="text-[12.5px] text-muted mt-1.5 leading-relaxed">
         {mode.kind === 'engine'
@@ -86,7 +86,7 @@ function CoachSettingsCard() {
       </div>
 
       <label className="block mt-4">
-        <Eyebrow className="!text-[9.5px]">YOUR ANTHROPIC API KEY · OPTIONAL</Eyebrow>
+        <Eyebrow className="!text-[12px]">Your Anthropic API key · Optional</Eyebrow>
         <input
           className="field field-left mt-2 !text-[13px]"
           type="password"
@@ -97,10 +97,10 @@ function CoachSettingsCard() {
           placeholder="sk-ant-…"
         />
       </label>
-      <p className="text-[11.5px] text-dim mt-1.5 leading-relaxed">Stored on this device only, never in backups. Calls go straight from this phone to Anthropic and are billed to your key.</p>
+      <p className="text-[13px] text-dim mt-1.5 leading-relaxed">Stored on this device only, never in backups. Calls go straight from this phone to Anthropic and are billed to your key.</p>
 
       <label className="block mt-4">
-        <Eyebrow className="!text-[9.5px]">COACH SERVER · OPTIONAL</Eyebrow>
+        <Eyebrow className="!text-[12px]">Coach server · Optional</Eyebrow>
         <input
           className="field field-left mt-2 !text-[13px]"
           inputMode="url"
@@ -117,7 +117,7 @@ function CoachSettingsCard() {
         disabled={!dirty}
         onClick={() => setCoach({ apiKey: key.trim() || undefined, serverUrl: url.trim() || undefined })}
       >
-        SAVE
+        Save
       </button>
       {coach.apiKey && (
         <button
@@ -127,7 +127,7 @@ function CoachSettingsCard() {
             setCoach({ apiKey: undefined });
           }}
         >
-          REMOVE KEY
+          Remove key
         </button>
       )}
     </Card>

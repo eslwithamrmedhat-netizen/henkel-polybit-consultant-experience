@@ -156,23 +156,23 @@ export default function CoachPage() {
           <button onClick={() => (step === 0 ? nav(-1) : go(-1))} className="-ml-2 h-10 w-10 grid place-items-center text-muted" aria-label="Back">
             <ArrowLeft size={20} />
           </button>
-          <button onClick={() => nav('/coach/programs')} className="chip !text-[11px] !text-muted" aria-label="Your programs">
-            <Library size={13} /> YOUR PROGRAMS
+          <button onClick={() => nav('/coach/programs')} className="chip !text-[13px] !text-muted" aria-label="Your programs">
+            <Library size={13} /> Your programs
           </button>
         </div>
         <div className="flex gap-1.5 mt-1" aria-label={`Step ${step + 1} of ${STEPS.length}`}>
           {STEPS.map((s, i) => (
-            <div key={s} className={cx('h-1 flex-1 rounded-[1px] transition-colors', i <= step ? 'bg-accent' : 'bg-surface-3')} />
+            <div key={s} className={cx('h-1 flex-1 rounded-lg transition-colors', i <= step ? 'bg-accent' : 'bg-surface-3')} />
           ))}
         </div>
         <Eyebrow className="mt-5 !text-accent-hi">
-          AI COACH · {step + 1}/{STEPS.length} · {STEPS[step]}
+          AI coach · {step + 1}/{STEPS.length} · {STEPS[step]}
         </Eyebrow>
       </header>
 
       {run.status === 'error' && (
         <div className="mx-5 mt-4 card p-4 border-accent/40">
-          <div className="display-wide text-[12.5px] text-accent-hi">THAT DIDN’T WORK</div>
+          <div className="display-wide text-[12.5px] text-accent-hi">That didn’t work</div>
           <p className="text-[13px] text-muted mt-1">{run.error} Try again.</p>
         </div>
       )}
@@ -211,11 +211,11 @@ export default function CoachPage() {
               );
             }}
           >
-            <Sparkles size={18} /> BUILD MY PROGRAM
+            <Sparkles size={18} /> Build my program
           </button>
         ) : (
           <button className="btn btn-primary w-full !h-14" disabled={!canNext} onClick={() => go(1)}>
-            NEXT <ArrowRight size={18} />
+            Next <ArrowRight size={18} />
           </button>
         )}
       </div>
@@ -245,7 +245,7 @@ function Option({ on, onClick, title, sub, className }: { on: boolean; onClick: 
       }}
       aria-pressed={on}
       className={cx(
-        'text-left rounded-[3px] border px-3.5 py-3 transition-colors',
+        'text-left rounded-lg border px-3.5 py-3 transition-colors',
         on ? 'border-accent bg-accent-soft' : 'border-line bg-surface-2',
         className,
       )}
@@ -269,7 +269,7 @@ function Pill({ on, onClick, children, label }: { on: boolean; onClick: () => vo
         onClick();
       }}
       className={cx(
-        'h-11 min-w-11 px-3 rounded-[3px] border mono text-[14px] transition-colors',
+        'h-11 min-w-11 px-3 rounded-lg border mono text-[14px] transition-colors',
         on ? 'border-accent bg-accent-soft text-ink' : 'border-line bg-surface-2 text-muted',
       )}
     >
@@ -281,7 +281,7 @@ function Pill({ on, onClick, children, label }: { on: boolean; onClick: () => vo
 function StepStyle({ a, set, onPick }: StepProps & { onPick: () => void }) {
   return (
     <>
-      <Title sub="Pick the closest one. You’ll tell the coach the details later.">WHAT ARE YOU TRAINING FOR?</Title>
+      <Title sub="Pick the closest one. You’ll tell the coach the details later.">What are you training for?</Title>
       <div className="grid grid-cols-2 gap-2.5">
         {STYLES.map((s) => (
           <Option
@@ -303,24 +303,24 @@ function StepStyle({ a, set, onPick }: StepProps & { onPick: () => void }) {
 function StepGoal({ a, set }: StepProps) {
   return (
     <>
-      <Title sub={STYLE_LABEL[a.style]}>WHAT’S THE GOAL?</Title>
+      <Title sub={STYLE_LABEL[a.style]}>What’s the goal?</Title>
       <div className="flex flex-wrap gap-2">
         {GOALS[a.style].map((g) => (
           <button
             key={g}
             onClick={() => set({ goal: g })}
-            className={cx('rounded-[3px] border px-3.5 py-2 text-[13px] transition-colors', a.goal === g ? 'border-accent bg-accent-soft text-ink' : 'border-line-2 text-muted')}
+            className={cx('rounded-lg border px-3.5 py-2 text-[13px] transition-colors', a.goal === g ? 'border-accent bg-accent-soft text-ink' : 'border-line-2 text-muted')}
           >
             {g}
           </button>
         ))}
       </div>
       <label className="block mt-4">
-        <Eyebrow>OR IN YOUR WORDS</Eyebrow>
+        <Eyebrow>Or in your words</Eyebrow>
         <input className="field field-left mt-2 !font-sans !text-[15px]" maxLength={120} value={a.goal} onChange={(e) => set({ goal: e.target.value })} placeholder="e.g. 10 strict pull-ups by summer" />
       </label>
 
-      <Eyebrow className="mt-8">YOUR LEVEL</Eyebrow>
+      <Eyebrow className="mt-8">Your level</Eyebrow>
       <div className="grid gap-2 mt-2">
         {LEVELS.map((l) => (
           <Option key={l.value} on={a.level === l.value} title={LEVEL_LABEL[l.value].split(' (')[0].toUpperCase()} sub={l.sub} onClick={() => set({ level: l.value })} />
@@ -338,8 +338,8 @@ function StepSchedule({ a, set }: StepProps) {
   };
   return (
     <>
-      <Title sub="Be honest. A plan you can keep beats a perfect plan you skip.">HOW MUCH TIME DO YOU HAVE?</Title>
-      <Eyebrow>DAYS PER WEEK</Eyebrow>
+      <Title sub="Be honest. A plan you can keep beats a perfect plan you skip.">How much time do you have?</Title>
+      <Eyebrow>Days per week</Eyebrow>
       <div className="flex gap-2 mt-2">
         {[2, 3, 4, 5, 6].map((d) => (
           <Pill key={d} on={a.days === d} onClick={() => set({ days: d })}>
@@ -347,7 +347,7 @@ function StepSchedule({ a, set }: StepProps) {
           </Pill>
         ))}
       </div>
-      <Eyebrow className="mt-6">MINUTES PER SESSION</Eyebrow>
+      <Eyebrow className="mt-6">Minutes per session</Eyebrow>
       <div className="flex flex-wrap gap-2 mt-2">
         {MINUTES.map((m) => (
           <Pill key={m} on={a.minutes === m} onClick={() => set({ minutes: m })}>
@@ -355,7 +355,7 @@ function StepSchedule({ a, set }: StepProps) {
           </Pill>
         ))}
       </div>
-      <Eyebrow className="mt-6">PREFERRED DAYS · OPTIONAL</Eyebrow>
+      <Eyebrow className="mt-6">Preferred days · Optional</Eyebrow>
       <div className="flex gap-1.5 mt-2">
         {DAY_CODES.map((d) => (
           <Pill key={d} label={d} on={a.preferredDays.includes(d)} onClick={() => toggleDay(d)}>
@@ -368,11 +368,11 @@ function StepSchedule({ a, set }: StepProps) {
           {a.preferredDays.length} days picked for {a.days} sessions — the coach will use them where it can.
         </p>
       )}
-      <Eyebrow className="mt-6">PROGRAM LENGTH</Eyebrow>
+      <Eyebrow className="mt-6">Program length</Eyebrow>
       <div className="flex gap-2 mt-2">
         {WEEKS.map((w) => (
           <Pill key={w} on={a.weeks === w} onClick={() => set({ weeks: w })}>
-            {w} WK
+            {w} wk
           </Pill>
         ))}
       </div>
@@ -383,7 +383,7 @@ function StepSchedule({ a, set }: StepProps) {
 function StepEquipment({ a, set }: StepProps) {
   return (
     <>
-      <Title sub="The coach only programs what you can actually use.">WHERE DO YOU TRAIN?</Title>
+      <Title sub="The coach only programs what you can actually use.">Where do you train?</Title>
       <div className="grid gap-2">
         {EQUIPMENT.map((e) => (
           <Option key={e} on={a.equipment === e} title={EQUIPMENT_LABEL[e].split(' (')[0].toUpperCase()} sub={EQUIPMENT_LABEL[e].includes('(') ? EQUIPMENT_LABEL[e].split(' (')[1].replace(/\)$/, '') : undefined} onClick={() => set({ equipment: e })} />
@@ -397,14 +397,14 @@ function StepBody({ a, set }: StepProps) {
   const toggle = (l: Limit) => set({ limits: a.limits.includes(l) ? a.limits.filter((x) => x !== l) : [...a.limits, l] });
   return (
     <>
-      <Title sub="Anything that hurts or limits you. The coach works around it.">ANYTHING TO WORK AROUND?</Title>
+      <Title sub="Anything that hurts or limits you. The coach works around it.">Anything to work around?</Title>
       <div className="flex flex-wrap gap-2">
         {LIMITS.map((l) => (
           <button
             key={l}
             aria-pressed={a.limits.includes(l)}
             onClick={() => toggle(l)}
-            className={cx('rounded-[3px] border px-3.5 py-2 text-[13px] capitalize transition-colors', a.limits.includes(l) ? 'border-accent bg-accent-soft text-ink' : 'border-line-2 text-muted')}
+            className={cx('rounded-lg border px-3.5 py-2 text-[13px] capitalize transition-colors', a.limits.includes(l) ? 'border-accent bg-accent-soft text-ink' : 'border-line-2 text-muted')}
           >
             {LIMIT_LABEL[l]}
           </button>
@@ -412,14 +412,14 @@ function StepBody({ a, set }: StepProps) {
       </div>
       {a.limits.length > 0 && (
         <label className="block mt-4">
-          <Eyebrow>WHAT HAPPENS?</Eyebrow>
+          <Eyebrow>What happens?</Eyebrow>
           <input className="field field-left mt-2 !font-sans !text-[15px]" maxLength={300} value={a.limitNote} onChange={(e) => set({ limitNote: e.target.value })} placeholder="e.g. right shoulder pinches overhead" />
         </label>
       )}
       <p className="text-[12px] text-dim mt-3 leading-relaxed">For sharp, new or worsening pain, see a physio first. The coach adapts training; it doesn’t diagnose.</p>
 
       <label className="block mt-8">
-        <Eyebrow>OTHER SPORT DURING THE WEEK · OPTIONAL</Eyebrow>
+        <Eyebrow>Other sport during the week · Optional</Eyebrow>
         <input className="field field-left mt-2 !font-sans !text-[15px]" maxLength={120} value={a.otherSports} onChange={(e) => set({ otherSports: e.target.value })} placeholder="e.g. padel Wed + Sat, football Friday" />
       </label>
     </>
@@ -436,7 +436,7 @@ function StepPrompt({
 }: StepProps & { modeLabel: string; files: CoachFile[]; setFiles: (f: CoachFile[]) => void; canRead: boolean }) {
   return (
     <>
-      <Title sub="Talk to it like a coach. Your numbers, what you like, what you hate, what’s coming up.">TELL YOUR COACH</Title>
+      <Title sub="Talk to it like a coach. Your numbers, what you like, what you hate, what’s coming up.">Tell your coach</Title>
       <textarea
         className="field field-left !h-44 !py-3 !font-sans !text-[15px] leading-relaxed resize-none"
         maxLength={1500}
@@ -445,27 +445,27 @@ function StepPrompt({
         placeholder="e.g. I can bench 80 kg for 5. I want a wider back. I play football on Thursdays."
       />
       <div className="flex justify-between mt-1.5">
-        <Eyebrow className="!text-[9px] !text-dim">OPTIONAL · MORE DETAIL = BETTER PROGRAM</Eyebrow>
-        <span className="mono text-[10px] text-dim">{a.prompt.length}/1500</span>
+        <Eyebrow className="!text-[12px] !text-dim">Optional · More detail = better program</Eyebrow>
+        <span className="mono text-[12px] text-dim">{a.prompt.length}/1500</span>
       </div>
       <Attachments files={files} onChange={setFiles} canRead={canRead} />
-      <Eyebrow className="mt-6">IDEAS</Eyebrow>
+      <Eyebrow className="mt-6">Ideas</Eyebrow>
       <div className="grid gap-2 mt-2">
         {EXAMPLES.map((ex) => (
-          <button key={ex} onClick={() => set({ prompt: a.prompt ? `${a.prompt} ${ex}` : ex })} className="text-left text-[13px] text-muted rounded-[3px] border border-line px-3.5 py-2.5">
+          <button key={ex} onClick={() => set({ prompt: a.prompt ? `${a.prompt} ${ex}` : ex })} className="text-left text-[13px] text-muted rounded-lg px-3.5 py-2.5 bg-surface-2">
             “{ex}”
           </button>
         ))}
       </div>
       <Card className="p-4 mt-6">
-        <Eyebrow>SUMMARY</Eyebrow>
+        <Eyebrow>Summary</Eyebrow>
         <div className="text-[13.5px] mt-2 leading-relaxed">
           {STYLE_LABEL[a.style]} · {a.goal || '—'} · {LEVEL_LABEL[a.level].split(' (')[0]} · {a.days}×/week · {a.minutes} min · {a.weeks} weeks ·{' '}
           {EQUIPMENT_LABEL[a.equipment].split(' (')[0]}
           {a.limits.length > 0 && ` · around: ${a.limits.map((l) => LIMIT_LABEL[l]).join(', ')}`}
           {canRead && files.length > 0 && ` · ${files.length} file${files.length > 1 ? 's' : ''} to assess`}
         </div>
-        <div className="eyebrow !text-[9.5px] mt-3 !text-accent-hi">WRITTEN BY {modeLabel}</div>
+        <div className="eyebrow !text-[12px] mt-3 !text-accent-hi">Written by {modeLabel}</div>
       </Card>
     </>
   );
@@ -505,16 +505,16 @@ function Generating() {
       <div className="relative flex-1 pt-16">
         <Eyebrow className="!text-accent-hi">{MODE_LABEL[run.mode ?? 'engine']}</Eyebrow>
         <h1 className="display text-[64px] mt-3 leading-[0.86]">
-          WRITING
+          Writing
           <br />
-          YOUR
+          Your
           <br />
-          PROGRAM
+          Program
         </h1>
         <div className="mt-10 space-y-3.5">
           {steps.map((s) => (
             <div key={s.label} className="flex items-center gap-3">
-              <span className={cx('h-5 w-5 rounded-[2px] grid place-items-center border shrink-0', s.state === 'done' ? 'bg-accent border-accent' : s.state === 'now' ? 'border-accent' : 'border-line-2')}>
+              <span className={cx('h-5 w-5 rounded-lg grid place-items-center border shrink-0', s.state === 'done' ? 'bg-accent border-accent' : s.state === 'now' ? 'border-accent' : 'border-line-2')}>
                 {s.state === 'done' ? <Check size={12} /> : s.state === 'now' ? <motion.span className="h-2 w-2 rounded-full bg-accent" animate={{ opacity: [1, 0.2, 1] }} transition={{ repeat: Infinity, duration: 1.1 }} /> : null}
               </span>
               <span className={cx('text-[14.5px]', s.state === 'next' ? 'text-dim' : 'text-ink')}>{s.label}</span>
@@ -524,13 +524,13 @@ function Generating() {
         {ai && (
           <div className="mt-10 grid grid-cols-2 gap-3">
             <Card className="p-3.5">
-              <Eyebrow className="!text-[9px]">ELAPSED</Eyebrow>
+              <Eyebrow className="!text-[12px]">Elapsed</Eyebrow>
               <div className="mono text-[22px] mt-1">
                 {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}
               </div>
             </Card>
             <Card className="p-3.5">
-              <Eyebrow className="!text-[9px]">WORDS WRITTEN</Eyebrow>
+              <Eyebrow className="!text-[12px]">Words written</Eyebrow>
               <div className="mono text-[22px] mt-1">{words.toLocaleString()}</div>
             </Card>
           </div>
@@ -538,7 +538,7 @@ function Generating() {
         {ai && <p className="text-[13px] text-muted mt-5 leading-relaxed">A full program takes one to three minutes. You can leave this screen; it keeps going and saves to Your programs.</p>}
       </div>
       <button className="relative btn btn-quiet w-full" onClick={cancelRun}>
-        <X size={14} /> CANCEL
+        <X size={14} /> Cancel
       </button>
     </div>
   );

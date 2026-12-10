@@ -38,3 +38,20 @@ export function objectives(refs: SessionRef[]): string[] {
   }
   return out.slice(0, 6);
 }
+
+/** Today's plan as plain rows: what you'll do, and how much of it. */
+export function planRows(refs: SessionRef[]): { label: string; dose: string }[] {
+  const rows: { label: string; dose: string }[] = [];
+  for (const r of refs) {
+    const s = r.session;
+    for (const sec of s.sections ?? []) {
+      if (sec.type === 'warmup' || !sec.exercises.length) continue;
+      const names = sec.exercises.map((e) => e.name.replace(/\s*\(.*?\)/g, ''));
+      const sets = sec.exercises[0].sets;
+      const dose = sets ? `${sets} ${sec.exercises.length > 1 ? (sets === 1 ? 'round' : 'rounds') : sets === 1 ? 'set' : 'sets'}` : sec.durationMin ? `${sec.durationMin} min` : '';
+      rows.push({ label: names.join(' + '), dose });
+    }
+    if (s.workout && s.kind !== 'lift') rows.push({ label: s.workout.name, dose: s.workout.format });
+  }
+  return rows;
+}

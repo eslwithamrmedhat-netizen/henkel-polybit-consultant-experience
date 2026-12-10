@@ -24,7 +24,7 @@ export function ExtraEditor({ date, open, initial, onClose }: { date: ISODate; o
   const set = (p: Partial<ExtraActivity>) => setA((x) => ({ ...x, ...p }));
 
   return (
-    <Sheet open={open} onClose={onClose} title={initial?.id ? 'EDIT EXTRA SESSION' : 'ADD EXTRA SESSION'} tall>
+    <Sheet open={open} onClose={onClose} title={initial?.id ? 'Edit extra session' : 'Add extra session'} tall>
       <div className="space-y-5">
         <Seg
           value={a.sport}
@@ -32,7 +32,7 @@ export function ExtraEditor({ date, open, initial, onClose }: { date: ISODate; o
           onChange={(s) => set({ sport: s, kind: SPORTS[s].kinds[1].id, rpe: SPORTS[s].kinds[1].rpe })}
         />
         <div>
-          <Eyebrow className="mb-2">WHAT KIND</Eyebrow>
+          <Eyebrow className="mb-2">What kind</Eyebrow>
           <div className="grid gap-2">
             {sport.kinds.map((k) => (
               <button
@@ -41,16 +41,16 @@ export function ExtraEditor({ date, open, initial, onClose }: { date: ISODate; o
                 className={cx('h-12 rounded-xl border px-4 flex items-center justify-between text-left', a.kind === k.id ? 'border-accent bg-accent-soft' : 'border-line-2')}
               >
                 <span className="text-[14px]">{k.label}</span>
-                {k.hard && <span className="eyebrow !text-[9px] !text-caution">HIGH INTENSITY</span>}
+                {k.hard && <span className="eyebrow !text-[12px] !text-caution">High intensity</span>}
               </button>
             ))}
           </div>
         </div>
         <div>
-          <Eyebrow className="mb-2">HOW LONG · MIN</Eyebrow>
+          <Eyebrow className="mb-2">How long · min</Eyebrow>
           <div className="grid grid-cols-6 gap-1.5">
             {MINUTES.map((m) => (
-              <button key={m} onClick={() => set({ minutes: m })} className={cx('h-11 rounded-[3px] mono text-[14px] border', a.minutes === m ? 'bg-ink text-bg border-ink' : 'bg-surface-3 border-line text-muted')}>
+              <button key={m} onClick={() => set({ minutes: m })} className={cx('h-11 rounded-lg mono text-[14px] border', a.minutes === m ? 'bg-ink text-bg border-ink' : 'bg-surface-3 border-line text-muted')}>
                 {m}
               </button>
             ))}
@@ -58,19 +58,19 @@ export function ExtraEditor({ date, open, initial, onClose }: { date: ISODate; o
         </div>
         <div>
           <div className="flex justify-between mb-2">
-            <Eyebrow>HOW HARD · RPE</Eyebrow>
+            <Eyebrow>How hard · RPE</Eyebrow>
             <span className="mono text-[12px] text-muted">{a.rpe}/10</span>
           </div>
           <div className="flex gap-1">
             {[3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-              <button key={n} onClick={() => set({ rpe: n })} className={cx('flex-1 h-11 rounded-[3px] mono text-[14px] border', a.rpe === n ? (n >= 8 ? 'bg-caution text-black border-caution' : 'bg-ink text-bg border-ink') : 'bg-surface-3 border-line text-muted')}>
+              <button key={n} onClick={() => set({ rpe: n })} className={cx('flex-1 h-11 rounded-lg mono text-[14px] border', a.rpe === n ? (n >= 8 ? 'bg-caution text-black border-caution' : 'bg-ink text-bg border-ink') : 'bg-surface-3 border-line text-muted')}>
                 {n}
               </button>
             ))}
           </div>
         </div>
         <div>
-          <Eyebrow className="mb-2">WHEN, VS TODAY’S LIFT</Eyebrow>
+          <Eyebrow className="mb-2">When, vs today’s lift</Eyebrow>
           <Seg
             value={a.timing}
             options={[
@@ -89,7 +89,7 @@ export function ExtraEditor({ date, open, initial, onClose }: { date: ISODate; o
             onClose();
           }}
         >
-          SAVE
+          Save
         </button>
         {initial?.id && (
           <button
@@ -99,10 +99,10 @@ export function ExtraEditor({ date, open, initial, onClose }: { date: ISODate; o
               onClose();
             }}
           >
-            <Trash2 size={14} /> REMOVE
+            <Trash2 size={14} /> Remove
           </button>
         )}
-        <p className="text-[11px] text-dim">Extra sport earns no XP. It’s tracked for training load, fuel and tomorrow’s readiness.</p>
+        <p className="text-[13px] text-dim">Extra sport earns no XP. It’s tracked for training load, fuel and tomorrow’s readiness.</p>
       </div>
     </Sheet>
   );
@@ -116,13 +116,12 @@ function fresh(initial?: Partial<ExtraActivity>): ExtraActivity {
 
 function Seg<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
-    <div className="flex p-1 rounded-[3px] bg-surface-2 border border-line">
+    <div className="flex p-1 rounded-lg bg-surface-2">
       {options.map((o) => (
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
-          className={cx('flex-1 h-10 rounded-[3px] text-[11.5px] font-semibold tracking-[0.12em]', value === o.value ? 'bg-surface-3 border border-line-2 text-ink' : 'text-dim')}
-          style={{ fontStretch: '110%' }}
+          className={cx('flex-1 h-10 rounded-lg text-[13px] font-semibold ', value === o.value ? 'bg-surface-3 border border-line-2 text-ink' : 'text-dim')}
         >
           {o.label}
         </button>
@@ -151,7 +150,7 @@ export function ExtraToday({ date, title = 'ANYTHING ELSE TODAY?', compact }: { 
     <Card className="p-4">
       <div className="flex items-center justify-between">
         <Eyebrow>{title}</Eyebrow>
-        {list.length > 0 && <span className="mono text-[11px] text-muted">NO XP · LOAD & FUEL</span>}
+        {list.length > 0 && <span className="mono text-[13px] text-muted">No XP · Load & fuel</span>}
       </div>
 
       {detected.map((w) => (
@@ -183,20 +182,20 @@ export function ExtraToday({ date, title = 'ANYTHING ELSE TODAY?', compact }: { 
         const c = calcActivity(a, bw.kg);
         const guide = guidanceFor(state, date, a);
         return (
-          <div key={a.id} className="mt-3 rounded-xl border border-line-2 p-3.5">
+          <div key={a.id} className="mt-3 rounded-xl p-3.5 bg-surface-2">
             <button className="w-full text-left" onClick={() => setEditing(a)}>
               <div className="flex items-center justify-between">
                 <span className="display-wide text-[13px]">
                   {SPORTS[a.sport].label} · {kindOf(a).label.toUpperCase()}
                 </span>
-                <span className="mono text-[11px] text-muted">
+                <span className="mono text-[13px] text-muted">
                   {a.minutes}′ · RPE {a.rpe} · {a.timing.toUpperCase()}
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2 mt-3">
-                <Stat label="LOAD" value={`${c.load}`} sub="AU · MIN × RPE" />
-                <Stat label="EXTRA" value={`≈${c.kcal}`} sub={c.kcalSource === 'device' ? 'KCAL · WATCH' : `KCAL · ${bw.assumed ? '80 KG ASSUMED' : `${Math.round(bw.kg)} KG`}`} />
-                <Stat label="CARBS" value={`≈${c.carbsG}g`} sub="TO ADD" />
+                <Stat label="Load" value={`${c.load}`} sub="Au · min × RPE" />
+                <Stat label="Extra" value={`≈${c.kcal}`} sub={c.kcalSource === 'device' ? 'kcal · Watch' : `kcal · ${bw.assumed ? '80 KG ASSUMED' : `${Math.round(bw.kg)} KG`}`} />
+                <Stat label="Carbs" value={`≈${c.carbsG}g`} sub="To add" />
               </div>
             </button>
             {guide.length > 0 && (
@@ -223,11 +222,11 @@ export function ExtraToday({ date, title = 'ANYTHING ELSE TODAY?', compact }: { 
         {enabledSports.map((s) => (
           <button key={s} className={cx('btn btn-ghost !h-11 !text-[12px]', usual.includes(s) && !list.some((a) => a.sport === s) && '!border-accent/60')} onClick={() => setEditing({ sport: s, kind: SPORTS[s].kinds[1].id, rpe: SPORTS[s].kinds[1].rpe })}>
             <Plus size={14} /> {SPORTS[s].label}
-            {usual.includes(s) && !list.some((a) => a.sport === s) && <span className="eyebrow !text-[8.5px] !text-accent-hi">USUAL</span>}
+            {usual.includes(s) && !list.some((a) => a.sport === s) && <span className="eyebrow !text-[12px] !text-accent-hi">Usual</span>}
           </button>
         ))}
       </div>
-      {!list.length && !compact && <p className="text-[11.5px] text-dim mt-2">Nothing extra? Leave it — that’s the default.</p>}
+      {!list.length && !compact && <p className="text-[13px] text-dim mt-2">Nothing extra? Leave it — that’s the default.</p>}
 
       <ExtraEditor date={date} open={!!editing} initial={editing ?? undefined} onClose={() => setEditing(null)} />
     </Card>
@@ -237,7 +236,7 @@ export function ExtraToday({ date, title = 'ANYTHING ELSE TODAY?', compact }: { 
 function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
     <div>
-      <div className="eyebrow !text-[9px]">{label}</div>
+      <div className="eyebrow !text-[12px]">{label}</div>
       <div className="mono text-[17px] leading-tight mt-0.5">{value}</div>
       <div className="eyebrow !text-[7.5px] !text-dim">{sub}</div>
     </div>

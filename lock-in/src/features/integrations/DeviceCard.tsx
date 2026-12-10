@@ -18,7 +18,7 @@ export function DeviceCard({ date, compact }: { date: ISODate; compact?: boolean
   if (!d || !snap)
     return (
       <Card className="p-4" onClick={() => nav('/more/devices')}>
-        <Eyebrow>FROM YOUR DEVICES</Eyebrow>
+        <Eyebrow>From your devices</Eyebrow>
         <p className="text-[13px] text-muted mt-2">No data for today yet. Open WHOOP / Garmin Connect so they sync, then pull to refresh here.</p>
       </Card>
     );
@@ -34,25 +34,25 @@ export function DeviceCard({ date, compact }: { date: ISODate; compact?: boolean
     <Card className="p-4" onClick={compact ? () => nav('/more/devices') : undefined}>
       <div className="flex items-center justify-between">
         <Eyebrow className="flex items-center gap-1.5">
-          <HeartPulse size={12} /> FROM YOUR DEVICES
+          <HeartPulse size={12} /> From your devices
         </Eyebrow>
-        {snap.zone && <span className="chip" style={{ color: zoneColor(snap.zone), borderColor: zoneColor(snap.zone) }}>{snap.zone === 'GREEN' ? 'NO FLAGS' : 'CAUTION'}</span>}
+        {snap.zone && <span className="chip" style={{ color: zoneColor(snap.zone), borderColor: zoneColor(snap.zone) }}>{snap.zone === 'GREEN' ? 'No flags' : 'Caution'}</span>}
       </div>
       <div className="flex items-center gap-4 mt-3">
         {w?.recovery !== undefined && (
           <Ring value={w.recovery / 100} size={68} stroke={5} color={zoneColor(whoopZone(w.recovery))}>
             <div className="text-center">
               <div className="mono text-[16px] leading-none">{Math.round(w.recovery)}%</div>
-              <div className="eyebrow !text-[7.5px] mt-0.5">RECOVERY</div>
+              <div className="eyebrow !text-[7.5px] mt-0.5">Recovery</div>
             </div>
           </Ring>
         )}
         <div className={cx('grid gap-x-4 gap-y-2 flex-1', stats.length > 2 ? 'grid-cols-2' : 'grid-cols-1')}>
           {stats.map(([l, v, s]) => (
             <div key={l}>
-              <div className="eyebrow !text-[9px]">{l}</div>
+              <div className="eyebrow !text-[12px]">{l}</div>
               <div className="mono text-[17px] leading-tight">{v}</div>
-              <div className="eyebrow !text-[8px] !text-dim truncate">{s}</div>
+              <div className="eyebrow !text-[12px] !text-dim truncate">{s}</div>
             </div>
           ))}
         </div>

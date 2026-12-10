@@ -20,12 +20,12 @@ export function AchievementsPage() {
   const recent = [...xpEvents(state)].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')).slice(0, 10);
   return (
     <div className="pb-nav">
-      <ScreenHeader back eyebrow="ADHERENCE, REWARDED" title="XP & LEVEL" />
+      <ScreenHeader back eyebrow="Adherence, rewarded" title="XP & level" />
       <div className="px-4 space-y-3">
         <Card className="p-5">
           <div className="flex items-end justify-between">
             <div>
-              <Eyebrow>LEVEL {lvl.index + 1}</Eyebrow>
+              <Eyebrow>Level {lvl.index + 1}</Eyebrow>
               <div className="display text-[40px] mt-1">{lvl.name}</div>
             </div>
             <div className="text-right">
@@ -35,35 +35,35 @@ export function AchievementsPage() {
               <Eyebrow className="mt-1">XP</Eyebrow>
             </div>
           </div>
-          <div className="mt-4 h-1.5 rounded-[1px] bg-surface-3 overflow-hidden">
+          <div className="mt-4 h-1.5 rounded-lg bg-surface-3 overflow-hidden">
             <div className="h-full bg-accent" style={{ width: `${lvl.progress * 100}%` }} />
           </div>
-          <div className="flex justify-between mt-2 eyebrow !text-[9px]">
+          <div className="flex justify-between mt-2 eyebrow !text-[12px]">
             <span>{lvl.name}</span>
-            <span>{lvl.next ? `${lvl.toNext} XP TO ${lvl.next}` : 'MAX LEVEL'}</span>
+            <span>{lvl.next ? `${lvl.toNext} XP to ${lvl.next}` : 'Max level'}</span>
           </div>
           <div className="flex gap-1 mt-4">
             {LEVELS.map((l, i) => (
-              <div key={l.name} className={cx('flex-1 h-1 rounded-[1px]', i <= lvl.index ? 'bg-accent' : 'bg-surface-3')} title={l.name} />
+              <div key={l.name} className={cx('flex-1 h-1 rounded-lg', i <= lvl.index ? 'bg-accent' : 'bg-surface-3')} title={l.name} />
             ))}
           </div>
         </Card>
 
         <div className="grid grid-cols-2 gap-3">
           <Card className="p-4">
-            <Eyebrow>ON PLAN</Eyebrow>
+            <Eyebrow>On plan</Eyebrow>
             <div className="mono text-[30px] mt-1">{streak.current}</div>
-            <div className="eyebrow !text-[9px]">DAYS · BEST {streak.best}</div>
+            <div className="eyebrow !text-[12px]">Days · Best {streak.best}</div>
           </Card>
           <Card className="p-4">
-            <Eyebrow>HOW XP WORKS</Eyebrow>
-            <div className="mono text-[10.5px] text-muted mt-2 space-y-0.5">
-              <div>+{XP.lift} PLANNED LIFT</div>
-              <div>+{XP.night} NIGHT SESSION</div>
-              <div>+{XP.long} SATURDAY LONG DAY</div>
-              <div>+{XP.readiness} READINESS CHECK</div>
-              <div>+{XP.mobility} MOBILITY / REHAB</div>
-              <div>+{XP.retest} WEEK 4 RE-TEST</div>
+            <Eyebrow>How XP works</Eyebrow>
+            <div className="mono text-[12px] text-muted mt-2 space-y-0.5">
+              <div>+{XP.lift} planned lift</div>
+              <div>+{XP.night} night session</div>
+              <div>+{XP.long} Saturday long day</div>
+              <div>+{XP.readiness} readiness check</div>
+              <div>+{XP.mobility} mobility / rehab</div>
+              <div>+{XP.retest} week 4 re-test</div>
             </div>
           </Card>
         </div>
@@ -71,7 +71,7 @@ export function AchievementsPage() {
           No XP for unscheduled extra work. Scheduled rest never costs you. Choosing recovery for pain or illness never costs you.
         </p>
 
-        <Eyebrow className="px-1 pt-3">ACHIEVEMENTS · {list.filter((a) => a.earned).length}/{list.length}</Eyebrow>
+        <Eyebrow className="px-1 pt-3">Achievements · {list.filter((a) => a.earned).length}/{list.length}</Eyebrow>
         <div className="grid grid-cols-2 gap-3">
           {list.map((a) => (
             <Card key={a.id} className={cx('p-4', !a.earned && 'opacity-50')}>
@@ -79,18 +79,18 @@ export function AchievementsPage() {
                 {a.earned ? <Award size={16} /> : <Lock size={14} />}
               </div>
               <div className="display-wide text-[12.5px] mt-3 leading-tight">{a.title}</div>
-              <div className="text-[11.5px] text-muted mt-1 leading-snug">{a.detail}</div>
+              <div className="text-[13px] text-muted mt-1 leading-snug">{a.detail}</div>
             </Card>
           ))}
         </div>
 
         {recent.length > 0 && (
           <>
-            <Eyebrow className="px-1 pt-3">RECENT XP</Eyebrow>
+            <Eyebrow className="px-1 pt-3">Recent XP</Eyebrow>
             <Card className="divide-y divide-line">
               {recent.map((e) => (
                 <div key={e.id} className="flex items-center justify-between px-4 py-2.5">
-                  <span className="display-wide text-[11.5px]">{e.label}</span>
+                  <span className="display-wide text-[13px]">{e.label}</span>
                   <span className="mono text-[12px] text-muted">
                     {e.date ? fmtShort(e.date) : ''} · <span className="text-accent-hi">+{e.xp}</span>
                   </span>
@@ -114,37 +114,37 @@ export function FuelPage() {
   const d = state.nutrition.days[today] ?? {};
   return (
     <div className="pb-nav">
-      <ScreenHeader back eyebrow="SECONDARY TO TRAINING" title="FUEL" />
+      <ScreenHeader back eyebrow="Secondary to training" title="Fuel" />
       <div className="px-4 space-y-3">
         <FuelCard />
         <Card className="p-4">
-          <Eyebrow>TARGETS · ONLY IF YOU SET THEM</Eyebrow>
+          <Eyebrow>Targets · Only if you set them</Eyebrow>
           <div className="grid grid-cols-2 gap-2.5 mt-3">
             <label>
-              <span className="eyebrow !text-[9px]">PROTEIN TARGET (G)</span>
+              <span className="eyebrow !text-[12px]">Protein target (G)</span>
               <input className="field mt-1.5" inputMode="numeric" placeholder="—" value={state.nutrition.proteinTarget ?? ''} onChange={(e) => setN({ proteinTarget: e.target.value })} />
             </label>
             <label>
-              <span className="eyebrow !text-[9px]">CALORIES (MANUAL)</span>
+              <span className="eyebrow !text-[12px]">Calories (manual)</span>
               <input className="field mt-1.5" inputMode="numeric" placeholder="—" value={state.nutrition.calorieTarget ?? ''} onChange={(e) => setN({ calorieTarget: e.target.value })} />
             </label>
           </div>
-          <p className="text-[11.5px] text-dim mt-2">LOCK IN never prescribes calories. Leave blank to skip.</p>
+          <p className="text-[13px] text-dim mt-2">Lock In never prescribes calories. Leave blank to skip.</p>
         </Card>
         <Card className="p-4">
-          <Eyebrow>TODAY · {fmtShort(today)}</Eyebrow>
+          <Eyebrow>Today · {fmtShort(today)}</Eyebrow>
           <Toggle on={!!d.protein} onChange={(v) => setDay(today, { protein: v })} label={`Protein target hit${state.nutrition.proteinTarget ? ` (${state.nutrition.proteinTarget} g)` : ''}`} />
           <Divider />
-          <Stepper label="WATER (L)" value={d.water ?? 0} step={0.5} onChange={(v) => setDay(today, { water: v })} />
+          <Stepper label="Water (L)" value={d.water ?? 0} step={0.5} onChange={(v) => setDay(today, { water: v })} />
           <Divider />
-          <Stepper label="MEALS" value={d.meals ?? 0} step={1} onChange={(v) => setDay(today, { meals: v })} />
+          <Stepper label="Meals" value={d.meals ?? 0} step={1} onChange={(v) => setDay(today, { meals: v })} />
           <Divider />
           <div className="py-3">
             <div className="text-[14px]">Carbohydrate quality</div>
             <div className="grid grid-cols-3 gap-2 mt-2">
               {(['good', 'ok', 'poor'] as const).map((q) => (
-                <button key={q} onClick={() => setDay(today, { carbQuality: q })} className={cx('h-10 rounded-xl border text-[11.5px] font-semibold tracking-[0.1em] uppercase', d.carbQuality === q ? 'bg-ink text-bg border-ink' : 'border-line-2 text-muted')}>
-                  {q}
+                <button key={q} onClick={() => setDay(today, { carbQuality: q })} className={cx('h-10 rounded-xl border text-[13px] font-semibold ', d.carbQuality === q ? 'bg-ink text-bg border-ink' : 'border-line-2 text-muted')}>
+                  {q === 'ok' ? 'OK' : q.charAt(0).toUpperCase() + q.slice(1)}
                 </button>
               ))}
             </div>
@@ -160,11 +160,11 @@ function Stepper({ label, value, step, onChange }: { label: string; value: numbe
     <div className="flex items-center justify-between py-3">
       <span className="text-[14px]">{label}</span>
       <div className="flex items-center gap-2">
-        <button aria-label={`Decrease ${label}`} onClick={() => onChange(Math.max(0, +(value - step).toFixed(1)))} className="h-9 w-9 rounded-lg border border-line-2 mono">
+        <button aria-label={`Decrease ${label}`} onClick={() => onChange(Math.max(0, +(value - step).toFixed(1)))} className="h-9 w-9 rounded-lg mono bg-surface-2">
           −
         </button>
         <span className="mono w-10 text-center">{value}</span>
-        <button aria-label={`Increase ${label}`} onClick={() => onChange(+(value + step).toFixed(1))} className="h-9 w-9 rounded-lg border border-line-2 mono">
+        <button aria-label={`Increase ${label}`} onClick={() => onChange(+(value + step).toFixed(1))} className="h-9 w-9 rounded-lg mono bg-surface-2">
           +
         </button>
       </div>
@@ -178,7 +178,7 @@ export function RulesPage() {
   const b = PROGRAM.blocks[0];
   return (
     <div className="pb-nav">
-      <ScreenHeader back eyebrow={b.subtitle} title="HOW THIS BLOCK WORKS" />
+      <ScreenHeader back eyebrow={b.subtitle} title="How this block works" />
       <div className="px-4 space-y-3">
         <Card className="p-4 space-y-4">
           {b.principles.map((p) => (
@@ -188,7 +188,7 @@ export function RulesPage() {
             </div>
           ))}
         </Card>
-        <Eyebrow className="px-1 pt-3">WARM-UP TRACKS · REFERENCED IN EVERY SESSION</Eyebrow>
+        <Eyebrow className="px-1 pt-3">Warm-up tracks · Referenced in every session</Eyebrow>
         {b.warmupTracks
           .filter((t) => t.id !== 'glute-short')
           .map((t) => (
@@ -208,20 +208,20 @@ export function RulesPage() {
             </Card>
           ))}
         <p className="text-[12px] italic text-muted px-1">{WARMUP_NOTE}</p>
-        <Eyebrow className="px-1 pt-3">STOP RULES</Eyebrow>
+        <Eyebrow className="px-1 pt-3">Stop rules</Eyebrow>
         {b.stopRules.map((r) => (
           <Card key={r.id} className="p-4 !border-stop/30">
             <div className="display-wide text-[12.5px] text-stop">{r.title}</div>
             <p className="text-[13.5px] mt-1 leading-relaxed">{r.source}</p>
           </Card>
         ))}
-        <Eyebrow className="px-1 pt-3">AT A GLANCE</Eyebrow>
+        <Eyebrow className="px-1 pt-3">At a glance</Eyebrow>
         <Card className="overflow-x-auto">
           <table className="w-full text-[12px]">
             <thead>
               <tr className="text-left">
                 {['DAY', 'A-LIFT', 'POWER', 'ENGINE'].map((h) => (
-                  <th key={h} className="eyebrow !text-[9px] px-3 py-2.5 border-b border-line">
+                  <th key={h} className="eyebrow !text-[12px] px-3 py-2.5 border-b border-line">
                     {h}
                   </th>
                 ))}
@@ -254,12 +254,12 @@ export function SettingsPage() {
   const start = startDate(state);
   return (
     <div className="pb-nav">
-      <ScreenHeader back eyebrow="LOCK IN" title="SETTINGS" />
+      <ScreenHeader back eyebrow="Lock In" title="Settings" />
       <div className="px-4 space-y-3">
         <Card className="p-4">
-          <Eyebrow>SCHEDULE</Eyebrow>
+          <Eyebrow>Schedule</Eyebrow>
           <label className="block mt-3">
-            <span className="eyebrow !text-[9px]">RETURN DATE</span>
+            <span className="eyebrow !text-[12px]">Return date</span>
             <input
               type="date"
               className="field field-left mt-1.5"
@@ -268,7 +268,7 @@ export function SettingsPage() {
             />
           </label>
           <label className="block mt-3">
-            <span className="eyebrow !text-[9px]">BLOCK 1 · DAY 1 (MONDAY)</span>
+            <span className="eyebrow !text-[12px]">Block 1 · Day 1 (Monday)</span>
             <input
               type="date"
               className="field field-left mt-1.5"
@@ -276,10 +276,10 @@ export function SettingsPage() {
               onChange={(e) => e.target.value && set({ startDate: nextMonday(e.target.value as ISODate) })}
             />
           </label>
-          <p className="text-[11.5px] text-dim mt-2">The program week runs Monday → Sunday. Any date snaps to the next Monday.</p>
+          <p className="text-[13px] text-dim mt-2">The program week runs Monday → Sunday. Any date snaps to the next Monday.</p>
         </Card>
         <Card className="p-4">
-          <Eyebrow>REFERENCE MAXES · OPTIONAL</Eyebrow>
+          <Eyebrow>Reference maxes · Optional</Eyebrow>
           <p className="text-[12px] text-muted mt-2">Used only to show kg next to prescribed percentages. The percentages themselves never change.</p>
           <div className="grid grid-cols-3 gap-2 mt-3">
             {(
@@ -290,14 +290,14 @@ export function SettingsPage() {
               ] as const
             ).map(([k, l]) => (
               <label key={k}>
-                <span className="eyebrow !text-[9px]">{l} 1RM</span>
+                <span className="eyebrow !text-[12px]">{l} 1rm</span>
                 <input className="field mt-1.5" inputMode="decimal" placeholder="kg" value={s.maxes[k] ?? ''} onChange={(e) => setMax(k, e.target.value)} />
               </label>
             ))}
           </div>
         </Card>
         <Card className="p-4">
-          <Eyebrow>OTHER SPORTS</Eyebrow>
+          <Eyebrow>Other sports</Eyebrow>
           <p className="text-[12px] text-muted mt-2">The check-in asks about these. Usual days get pre-highlighted and a reminder to log them. They never earn XP.</p>
           {(['kickboxing', 'football'] as const).map((sp) => {
             const cur = s.sports?.[sp] ?? { enabled: true, days: [] };
@@ -328,7 +328,7 @@ export function SettingsPage() {
         </Card>
         {s.showDev && (
           <Card className="p-4">
-            <Eyebrow>TIME TRAVEL · PREVIEW ANY DAY</Eyebrow>
+            <Eyebrow>Time travel · Preview any day</Eyebrow>
             <input type="date" className="field field-left mt-3" value={s.devDate ?? ''} onChange={(e) => set({ devDate: e.target.value || undefined })} />
             <div className="grid grid-cols-4 gap-2 mt-3">
               {[1, 2, 3, 4].map((w) => (
@@ -339,7 +339,7 @@ export function SettingsPage() {
             </div>
             {s.devDate && (
               <button className="btn btn-quiet w-full mt-2" onClick={() => set({ devDate: undefined })}>
-                BACK TO REAL TODAY
+                Back to real today
               </button>
             )}
           </Card>

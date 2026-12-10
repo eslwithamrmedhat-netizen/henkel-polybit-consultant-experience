@@ -50,18 +50,18 @@ export default function WeekView() {
           <div className="px-5 pt-6 flex items-end justify-between">
             <div>
               <Eyebrow>
-                BLOCK {blockForWeek(week).number} · {data ? blockForWeek(week).name : 'LOCKED'}
+                Block {blockForWeek(week).number} · {data ? blockForWeek(week).name : 'locked'}
               </Eyebrow>
-              <h1 className="display text-[52px] mt-2">WEEK {week}</h1>
+              <h1 className="display text-[52px] mt-2">Week {week}</h1>
               <div className={cx('display-wide text-[13px] mt-1', data?.deload ? 'text-accent-hi' : 'text-muted')}>
-                {data ? (data.deload ? 'DELOAD + RE-TEST · ABSORB THE WORK.' : data.name) : LOCKED_LABEL}
+                {data ? (data.deload ? 'Deload + re-test · Absorb the work.' : data.name) : LOCKED_LABEL}
               </div>
             </div>
             <div className="flex gap-1.5 pb-1">
-              <button aria-label="Previous week" disabled={week <= 1} onClick={() => setWeek((w) => w - 1)} className="h-10 w-10 rounded-xl border border-line-2 grid place-items-center disabled:opacity-30">
+              <button aria-label="Previous week" disabled={week <= 1} onClick={() => setWeek((w) => w - 1)} className="h-10 w-10 rounded-xl grid place-items-center disabled:opacity-30 bg-surface-2">
                 <ChevronLeft size={18} />
               </button>
-              <button aria-label="Next week" disabled={week >= PROGRAM.totalWeeks} onClick={() => setWeek((w) => w + 1)} className="h-10 w-10 rounded-xl border border-line-2 grid place-items-center disabled:opacity-30">
+              <button aria-label="Next week" disabled={week >= PROGRAM.totalWeeks} onClick={() => setWeek((w) => w + 1)} className="h-10 w-10 rounded-xl grid place-items-center disabled:opacity-30 bg-surface-2">
                 <ChevronRight size={18} />
               </button>
             </div>
@@ -97,7 +97,7 @@ function WeekDays({ week }: { week: number }) {
   const data = getWeek(week)!;
 
   return (
-    <div className="px-4 mt-5 space-y-2">
+    <div className="px-5 mt-5">
       <div className="grid grid-cols-3 gap-2 mb-3">
         {[
           ['LIFTS', sum.lifts],
@@ -105,7 +105,7 @@ function WeekDays({ week }: { week: number }) {
           ['LONG DAY', sum.long],
         ].map(([l, v]) => (
           <div key={l as string} className="card px-3 py-2.5">
-            <Eyebrow className="!text-[9px]">{l as string}</Eyebrow>
+            <Eyebrow className="!text-[12px]">{l as string}</Eyebrow>
             <div className="mono text-[18px] mt-0.5">
               {(v as { done: number }).done}
               <span className="text-dim"> / {(v as { total: number }).total}</span>
@@ -138,22 +138,21 @@ function WeekDays({ week }: { week: number }) {
               if (id) setMoving({ id, target: date });
             }}
             className={cx(
-              'rounded-[4px] border transition-colors',
-              isToday ? 'border-accent/60 bg-accent-soft/40' : rest ? 'border-line border-dashed bg-transparent' : 'card',
-              dragOver === date && '!border-accent !bg-accent-soft',
+              'border-t border-line transition-colors',
+              dragOver === date && 'bg-accent-soft',
             )}
           >
             <div className="flex items-stretch">
-              <div className="w-[64px] shrink-0 py-3.5 pl-4">
+              <div className="w-[60px] shrink-0 py-3.5">
                 <div className={cx('display text-[22px]', isToday ? 'text-accent-hi' : rest ? 'text-dim' : 'text-ink')}>{dowLabel(date)}</div>
-                <div className="mono text-[10.5px] text-muted mt-0.5">{fmtDayMonth(date)}</div>
+                <div className="mono text-[12px] text-muted mt-0.5">{fmtDayMonth(date)}</div>
               </div>
               <div className="flex-1 min-w-0 py-2 pr-2">
                 {rest ? (
                   <div className="py-1.5">
-                    <div className="display-wide text-[12.5px] text-muted">RECOVERY</div>
-                    <div className="eyebrow !text-[9px] mt-0.5 !text-dim">PART OF THE PROGRAM</div>
-                    {tmpl && tmpl.focus !== 'OFF' && <div className="eyebrow !text-[9px] mt-1 !text-caution">{tmpl.title.toUpperCase()} MOVED</div>}
+                    <div className="display-wide text-[12.5px] text-muted">Recovery</div>
+                    <div className="eyebrow !text-[12px] mt-0.5 !text-dim">Part of the program</div>
+                    {tmpl && tmpl.focus !== 'OFF' && <div className="eyebrow !text-[12px] mt-1 !text-caution">{tmpl.title.toUpperCase()} moved</div>}
                   </div>
                 ) : (
                   refs.map((r) => <SessionRow key={r.session.id} r={r} onOpen={() => nav(`/session/${r.session.id}`)} onMove={() => setMoving({ id: r.session.id })} />)
@@ -164,7 +163,7 @@ function WeekDays({ week }: { week: number }) {
           </motion.div>
         );
       })}
-      <p className="eyebrow !text-[9.5px] !text-dim text-center pt-3">TAP ⇄ TO RESCHEDULE · DRAG ON DESKTOP</p>
+      <p className="eyebrow !text-[12px] !text-dim text-center pt-3">Tap ⇄ to reschedule · Drag on desktop</p>
       <MoveSheet sessionId={moving?.id ?? null} initialTarget={moving?.target} onClose={() => setMoving(null)} />
     </div>
   );
@@ -178,13 +177,13 @@ function ExtraChips({ date }: { date: ISODate }) {
   return (
     <div className="flex flex-wrap gap-1.5 px-2 pb-1.5 pt-0.5">
       {logged.map((a) => (
-        <span key={a.id} className="chip !h-5 !text-[9px] !text-ink !border-white/25">
+        <span key={a.id} className="chip !h-5 !text-[12px] !text-ink !border-white/25">
           + {SPORTS[a.sport].label} · {a.minutes}′ · RPE {a.rpe}
         </span>
       ))}
       {usual.map((s) => (
-        <span key={s} className="chip !h-5 !text-[9px] border-dashed">
-          {SPORTS[s].label} · USUAL
+        <span key={s} className="chip !h-5 !text-[12px] border-dashed">
+          {SPORTS[s].label} · Usual
         </span>
       ))}
     </div>
@@ -204,7 +203,7 @@ function SessionRow({ r, onOpen, onMove }: { r: SessionRef; onOpen: () => void; 
       <GripVertical size={14} className="text-dim hidden md:block opacity-0 group-hover:opacity-100" />
       <button onClick={onOpen} className="flex-1 min-w-0 text-left flex items-center gap-2.5">
         <span className={cx('h-7 w-7 shrink-0 rounded-lg grid place-items-center', st === 'complete' ? 'bg-go/15 text-go' : 'bg-surface-3 text-muted')}>
-          {st === 'complete' ? <Check size={14} /> : r.session.slot === 'PM' ? <Moon size={13} /> : r.session.kind === 'long' ? <span className="mono text-[10px]">SAT</span> : <Sun size={13} />}
+          {st === 'complete' ? <Check size={14} /> : r.session.slot === 'PM' ? <Moon size={13} /> : r.session.kind === 'long' ? <span className="mono text-[12px]">Sat</span> : <Sun size={13} />}
         </span>
         <span className="min-w-0">
           <span className="block display-wide text-[12.5px] truncate">
@@ -212,8 +211,8 @@ function SessionRow({ r, onOpen, onMove }: { r: SessionRef; onOpen: () => void; 
             {sessionTitle(r)}
             {r.session.retest && <span className="text-accent-hi"> ★</span>}
           </span>
-          <span className={cx('block eyebrow !text-[9px] mt-0.5', style.cls)}>
-            {style.label || `${r.session.kind === 'long' ? '45–60' : r.session.durationMin} MIN`}
+          <span className={cx('block eyebrow !text-[12px] mt-0.5', style.cls)}>
+            {style.label || `${r.session.kind === 'long' ? '45–60' : r.session.durationMin} min`}
           </span>
         </span>
       </button>

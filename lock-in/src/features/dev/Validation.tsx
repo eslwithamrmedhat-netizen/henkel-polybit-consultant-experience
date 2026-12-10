@@ -18,7 +18,7 @@ export default function Validation() {
   const rawText = block.number === 1 ? block1Text : (state.importedBlocks[block.number]?.rawText ?? '');
   return (
     <div className="pb-nav">
-      <ScreenHeader back eyebrow="DEVELOPER" title="VALIDATION" />
+      <ScreenHeader back eyebrow="Developer" title="Validation" />
       <div className="px-4 space-y-3">
         {loaded.length > 1 && (
           <Segmented value={String(block.number)} onChange={(v) => setParams({ b: v })} options={loaded.map((b) => ({ value: String(b.number), label: `BLOCK ${b.number}` }))} />
@@ -42,13 +42,13 @@ export function BlockValidation({ block, rawText }: { block: Block; rawText: str
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-3">
         <Card className="p-4">
-          <Eyebrow>SOURCE LINES IN PDF</Eyebrow>
+          <Eyebrow>Source lines in PDF</Eyebrow>
           <div className={cx('mono text-[26px] mt-2', failedSources.length ? 'text-stop' : 'text-go')}>
             {sources.length - failedSources.length}/{sources.length}
           </div>
         </Card>
         <Card className="p-4">
-          <Eyebrow>FIELDS TRACEABLE</Eyebrow>
+          <Eyebrow>Fields traceable</Eyebrow>
           <div className={cx('mono text-[26px] mt-2', failedFields.length ? 'text-stop' : 'text-go')}>
             {fieldChecks.length - failedFields.length}/{fieldChecks.length}
           </div>
@@ -59,7 +59,7 @@ export function BlockValidation({ block, rawText }: { block: Block; rawText: str
       </p>
       {failedSources.length > 0 && (
         <Card className="p-4 !border-stop/50">
-          <Eyebrow className="!text-stop">NOT FOUND IN PDF</Eyebrow>
+          <Eyebrow className="!text-stop">Not found in PDF</Eyebrow>
           {failedSources.map((f) => (
             <div key={f.where + f.text} className="mt-2 text-[12px]">
               <span className="mono text-muted">{f.where}: </span>
@@ -72,9 +72,9 @@ export function BlockValidation({ block, rawText }: { block: Block; rawText: str
         <>
           <Segmented value={week} onChange={setWeek} options={block.weeks.map((x) => ({ value: String(x.number), label: `W${x.number}` }))} />
           <button onClick={() => setOnlyFails((x) => !x)} className="chip">
-            {onlyFails ? 'SHOWING FAILURES ONLY' : 'SHOWING ALL'}
+            {onlyFails ? 'Showing failures only' : 'Showing all'}
           </button>
-          {w.intro && <SourceRow label="WEEK INTRO" pdf={w.intro} app={<span>deload: {String(!!w.deload)}</span>} ok />}
+          {w.intro && <SourceRow label="Week intro" pdf={w.intro} app={<span>deload: {String(!!w.deload)}</span>} ok />}
           {w.days.map((d) => d.sessions.map((s) => <SessionBlock key={s.id} title={`${d.code} · ${s.slot} · ${d.title}`} session={s} onlyFails={onlyFails} />))}
         </>
       )}
@@ -86,21 +86,21 @@ function SessionBlock({ title, session: s, onlyFails }: { title: string; session
   return (
     <Card className="p-4">
       <div className="display-wide text-[13px]">{title}</div>
-      <div className="mono text-[10.5px] text-muted mt-1">{s.header}</div>
-      {!onlyFails && <SourceRow label="WARM-UP" pdf={s.warmup.source} app={<span>tracks: {s.warmup.tracks.join(', ') || '—'} · extras: {s.warmup.extras.map((e) => `${e.name} ${e.dose}`).join(', ') || '—'}</span>} ok />}
+      <div className="mono text-[12px] text-muted mt-1">{s.header}</div>
+      {!onlyFails && <SourceRow label="Warm-up" pdf={s.warmup.source} app={<span>tracks: {s.warmup.tracks.join(', ') || '—'} · extras: {s.warmup.extras.map((e) => `${e.name} ${e.dose}`).join(', ') || '—'}</span>} ok />}
       {s.sections.map((sec) => (
         <div key={sec.id} className="mt-3">
-          <div className="eyebrow !text-[9.5px]">{sec.title}</div>
-          {sec.text && !onlyFails && <SourceRow label="TEXT" pdf={sec.text} app={<span>no exercises</span>} ok />}
+          <div className="eyebrow !text-[12px]">{sec.title}</div>
+          {sec.text && !onlyFails && <SourceRow label="Text" pdf={sec.text} app={<span>no exercises</span>} ok />}
           {sec.exercises.map((e) => (
             <ExerciseRow key={e.id} e={e} onlyFails={onlyFails} />
           ))}
         </div>
       ))}
-      {s.skill && !onlyFails && <SourceRow label="SKILL" pdf={s.skill.source} app={<span>{s.skill.name} · {s.skill.minutes ?? '—'} min · log: {s.skill.logFields?.map((f) => f.label).join(', ') ?? '—'}</span>} ok />}
+      {s.skill && !onlyFails && <SourceRow label="Skill" pdf={s.skill.source} app={<span>{s.skill.name} · {s.skill.minutes ?? '—'} min · log: {s.skill.logFields?.map((f) => f.label).join(', ') ?? '—'}</span>} ok />}
       {s.workout && !onlyFails && (
         <SourceRow
-          label="PIECE"
+          label="Piece"
           pdf={[s.workout.source, ...s.workout.lines].join('\n')}
           app={
             <span>
@@ -112,7 +112,7 @@ function SessionBlock({ title, session: s, onlyFails }: { title: string; session
           ok
         />
       )}
-      {s.coachNote && !onlyFails && <SourceRow label="NOTE" pdf={s.coachNote} app={<span>stop rules: {s.stopRules.join(', ') || '—'}{s.retest ? ` · re-test: ${s.retest}` : ''}</span>} ok />}
+      {s.coachNote && !onlyFails && <SourceRow label="Note" pdf={s.coachNote} app={<span>stop rules: {s.stopRules.join(', ') || '—'}{s.retest ? ` · re-test: ${s.retest}` : ''}</span>} ok />}
     </Card>
   );
 }
@@ -128,17 +128,17 @@ function ExerciseRow({ e, onlyFails }: { e: Exercise; onlyFails: boolean }) {
       ok={ok}
       app={
         <div className="flex flex-wrap gap-1">
-          <span className="mono text-[10.5px] px-1.5 py-0.5 rounded border border-line text-ink">{e.name}</span>
+          <span className="mono text-[12px] px-1.5 py-0.5 rounded text-ink bg-surface-2">{e.name}</span>
           {checks
             .filter((c) => c.field !== 'name')
             .map((c) => (
-              <span key={c.field} className={cx('mono text-[10.5px] px-1.5 py-0.5 rounded border', c.ok ? 'border-go/30 text-ink' : 'border-stop text-stop')}>
+              <span key={c.field} className={cx('mono text-[12px] px-1.5 py-0.5 rounded border', c.ok ? 'border-go/30 text-ink' : 'border-stop text-stop')}>
                 {c.field}: {c.value}
               </span>
             ))}
-          {e.sets === undefined && <span className="mono text-[10.5px] px-1.5 py-0.5 rounded border border-caution text-caution">no sets × reps — shown as written</span>}
-          <span className="mono text-[10.5px] px-1.5 py-0.5 rounded border border-line text-muted">log: {e.log}</span>
-          {e.kpi && <span className="mono text-[10.5px] px-1.5 py-0.5 rounded border border-line text-muted">kpi: {e.kpi}</span>}
+          {e.sets === undefined && <span className="mono text-[12px] px-1.5 py-0.5 rounded border border-caution text-caution">no sets × reps — shown as written</span>}
+          <span className="mono text-[12px] px-1.5 py-0.5 rounded text-muted bg-surface-2">log: {e.log}</span>
+          {e.kpi && <span className="mono text-[12px] px-1.5 py-0.5 rounded text-muted bg-surface-2">kpi: {e.kpi}</span>}
         </div>
       }
     />
@@ -147,15 +147,15 @@ function ExerciseRow({ e, onlyFails }: { e: Exercise; onlyFails: boolean }) {
 
 function SourceRow({ label, pdf, app, ok }: { label: string; pdf: string; app: React.ReactNode; ok: boolean }) {
   return (
-    <div className="mt-2 grid md:grid-cols-2 gap-2 rounded-xl border border-line p-2.5">
+    <div className="mt-2 grid md:grid-cols-2 gap-2 rounded-xl p-2.5 bg-surface-2">
       <div>
-        <div className="flex items-center gap-1.5 eyebrow !text-[9px]">
+        <div className="flex items-center gap-1.5 eyebrow !text-[12px]">
           {ok ? <CheckCircle2 size={11} className="text-go" /> : <XCircle size={11} className="text-stop" />} PDF · {label}
         </div>
         <div className="text-[12px] mt-1 whitespace-pre-line text-ink/90">{pdf}</div>
       </div>
       <div>
-        <div className="eyebrow !text-[9px]">APP DATA</div>
+        <div className="eyebrow !text-[12px]">App data</div>
         <div className="text-[12px] mt-1 text-muted">{app}</div>
       </div>
     </div>

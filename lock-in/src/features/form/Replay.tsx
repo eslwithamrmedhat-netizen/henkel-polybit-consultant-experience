@@ -108,7 +108,7 @@ export default function Replay({ check }: { check: SavedCheck }) {
       <div className="p-3.5">
         <div className="flex items-center gap-3">
           <button
-            className="h-10 w-10 rounded-[3px] bg-accent grid place-items-center shrink-0"
+            className="h-10 w-10 rounded-lg bg-accent grid place-items-center shrink-0"
             onClick={() => setPlaying((p) => !p)}
             aria-label={playing ? 'Pause' : 'Play'}
           >
@@ -127,23 +127,23 @@ export default function Replay({ check }: { check: SavedCheck }) {
             className="flex-1 accent-[var(--accent)]"
             aria-label="Scrub through the set"
           />
-          <span className="mono text-[11px] text-muted w-10 text-right">{t.toFixed(1)}s</span>
+          <span className="mono text-[13px] text-muted w-10 text-right">{t.toFixed(1)}s</span>
         </div>
         <div className="flex items-center gap-1.5 mt-3 flex-wrap">
           {RATES.map((r) => (
-            <button key={r} onClick={() => setRate(r)} className={cx('chip !text-[10px]', rate === r ? '!border-accent !text-ink bg-accent-soft' : '')}>
+            <button key={r} onClick={() => setRate(r)} className={cx('chip !text-[12px]', rate === r ? '!border-accent !text-ink bg-accent-soft' : '')}>
               {r === 1 ? '1×' : r === 0.5 ? '½×' : '¼×'}
             </button>
           ))}
           <span className="w-px h-4 bg-line-2 mx-1" />
           {check.analysis.reps.map((r) => (
-            <button key={r.index} onClick={() => seek(Math.max(0, r.start - 0.2))} className="chip !text-[10px]">
-              REP {r.index}
+            <button key={r.index} onClick={() => seek(Math.max(0, r.start - 0.2))} className="chip !text-[12px]">
+              Rep {r.index}
             </button>
           ))}
         </div>
-        <Eyebrow className="!text-[9px] mt-3 !text-dim">
-          {url ? 'YOUR CLIP WITH THE MEASUREMENTS DRAWN ON' : 'SKELETON REPLAY · THE VIDEO ISN’T KEPT, ONLY THE 33 TRACKED POINTS'}
+        <Eyebrow className="!text-[12px] mt-3 !text-dim">
+          {url ? 'Your clip with the measurements drawn on' : 'Skeleton replay · The video isn’t kept, only the 33 tracked points'}
         </Eyebrow>
       </div>
     </div>

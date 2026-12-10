@@ -32,17 +32,17 @@ export function CalendarView() {
       <div className="flex items-center justify-between px-1">
         <h2 className="display text-[40px]">{monthLabel(ym.y, ym.m)}</h2>
         <div className="flex gap-1.5">
-          <button aria-label="Previous month" onClick={() => shift(-1)} className="h-10 w-10 rounded-xl border border-line-2 grid place-items-center">
+          <button aria-label="Previous month" onClick={() => shift(-1)} className="h-10 w-10 rounded-xl grid place-items-center bg-surface-2">
             <ChevronLeft size={18} />
           </button>
-          <button aria-label="Next month" onClick={() => shift(1)} className="h-10 w-10 rounded-xl border border-line-2 grid place-items-center">
+          <button aria-label="Next month" onClick={() => shift(1)} className="h-10 w-10 rounded-xl grid place-items-center bg-surface-2">
             <ChevronRight size={18} />
           </button>
         </div>
       </div>
       <div className="grid grid-cols-7 gap-1 mt-4">
         {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
-          <div key={i} className="eyebrow text-center !text-[9.5px] pb-1">
+          <div key={i} className="eyebrow text-center !text-[12px] pb-1">
             {d}
           </div>
         ))}
@@ -88,34 +88,34 @@ export function CalendarView() {
           ['bg-caution', 'NOT DONE'],
           ['bg-muted', 'RECOVERY'],
         ].map(([c, l]) => (
-          <span key={l} className="flex items-center gap-1.5 eyebrow !text-[9px]">
+          <span key={l} className="flex items-center gap-1.5 eyebrow !text-[12px]">
             <span className={cx('h-1.5 w-1.5 rounded-full', c)} />
             {l}
           </span>
         ))}
       </div>
 
-      <Sheet open={!!day} onClose={() => setDay(null)} title={day ? `${fmtShort(day)} · WEEK ${weekOf(ctx.state, day)}` : ''}>
+      <Sheet open={!!day} onClose={() => setDay(null)} title={day ? `${fmtShort(day)} · Week ${weekOf(ctx.state, day)}` : ''}>
         {day && (
           <div className="space-y-2">
             {sessionsOn(ctx.state, day).length === 0 ? (
               <div className="py-4">
-                <div className="display text-[28px] text-muted">{day >= start && day <= end && weekOf(ctx.state, day) > 4 ? 'LOCKED' : 'RECOVERY'}</div>
-                <div className="eyebrow mt-1">{day >= start && day <= end && weekOf(ctx.state, day) > 4 ? 'PROGRAM NOT YET LOADED' : 'PART OF THE PROGRAM'}</div>
+                <div className="display text-[28px] text-muted">{day >= start && day <= end && weekOf(ctx.state, day) > 4 ? 'Locked' : 'Recovery'}</div>
+                <div className="eyebrow mt-1">{day >= start && day <= end && weekOf(ctx.state, day) > 4 ? 'Program not yet loaded' : 'Part of the program'}</div>
               </div>
             ) : (
               sessionsOn(ctx.state, day).map((r) => (
                 <div key={r.session.id} className="card p-4 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="eyebrow !text-[9.5px]">{r.session.slot}</div>
+                    <div className="eyebrow !text-[12px]">{r.session.slot}</div>
                     <div className="display-wide text-[14px] truncate">{sessionTitle(r)}</div>
                   </div>
                   <div className="flex gap-2 shrink-0">
                     <button className="btn btn-quiet" onClick={() => setMoving(r.session.id)}>
-                      MOVE
+                      Move
                     </button>
                     <button className="btn btn-quiet !text-ink" onClick={() => nav(`/session/${r.session.id}`)}>
-                      OPEN
+                      Open
                     </button>
                   </div>
                 </div>

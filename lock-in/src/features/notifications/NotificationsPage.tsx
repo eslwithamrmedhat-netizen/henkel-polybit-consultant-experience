@@ -56,7 +56,7 @@ export default function NotificationsPage() {
 
   return (
     <div className="pb-nav">
-      <ScreenHeader back eyebrow="REMINDERS · CHECK-INS · PROGRESS" title="NOTIFICATIONS" />
+      <ScreenHeader back eyebrow="Reminders · Check-ins · Progress" title="Notifications" />
       <div className="px-4 space-y-3">
         {!native && <WebPushCard />}
         {native && (
@@ -64,13 +64,13 @@ export default function NotificationsPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 {cfg.enabled ? <Bell size={18} className="text-accent-hi" /> : <BellOff size={18} className="text-muted" />}
-                <span className="display-wide text-[14px]">REMINDERS</span>
+                <span className="display-wide text-[14px]">Reminders</span>
               </div>
-              <span className={cx('chip', cfg.enabled && '!text-go !border-go/50')}>{cfg.enabled ? 'ON' : 'OFF'}</span>
+              <span className={cx('chip', cfg.enabled && '!text-go !border-go/50')}>{cfg.enabled ? 'On' : 'Off'}</span>
             </div>
-            {native && perm === 'denied' && <p className="text-[12.5px] text-stop mt-2">Notifications are blocked. iPhone Settings → LOCK IN → Notifications → Allow.</p>}
+            {native && perm === 'denied' && <p className="text-[12.5px] text-stop mt-2">Notifications are blocked. iPhone Settings → Lock In → Notifications → Allow.</p>}
             <button className={cx('btn w-full mt-4', cfg.enabled ? 'btn-ghost' : 'btn-primary')} onClick={() => enable(!cfg.enabled)}>
-              {cfg.enabled ? 'TURN OFF' : 'TURN ON REMINDERS'}
+              {cfg.enabled ? 'Turn off' : 'Turn on reminders'}
             </button>
           </Card>
         )}
@@ -82,14 +82,14 @@ export default function NotificationsPage() {
               <div className="flex items-center gap-3 py-1">
                 <div className="flex-1 min-w-0">
                   <Toggle on={cfg.types[t.k] !== false} onChange={(v) => update({ types: { ...cfg.types, [t.k]: v } })} label={<span className="block text-[14px]">{t.label}</span>} />
-                  <div className="text-[11.5px] text-muted -mt-2 pb-2">{t.sub}</div>
+                  <div className="text-[13px] text-muted -mt-2 pb-2">{t.sub}</div>
                 </div>
                 {t.time && (
                   <input
                     type="time"
                     aria-label={`${t.label} time`}
                     className="field !w-[112px] !h-10 !px-2 !text-[13px] shrink-0"
-                    style={{ fontStretch: "75%" }}
+                   
                     value={(cfg[t.time] as string | undefined) ?? (DEFAULT_NOTIFICATIONS[t.time] as string)}
                     onChange={(e) => e.target.value && update({ [t.time!]: e.target.value } as Partial<NotificationSettings>)}
                   />
@@ -101,19 +101,19 @@ export default function NotificationsPage() {
 
         <Card className="px-4">
           <Toggle on={state.settings.affirmations !== false} onChange={(v) => setSettings({ affirmations: v })} label={<span className="text-[14px]">Affirmations</span>} />
-          <div className="text-[11.5px] text-muted -mt-2 pb-3">One short line in the app and in reminders. In the program’s voice — no quotes, no hype.</div>
+          <div className="text-[13px] text-muted -mt-2 pb-3">One short line in the app and in reminders. In the program’s voice — no quotes, no hype.</div>
         </Card>
 
         {!native && <CalendarExportCard />}
 
-        <Eyebrow className="px-1 pt-3">NEXT 7 DAYS · {preview.length} REMINDERS</Eyebrow>
+        <Eyebrow className="px-1 pt-3">Next 7 days · {preview.length} reminders</Eyebrow>
         <Card className="divide-y divide-line">
           {preview.length === 0 && <p className="px-4 py-4 text-[13px] text-muted">Nothing to remind you about in the next 7 days.</p>}
           {preview.slice(0, 30).map((n) => (
             <div key={n.key} className="px-4 py-3">
               <div className="flex items-center justify-between gap-3">
-                <span className="display-wide text-[11.5px] truncate">{n.title}</span>
-                <span className="mono text-[10.5px] text-muted shrink-0">
+                <span className="display-wide text-[13px] truncate">{n.title}</span>
+                <span className="mono text-[12px] text-muted shrink-0">
                   {fmtShort(toISO(n.at)).split(' ').slice(0, 2).join(' ')} {String(n.at.getHours()).padStart(2, '0')}:{String(n.at.getMinutes()).padStart(2, '0')}
                 </span>
               </div>
@@ -121,7 +121,7 @@ export default function NotificationsPage() {
             </div>
           ))}
         </Card>
-        <p className="text-[11.5px] text-dim px-1">Reminders re-plan every time you log something, so a reminder disappears as soon as its job is done.</p>
+        <p className="text-[13px] text-dim px-1">Reminders re-plan every time you log something, so a reminder disappears as soon as its job is done.</p>
       </div>
     </div>
   );

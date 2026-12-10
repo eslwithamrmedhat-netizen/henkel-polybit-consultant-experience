@@ -84,10 +84,10 @@ export default function CheckIn() {
     return (
       <div className="min-h-screen flex flex-col px-5 pt-safe pb-safe">
         <div className="flex-1 flex flex-col justify-center">
-          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', damping: 14 }} className="h-20 w-20 rounded-[4px] grid place-items-center border" style={{ background: `color-mix(in srgb, ${color} 12%, transparent)`, borderColor: `color-mix(in srgb, ${color} 55%, transparent)` }}>
-            <div className="h-6 w-6 rounded-[2px]" style={{ background: color }} />
+          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', damping: 14 }} className="h-20 w-20 rounded-lg grid place-items-center border" style={{ background: `color-mix(in srgb, ${color} 12%, transparent)`, borderColor: `color-mix(in srgb, ${color} 55%, transparent)` }}>
+            <div className="h-6 w-6 rounded-lg" style={{ background: color }} />
           </motion.div>
-          <Eyebrow className="mt-8">READINESS · {fmtShort(today)}</Eyebrow>
+          <Eyebrow className="mt-8">Readiness · {fmtShort(today)}</Eyebrow>
           <motion.h1 initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }} className="display text-[72px] mt-2">
             {result}
           </motion.h1>
@@ -102,15 +102,15 @@ export default function CheckIn() {
           )}
           {concernOn && (
             <div className="mt-6 card p-4 !border-stop/40">
-              <Eyebrow className="!text-stop">{concerns.join(' · ') || 'CONCERN FLAGGED'}</Eyebrow>
+              <Eyebrow className="!text-stop">{concerns.join(' · ') || 'Concern flagged'}</Eyebrow>
               <p className="text-[14px] mt-2 leading-relaxed">{CONCERN_DISCLAIMER}</p>
               <p className="text-[13px] text-muted mt-2">Don’t train through significant illness. Recovery today is on plan.</p>
             </div>
           )}
-          {!existing && <XpBurst amount={XP.readiness} label="READINESS CHECK" />}
+          {!existing && <XpBurst amount={XP.readiness} label="Readiness check" />}
         </div>
         <button className="btn btn-primary w-full" onClick={() => nav('/')}>
-          BACK TO TODAY <ArrowRight size={18} />
+          Back to today <ArrowRight size={18} />
         </button>
       </div>
     );
@@ -118,7 +118,7 @@ export default function CheckIn() {
 
   return (
     <div className="pb-safe">
-      <ScreenHeader back eyebrow={`DAILY CHECK-IN · ${fmtShort(today)}`} title="CHECK IN" />
+      <ScreenHeader back eyebrow={`Daily check-in · ${fmtShort(today)}`} title="Check in" />
       <div className="px-5 space-y-6">
         {!isNative() && (
           <>
@@ -129,7 +129,7 @@ export default function CheckIn() {
         <DeviceCard date={today} />
         {load && (
           <div className="card p-4 !border-caution/40">
-            <Eyebrow className="!text-caution">YESTERDAY’S LOAD</Eyebrow>
+            <Eyebrow className="!text-caution">Yesterday’s load</Eyebrow>
             {load.reasons.map((r) => (
               <p key={r} className="text-[13px] mt-1.5">{r}</p>
             ))}
@@ -147,23 +147,23 @@ export default function CheckIn() {
 
         <div>
           <div className="display-wide text-[13px] mb-2.5">
-            BODYWEIGHT <span className="eyebrow !text-[9.5px] ml-1">OPTIONAL</span>
+            Bodyweight <span className="eyebrow !text-[12px] ml-1">Optional</span>
           </div>
           <div className="relative">
             <input className="field field-left pr-12" inputMode="decimal" placeholder="—" value={bw} onChange={(e) => setBw(e.target.value)} />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 eyebrow">KG</span>
+            <span className="absolute right-4 top-1/2 -translate-y-1/2 eyebrow">kg</span>
           </div>
         </div>
 
         {hswYesterday && !state.hswRestricted && (
           <div className="card p-4">
-            <div className="display-wide text-[13px]">SHOULDER SORE AFTER YESTERDAY’S HANDSTAND WALKS?</div>
+            <div className="display-wide text-[13px]">Shoulder sore after yesterday’s handstand walks?</div>
             <div className="grid grid-cols-2 gap-2 mt-3">
               {[
                 [false, 'NO'],
                 [true, 'YES'],
               ].map(([v, l]) => (
-                <button key={String(v)} onClick={() => setShoulderSore(v as boolean)} className={cx('h-11 rounded-xl border text-[12px] font-semibold tracking-[0.1em]', shoulderSore === v ? (v ? 'bg-caution/15 border-caution text-caution' : 'bg-go/15 border-go text-go') : 'border-line-2 text-muted')}>
+                <button key={String(v)} onClick={() => setShoulderSore(v as boolean)} className={cx('h-11 rounded-xl border text-[12px] font-semibold ', shoulderSore === v ? (v ? 'bg-caution/15 border-caution text-caution' : 'bg-go/15 border-go text-go') : 'border-line-2 text-muted')}>
                   {l as string}
                 </button>
               ))}
@@ -172,12 +172,12 @@ export default function CheckIn() {
           </div>
         )}
 
-        <ExtraToday date={today} title="KICKBOXING OR FOOTBALL TODAY?" />
+        <ExtraToday date={today} title="Kickboxing or football today?" />
 
         <div className="card p-4">
           <button className="flex w-full items-center justify-between" onClick={() => setConcernOn((x) => !x)}>
             <span className="text-left">
-              <span className="display-wide text-[13px] block">ILLNESS / GI / INJURY CONCERN</span>
+              <span className="display-wide text-[13px] block">Illness / GI / injury concern</span>
               <span className="text-[12px] text-muted">Flags today as recovery priority.</span>
             </span>
             <Switch on={concernOn} danger />
@@ -201,12 +201,12 @@ export default function CheckIn() {
         <div className="sticky bottom-0 -mx-5 px-5 pt-3 pb-4 bg-bg border-t border-line">
           {result && (
             <div className="flex items-center justify-between mb-3 px-1">
-              <span className="eyebrow">STATE{lowered ? ` · ${subjective} → DEVICES` : ''}</span>
+              <span className="eyebrow">State{lowered ? ` · ${subjective} → devices` : ''}</span>
               <span className={cx('display text-[20px]', result === 'GREEN' ? 'text-go' : result === 'YELLOW' ? 'text-caution' : 'text-stop')}>{result}</span>
             </div>
           )}
           <button className={cx('btn btn-primary w-full', !complete && 'opacity-40 pointer-events-none')} onClick={submit}>
-            {existing ? 'UPDATE CHECK-IN' : 'LOG READINESS'}
+            {existing ? 'Update check-in' : 'Log readiness'}
           </button>
         </div>
       </div>

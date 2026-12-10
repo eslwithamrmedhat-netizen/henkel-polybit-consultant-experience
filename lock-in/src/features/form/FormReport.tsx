@@ -43,7 +43,7 @@ export default function FormReport() {
   if (!check) {
     return (
       <div className="pb-nav">
-        <ScreenHeader back eyebrow="FORM CHECK" title="NOT FOUND" />
+        <ScreenHeader back eyebrow="Form check" title="Not found" />
         <Card className="mx-4 p-4 text-[14px] text-muted">This check isn’t on this phone any more.</Card>
       </div>
     );
@@ -58,10 +58,10 @@ export default function FormReport() {
     <div className="pb-nav form-report">
       <ScreenHeader
         back
-        eyebrow={`FORM CHECK · ${date.toUpperCase()}`}
+        eyebrow={`Form check · ${date.toUpperCase()}`}
         title={spec.name.toUpperCase()}
         right={
-          <button className="no-print flex items-center gap-1.5 mono text-[11px] text-muted" onClick={() => window.print()}>
+          <button className="no-print flex items-center gap-1.5 mono text-[13px] text-muted" onClick={() => window.print()}>
             <Printer size={15} /> PDF
           </button>
         }
@@ -70,7 +70,7 @@ export default function FormReport() {
         <Hero a={a} />
         <Replay check={check} />
         <Card className="p-4 print-avoid">
-          <Eyebrow>ASSESSMENT</Eyebrow>
+          <Eyebrow>Assessment</Eyebrow>
           <p className="text-[15px] mt-2 leading-snug">{assessment.summary}</p>
           {assessment.effort && <p className="text-[13.5px] text-muted mt-2 leading-relaxed">{assessment.effort}</p>}
           {assessment.fixes.length > 0 && (
@@ -101,7 +101,7 @@ export default function FormReport() {
             {check.stills.map((s) => (
               <figure key={s.t} className="card overflow-hidden">
                 <img src={s.dataUrl} alt={`${s.label}, with the tracked skeleton`} className="w-full aspect-[3/4] object-cover bg-black" />
-                <figcaption className="eyebrow !text-[9px] px-2.5 py-2">
+                <figcaption className="eyebrow !text-[12px] px-2.5 py-2">
                   {s.label} · {s.t.toFixed(1)}s
                 </figcaption>
               </figure>
@@ -112,7 +112,7 @@ export default function FormReport() {
         <Checks checks={a.checks} />
         <CoachNotes check={check} onChange={setCheck} />
         <Card className={cx('p-4 print-avoid', check.notes && 'no-print')}>
-          <Eyebrow>PRO TIPS · {spec.name.toUpperCase()}</Eyebrow>
+          <Eyebrow>Pro tips · {spec.name.toUpperCase()}</Eyebrow>
           <div className="mt-3 space-y-3">
             {PRO_TIPS[check.exercise].map((t) => (
               <div key={t.title}>
@@ -123,7 +123,7 @@ export default function FormReport() {
           </div>
         </Card>
         <Card className="p-4 print-avoid">
-          <Eyebrow>HOW MUCH TO TRUST THIS · {a.confidence.level.toUpperCase()}</Eyebrow>
+          <Eyebrow>How much to trust this · {a.confidence.level.toUpperCase()}</Eyebrow>
           <ul className="mt-2 space-y-1.5 text-[12.5px] text-muted leading-snug">
             <li>
               Person tracked in {Math.round(a.confidence.tracked * 100)}% of frames · joint visibility {Math.round(a.confidence.jointVisibility * 100)}% · filmed from the {a.confidence.view} ·{' '}
@@ -136,7 +136,7 @@ export default function FormReport() {
         </Card>
         <div className="grid grid-cols-2 gap-2 no-print">
           <button className="btn btn-ghost" onClick={() => nav(`/form?lift=${check.exercise}`)}>
-            FILM AGAIN
+            Film again
           </button>
           <button
             className="btn btn-quiet"
@@ -146,7 +146,7 @@ export default function FormReport() {
               nav('/form', { replace: true });
             }}
           >
-            <Trash2 size={15} /> DELETE
+            <Trash2 size={15} /> Delete
           </button>
         </div>
       </div>
@@ -162,9 +162,9 @@ function Hero({ a }: { a: FormAnalysis }) {
       <div className="flex items-end gap-4">
         <div className={cx('display text-[88px] leading-none', a.reps.length ? GRADE_COLOR[a.grade] : 'text-dim')}>{a.reps.length ? a.grade : '–'}</div>
         <div className="flex-1 grid grid-cols-3 gap-2 pb-1">
-          <Num label="SCORE" value={a.reps.length ? `${a.score}` : '–'} />
-          <Num label="REPS" value={`${a.reps.length}`} />
-          <Num label="SPEED DROP" value={loss != null ? `${Math.max(0, Math.round(loss))}%` : '–'} />
+          <Num label="Score" value={a.reps.length ? `${a.score}` : '–'} />
+          <Num label="Reps" value={`${a.reps.length}`} />
+          <Num label="Speed drop" value={loss != null ? `${Math.max(0, Math.round(loss))}%` : '–'} />
         </div>
       </div>
       {left != null && <p className="text-[12.5px] text-muted mt-3">Reps left in the tank (from the speed trend): about {Math.max(0, Math.round(left))}.</p>}
@@ -176,7 +176,7 @@ function Num({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <div className="mono text-[22px]">{value}</div>
-      <div className="eyebrow !text-[9px] mt-0.5">{label}</div>
+      <div className="eyebrow !text-[12px] mt-0.5">{label}</div>
     </div>
   );
 }
@@ -187,27 +187,27 @@ function Speed({ a }: { a: FormAnalysis }) {
   const best = Math.max(...a.reps.filter((r) => !r.partial).map((r) => r.mcv), 0);
   return (
     <Card className="p-4">
-      <Eyebrow>BAR SPEED · EVERY REP</Eyebrow>
+      <Eyebrow>Bar speed · Every rep</Eyebrow>
       <div className="mt-3 space-y-2">
         {a.reps.map((r) => (
           <div key={r.index} className="flex items-center gap-2.5">
-            <span className="mono text-[11px] text-muted w-10">REP {r.index}</span>
-            <div className="flex-1 h-5 rounded-[2px] bg-surface-3 overflow-hidden">
-              <div className={cx('h-full rounded-[2px]', r.partial ? 'bg-stop/70' : 'bg-accent')} style={{ width: `${(r.mcv / max) * 100}%` }} />
+            <span className="mono text-[13px] text-muted w-10">Rep {r.index}</span>
+            <div className="flex-1 h-5 rounded-lg bg-surface-3 overflow-hidden">
+              <div className={cx('h-full rounded-lg', r.partial ? 'bg-stop/70' : 'bg-accent')} style={{ width: `${(r.mcv / max) * 100}%` }} />
             </div>
             <span className="mono text-[12px] w-[70px] text-right">{r.mcv.toFixed(2)} m/s</span>
             <span className={cx('mono text-[12px] w-4 text-right', GRADE_COLOR[r.grade])}>{r.grade}</span>
           </div>
         ))}
       </div>
-      <table className="w-full mt-4 text-[11.5px] mono">
+      <table className="w-full mt-4 text-[13px] mono">
         <thead>
           <tr className="text-dim text-left">
-            <th className="font-normal py-1">REP</th>
-            <th className="font-normal">RANGE</th>
-            <th className="font-normal">DOWN</th>
-            <th className="font-normal">UP</th>
-            <th className="font-normal text-right">VS BEST</th>
+            <th className="font-normal py-1">Rep</th>
+            <th className="font-normal">Range</th>
+            <th className="font-normal">Down</th>
+            <th className="font-normal">Up</th>
+            <th className="font-normal text-right">vs best</th>
           </tr>
         </thead>
         <tbody>
@@ -222,7 +222,7 @@ function Speed({ a }: { a: FormAnalysis }) {
           ))}
         </tbody>
       </table>
-      <p className="text-[11.5px] text-dim mt-3 leading-relaxed">
+      <p className="text-[13px] text-dim mt-3 leading-relaxed">
         Mean speed while the bar moves up. ½ = a short rep. Compare reps within this set rather than against a velocity device.
       </p>
     </Card>
@@ -234,7 +234,7 @@ function Checks({ checks }: { checks: CheckResult[] }) {
   const hidden = checks.filter((c) => c.status === 'not_visible');
   return (
     <Card className="p-4">
-      <Eyebrow>TECHNIQUE · REP BY REP</Eyebrow>
+      <Eyebrow>Technique · Rep by rep</Eyebrow>
       <div className="mt-2 divide-y divide-line">
         {checks.map((c) => (
           <details key={c.id} className={cx('py-3 print-avoid group', c.status === 'not_visible' && 'print:hidden')}>
@@ -251,11 +251,11 @@ function Checks({ checks }: { checks: CheckResult[] }) {
                   </span>
                 )}
               </span>
-              <span className={cx('chip !text-[9px] border', STATUS[c.status].cls)}>{STATUS[c.status].label}</span>
+              <span className={cx('chip !text-[12px] border', STATUS[c.status].cls)}>{STATUS[c.status].label}</span>
             </summary>
             {c.cue && c.status !== 'good' && c.status !== 'not_visible' && <p className="text-[13px] mt-2 leading-snug">{c.cue}</p>}
             {c.status !== 'not_visible' && (
-              <ul className="mt-2 grid grid-cols-2 print:grid-cols-4 gap-x-3 gap-y-0.5 text-[11.5px] print:text-[10px] mono text-muted">
+              <ul className="mt-2 grid grid-cols-2 print:grid-cols-4 gap-x-3 gap-y-0.5 text-[13px] print:text-[12px] mono text-muted">
                 {c.perRep.map((p, i) => (
                   <li key={i}>
                     R{i + 1}: {p.text}
@@ -263,12 +263,12 @@ function Checks({ checks }: { checks: CheckResult[] }) {
                 ))}
               </ul>
             )}
-            <p className="text-[11.5px] text-dim mt-2 leading-relaxed print:hidden">How it’s measured: {c.method}</p>
+            <p className="text-[13px] text-dim mt-2 leading-relaxed print:hidden">How it’s measured: {c.method}</p>
           </details>
         ))}
       </div>
       {hidden.length > 0 && (
-        <p className="hidden print:block text-[11.5px] text-dim pt-2 border-t border-line">
+        <p className="hidden print:block text-[13px] text-dim pt-2 border-t border-line">
           Not measured from this camera angle: {hidden.map((c) => c.title.toLowerCase()).join(', ')}.
         </p>
       )}
@@ -291,7 +291,7 @@ function CoachNotes({ check, onChange }: { check: SavedCheck; onChange: (c: Save
     return (
       <Card className="p-4 border-accent/30">
         <Eyebrow className="flex items-center gap-1.5">
-          <Sparkles size={12} /> AI COACH NOTES
+          <Sparkles size={12} /> AI coach notes
         </Eyebrow>
         <p className="text-[16px] font-semibold mt-2 leading-snug">{n.headline}</p>
         {n.assessment && <p className="text-[13.5px] mt-2 leading-relaxed">{n.assessment}</p>}
@@ -310,10 +310,10 @@ function CoachNotes({ check, onChange }: { check: SavedCheck; onChange: (c: Save
                 </p>
                 <p className="text-[12.5px] text-muted mt-1 leading-relaxed">{p.evidence}</p>
                 <p className="text-[13px] mt-1">
-                  <span className="eyebrow !text-[9px] mr-1.5">CUE</span>“{p.cue}”
+                  <span className="eyebrow !text-[12px] mr-1.5">Cue</span>“{p.cue}”
                 </p>
                 <p className="text-[13px] mt-1 leading-snug">
-                  <span className="eyebrow !text-[9px] mr-1.5">FIX</span>
+                  <span className="eyebrow !text-[12px] mr-1.5">Fix</span>
                   {p.drill}
                 </p>
               </li>
@@ -322,11 +322,11 @@ function CoachNotes({ check, onChange }: { check: SavedCheck; onChange: (c: Save
         )}
         {n.proTips.length > 0 && (
           <div className="mt-4">
-            <Eyebrow>PRO TIPS FOR YOU</Eyebrow>
+            <Eyebrow>Pro tips for you</Eyebrow>
             <div className="mt-2 space-y-2.5">
               {n.proTips.map((t) => (
                 <div key={t.title} className="print-avoid">
-                  <p className="display-wide text-[11.5px]">{t.title}</p>
+                  <p className="display-wide text-[13px]">{t.title}</p>
                   <p className="text-[13px] text-muted mt-0.5 leading-relaxed">{t.body}</p>
                 </div>
               ))}
@@ -335,7 +335,7 @@ function CoachNotes({ check, onChange }: { check: SavedCheck; onChange: (c: Save
         )}
         {n.fromStills.length > 0 && (
           <div className="mt-4 print-avoid">
-            <Eyebrow>FROM THE STILLS (VISUAL IMPRESSION)</Eyebrow>
+            <Eyebrow>From the stills (visual impression)</Eyebrow>
             <ul className="mt-2 space-y-1.5 text-[13px] leading-snug">
               {n.fromStills.map((s) => (
                 <li key={s.still + s.note}>
@@ -348,12 +348,12 @@ function CoachNotes({ check, onChange }: { check: SavedCheck; onChange: (c: Save
         )}
         {n.load && (
           <p className="text-[13px] mt-4 leading-relaxed">
-            <span className="eyebrow !text-[9px] mr-1.5">NEXT TIME</span>
+            <span className="eyebrow !text-[12px] mr-1.5">Next time</span>
             {n.load}
           </p>
         )}
-        {n.caveats && <p className="text-[11.5px] text-dim mt-3 leading-relaxed">{n.caveats}</p>}
-        <p className="text-[11px] text-dim mt-3">Written by Claude from the measurements and stills. Not medical advice.</p>
+        {n.caveats && <p className="text-[13px] text-dim mt-3 leading-relaxed">{n.caveats}</p>}
+        <p className="text-[13px] text-dim mt-3">Written by Claude from the measurements and stills. Not medical advice.</p>
       </Card>
     );
   }
@@ -364,11 +364,11 @@ function CoachNotes({ check, onChange }: { check: SavedCheck; onChange: (c: Save
     return (
       <Card className="p-4 no-print">
         <Eyebrow className="flex items-center gap-1.5">
-          <Sparkles size={12} /> AI COACH NOTES
+          <Sparkles size={12} /> AI coach notes
         </Eyebrow>
         <p className="text-[13px] text-muted mt-2 leading-relaxed">Turn on the AI coach to get a coach’s assessment, priorities and pro tips for this set.</p>
         <button className="btn btn-ghost w-full mt-3" onClick={() => nav('/coach/programs')}>
-          SET UP THE AI COACH
+          Set up the AI coach
         </button>
       </Card>
     );
@@ -399,16 +399,16 @@ function CoachNotes({ check, onChange }: { check: SavedCheck; onChange: (c: Save
   return (
     <Card className="p-4 no-print">
       <Eyebrow className="flex items-center gap-1.5">
-        <Sparkles size={12} /> AI COACH NOTES
+        <Sparkles size={12} /> AI coach notes
       </Eyebrow>
       <p className="text-[13px] text-muted mt-2 leading-relaxed">
         Your coach reads the measurements and the stills, then gives an assessment, what to fix first, and pro tips for this movement.
       </p>
       <button className="btn btn-primary w-full mt-3 !h-12" disabled={busy} onClick={ask}>
-        {busy ? 'YOUR COACH IS WATCHING…' : 'GET COACH NOTES & PRO TIPS'}
+        {busy ? 'Your coach is watching…' : 'Get coach notes & pro tips'}
       </button>
       {error && <p className="text-[13px] text-stop mt-2">{error}</p>}
-      <p className="text-[11.5px] text-dim mt-3 leading-relaxed">
+      <p className="text-[13px] text-dim mt-3 leading-relaxed">
         Sends the numbers and {stills.length ? `${stills.length} still${stills.length === 1 ? '' : 's'} (with anyone else in shot)` : 'no stills'} to the AI coach (Claude). The video stays on this phone.
       </p>
     </Card>

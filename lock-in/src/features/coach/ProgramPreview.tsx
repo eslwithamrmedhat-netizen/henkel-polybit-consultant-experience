@@ -26,7 +26,7 @@ export default function ProgramPreview() {
   if (!p || !program) {
     return (
       <div className="pb-nav">
-        <ScreenHeader back eyebrow="AI COACH" title="NOT FOUND" />
+        <ScreenHeader back eyebrow="AI coach" title="Not found" />
         <p className="px-5 text-muted text-[14px]">This program was deleted.</p>
       </div>
     );
@@ -46,13 +46,13 @@ export default function ProgramPreview() {
 
   return (
     <div className="pb-nav">
-      <ScreenHeader back eyebrow={p.source === 'ai' ? 'WRITTEN BY CLAUDE' : 'ON-DEVICE COACH'} title={bp.name.toUpperCase()} />
+      <ScreenHeader back eyebrow={p.source === 'ai' ? 'Written by Claude' : 'On-device coach'} title={bp.name.toUpperCase()} />
       <div className="px-4 space-y-3">
         <p className="px-1 -mt-2 text-[15px] text-ink/85 leading-relaxed">{bp.tagline}</p>
 
         {p.fallbackReason && (
           <Card className="p-4">
-            <Eyebrow className="!text-caution">CLAUDE WASN’T AVAILABLE</Eyebrow>
+            <Eyebrow className="!text-caution">Claude wasn’t available</Eyebrow>
             <p className="text-[13px] text-muted mt-1.5 leading-relaxed">
               {p.fallbackReason} The on-device coach wrote this program from your answers instead. Rebuild later for one written by Claude.
             </p>
@@ -63,32 +63,32 @@ export default function ProgramPreview() {
         <Card className="p-4">
           {active ? (
             <>
-              <Eyebrow className="!text-go">RUNNING NOW</Eyebrow>
-              <div className="display-wide text-[14px] mt-1.5">WEEK 1 STARTED {fmtShort(p.startDate)}</div>
+              <Eyebrow className="!text-go">Running now</Eyebrow>
+              <div className="display-wide text-[14px] mt-1.5">Week 1 started {fmtShort(p.startDate)}</div>
               <button className="btn btn-ghost w-full mt-4" onClick={() => nav('/')}>
-                TODAY’S MISSION <ArrowRight size={16} />
+                Today’s mission <ArrowRight size={16} />
               </button>
             </>
           ) : (
             <>
-              <Eyebrow>START ON</Eyebrow>
+              <Eyebrow>Start on</Eyebrow>
               <div className="grid grid-cols-4 gap-2 mt-2">
                 {options.map((d) => (
                   <button
                     key={d}
                     onClick={() => setStart(d)}
                     aria-pressed={start === d}
-                    className={cx('rounded-[3px] border py-2 text-center', start === d ? 'border-accent bg-accent-soft' : 'border-line bg-surface-2')}
+                    className={cx('rounded-lg border py-2 text-center', start === d ? 'border-accent bg-accent-soft' : 'border-line bg-surface-2')}
                   >
-                    <div className="eyebrow !text-[8.5px]">{d === today ? 'TODAY' : 'MON'}</div>
+                    <div className="eyebrow !text-[12px]">{d === today ? 'Today' : 'Mon'}</div>
                     <div className="mono text-[12.5px] mt-0.5">{fmtShort(d)}</div>
                   </button>
                 ))}
               </div>
               <button className="btn btn-primary w-full mt-4 !h-14" onClick={startProgram}>
-                <Play size={17} /> START THIS PROGRAM
+                <Play size={17} /> Start this program
               </button>
-              <p className="text-[11.5px] text-dim mt-2.5 leading-relaxed">
+              <p className="text-[13px] text-dim mt-2.5 leading-relaxed">
                 {activeId ? 'Switches from your current program. Logs from every program are kept.' : 'Replaces the 16-week build on Today, Week and Journey. Your logs are kept and you can switch back any time.'}
               </p>
             </>
@@ -96,35 +96,35 @@ export default function ProgramPreview() {
         </Card>
 
         <Card className="p-4">
-          <Eyebrow>WHY THIS PROGRAM</Eyebrow>
+          <Eyebrow>Why this program</Eyebrow>
           <p className="text-[14px] text-ink/90 mt-2 leading-relaxed">{bp.rationale}</p>
         </Card>
 
         {bp.assessment && bp.assessment.length > 0 && (
           <Card className="p-4">
-            <Eyebrow>WHAT YOUR COACH SAW</Eyebrow>
+            <Eyebrow>What your coach saw</Eyebrow>
             <ol className="grid gap-4 mt-3">
               {bp.assessment.map((x, i) => (
                 <li key={i}>
-                  <div className="mono text-[10.5px] text-dim truncate">
+                  <div className="mono text-[12px] text-dim truncate">
                     {i + 1}. {x.file}
                   </div>
                   <p className="text-[13.5px] text-ink/90 mt-1 leading-relaxed">{x.findings}</p>
                   {x.changes && (
                     <p className="text-[13px] text-muted mt-1.5 leading-relaxed">
-                      <span className="eyebrow !text-[9px] !text-accent-hi mr-1.5">IN THE PLAN</span>
+                      <span className="eyebrow !text-[12px] !text-accent-hi mr-1.5">In the plan</span>
                       {x.changes}
                     </p>
                   )}
                 </li>
               ))}
             </ol>
-            <p className="text-[11px] text-dim mt-3 leading-relaxed">A coach’s read, not a medical opinion. Check anything health-related with your doctor.</p>
+            <p className="text-[13px] text-dim mt-3 leading-relaxed">A coach’s read, not a medical opinion. Check anything health-related with your doctor.</p>
           </Card>
         )}
         {(!bp.assessment || bp.assessment.length === 0) && p.files && p.files.length > 0 && (
           <Card className="p-4">
-            <Eyebrow>YOUR FILES</Eyebrow>
+            <Eyebrow>Your files</Eyebrow>
             <p className="text-[13px] text-muted mt-2 leading-relaxed">
               {p.files.length} file{p.files.length > 1 ? 's were' : ' was'} attached but not assessed{p.source === 'ai' ? '' : ': the on-device coach wrote this program'}. Rebuild with the AI coach to have them read.
             </p>
@@ -133,12 +133,12 @@ export default function ProgramPreview() {
 
         {/* split */}
         <Card className="p-4">
-          <Eyebrow>YOUR WEEK</Eyebrow>
+          <Eyebrow>Your week</Eyebrow>
           <div className="grid grid-cols-7 gap-1 mt-3">
             {bp.split.map((d) => (
-              <div key={d.day} className={cx('rounded-[3px] border px-1 py-2 text-center min-h-[64px]', d.focus === 'OFF' ? 'border-line text-dim' : 'border-line-2 bg-surface-2')}>
-                <div className="eyebrow !text-[8.5px]">{d.day.slice(0, 2)}</div>
-                <div className={cx('text-[9.5px] leading-tight mt-1 break-words', d.focus === 'OFF' ? 'text-dim' : 'text-ink')}>{d.focus === 'OFF' ? 'Rest' : d.title}</div>
+              <div key={d.day} className={cx('rounded-lg border px-1 py-2 text-center min-h-[64px]', d.focus === 'OFF' ? 'border-line text-dim' : 'border-line-2 bg-surface-2')}>
+                <div className="eyebrow !text-[12px]">{d.day.slice(0, 2)}</div>
+                <div className={cx('text-[12px] leading-tight mt-1 break-words', d.focus === 'OFF' ? 'text-dim' : 'text-ink')}>{d.focus === 'OFF' ? 'Rest' : d.title}</div>
               </div>
             ))}
           </div>
@@ -146,7 +146,7 @@ export default function ProgramPreview() {
 
         {/* phases */}
         <Card className="p-4">
-          <Eyebrow>PHASES</Eyebrow>
+          <Eyebrow>Phases</Eyebrow>
           <div className="mt-2 divide-y divide-line">
             {bp.phases.map((ph, i) => {
               const b = program.blocks[i];
@@ -154,7 +154,7 @@ export default function ProgramPreview() {
                 <div key={i} className="py-2.5">
                   <div className="flex items-center justify-between">
                     <span className="display-wide text-[13px]">{ph.name.toUpperCase()}</span>
-                    <span className="mono text-[11.5px] text-muted">
+                    <span className="mono text-[13px] text-muted">
                       W{b?.weekNumbers[0]}–{b?.weekNumbers[b.weekNumbers.length - 1]}
                     </span>
                   </div>
@@ -166,14 +166,14 @@ export default function ProgramPreview() {
         </Card>
 
         {/* week browser */}
-        <Eyebrow className="px-1 pt-3">EVERY SESSION</Eyebrow>
+        <Eyebrow className="px-1 pt-3">Every session</Eyebrow>
         <div className="flex gap-1.5 overflow-x-auto no-scrollbar px-1 pb-1">
           {weeks.map((w) => (
             <button
               key={w.number}
               onClick={() => setWeekNo(w.number)}
               aria-pressed={w.number === week.number}
-              className={cx('shrink-0 h-9 px-3 rounded-[3px] border mono text-[12.5px]', w.number === week.number ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted', w.deload && 'italic')}
+              className={cx('shrink-0 h-9 px-3 rounded-lg border mono text-[12.5px]', w.number === week.number ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted', w.deload && 'italic')}
             >
               W{w.number}
             </button>
@@ -194,7 +194,7 @@ export default function ProgramPreview() {
         </motion.div>
 
         <Card className="p-4">
-          <Eyebrow>HOW TO TRAIN IT</Eyebrow>
+          <Eyebrow>How to train it</Eyebrow>
           <div className="mt-2 space-y-3">
             {bp.principles.map((r) => (
               <div key={r.title}>
@@ -205,7 +205,7 @@ export default function ProgramPreview() {
           </div>
           {bp.weeklyCheck && (
             <div className="mt-4 border-t border-line pt-3">
-              <Eyebrow>EVERY SUNDAY</Eyebrow>
+              <Eyebrow>Every Sunday</Eyebrow>
               <p className="text-[13px] text-ink/85 mt-1 leading-relaxed">{bp.weeklyCheck}</p>
             </div>
           )}
@@ -219,7 +219,7 @@ export default function ProgramPreview() {
               nav('/coach?step=5');
             }}
           >
-            <Pencil size={14} /> EDIT & REBUILD
+            <Pencil size={14} /> Edit & rebuild
           </button>
           <button
             className="btn btn-ghost !text-[12px] !text-stop"
@@ -229,7 +229,7 @@ export default function ProgramPreview() {
               nav('/coach/programs', { replace: true });
             }}
           >
-            <Trash2 size={14} /> DELETE
+            <Trash2 size={14} /> Delete
           </button>
         </div>
       </div>
@@ -248,24 +248,24 @@ function SessionCard({ code, session }: { code: string; session: Session }) {
     <Card className="p-4" onClick={() => setOpen((o) => !o)}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <Eyebrow className="!text-[9.5px]">
-            {code} · {session.durationMin} MIN{session.deload ? ' · DELOAD' : ''}
+          <Eyebrow className="!text-[12px]">
+            {code} · {session.durationMin} min{session.deload ? ' · Deload' : ''}
           </Eyebrow>
           <div className="display-wide text-[14.5px] mt-1">{session.header.replace(/\s*·\s*\d+\s*MIN$/i, '')}</div>
         </div>
-        <span className="eyebrow !text-[9px] shrink-0 mt-1">{open ? 'LESS' : 'MORE'}</span>
+        <span className="eyebrow !text-[12px] shrink-0 mt-1">{open ? 'Less' : 'More'}</span>
       </div>
       <div className="mt-3 space-y-2.5">
         {session.sections.map((sec) => (
           <div key={sec.id}>
-            <div className="eyebrow !text-[9.5px] !text-accent-hi">
+            <div className="eyebrow !text-[12px] !text-accent-hi">
               {sec.title}
-              {sec.superset ? ' · SUPERSET' : ''}
+              {sec.superset ? ' · Superset' : ''}
             </div>
             {sec.exercises.map((e) => (
               <div key={e.id} className="flex justify-between gap-3 mt-1">
                 <span className="text-[13.5px]">{e.name}</span>
-                <span className="mono text-[11.5px] text-muted text-right shrink-0">{line(e)}</span>
+                <span className="mono text-[13px] text-muted text-right shrink-0">{line(e)}</span>
               </div>
             ))}
             {open &&
@@ -280,7 +280,7 @@ function SessionCard({ code, session }: { code: string; session: Session }) {
         ))}
         {session.workout && (
           <div>
-            <div className="eyebrow !text-[9.5px] !text-accent-hi">PIECE · {session.workout.name}</div>
+            <div className="eyebrow !text-[12px] !text-accent-hi">Piece · {session.workout.name}</div>
             <div className="text-[13px] mt-1">{session.workout.format}</div>
             {session.workout.lines.map((l, i) => (
               <div key={i} className="text-[12.5px] text-muted">
@@ -291,7 +291,7 @@ function SessionCard({ code, session }: { code: string; session: Session }) {
         )}
         {open && session.warmup.extras.length > 0 && (
           <div>
-            <div className="eyebrow !text-[9.5px]">WARM-UP</div>
+            <div className="eyebrow !text-[12px]">Warm-up</div>
             <div className="text-[12.5px] text-muted mt-1">{session.warmup.extras.map((w) => `${w.name} (${w.dose})`).join(' · ')}</div>
           </div>
         )}

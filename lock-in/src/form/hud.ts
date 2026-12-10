@@ -3,6 +3,7 @@
  * speed, drawn over the video (or on its own) frame by frame. The numbers are the same ones the
  * analysis uses, so what you see on screen matches the report.
  */
+import { sentence } from '@/components/case';
 import { barMotion } from './analyze';
 import { EXERCISES } from './exercises';
 import { BONES, SIDE, type Side } from './landmarks';
@@ -142,7 +143,7 @@ function accent(): string {
 const BONE = 'rgba(232,226,212,0.95)';
 
 function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, s: number, color = '#fff') {
-  ctx.font = `600 ${Math.round(12 * s)}px "Martian Mono Variable", ui-monospace, monospace`;
+  ctx.font = `600 ${Math.round(12 * s)}px "Schibsted Grotesk Variable", ui-sans-serif, sans-serif`;
   const w = ctx.measureText(text).width + 10 * s;
   const hh = 18 * s;
   ctx.fillStyle = 'rgba(8,8,10,0.72)';
@@ -151,7 +152,7 @@ function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number
   ctx.fillStyle = color;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, x, y + 0.5);
+  ctx.fillText(sentence(text), x, y + 0.5);
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -277,11 +278,11 @@ function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
 }
 
 function text(ctx: CanvasRenderingContext2D, t: string, x: number, y: number, size: number, color: string, weight = 600, align: CanvasTextAlign = 'left') {
-  ctx.font = `${weight} ${Math.round(size)}px "Martian Mono Variable", ui-monospace, monospace`;
+  ctx.font = `${weight} ${Math.round(size)}px "Schibsted Grotesk Variable", ui-sans-serif, sans-serif`;
   ctx.fillStyle = color;
   ctx.textAlign = align;
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(t, x, y);
+  ctx.fillText(sentence(t), x, y);
 }
 
 /** Overlay for one frame of the replay (after analysis). */

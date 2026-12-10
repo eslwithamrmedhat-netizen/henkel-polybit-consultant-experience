@@ -45,7 +45,7 @@ export default function Integrations() {
 
   return (
     <div className="pb-nav">
-      <ScreenHeader back eyebrow="READINESS INPUTS" title="DEVICES" />
+      <ScreenHeader back eyebrow="Readiness inputs" title="Devices" />
       <div className="px-4 space-y-3">
         {!native && <WebDevices />}
 
@@ -58,14 +58,14 @@ export default function Integrations() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Apple size={16} />
-              <span className="display-wide text-[14px]">APPLE HEALTH</span>
+              <span className="display-wide text-[14px]">Apple Health</span>
             </div>
             <Status on={!!state.integrations.health?.enabled} />
           </div>
           <p className="text-[13px] text-muted mt-2 leading-relaxed">
-            Your <b className="text-ink">Garmin Instinct</b> reaches LOCK IN through Apple Health: in Garmin Connect → Settings → Connected Apps → Apple Health, switch it on. LOCK IN reads resting HR, HRV, sleep, workouts and body mass — read-only.
+            Your <b className="text-ink">Garmin Instinct</b> reaches Lock In through Apple Health: in Garmin Connect → Settings → Connected Apps → Apple Health, switch it on. Lock In reads resting HR, HRV, sleep, workouts and body mass — read-only.
           </p>
-          {state.integrations.health?.error && <p className="mono text-[11.5px] text-stop mt-2">{state.integrations.health.error}</p>}
+          {state.integrations.health?.error && <p className="mono text-[13px] text-stop mt-2">{state.integrations.health.error}</p>}
           <button
             className={cx('btn w-full mt-4', state.integrations.health?.enabled ? 'btn-ghost' : 'btn-primary', (!native || healthOk === false) && 'opacity-40 pointer-events-none')}
             onClick={() =>
@@ -76,14 +76,14 @@ export default function Integrations() {
               })
             }
           >
-            {busy === 'health' ? 'CONNECTING…' : state.integrations.health?.enabled ? 'RE-CHECK PERMISSIONS' : 'CONNECT APPLE HEALTH'}
+            {busy === 'health' ? 'Connecting…' : state.integrations.health?.enabled ? 'Re-check permissions' : 'Connect Apple Health'}
           </button>
           {state.integrations.health?.enabled && (
             <button className="btn btn-quiet w-full mt-2" onClick={() => setIntegration('health', { enabled: false })}>
-              DISCONNECT
+              Disconnect
             </button>
           )}
-          <p className="text-[11.5px] text-dim mt-3">If nothing shows up: iPhone Settings → Health → Data Access & Devices → LOCK IN → turn categories on.</p>
+          <p className="text-[13px] text-dim mt-3">If nothing shows up: iPhone Settings → Health → Data Access & Devices → Lock In → turn categories on.</p>
         </Card>
 
         {/* WHOOP */}
@@ -96,7 +96,7 @@ export default function Integrations() {
             Recovery %, HRV and sleep performance come from WHOOP’s official API (they aren’t in Apple Health). One-time setup: create a free app at developer.whoop.com, set its redirect URL to <span className="mono text-ink">{WHOOP_REDIRECT}</span>, then paste its Client ID and Secret here. They stay on this phone and are never included in exports.
           </p>
           <a href="https://developer.whoop.com/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 mt-2 eyebrow !text-accent-hi">
-            DEVELOPER.WHOOP.COM <ExternalLink size={11} />
+            Developer.WHOOP.Com <ExternalLink size={11} />
           </a>
           {!whoopOn && (
             <div className="grid gap-2 mt-4">
@@ -104,7 +104,7 @@ export default function Integrations() {
               <input className="field field-left !text-[13px]" placeholder="Client Secret" type="password" autoCapitalize="off" value={creds.clientSecret} onChange={(e) => setCreds((c) => ({ ...c, clientSecret: e.target.value.trim() }))} />
             </div>
           )}
-          {state.integrations.whoop?.error && <p className="mono text-[11.5px] text-stop mt-2">{state.integrations.whoop.error}</p>}
+          {state.integrations.whoop?.error && <p className="mono text-[13px] text-stop mt-2">{state.integrations.whoop.error}</p>}
           {whoopOn ? (
             <button
               className="btn btn-quiet w-full mt-4"
@@ -116,7 +116,7 @@ export default function Integrations() {
                 })
               }
             >
-              DISCONNECT WHOOP
+              Disconnect WHOOP
             </button>
           ) : (
             <button
@@ -128,7 +128,7 @@ export default function Integrations() {
                 })
               }
             >
-              {busy === 'whoop' ? 'OPENING WHOOP…' : 'SIGN IN WITH WHOOP'}
+              {busy === 'whoop' ? 'Opening WHOOP…' : 'Sign in with WHOOP'}
             </button>
           )}
         </Card>
@@ -140,9 +140,9 @@ export default function Integrations() {
         {(state.integrations.health?.enabled || state.integrations.whoop?.enabled) && (
           <>
             <div className="flex items-center justify-between px-1 pt-3">
-              <Eyebrow>LAST 7 DAYS</Eyebrow>
+              <Eyebrow>Last 7 days</Eyebrow>
               <button className="eyebrow flex items-center gap-1 !text-accent-hi" onClick={() => run('sync', () => syncDevices(14))}>
-                <RefreshCw size={11} className={busy === 'sync' ? 'animate-spin' : ''} /> SYNC
+                <RefreshCw size={11} className={busy === 'sync' ? 'animate-spin' : ''} /> Sync
               </button>
             </div>
             <Card className="overflow-x-auto">
@@ -150,7 +150,7 @@ export default function Integrations() {
                 <thead>
                   <tr className="text-left">
                     {['DAY', 'REC', 'HRV', 'RHR', 'SLEEP', 'WORKOUTS'].map((h) => (
-                      <th key={h} className="eyebrow !text-[8.5px] px-3 py-2 border-b border-line">
+                      <th key={h} className="eyebrow !text-[12px] px-3 py-2 border-b border-line">
                         {h}
                       </th>
                     ))}
@@ -175,14 +175,14 @@ export default function Integrations() {
                 </tbody>
               </table>
             </Card>
-            <p className="text-[11px] text-dim px-1">
+            <p className="text-[13px] text-dim px-1">
               HRV: WHOOP reports RMSSD; Apple Health stores SDNN (marked *). They are different measures and aren’t compared. Last sync{' '}
               {[state.integrations.whoop?.lastSync && `WHOOP ${new Date(state.integrations.whoop.lastSync).toLocaleTimeString()}`, state.integrations.health?.lastSync && `Health ${new Date(state.integrations.health.lastSync).toLocaleTimeString()}`].filter(Boolean).join(' · ') || '—'}.
             </p>
           </>
         )}
-        <p className="text-[11.5px] text-muted px-1 leading-relaxed">
-          How devices affect readiness: they can lower GREEN to YELLOW (“execute, don’t chase numbers”) when WHOOP recovery isn’t green, resting HR is 7+ above your 7-day baseline, or sleep is under 6 hours. They never set RED — recovery priority stays your call in the check-in.
+        <p className="text-[13px] text-muted px-1 leading-relaxed">
+          How devices affect readiness: they can lower green to yellow (“execute, don’t chase numbers”) when WHOOP recovery isn’t green, resting HR is 7+ above your 7-day baseline, or sleep is under 6 hours. They never set red — recovery priority stays your call in the check-in.
         </p>
       </div>
     </div>
@@ -190,7 +190,7 @@ export default function Integrations() {
 }
 
 function Status({ on }: { on: boolean }) {
-  return <span className={cx('chip', on && '!text-go !border-go/50')}>{on ? 'CONNECTED' : 'OFF'}</span>;
+  return <span className={cx('chip', on && '!text-go !border-go/50')}>{on ? 'Connected' : 'Off'}</span>;
 }
 
 /** Home-screen web app: Apple Health via a Shortcut, WHOOP by hand. No developer account needed. */
@@ -201,9 +201,9 @@ function WebDevices() {
       <HealthPaste date={today} />
       <WhoopQuickEntry date={today} />
       <Card className="p-5">
-        <Eyebrow className="!text-accent-hi">ONE-TIME SETUP · APPLE SHORTCUT</Eyebrow>
+        <Eyebrow className="!text-accent-hi">One-time setup · Apple shortcut</Eyebrow>
         <p className="text-[13px] text-muted mt-2 leading-relaxed">
-          Your Garmin Instinct writes to Apple Health (Garmin Connect → Settings → Connected Apps → Apple Health → on). This free Shortcut reads Health and copies the numbers for LOCK IN.
+          Your Garmin Instinct writes to Apple Health (Garmin Connect → Settings → Connected Apps → Apple Health → on). This free Shortcut reads Health and copies the numbers for Lock In.
         </p>
         <ol className="mt-3 space-y-2.5 text-[13px] leading-relaxed list-decimal pl-5">
           <li>
@@ -216,19 +216,19 @@ function WebDevices() {
             Repeat step 2 for <b>Heart Rate Variability</b> and <b>Weight</b> (skip any you don’t track).
           </li>
           <li>
-            Sleep (optional): <b>Find Health Samples</b> Type <b>Sleep</b>, Start Date <b>is in the last 1 day</b>, Value <b>is Asleep</b> (or Core / Deep / REM) → <b>Get Details → Duration</b> → <b>Calculate Statistics → Sum</b>.
+            Sleep (optional): <b>Find Health Samples</b> Type <b>Sleep</b>, Start Date <b>is in the last 1 day</b>, Value <b>is Asleep</b> (or Core / Deep / rem) → <b>Get Details → Duration</b> → <b>Calculate Statistics → Sum</b>.
           </li>
           <li>
-            Add <b>Text</b>: <span className="mono text-ink text-[12px]">LOCKIN rhr=[Value] hrv=[Value] kg=[Value] sleep=[Sum]</span> — insert each value with the variable picker.
+            Add <b>Text</b>: <span className="mono text-ink text-[12px]">Lockin rhr=[Value] hrv=[Value] kg=[Value] sleep=[Sum]</span> — insert each value with the variable picker.
           </li>
           <li>
             Add <b>Copy to Clipboard</b>. Done.
           </li>
         </ol>
         <p className="text-[12px] text-muted mt-3 leading-relaxed">
-          Each morning: tap <b>RUN SHORTCUT</b>, come back, tap <b>PASTE</b> (iOS asks once to allow pasting). It also works from the check-in.
+          Each morning: tap <b>Run shortcut</b>, come back, tap <b>Paste</b> (iOS asks once to allow pasting). It also works from the check-in.
         </p>
-        <p className="text-[11.5px] text-dim mt-2">WHOOP doesn’t share recovery or HRV with Apple Health, so type those two numbers from the WHOOP app — it takes seconds.</p>
+        <p className="text-[13px] text-dim mt-2">WHOOP doesn’t share recovery or HRV with Apple Health, so type those two numbers from the WHOOP app — it takes seconds.</p>
       </Card>
     </>
   );

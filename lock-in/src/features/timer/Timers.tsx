@@ -125,7 +125,7 @@ export function HoldTimer({ sec, sides, onDone, label }: { sec: number; sides: 1
           beep(880, 120);
           t.start();
         }}
-        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-accent/60 bg-accent-soft mono text-[11.5px] text-ink"
+        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-accent/60 bg-accent-soft mono text-[13px] text-ink"
       >
         <TimerIcon size={13} /> {label ?? `${sec}s${sides === 2 ? '/SIDE' : ''}`}
       </button>
@@ -133,9 +133,9 @@ export function HoldTimer({ sec, sides, onDone, label }: { sec: number; sides: 1
   return (
     <span className="inline-flex items-center gap-2">
       <Ring value={sideLeft / sec} size={36} stroke={3}>
-        <span className="mono text-[11px]">{Math.ceil(sideLeft)}</span>
+        <span className="mono text-[13px]">{Math.ceil(sideLeft)}</span>
       </Ring>
-      {sides === 2 && <span className="eyebrow !text-[9px] !text-ink">{side === 1 ? 'SIDE 1' : 'SIDE 2'}</span>}
+      {sides === 2 && <span className="eyebrow !text-[12px] !text-ink">{side === 1 ? 'Side 1' : 'Side 2'}</span>}
       <button aria-label={t.paused ? 'Resume' : 'Pause'} onClick={t.paused ? t.resume : t.pause} className="h-8 w-8 grid place-items-center rounded-lg bg-white/5">
         {t.paused ? <Play size={13} /> : <Pause size={13} />}
       </button>
@@ -147,7 +147,7 @@ export function HoldTimer({ sec, sides, onDone, label }: { sec: number; sides: 1
 }
 
 /** The program's time box for a section (A = 15 min, B = 12, C = 3, skill = 8). */
-export function BlockTimer({ minutes, label = 'TIME BOX' }: { minutes: number; label?: string }) {
+export function BlockTimer({ minutes, label = 'Time box' }: { minutes: number; label?: string }) {
   const total = minutes * 60;
   const t = useCountdown(total);
   const cued = useRef<Set<number>>(new Set());
@@ -166,10 +166,10 @@ export function BlockTimer({ minutes, label = 'TIME BOX' }: { minutes: number; l
   }, [t.left]); // eslint-disable-line react-hooks/exhaustive-deps
   const over = t.left <= 0 && (t.running || t.paused);
   return (
-    <div className={cx('inline-flex items-center gap-2 rounded-xl border px-2.5 h-10', over ? 'border-caution text-caution' : t.running ? 'border-accent/60' : 'border-line-2')}>
-      <TimerIcon size={14} className={t.running ? 'text-accent-hi' : 'text-muted'} />
-      <span className="mono text-[13px] tabular-nums w-12">{fmtTime(Math.ceil(t.left))}</span>
-      <span className="eyebrow !text-[9px]">{over ? 'TIME' : label}</span>
+    <div className={cx('inline-flex items-center gap-2 h-10', over && 'text-caution')}>
+      <TimerIcon size={15} className={t.running ? 'text-accent-hi' : 'text-muted'} />
+      <span className="mono text-[16px] font-semibold w-12">{fmtTime(Math.ceil(t.left))}</span>
+      <span className="text-[14px] text-muted">{over ? 'Time' : label}</span>
       {!t.running && !t.paused ? (
         <button aria-label={`Start ${minutes}-minute time box`} onClick={() => { cued.current.clear(); t.start(); haptic(10); }} className="h-7 w-7 grid place-items-center rounded-md bg-white/5">
           <Play size={12} />
