@@ -1,4 +1,4 @@
-import { Award, Lock } from 'lucide-react';
+import { Award, Lock, Moon, Sun, SunMoon } from 'lucide-react';
 import { Card, Counter, cx, Divider, Eyebrow, ScreenHeader, Toggle } from '@/components/ui';
 import { fmtShort, nextMonday, type ISODate } from '@/domain/dates';
 import { achievements, levelFor, LEVELS, planStreak, totalXp, XP, xpEvents } from '@/domain/metrics';
@@ -75,11 +75,11 @@ export function AchievementsPage() {
         <Eyebrow className="px-1 pt-3">Achievements · {list.filter((a) => a.earned).length}/{list.length}</Eyebrow>
         <div className="grid grid-cols-2 gap-3">
           {list.map((a) => (
-            <Card key={a.id} className={cx('p-4', !a.earned && 'opacity-50')}>
+            <Card key={a.id} className="p-4">
               <div className={cx('h-9 w-9 rounded-xl grid place-items-center border', a.earned ? 'border-accent/60 bg-accent-soft text-accent-hi' : 'border-line text-dim')}>
                 {a.earned ? <Award size={16} /> : <Lock size={14} />}
               </div>
-              <div className="display-wide text-[12.5px] mt-3 leading-tight">{a.title}</div>
+              <div className={cx('display-wide text-[13px] mt-3 leading-tight', !a.earned && 'text-muted')}>{a.title}</div>
               <div className="text-[13px] text-muted mt-1 leading-snug">{a.detail}</div>
             </Card>
           ))}
@@ -257,6 +257,26 @@ export function SettingsPage() {
     <div className="pb-nav">
       <ScreenHeader back eyebrow="Lock In" title="Settings" />
       <div className="px-4 space-y-3">
+        <Card className="p-4">
+          <Eyebrow>Appearance</Eyebrow>
+          <div className="grid grid-cols-3 gap-1 mt-3 p-1 rounded-[14px] bg-[var(--fill)]" role="radiogroup" aria-label="Appearance">
+            {(
+              [
+                ['auto', 'Auto', SunMoon],
+                ['day', 'Day', Sun],
+                ['night', 'Night', Moon],
+              ] as const
+            ).map(([v, l, Icon]) => {
+              const on = (s.theme ?? 'auto') === v;
+              return (
+                <button key={v} role="radio" aria-checked={on} onClick={() => set({ theme: v })} className={cx('h-11 rounded-[11px] flex items-center justify-center gap-2 text-[15px] font-semibold transition-colors', on ? 'bg-[var(--tile)] text-ink shadow-sm' : 'text-muted')}>
+                  <Icon size={16} /> {l}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[13px] text-muted mt-2">Auto follows your phone, so it can switch to night at sunset.</p>
+        </Card>
         <Card className="p-4">
           <Eyebrow>Schedule</Eyebrow>
           <label className="block mt-3">

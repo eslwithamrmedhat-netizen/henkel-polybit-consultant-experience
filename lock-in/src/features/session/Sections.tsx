@@ -95,7 +95,7 @@ function WarmupRow({ name, dose, done, onToggle, onTimed }: { name: string; dose
   return (
     <div className="w-full flex items-center gap-3 py-2">
       <button onClick={onToggle} className="flex flex-1 min-w-0 items-center gap-3 text-left py-0.5">
-        <span className={cx('h-6 w-6 shrink-0 rounded-md border grid place-items-center', done ? 'bg-go border-go text-black' : 'border-line-2')}>
+        <span className={cx('h-6 w-6 shrink-0 rounded-md border grid place-items-center', done ? 'bg-go border-go text-bg' : 'border-line-2')}>
           {done && <Check size={14} strokeWidth={3} />}
         </span>
         <span className={cx('flex-1 text-[14px]', done && 'text-muted line-through decoration-white/20')}>{name}</span>

@@ -205,7 +205,7 @@ export default function CheckIn() {
               <span className={cx('display text-[20px]', result === 'GREEN' ? 'text-go' : result === 'YELLOW' ? 'text-caution' : 'text-stop')}>{result}</span>
             </div>
           )}
-          <button className={cx('btn btn-primary w-full', !complete && 'opacity-40 pointer-events-none')} onClick={submit}>
+          <button disabled={!complete} className={cx('btn btn-primary w-full', !complete && 'opacity-40 pointer-events-none')} onClick={submit}>
             {existing ? 'Update check-in' : 'Log readiness'}
           </button>
         </div>

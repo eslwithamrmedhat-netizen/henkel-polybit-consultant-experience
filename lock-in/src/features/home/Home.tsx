@@ -20,6 +20,8 @@ import { READINESS_COPY } from '@/domain/readiness';
 import { plannedDate, sessionsOn, weekSessions } from '@/domain/schedule';
 import { isDefaultProgram, LOCKED_LABEL, PROGRAM } from '@/program/program';
 import { useTodayContext } from '@/store/hooks';
+import { useStore } from '@/store/store';
+import { useTheme } from '@/components/theme';
 import type { SessionRef } from '@/domain/schedule';
 import { FuelCard } from '../fuel/FuelCard';
 import { DeviceCard } from '../integrations/DeviceCard';
@@ -58,9 +60,12 @@ export default function Home() {
       <header className="pt-safe px-5">
         <div className="flex items-center justify-between h-12 mt-1">
           <span className="text-[15px] text-muted">{weekday(today)}</span>
-          <button aria-label="Timer" onClick={() => nav('/timer')} className="h-10 w-10 -mr-1 rounded-full bg-[var(--tile)] grid place-items-center">
-            <TimerIcon size={18} />
-          </button>
+          <div className="flex gap-2 -mr-1">
+            <ThemeButton />
+            <button aria-label="Timer" onClick={() => nav('/timer')} className="h-10 w-10 rounded-full bg-[var(--tile)] grid place-items-center">
+              <TimerIcon size={18} />
+            </button>
+          </div>
         </div>
         <h1 className="text-[34px] font-bold tracking-[-0.03em] leading-none">Today</h1>
       </header>
@@ -135,6 +140,18 @@ export default function Home() {
         )}
       </div>
     </div>
+  );
+}
+
+/** One tap between the day and night versions. Settings has Auto as well. */
+function ThemeButton() {
+  const theme = useTheme();
+  const set = useStore((s) => s.setSettings);
+  const day = theme === 'day';
+  return (
+    <button aria-label={day ? 'Switch to night' : 'Switch to day'} onClick={() => set({ theme: day ? 'night' : 'day' })} className="h-10 w-10 rounded-full bg-[var(--tile)] grid place-items-center">
+      {day ? <Moon size={18} /> : <Sun size={18} />}
+    </button>
   );
 }
 
@@ -462,7 +479,7 @@ function WeekCard() {
             <span
               className={cx(
                 'h-9 w-9 rounded-full grid place-items-center text-[13px] font-semibold',
-                d.done ? 'bg-go text-[#08080a]' : d.missed ? 'bg-caution/20 text-caution' : d.isToday ? 'bg-accent text-white' : d.count ? 'bg-[var(--tile-3)] text-ink' : 'text-muted',
+                d.done ? 'bg-go text-bg' : d.missed ? 'bg-caution/20 text-caution' : d.isToday ? 'bg-accent text-white' : d.count ? 'bg-[var(--tile-3)] text-ink' : 'text-muted',
               )}
             >
               {d.done ? <Check size={16} strokeWidth={3} /> : d.count ? Number(d.date.slice(8)) : '–'}

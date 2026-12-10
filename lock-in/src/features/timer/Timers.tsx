@@ -136,10 +136,10 @@ export function HoldTimer({ sec, sides, onDone, label }: { sec: number; sides: 1
         <span className="mono text-[13px]">{Math.ceil(sideLeft)}</span>
       </Ring>
       {sides === 2 && <span className="eyebrow !text-[12px] !text-ink">{side === 1 ? 'Side 1' : 'Side 2'}</span>}
-      <button aria-label={t.paused ? 'Resume' : 'Pause'} onClick={t.paused ? t.resume : t.pause} className="h-8 w-8 grid place-items-center rounded-lg bg-white/5">
+      <button aria-label={t.paused ? 'Resume' : 'Pause'} onClick={t.paused ? t.resume : t.pause} className="h-8 w-8 grid place-items-center rounded-lg bg-[var(--fill)]">
         {t.paused ? <Play size={13} /> : <Pause size={13} />}
       </button>
-      <button aria-label="Stop timer" onClick={t.reset} className="h-8 w-8 grid place-items-center rounded-lg bg-white/5">
+      <button aria-label="Stop timer" onClick={t.reset} className="h-8 w-8 grid place-items-center rounded-lg bg-[var(--fill)]">
         <X size={13} />
       </button>
     </span>
@@ -171,15 +171,15 @@ export function BlockTimer({ minutes, label = 'Time box' }: { minutes: number; l
       <span className="mono text-[16px] font-semibold w-12">{fmtTime(Math.ceil(t.left))}</span>
       <span className="text-[14px] text-muted">{over ? 'Time' : label}</span>
       {!t.running && !t.paused ? (
-        <button aria-label={`Start ${minutes}-minute time box`} onClick={() => { cued.current.clear(); t.start(); haptic(10); }} className="h-7 w-7 grid place-items-center rounded-md bg-white/5">
+        <button aria-label={`Start ${minutes}-minute time box`} onClick={() => { cued.current.clear(); t.start(); haptic(10); }} className="h-7 w-7 grid place-items-center rounded-md bg-[var(--fill)]">
           <Play size={12} />
         </button>
       ) : (
         <>
-          <button aria-label={t.paused ? 'Resume' : 'Pause'} onClick={t.paused ? t.resume : t.pause} className="h-7 w-7 grid place-items-center rounded-md bg-white/5">
+          <button aria-label={t.paused ? 'Resume' : 'Pause'} onClick={t.paused ? t.resume : t.pause} className="h-7 w-7 grid place-items-center rounded-md bg-[var(--fill)]">
             {t.paused ? <Play size={12} /> : <Pause size={12} />}
           </button>
-          <button aria-label="Reset time box" onClick={t.reset} className="h-7 w-7 grid place-items-center rounded-md bg-white/5">
+          <button aria-label="Reset time box" onClick={t.reset} className="h-7 w-7 grid place-items-center rounded-md bg-[var(--fill)]">
             <RotateCcw size={12} />
           </button>
         </>

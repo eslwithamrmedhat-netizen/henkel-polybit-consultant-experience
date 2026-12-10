@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { HashRouter, MemoryRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { isArtifact } from '@/native/artifactEnv';
 import { cx } from '@/components/ui';
+import { useTheme } from '@/components/theme';
 import { findSession } from '@/program/program';
 import { useTodayContext } from '@/store/hooks';
 import { useStore } from '@/store/store';
@@ -72,13 +73,13 @@ function usePhase() {
     const sessionDeload = m ? !!findSession(m[1])?.session.deload : undefined;
     const phase = sessionDeload ?? deload ? 'deload' : 'build';
     document.documentElement.dataset.phase = phase;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#08080a');
   }, [loc.pathname, deload]);
 }
 
 function Shell() {
   const loc = useLocation();
   usePhase();
+  useTheme();
   const focus = FOCUS_ROUTES.some((r) => loc.pathname.startsWith(r));
   useEffect(() => {
     window.scrollTo(0, 0);

@@ -52,14 +52,14 @@ export default function Journey() {
                   >
                     {loaded ? `B${b.number}` : <Lock size={15} />}
                   </div>
-                  <Card className={cx('flex-1 p-4', !loaded && 'opacity-60')}>
+                  <Card className="flex-1 p-4">
                     <div className="flex items-center justify-between">
                       <Eyebrow>
                         Block {b.number} · Weeks {b.weekNumbers[0]}–{b.weekNumbers[3]}
                       </Eyebrow>
                       {loaded ? <span className="chip !text-accent-hi !border-accent/50">{active ? 'Active' : current > b.weekNumbers[3] ? 'Complete' : 'Loaded'}</span> : <span className="chip">Locked</span>}
                     </div>
-                    <div className="display text-[30px] mt-2">{loaded ? b.name : 'Locked'}</div>
+                    <div className={cx('display text-[30px] mt-2', !loaded && 'text-muted')}>{loaded ? b.name : 'Locked'}</div>
                     {!loaded && <div className="eyebrow !text-[12px] mt-1">{LOCKED_LABEL}</div>}
                     {!loaded && (
                       <button className="btn btn-quiet mt-3 !h-9 !text-[13px]" onClick={() => nav('/more/import')}>

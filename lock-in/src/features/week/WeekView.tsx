@@ -177,7 +177,7 @@ function ExtraChips({ date }: { date: ISODate }) {
   return (
     <div className="flex flex-wrap gap-1.5 px-2 pb-1.5 pt-0.5">
       {logged.map((a) => (
-        <span key={a.id} className="chip !h-5 !text-[12px] !text-ink !border-white/25">
+        <span key={a.id} className="chip !h-5 !text-[12px] !text-ink !border-line-2">
           + {SPORTS[a.sport].label} · {a.minutes}′ · RPE {a.rpe}
         </span>
       ))}
@@ -198,7 +198,7 @@ function SessionRow({ r, onOpen, onMove }: { r: SessionRef; onOpen: () => void; 
     <div
       draggable
       onDragStart={(e) => e.dataTransfer.setData('text/session', r.session.id)}
-      className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-white/[0.03] cursor-pointer group"
+      className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-[var(--fill)] cursor-pointer group"
     >
       <GripVertical size={14} className="text-dim hidden md:block opacity-0 group-hover:opacity-100" />
       <button onClick={onOpen} className="flex-1 min-w-0 text-left flex items-center gap-2.5">

@@ -54,7 +54,7 @@ export function Ring({
   size = 64,
   stroke = 5,
   color = 'var(--accent)',
-  track = 'rgba(255,255,255,0.07)',
+  track = 'var(--track)',
   children,
 }: {
   value: number;
@@ -138,7 +138,7 @@ export function Sheet({
             transition={{ type: 'spring', damping: 30, stiffness: 340 }}
           >
             <div className="sticky top-0 z-10 flex items-center justify-between px-5 pt-5 pb-3 bg-bg">
-              <div className="mx-auto absolute left-1/2 -translate-x-1/2 top-2 h-1 w-9 rounded-full bg-white/15 md:hidden" />
+              <div className="mx-auto absolute left-1/2 -translate-x-1/2 top-2 h-1 w-9 rounded-full bg-[var(--line-2)] md:hidden" />
               <div className="text-[17px] font-semibold text-ink">{title}</div>
               <button aria-label="Close" onClick={onClose} className="-mr-2 h-9 w-9 grid place-items-center rounded-full text-muted">
                 <X size={16} />
@@ -288,7 +288,7 @@ export function Sparkline({
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className="w-full" style={{ height }} preserveAspectRatio="none">
       {[0.25, 0.5, 0.75].map((f) => (
-        <line key={f} x1={0} x2={width} y1={height * f} y2={height * f} stroke="rgba(255,255,255,0.05)" strokeDasharray="2 4" />
+        <line key={f} x1={0} x2={width} y1={height * f} y2={height * f} stroke="var(--line)" strokeDasharray="2 4" />
       ))}
       {values.length > 1 && (
         <motion.path d={d} fill="none" stroke="var(--accent)" strokeWidth={1.8} initial={{ pathLength: 0 } as never} animate={{ pathLength: 1 } as never} transition={{ duration: 1, ease: 'easeOut' }} />

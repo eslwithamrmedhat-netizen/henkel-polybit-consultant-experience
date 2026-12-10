@@ -128,7 +128,11 @@ export interface Settings {
   notifications?: NotificationSettings;
   /** Used by the form check to turn pixels into metres. */
   heightCm?: number;
+  /** Day or night look; auto follows the phone. */
+  theme?: ThemeSetting;
 }
+
+export type ThemeSetting = 'auto' | 'day' | 'night';
 
 export type Sport = 'kickboxing' | 'football';
 

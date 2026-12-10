@@ -23,13 +23,13 @@ export function RestTimerBar({ t }: { t: RestTimer }) {
               <div className="eyebrow">{t.paused ? 'Paused' : t.remaining === 0 ? 'Rest complete' : 'Rest'}</div>
               <div className="display-wide text-[12px] truncate mt-0.5">{t.label}</div>
             </div>
-            <button onClick={() => t.add(15)} className="h-11 px-3 rounded-xl bg-white/5 mono text-[12px]">
+            <button onClick={() => t.add(15)} className="h-11 px-3 rounded-xl bg-[var(--fill)] mono text-[12px]">
               +15
             </button>
-            <button onClick={t.togglePause} aria-label={t.paused ? 'Resume' : 'Pause'} className="h-11 w-11 grid place-items-center rounded-xl bg-white/5">
+            <button onClick={t.togglePause} aria-label={t.paused ? 'Resume' : 'Pause'} className="h-11 w-11 grid place-items-center rounded-xl bg-[var(--fill)]">
               {t.paused ? <Play size={16} /> : <Pause size={16} />}
             </button>
-            <button onClick={t.skip} aria-label="Skip rest" className="h-11 w-11 grid place-items-center rounded-xl bg-white/5">
+            <button onClick={t.skip} aria-label="Skip rest" className="h-11 w-11 grid place-items-center rounded-xl bg-[var(--fill)]">
               <SkipForward size={16} />
             </button>
           </div>

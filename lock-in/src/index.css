@@ -13,10 +13,10 @@
   --line: rgba(255, 255, 255, 0.065);
   --line-2: rgba(255, 255, 255, 0.12);
   --text: #eeece7;
-  --muted: #8f8d89;
-  --dim: #5c5b58;
+  --muted: #a19f9a;
+  --dim: #8c8a86;
   --accent: #c4222f;
-  --accent-hi: #e0333f;
+  --accent-hi: #f2525c;
   /* small text on a solid accent block: cream on red (5:1), black on the green deload (6:1) */
   --on-accent-2: #f2efe8;
   --accent-soft: rgba(196, 34, 47, 0.14);
@@ -33,7 +33,38 @@
   --tile: #161619;
   --tile-2: #1f1f23;
   --tile-3: #2a2a2f;
+  /* ring tracks and quiet button fills */
+  --track: rgba(255, 255, 255, 0.07);
+  --fill: rgba(255, 255, 255, 0.05);
   color-scheme: dark;
+}
+
+/* Day: warm off-white page, white tiles, same red. Small text stays at 4.5:1 or better. */
+:root[data-theme='day'] {
+  --bg: #f3f2ef;
+  --surface: #ffffff;
+  --surface-2: #ebeae6;
+  --surface-3: #e0ded9;
+  --line: rgba(18, 18, 20, 0.08);
+  --line-2: rgba(18, 18, 20, 0.15);
+  --text: #121214;
+  --muted: #55534e;
+  --dim: #66645f;
+  --accent: #c4222f;
+  --accent-hi: #b01e2a;
+  --accent-soft: rgba(196, 34, 47, 0.1);
+  --accent-glow: rgba(196, 34, 47, 0.22);
+  --go: #1d7146;
+  --caution: #82580c;
+  --stop: #b42a33;
+  --power: #5a5140;
+  --edge: rgba(18, 18, 20, 0.1);
+  --tile: #ffffff;
+  --tile-2: #f3f2ef;
+  --tile-3: #e6e4e0;
+  --track: rgba(18, 18, 20, 0.08);
+  --fill: rgba(18, 18, 20, 0.05);
+  color-scheme: light;
 }
 
 /* Week 4 — deload. Calmer accent, same structure. */
@@ -43,6 +74,14 @@
   --on-accent-2: #0b0b0c;
   --accent-soft: rgba(111, 156, 134, 0.14);
   --accent-glow: rgba(111, 156, 134, 0.32);
+}
+/* Day deload: a deeper green so white text and green labels stay readable on light tiles. */
+:root[data-theme='day'][data-phase='deload'] {
+  --accent: #4b7c65;
+  --accent-hi: #3d6a55;
+  --on-accent-2: #f2efe8;
+  --accent-soft: rgba(75, 124, 101, 0.12);
+  --accent-glow: rgba(75, 124, 101, 0.24);
 }
 
 @theme {
@@ -264,6 +303,9 @@ input[type='number'] {
 }
 input[type='date'] {
   color-scheme: dark;
+}
+:root[data-theme='day'] input[type='date'] {
+  color-scheme: light;
 }
 
 ::selection {
