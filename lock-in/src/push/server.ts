@@ -78,7 +78,8 @@ export async function handleApi(req: Request, store: RecordStore, send: Sender, 
   if (route === 'test') {
     const status = await send(sub, { title: 'LOCK IN', body: 'Notifications are on. Reminders will arrive here even when the app is closed.', tag: 'test', route: '/more/notifications' });
     if (GONE.has(status)) await store.delete(key);
-    return status >= 200 && status < 300 ? json(200, { ok: true }, h) : json(502, { error: `The push service answered ${status}.` }, h);
+    if (status >= 200 && status < 300) return json(200, { ok: true }, h);
+    return json(502, { error: status ? `The push service answered ${status}.` : 'Couldn’t send. Check VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY on the server.' }, h);
   }
   return json(404, { error: 'Not found.' }, h);
 }

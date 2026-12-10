@@ -1,6 +1,6 @@
 # LOCK IN — 16-Week Hybrid Build
 
-A private, offline-first training operating system. Mobile-first PWA (React + TypeScript + Vite + Tailwind v4 + Framer Motion). No backend, no account: all data stays on the device (localStorage + IndexedDB for photos).
+A private, offline-first training operating system. Mobile-first PWA (React + TypeScript + Vite + Tailwind v4 + Framer Motion). No account: all data stays on the device (localStorage + IndexedDB for photos). The optional servers (AI coach, web push reminders) get only what those features send, and say so on screen.
 
 > I don't need motivation. I need today's mission.
 
@@ -89,7 +89,7 @@ A full program takes 1–3 minutes to write. That's longer than the 30–60 s li
 
 **More → Notifications → Turn on notifications.** Reminders then arrive on Android, desktop browsers and the iPhone home-screen app (iOS 16.4+, added via Share → Add to Home Screen) even when LOCK IN is closed. The iOS app from the App Store build keeps using local notifications and doesn't use this.
 
-How it works: the phone plans its reminders exactly as before (`src/domain/notifications.ts`) and sends the next 7 days of them (time, title, text, screen to open) with its push subscription to `/api/push/sync`, again whenever the plan changes. A scheduled function (`netlify/functions/push-send.mts`, every 5 minutes, so a reminder can be up to 5 minutes late) delivers each one when it's due and marks it sent. **Turn off** deletes everything stored for that browser. Sent reminders are dropped, and a subscription is deleted when the browser's push service says it's gone or after 30 days without a sync.
+How it works: the phone plans its reminders exactly as before (`src/domain/notifications.ts`) and sends the next 7 days of them (time, title, text, screen to open) with its push subscription to `/api/push/sync`, again whenever the plan changes. A scheduled function (`netlify/functions/push-send.mts`, every 5 minutes, so a reminder can be up to 5 minutes late) delivers each one when it's due and marks it sent. **Turn off** deletes everything stored for that browser: the push address and the queued reminders. Sent reminders are dropped, and a subscription is deleted when the browser's push service says it's gone or after 30 days without a sync.
 
 The server only accepts what it can check (`src/push/shared.ts`): up to 60 reminders within 15 days, short plain text, links to app screens only, and subscriptions on the browsers' own push services (Google, Mozilla, Apple, Microsoft), so it can't be used to send requests anywhere else. Records are stored in Netlify Blobs (`lockin-push`) under a hash of the subscription. The API is rate-limited per visitor. The reminder text can include the session names and, on days your watch flags, sleep or recovery numbers; the Notifications screen says so next to the switch.
 

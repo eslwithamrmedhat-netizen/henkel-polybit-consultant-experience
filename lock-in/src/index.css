@@ -275,7 +275,7 @@ input[type='date'] {
   .pb-nav {
     padding-bottom: 0 !important;
   }
-  body {
+  .form-report {
     zoom: 0.88;
   }
   .print-avoid {

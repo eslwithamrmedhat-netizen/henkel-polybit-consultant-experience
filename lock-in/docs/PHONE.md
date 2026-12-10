@@ -12,11 +12,11 @@ Repository → **Settings → Pages** → Build and deployment → Source: **Dep
 
 Open the link in **Safari** → **Share** → **Add to Home Screen** → Add. Open LOCK IN from the new icon (not from Safari — the home-screen app keeps its own data).
 
-## 3 · Reminders → your Calendar
+## 3 · Reminders
 
-iPhone home-screen web apps can't schedule their own notifications, so LOCK IN puts them in Calendar, which alerts you natively.
+**Notifications (iOS 16.4+):** open LOCK IN from the home-screen icon → More → **Notifications** → **Turn on notifications** → Allow. Reminders then arrive even when the app is closed. This needs the LOCK IN site on Netlify with push set up (README → Web push).
 
-More → **Notifications** → set times/types → **Add events to Calendar** → choose a new calendar named “LOCK IN” → Add All.
+**Or Calendar:** More → **Notifications** → set times/types → **Add events to Calendar** → choose a new calendar named “LOCK IN” → Add All. Use one or the other, not both, or you'll get every reminder twice.
 If nothing happens from the home-screen app, tap **Open in Safari** and add from there. After rescheduling or changing times, delete the “LOCK IN” calendar and add again.
 
 ## 4 · Garmin Instinct via Apple Health (Shortcut)
@@ -33,7 +33,7 @@ WHOOP doesn't share recovery or HRV with Apple Health. Type recovery % and HRV f
 |---|---|---|
 | Training app, logging, progress, PDF import | ✓ | ✓ |
 | Works offline | ✓ | ✓ |
-| Reminders | via Calendar alerts | in-app notifications |
+| Reminders | web push notifications (iOS 16.4+) or Calendar alerts | in-app notifications |
 | Garmin / Apple Health | Shortcut + Paste | automatic |
 | WHOOP | type 2 numbers | automatic |
 

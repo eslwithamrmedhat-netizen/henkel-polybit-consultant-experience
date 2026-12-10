@@ -37,6 +37,7 @@ export function webPushSender(): Sender {
       return r.statusCode;
     } catch (err) {
       const code = (err as { statusCode?: number }).statusCode;
+      if (typeof code !== 'number') console.error('push send failed:', err instanceof Error ? err.message : 'unknown error');
       return typeof code === 'number' ? code : 0;
     }
   };

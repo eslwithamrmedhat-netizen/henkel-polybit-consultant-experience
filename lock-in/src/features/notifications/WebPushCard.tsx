@@ -82,7 +82,7 @@ export function WebPushCard() {
       )}
       {msg && <p className={cx('text-[12.5px] mt-3', msg.ok ? 'text-go' : 'text-stop')}>{msg.text}</p>}
       <p className="text-[11.5px] text-dim mt-3 leading-relaxed">
-        To reach you while the app is closed, the next 7 days of reminders (time and text: session names, and your sleep or recovery numbers on days your watch flags) are kept on the LOCK IN server until they’re sent, then deleted. Nothing else is stored. Turning this off deletes them.
+        To reach you while the app is closed, the LOCK IN server keeps this browser’s push address and the next 7 days of reminders (time and text: session names, and your sleep or recovery numbers on days your watch flags). Each reminder is deleted within an hour of being sent. No name, account or other data is stored. Turning this off deletes it all.
       </p>
     </Card>
   );
