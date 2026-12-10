@@ -60,6 +60,7 @@ src/coach/
   engine.ts     on-device coach: no network, no key (also the fallback)
   expand.ts     cleans the plan (clamps everything) and expands it into a Program
   library.ts    saved programs, ids, Monday start dates
+  files.ts      photos / PDFs / text for the coach: read, shrink, limits, draft storage
   edge.ts       the Netlify Edge Function that holds the API key
 src/features/coach/  intake, generating, preview and library screens
 ```
@@ -68,6 +69,8 @@ src/features/coach/  intake, generating, preview and library screens
 1. **Your own Anthropic API key** (Your programs → settings). It's stored on the device only and never goes into backups or exports, and calls go straight to Anthropic.
 2. **The LOCK IN coach server.** Its URL comes from `VITE_COACH_URL` at build time, or is typed in under settings.
 3. **The on-device coach.** It's used when neither is set up, when "Always use the on-device coach" is on, or when Claude can't be reached; the preview then says why.
+
+**Photos and documents.** On the last step you can attach up to 6 files for the coach to assess first: physique photos, InBody or DEXA scans, blood work, physio notes, an old program, or your latest progress photos from the app. Each file gets a one-line note ("front, relaxed", "blood test, May"). Photos are shrunk on the phone to 1568 px JPEGs; PDFs (up to 100 pages) and text files are sent as documents; everything together stays under about 4 MB so a request fits a Netlify function body. The files go only with the blueprint request; the phase requests get the coach's written assessment instead. The preview shows **What your coach saw**: per file, what it found and what it changed in the plan. Files stay in IndexedDB on the phone until you remove them; the program keeps only their names and the assessment. The server (`vetCoachBody` → `vetFileBlocks`) accepts only label + file pairs it can rebuild itself: base64 JPEG/PNG/WebP/GIF images, base64 PDFs and plain text, with size caps. The on-device coach can't read files.
 
 Claude requests use `claude-opus-5-5` with adaptive thinking, structured outputs (JSON schema) and streaming. They also send server-side fallbacks (`server-side-fallback-2026-07-01`, `fallbacks: "default"`): if a request is refused, the API retries it on a fallback model. Everything the model returns is treated as untrusted. `expand.ts` clamps sets, rest, list lengths and week counts so a bad answer can't break the player.
 

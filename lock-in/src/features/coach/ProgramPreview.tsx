@@ -100,6 +100,37 @@ export default function ProgramPreview() {
           <p className="text-[14px] text-ink/90 mt-2 leading-relaxed">{bp.rationale}</p>
         </Card>
 
+        {bp.assessment && bp.assessment.length > 0 && (
+          <Card className="p-4">
+            <Eyebrow>WHAT YOUR COACH SAW</Eyebrow>
+            <ol className="grid gap-4 mt-3">
+              {bp.assessment.map((x, i) => (
+                <li key={i}>
+                  <div className="mono text-[10.5px] text-dim truncate">
+                    {i + 1}. {x.file}
+                  </div>
+                  <p className="text-[13.5px] text-ink/90 mt-1 leading-relaxed">{x.findings}</p>
+                  {x.changes && (
+                    <p className="text-[13px] text-muted mt-1.5 leading-relaxed">
+                      <span className="eyebrow !text-[9px] !text-accent-hi mr-1.5">IN THE PLAN</span>
+                      {x.changes}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <p className="text-[11px] text-dim mt-3 leading-relaxed">A coach’s read, not a medical opinion. Check anything health-related with your doctor.</p>
+          </Card>
+        )}
+        {(!bp.assessment || bp.assessment.length === 0) && p.files && p.files.length > 0 && (
+          <Card className="p-4">
+            <Eyebrow>YOUR FILES</Eyebrow>
+            <p className="text-[13px] text-muted mt-2 leading-relaxed">
+              {p.files.length} file{p.files.length > 1 ? 's were' : ' was'} attached but not assessed{p.source === 'ai' ? '' : ': the on-device coach wrote this program'}. Rebuild with the AI coach to have them read.
+            </p>
+          </Card>
+        )}
+
         {/* split */}
         <Card className="p-4">
           <Eyebrow>YOUR WEEK</Eyebrow>

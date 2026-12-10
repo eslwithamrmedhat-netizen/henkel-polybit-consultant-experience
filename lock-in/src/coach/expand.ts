@@ -109,6 +109,10 @@ export function sanitiseBlueprint(b: Blueprint, days: number, weeks: number): Bl
       .map((p) => ({ title: text(p?.title, 60), body: text(p?.body, 400) }))
       .filter((p) => p.title),
     weeklyCheck: text(b?.weeklyCheck, 300),
+    assessment: (b?.assessment ?? [])
+      .slice(0, 8)
+      .map((x) => ({ file: text(x?.file, 80), findings: text(x?.findings, 900), changes: text(x?.changes, 600) }))
+      .filter((x) => x.findings),
   };
 }
 

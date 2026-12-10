@@ -14,7 +14,8 @@ import { vetCoachBody } from './request';
 
 declare const Netlify: { env: { get(name: string): string | undefined } };
 
-const MAX_BODY_BYTES = 200_000;
+/** Room for the attached files (FILE_LIMITS.totalChars) plus the request itself. */
+const MAX_BODY_BYTES = 6_000_000;
 
 function corsHeaders(req: Request, allowed: string[]): Record<string, string> {
   const origin = req.headers.get('origin');
@@ -52,7 +53,10 @@ export default async function coach(req: Request): Promise<Response> {
 
   let body: unknown;
   try {
-    body = await req.json();
+    // Checked again after reading: a chunked upload has no content-length.
+    const raw = await req.text();
+    if (raw.length > MAX_BODY_BYTES) return json(413, 'Request too large.', cors);
+    body = JSON.parse(raw);
   } catch {
     return json(400, 'Body must be JSON.', cors);
   }

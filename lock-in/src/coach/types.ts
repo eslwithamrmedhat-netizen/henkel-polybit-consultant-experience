@@ -51,6 +51,33 @@ export interface CoachAnswers {
   prompt: string;
 }
 
+/**
+ * A photo or document the athlete gives the coach to assess (physique photos, body scans,
+ * blood work, physio reports, an old program). Kept on the device; sent to Claude only
+ * with the blueprint request.
+ */
+export interface CoachFile {
+  id: string;
+  name: string;
+  kind: 'image' | 'pdf' | 'text';
+  mediaType: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif' | 'application/pdf' | 'text/plain';
+  /** Base64 for images and PDFs, plain text for text files. */
+  data: string;
+  /** What the athlete says it is, e.g. "front photo, today" or "blood test, May". */
+  note: string;
+  /** Size of `data` in bytes as sent. */
+  bytes: number;
+}
+
+/** What the coach took from one attached file. */
+export interface FileAssessment {
+  file: string;
+  /** What the coach sees or reads in it. */
+  findings: string;
+  /** How the program changed because of it. */
+  changes: string;
+}
+
 /* ───────────── model output: step 1 ───────────── */
 
 export type Focus = 'UPPER' | 'LOWER' | 'FULL' | 'PUSH' | 'PULL' | 'LEGS' | 'CONDITIONING' | 'SKILL' | 'RUN' | 'RECOVERY' | 'OFF';
@@ -83,6 +110,8 @@ export interface Blueprint {
   principles: { title: string; body: string }[];
   /** What to check each week to know it is working. */
   weeklyCheck: string;
+  /** One entry per attached file. Missing on programs made before files existed. */
+  assessment?: FileAssessment[];
 }
 
 /* ───────────── model output: step 2 ───────────── */

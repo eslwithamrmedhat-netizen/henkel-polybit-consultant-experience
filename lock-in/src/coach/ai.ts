@@ -12,7 +12,7 @@ import type Anthropic from '@anthropic-ai/sdk';
 import { generateLocally } from './engine';
 import { sanitiseBlueprint, sanitisePhase } from './expand';
 import { coachParams, type CoachCall } from './request';
-import type { Blueprint, CoachAnswers, GeneratedPlan, PhasePlan } from './types';
+import type { Blueprint, CoachAnswers, CoachFile, GeneratedPlan, PhasePlan } from './types';
 
 export type CoachMode = { kind: 'server'; url: string } | { kind: 'key'; apiKey: string } | { kind: 'engine' };
 
@@ -63,6 +63,8 @@ async function explain(err: unknown): Promise<CoachError> {
   if (err instanceof SDK.AuthenticationError || err instanceof SDK.PermissionDeniedError)
     return new CoachError('The API key was rejected.', 'auth');
   if (err instanceof SDK.RateLimitError) return new CoachError('The coach is busy right now.', 'busy');
+  if (err instanceof SDK.BadRequestError || (err instanceof SDK.APIError && err.status === 413))
+    return new CoachError('The coach couldn’t take this request. A file may be too large or unreadable.', 'server');
   if (err instanceof SDK.APIConnectionError) return new CoachError('Could not reach the coach.', 'network');
   if (err instanceof SDK.APIError) {
     if (err.status === 529 || err.status === 503) return new CoachError('The coach is overloaded right now.', 'busy');
@@ -89,17 +91,24 @@ async function ask<T>(client: Anthropic, call: CoachCall, signal: AbortSignal | 
   }
 }
 
+export interface GenerateOptions {
+  signal?: AbortSignal;
+  onProgress?: (p: CoachProgress) => void;
+  /** Photos and documents for the coach to assess (Claude only). */
+  files?: CoachFile[];
+}
+
 /** Writes a program with Claude. Throws CoachError; an abort rethrows the AbortError. */
 export async function generateWithClaude(
   a: CoachAnswers,
   mode: Exclude<CoachMode, { kind: 'engine' }>,
-  opts: { signal?: AbortSignal; onProgress?: (p: CoachProgress) => void } = {},
+  opts: GenerateOptions = {},
 ): Promise<GeneratedPlan> {
   const report = opts.onProgress ?? (() => {});
   try {
     const client = await makeClient(mode);
     report({ stage: 'blueprint', done: 0, total: 0, chars: 0 });
-    const raw = await ask<Blueprint>(client, { kind: 'blueprint', answers: a }, opts.signal, (chars) =>
+    const raw = await ask<Blueprint>(client, { kind: 'blueprint', answers: a, files: opts.files }, opts.signal, (chars) =>
       report({ stage: 'blueprint', done: 0, total: 0, chars }),
     );
     const blueprint = sanitiseBlueprint(raw, a.days, a.weeks);
@@ -144,7 +153,7 @@ export async function generateWithClaude(
 export async function generatePlan(
   a: CoachAnswers,
   mode: CoachMode,
-  opts: { signal?: AbortSignal; onProgress?: (p: CoachProgress) => void } = {},
+  opts: GenerateOptions = {},
 ): Promise<CoachResult> {
   if (mode.kind !== 'engine') {
     try {

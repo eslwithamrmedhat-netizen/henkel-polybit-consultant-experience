@@ -634,6 +634,7 @@ export function generateLocally(a: CoachAnswers): GeneratedPlan {
     split,
     phases,
     principles: principles(a),
+    assessment: [],
     weeklyCheck: a.style === 'running' ? 'Easy runs feel easy and your interval pace holds or improves.' : 'Your main lifts or progressions move up at the same effort, and you recover by the next session.',
   };
   const phasePlans: PhasePlan[] = phases.map((ph, pi) => ({

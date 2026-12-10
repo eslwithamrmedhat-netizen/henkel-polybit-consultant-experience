@@ -33,6 +33,7 @@ export const BLUEPRINT_SCHEMA = obj({
   phases: arr(obj({ name: str, weeks: int, goal: str, progression: str, deloadLastWeek: bool })),
   principles: arr(obj({ title: str, body: str })),
   weeklyCheck: str,
+  assessment: arr(obj({ file: str, findings: str, changes: str })),
 });
 
 const EXERCISE = obj({

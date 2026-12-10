@@ -6,7 +6,7 @@ import { create } from 'zustand';
 import { DEFAULT_COACH_URL, generatePlan, type CoachMode, type CoachProgress } from '@/coach/ai';
 import { buildProgram } from '@/coach/expand';
 import { newProgramId } from '@/coach/library';
-import type { CoachAnswers } from '@/coach/types';
+import type { CoachAnswers, CoachFile } from '@/coach/types';
 import { nextMonday, toISO } from '@/domain/dates';
 import { useStore, type CoachSettings } from '@/store/store';
 
@@ -38,7 +38,7 @@ export const useCoachRun = create<RunState>(() => ({ status: 'idle' }));
 
 let controller: AbortController | null = null;
 
-export async function startRun(answers: CoachAnswers) {
+export async function startRun(answers: CoachAnswers, files: CoachFile[] = []) {
   if (useCoachRun.getState().status === 'running') return;
   const store = useStore.getState();
   const mode = coachMode(store.coach);
@@ -47,6 +47,7 @@ export async function startRun(answers: CoachAnswers) {
   try {
     const { plan, fallbackReason } = await generatePlan(answers, mode, {
       signal: controller.signal,
+      files,
       onProgress: (progress) => useCoachRun.setState({ progress }),
     });
     const id = newProgramId();
@@ -60,6 +61,7 @@ export async function startRun(answers: CoachAnswers) {
       createdAt: new Date().toISOString(),
       startDate: nextMonday(today),
       fallbackReason,
+      files: files.map((f) => ({ name: f.name, kind: f.kind, note: f.note })),
     });
     useCoachRun.setState({ status: 'done', resultId: id });
   } catch (err) {

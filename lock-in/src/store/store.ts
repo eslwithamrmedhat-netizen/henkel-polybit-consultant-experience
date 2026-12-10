@@ -192,6 +192,8 @@ export interface CustomProgram {
   startDate: ISODate;
   /** Why Claude wasn't used, when the on-device coach wrote it. */
   fallbackReason?: string;
+  /** Files the coach was given (names only; the files stay in the coach draft on this device). */
+  files?: { name: string; kind: 'image' | 'pdf' | 'text'; note: string }[];
 }
 
 export interface CoachSettings {

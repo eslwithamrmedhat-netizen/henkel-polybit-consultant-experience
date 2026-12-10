@@ -4,7 +4,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Card, cx, Eyebrow, haptic } from '@/components/ui';
 import { EQUIPMENT_LABEL, LEVEL_LABEL, LIMIT_LABEL, STYLE_LABEL } from '@/coach/prompt';
-import type { CoachAnswers, Equipment, Level, Limit, Style } from '@/coach/types';
+import type { CoachAnswers, CoachFile, Equipment, Level, Limit, Style } from '@/coach/types';
+import { loadDraftFiles, saveDraftFiles } from '@/coach/files';
+import { Attachments } from './Attachments';
 import { DAY_CODES } from '@/coach/expand';
 import type { DayCode } from '@/program/types';
 import { useStore } from '@/store/store';
@@ -112,7 +114,19 @@ export default function CoachPage() {
   const [step, setStep] = useState(() => Math.min(Number(params.get('step') ?? 0), STEPS.length - 1));
   const [dir, setDir] = useState(1);
 
+  const [files, setFiles] = useState<CoachFile[]>([]);
+  const [filesReady, setFilesReady] = useState(false);
+
   useEffect(() => saveDraft(a), [a]);
+  useEffect(() => {
+    void loadDraftFiles().then((f) => {
+      setFiles(f);
+      setFilesReady(true);
+    });
+  }, []);
+  useEffect(() => {
+    if (filesReady) void saveDraftFiles(files);
+  }, [files, filesReady]);
   useEffect(() => {
     if (run.status === 'done' && run.resultId) {
       const id = run.resultId;
@@ -178,7 +192,9 @@ export default function CoachPage() {
             {step === 2 && <StepSchedule a={a} set={set} />}
             {step === 3 && <StepEquipment a={a} set={set} />}
             {step === 4 && <StepBody a={a} set={set} />}
-            {step === 5 && <StepPrompt a={a} set={set} modeLabel={MODE_LABEL[mode.kind]} />}
+            {step === 5 && (
+              <StepPrompt a={a} set={set} modeLabel={MODE_LABEL[mode.kind]} files={files} setFiles={setFiles} canRead={mode.kind !== 'engine'} />
+            )}
           </motion.div>
         </AnimatePresence>
       </div>
@@ -189,7 +205,10 @@ export default function CoachPage() {
             className="btn btn-primary w-full !h-14"
             onClick={() => {
               haptic(14);
-              void startRun({ ...a, goal: a.goal.trim(), prompt: a.prompt.trim(), limitNote: a.limitNote.trim(), otherSports: a.otherSports.trim() });
+              void startRun(
+                { ...a, goal: a.goal.trim(), prompt: a.prompt.trim(), limitNote: a.limitNote.trim(), otherSports: a.otherSports.trim() },
+                mode.kind === 'engine' ? [] : files.map((f) => ({ ...f, note: f.note.trim() })),
+              );
             }}
           >
             <Sparkles size={18} /> BUILD MY PROGRAM
@@ -407,7 +426,14 @@ function StepBody({ a, set }: StepProps) {
   );
 }
 
-function StepPrompt({ a, set, modeLabel }: StepProps & { modeLabel: string }) {
+function StepPrompt({
+  a,
+  set,
+  modeLabel,
+  files,
+  setFiles,
+  canRead,
+}: StepProps & { modeLabel: string; files: CoachFile[]; setFiles: (f: CoachFile[]) => void; canRead: boolean }) {
   return (
     <>
       <Title sub="Talk to it like a coach. Your numbers, what you like, what you hate, what’s coming up.">TELL YOUR COACH</Title>
@@ -422,6 +448,7 @@ function StepPrompt({ a, set, modeLabel }: StepProps & { modeLabel: string }) {
         <Eyebrow className="!text-[9px] !text-dim">OPTIONAL · MORE DETAIL = BETTER PROGRAM</Eyebrow>
         <span className="mono text-[10px] text-dim">{a.prompt.length}/1500</span>
       </div>
+      <Attachments files={files} onChange={setFiles} canRead={canRead} />
       <Eyebrow className="mt-6">IDEAS</Eyebrow>
       <div className="grid gap-2 mt-2">
         {EXAMPLES.map((ex) => (
@@ -436,6 +463,7 @@ function StepPrompt({ a, set, modeLabel }: StepProps & { modeLabel: string }) {
           {STYLE_LABEL[a.style]} · {a.goal || '—'} · {LEVEL_LABEL[a.level].split(' (')[0]} · {a.days}×/week · {a.minutes} min · {a.weeks} weeks ·{' '}
           {EQUIPMENT_LABEL[a.equipment].split(' (')[0]}
           {a.limits.length > 0 && ` · around: ${a.limits.map((l) => LIMIT_LABEL[l]).join(', ')}`}
+          {canRead && files.length > 0 && ` · ${files.length} file${files.length > 1 ? 's' : ''} to assess`}
         </div>
         <div className="eyebrow !text-[9.5px] mt-3 !text-accent-hi">WRITTEN BY {modeLabel}</div>
       </Card>
