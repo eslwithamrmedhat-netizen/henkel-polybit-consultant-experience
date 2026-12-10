@@ -1,11 +1,8 @@
-/* Schibsted Grotesk: the interface face, text and numbers (wght 400-900).
-   Tektur: only for the poster headline on Today and the session intro. Both self-hosted. */
-@import '@fontsource-variable/schibsted-grotesk/index.css';
-@import '@fontsource-variable/tektur/standard.css';
-/* font candidates under review: one stays */
+/* Geist: the interface face, text and numbers (wght 100-900, tabular figures). Chosen for
+   reading on a phone mid-workout: large x-height, open shapes, distinct 1/l/I and 0/O.
+   Tektur: only for the session intro headline until that screen is rebuilt. Both self-hosted. */
 @import '@fontsource-variable/geist/index.css';
-@import '@fontsource-variable/archivo/index.css';
-@import '@fontsource-variable/manrope/index.css';
+@import '@fontsource-variable/tektur/standard.css';
 @import 'tailwindcss';
 
 :root {
@@ -74,9 +71,9 @@
   --color-go: var(--go);
   --color-caution: var(--caution);
   --color-stop: var(--stop);
-  --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-poster: 'Tektur Variable', 'Schibsted Grotesk Variable', sans-serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-poster: 'Tektur Variable', 'Geist Variable', sans-serif;
 }
 
 html,

@@ -216,7 +216,7 @@ function CheckInLink() {
   const nav = useNavigate();
   return (
     <button className="w-full mt-2 h-10 text-[15px] font-medium text-muted" onClick={() => nav('/checkin')}>
-      Check in first <span className="text-dim">· 15 sec</span>
+      Check in first <span className="text-muted">· 15 sec</span>
     </button>
   );
 }
@@ -259,7 +259,7 @@ function Mission({ refs, title, deload }: { refs: SessionRef[]; title: string; d
                 {states[i] === 'complete' && <Check size={13} className="text-go ml-auto" />}
               </div>
               <div className="text-[14px] font-semibold mt-1 truncate">{sessionTitle(r)}</div>
-              <div className={cx('text-[12px] mt-0.5', states[i] === 'complete' ? 'text-go' : states[i] === 'in_progress' ? 'text-accent-hi' : 'text-dim')}>
+              <div className={cx('text-[12px] mt-0.5', states[i] === 'complete' ? 'text-go' : states[i] === 'in_progress' ? 'text-accent-hi' : 'text-muted')}>
                 {statusLabel(states[i]) || `${r.session.kind === 'night' ? 30 : r.session.durationMin} min`}
               </div>
             </button>
@@ -458,11 +458,11 @@ function WeekCard() {
       <div className="grid grid-cols-7 gap-1 mt-4">
         {days.map((d) => (
           <div key={d.date} className="flex flex-col items-center gap-2">
-            <span className={cx('text-[12px]', d.isToday ? 'text-ink font-semibold' : 'text-dim')}>{d.letter}</span>
+            <span className={cx('text-[12px]', d.isToday ? 'text-ink font-semibold' : 'text-muted')}>{d.letter}</span>
             <span
               className={cx(
                 'h-9 w-9 rounded-full grid place-items-center text-[13px] font-semibold',
-                d.done ? 'bg-go text-[#08080a]' : d.missed ? 'bg-caution/20 text-caution' : d.isToday ? 'bg-accent text-white' : d.count ? 'bg-[var(--tile-3)] text-ink' : 'text-dim',
+                d.done ? 'bg-go text-[#08080a]' : d.missed ? 'bg-caution/20 text-caution' : d.isToday ? 'bg-accent text-white' : d.count ? 'bg-[var(--tile-3)] text-ink' : 'text-muted',
               )}
             >
               {d.done ? <Check size={16} strokeWidth={3} /> : d.count ? Number(d.date.slice(8)) : '–'}
@@ -501,7 +501,7 @@ function Progressing() {
     <button className={cx(TILE, 'w-full text-left')} onClick={() => nav('/progress')}>
       <div className="flex items-center justify-between">
         <span className="text-[17px] font-semibold">Strength</span>
-        <ChevronRight size={18} className="text-dim" />
+        <ChevronRight size={18} className="text-muted" />
       </div>
       {!any ? (
         <p className="text-[14px] text-muted mt-2">Your first logged sets become the baseline.</p>
@@ -558,7 +558,7 @@ function CoachCard() {
         <div className="text-[16px] font-semibold">AI coach</div>
         <div className="text-[13px] text-muted mt-0.5 truncate">{custom ? 'Your programs, or build a new one' : 'Hypertrophy, calisthenics, CrossFit, any sport'}</div>
       </div>
-      <ChevronRight size={18} className="text-dim shrink-0" />
+      <ChevronRight size={18} className="text-muted shrink-0" />
     </button>
   );
 }
