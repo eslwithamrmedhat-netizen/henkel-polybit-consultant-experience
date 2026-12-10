@@ -1,0 +1,161 @@
+/**
+ * Writes a program with Claude, then falls back to the on-device engine if anything fails.
+ *
+ * Two ways to reach Claude:
+ *  - server: the LOCK IN coach edge function (holds the API key; see netlify/README in docs)
+ *  - key:    the athlete's own Anthropic API key, kept on this device only
+ *
+ * The program is written in two steps: a blueprint (split, phases, principles), then one
+ * request per phase, run in parallel. `expand.ts` turns that into the full week-by-week plan.
+ */
+import type Anthropic from '@anthropic-ai/sdk';
+import { generateLocally } from './engine';
+import { sanitiseBlueprint, sanitisePhase } from './expand';
+import { coachParams, type CoachCall } from './request';
+import type { Blueprint, CoachAnswers, GeneratedPlan, PhasePlan } from './types';
+
+export type CoachMode = { kind: 'server'; url: string } | { kind: 'key'; apiKey: string } | { kind: 'engine' };
+
+export interface CoachProgress {
+  stage: 'blueprint' | 'phases' | 'building';
+  /** Phases finished / total (stage "phases"). */
+  done: number;
+  total: number;
+  /** Characters of program written so far — enough to show that work is moving. */
+  chars: number;
+}
+
+export interface CoachResult {
+  plan: GeneratedPlan;
+  /** Set when Claude couldn't be used and the on-device coach wrote the program instead. */
+  fallbackReason?: string;
+}
+
+export class CoachError extends Error {
+  constructor(
+    message: string,
+    readonly code: 'refused' | 'too_long' | 'bad_output' | 'auth' | 'busy' | 'network' | 'server',
+  ) {
+    super(message);
+  }
+}
+
+/** Default coach server, set at build time (VITE_COACH_URL). Empty when not configured. */
+export const DEFAULT_COACH_URL: string = (import.meta.env.VITE_COACH_URL as string | undefined) ?? '';
+
+async function makeClient(mode: Exclude<CoachMode, { kind: 'engine' }>): Promise<Anthropic> {
+  const { default: AnthropicSDK } = await import('@anthropic-ai/sdk');
+  if (mode.kind === 'server') {
+    return new AnthropicSDK({
+      baseURL: new URL(mode.url, globalThis.location?.href).href.replace(/\/+$/, ''),
+      apiKey: 'lock-in-coach', // placeholder: the server swaps in the real key
+      dangerouslyAllowBrowser: true,
+      maxRetries: 1,
+      timeout: 10 * 60 * 1000,
+    });
+  }
+  return new AnthropicSDK({ apiKey: mode.apiKey, dangerouslyAllowBrowser: true, maxRetries: 2, timeout: 10 * 60 * 1000 });
+}
+
+async function explain(err: unknown): Promise<CoachError> {
+  if (err instanceof CoachError) return err;
+  const { default: SDK } = await import('@anthropic-ai/sdk');
+  if (err instanceof SDK.AuthenticationError || err instanceof SDK.PermissionDeniedError)
+    return new CoachError('The API key was rejected.', 'auth');
+  if (err instanceof SDK.RateLimitError) return new CoachError('The coach is busy right now.', 'busy');
+  if (err instanceof SDK.APIConnectionError) return new CoachError('Could not reach the coach.', 'network');
+  if (err instanceof SDK.APIError) {
+    if (err.status === 529 || err.status === 503) return new CoachError('The coach is overloaded right now.', 'busy');
+    return new CoachError(`The coach server answered ${err.status ?? 'with an error'}.`, 'server');
+  }
+  return new CoachError(err instanceof Error ? err.message : 'Something went wrong.', 'server');
+}
+
+async function ask<T>(client: Anthropic, call: CoachCall, signal: AbortSignal | undefined, onChars: (n: number) => void): Promise<T> {
+  const stream = client.beta.messages.stream(coachParams(call), { signal });
+  let chars = 0;
+  stream.on('text', (delta) => {
+    chars += delta.length;
+    onChars(chars);
+  });
+  const msg = await stream.finalMessage();
+  if (msg.stop_reason === 'refusal') throw new CoachError('The coach declined to write this program.', 'refused');
+  if (msg.stop_reason === 'max_tokens') throw new CoachError('The program came out too long.', 'too_long');
+  const text = msg.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new CoachError('The coach returned an unreadable program.', 'bad_output');
+  }
+}
+
+/** Writes a program with Claude. Throws CoachError; an abort rethrows the AbortError. */
+export async function generateWithClaude(
+  a: CoachAnswers,
+  mode: Exclude<CoachMode, { kind: 'engine' }>,
+  opts: { signal?: AbortSignal; onProgress?: (p: CoachProgress) => void } = {},
+): Promise<GeneratedPlan> {
+  const report = opts.onProgress ?? (() => {});
+  try {
+    const client = await makeClient(mode);
+    report({ stage: 'blueprint', done: 0, total: 0, chars: 0 });
+    const raw = await ask<Blueprint>(client, { kind: 'blueprint', answers: a }, opts.signal, (chars) =>
+      report({ stage: 'blueprint', done: 0, total: 0, chars }),
+    );
+    const blueprint = sanitiseBlueprint(raw, a.days, a.weeks);
+
+    const total = blueprint.phases.length;
+    const written = new Array<number>(total).fill(0);
+    let done = 0;
+    const tick = () => report({ stage: 'phases', done, total, chars: written.reduce((s, n) => s + n, 0) });
+    tick();
+    const phases = await Promise.all(
+      blueprint.phases.map(async (ph, index) => {
+        const call: CoachCall = { kind: 'phase', answers: a, blueprint, index };
+        const onChars = (n: number) => {
+          written[index] = n;
+          tick();
+        };
+        let plan: PhasePlan;
+        try {
+          plan = await ask<PhasePlan>(client, call, opts.signal, onChars);
+        } catch (err) {
+          // One retry for a phase that came back cut off or unreadable.
+          if (!(err instanceof CoachError) || (err.code !== 'too_long' && err.code !== 'bad_output')) throw err;
+          plan = await ask<PhasePlan>(client, call, opts.signal, onChars);
+        }
+        done += 1;
+        tick();
+        return sanitisePhase(plan, blueprint.split, ph.weeks);
+      }),
+    );
+    report({ stage: 'building', done: total, total, chars: written.reduce((s, n) => s + n, 0) });
+    return { blueprint, phases, source: 'ai' };
+  } catch (err) {
+    if (opts.signal?.aborted) throw err;
+    throw await explain(err);
+  }
+}
+
+/**
+ * The entry point for the app: Claude when a server or key is set up, the on-device coach
+ * otherwise or when Claude fails. Only an abort is thrown.
+ */
+export async function generatePlan(
+  a: CoachAnswers,
+  mode: CoachMode,
+  opts: { signal?: AbortSignal; onProgress?: (p: CoachProgress) => void } = {},
+): Promise<CoachResult> {
+  if (mode.kind !== 'engine') {
+    try {
+      return { plan: await generateWithClaude(a, mode, opts) };
+    } catch (err) {
+      if (opts.signal?.aborted) throw err;
+      const reason = err instanceof CoachError ? err.message : 'Something went wrong.';
+      opts.onProgress?.({ stage: 'building', done: 0, total: 0, chars: 0 });
+      return { plan: generateLocally(a), fallbackReason: reason };
+    }
+  }
+  opts.onProgress?.({ stage: 'building', done: 0, total: 0, chars: 0 });
+  return { plan: generateLocally(a) };
+}

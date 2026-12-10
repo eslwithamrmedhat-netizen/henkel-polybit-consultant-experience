@@ -42,7 +42,7 @@ export type ScoreType =
   | 'time_split' // 2k row: time + average split
   | 'none';
 
-export type SectionType = 'warmup' | 'power' | 'A' | 'B' | 'C' | 'skill' | 'piece';
+export type SectionType = 'warmup' | 'power' | 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'skill' | 'piece';
 
 export type RetestId = 'overhead' | 'quad' | 'engine';
 
@@ -205,7 +205,8 @@ export interface Day {
   index: number;
   /** "UPPER · Push", "LOWER · Hinge", "LONG DAY", "OFF". */
   title: string;
-  focus: 'UPPER' | 'LOWER' | 'LONG' | 'OFF';
+  /** Block 1 uses UPPER/LOWER/LONG/OFF; coach-generated programs use the rest too. */
+  focus: 'UPPER' | 'LOWER' | 'LONG' | 'OFF' | 'FULL' | 'CONDITIONING' | 'SKILL' | 'RUN' | 'RECOVERY';
   pattern?: 'Push' | 'Pull' | 'Hinge' | 'Squat';
   sessions: Session[];
 }

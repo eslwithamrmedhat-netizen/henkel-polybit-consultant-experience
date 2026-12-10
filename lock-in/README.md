@@ -46,6 +46,42 @@ src/features/   screens: home, checkin, session player, week/calendar, progress,
                 journey, review (re-tests, decision rules, week/block complete), more, dev
 ```
 
+## AI coach: programs for any sport
+
+**More → AI Coach** (or the AI Coach card on Today). Six short steps: the style (hypertrophy, strength, calisthenics, CrossFit, hybrid, running, combat S&C, sport, fat loss, mobility), the goal and level, days, minutes and weeks, equipment, injuries to work around, then a free prompt to the coach. The result is a full week-by-week program: phases, a deload, progression on every set, warm-ups, conditioning pieces with timers and coaching notes. **Start this program** runs it in the app in place of the 16-week build. Today, Week, Journey, the session player, logging and XP all work the same, and you can switch back any time from **Your programs**.
+
+```
+src/coach/
+  types.ts      intake answers + the plan the coach writes (blueprint → phases)
+  prompt.ts     the coach's system prompt and per-step requests
+  schema.ts     JSON schemas for structured outputs
+  request.ts    builds every Claude request; vetCoachBody() for the server
+  ai.ts         Claude client: blueprint, then one request per phase in parallel
+  engine.ts     on-device coach: no network, no key (also the fallback)
+  expand.ts     cleans the plan (clamps everything) and expands it into a Program
+  library.ts    saved programs, ids, Monday start dates
+  edge.ts       the Netlify Edge Function that holds the API key
+src/features/coach/  intake, generating, preview and library screens
+```
+
+**Who writes the program**, in order:
+1. **Your own Anthropic API key** (Your programs → settings). It's stored on the device only and never goes into backups or exports, and calls go straight to Anthropic.
+2. **The LOCK IN coach server.** Its URL comes from `VITE_COACH_URL` at build time, or is typed in under settings.
+3. **The on-device coach.** It's used when neither is set up, when "Always use the on-device coach" is on, or when Claude can't be reached; the preview then says why.
+
+Claude requests use `claude-opus-5-5` with adaptive thinking, structured outputs (JSON schema) and streaming. They also send server-side fallbacks (`server-side-fallback-2026-07-01`, `fallbacks: "default"`): if a request is refused, the API retries it on a fallback model. Everything the model returns is treated as untrusted. `expand.ts` clamps sets, rest, list lengths and week counts so a bad answer can't break the player.
+
+### Coach server on Netlify
+
+A full program takes 1–3 minutes to write. That's longer than the 30–60 s limit on normal Netlify Functions, so the server is an **Edge Function** that streams Claude's answer straight through (`/api/coach`). It rebuilds every request from the coach's own prompt and schemas, so it can only ever write training programs, and it is rate-limited per visitor.
+
+1. Create a Netlify site from this repo with **base directory `lock-in`**. `netlify.toml` builds the app and bundles the edge function (`npm run build:edge`).
+2. Site configuration → Environment variables:
+   - `ANTHROPIC_API_KEY`: your key (secret; never commit it).
+   - `COACH_ALLOWED_ORIGINS` (optional, recommended): comma-separated origins allowed to call it, e.g. `https://you.github.io,capacitor://localhost`. When it's unset, any origin can call the server.
+   - `VITE_COACH_URL`: `/api/coach` for the app hosted on the same site, or the full `https://<site>.netlify.app/api/coach` when building the app elsewhere (GitHub Pages, iOS).
+3. Deploy. A drag-and-drop deploy doesn't include edge functions, so use a Git-connected site or `netlify deploy --build`.
+
 ### Adding Blocks 2–4
 
 In the app: **More → Import program PDF**. The PDF is parsed on-device (`src/import/`), every session is shown side by side with the PDF, and nothing goes live until you activate it. Unplaced lines are listed, never dropped. `src/import/parseBlock.test.ts` proves the importer reproduces the hand-verified Block 1 field by field from the original PDF.

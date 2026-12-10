@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, Check, ChevronRight, Lock, Moon, Sun, Timer as TimerIcon } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, Lock, Moon, Sparkles, Sun, Timer as TimerIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Counter, cx, Eyebrow, Ring, TrendMark } from '@/components/ui';
 import { addDays, fmtShort } from '@/domain/dates';
@@ -16,7 +16,7 @@ import {
 } from '@/domain/metrics';
 import { READINESS_COPY } from '@/domain/readiness';
 import { sessionsOn } from '@/domain/schedule';
-import { LOCKED_LABEL } from '@/program/program';
+import { isDefaultProgram, LOCKED_LABEL, PROGRAM } from '@/program/program';
 import { useTodayContext } from '@/store/hooks';
 import type { SessionRef } from '@/domain/schedule';
 import { FuelCard } from '../fuel/FuelCard';
@@ -73,17 +73,17 @@ export default function Home() {
       <motion.section {...fade(0)} className="px-5 pt-7">
         {beforeStart ? (
           <>
-            <Eyebrow>{fmtShort(today)} · RETURN → BUILD</Eyebrow>
+            <Eyebrow>{fmtShort(today)} · {isDefaultProgram() ? 'RETURN → BUILD' : 'NEXT PROGRAM'}</Eyebrow>
             <h1 className="display text-[64px] mt-3">LOCK IN</h1>
-            <div className="display-wide text-[13px] text-muted mt-2">16-WEEK HYBRID BUILD</div>
+            <div className="display-wide text-[13px] text-muted mt-2">{PROGRAM.name}</div>
           </>
         ) : ctx.afterLoaded ? (
           <>
             <Eyebrow>
-              WEEK {Math.min(week, 16)} · {fmtShort(today)}
+              WEEK {Math.min(week, PROGRAM.totalWeeks)} · {fmtShort(today)}
             </Eyebrow>
             <h1 className="display text-[58px] mt-3">LOCK IN</h1>
-            <div className="display-wide text-[13px] text-muted mt-2">16-WEEK HYBRID BUILD</div>
+            <div className="display-wide text-[13px] text-muted mt-2">{PROGRAM.name}</div>
           </>
         ) : deload ? (
           <>
@@ -176,10 +176,10 @@ export default function Home() {
         {/* stats strip */}
         <motion.div {...fade(4)} className="grid grid-cols-3 gap-3">
           <Card className="p-3.5 flex flex-col items-center text-center" onClick={() => nav('/journey')}>
-            <Ring value={Math.max(0, Math.min(16, week - (beforeStart ? 1 : 0))) / 16} size={58}>
-              <span className="mono text-[13px]">{beforeStart ? 0 : Math.min(week, 16)}</span>
+            <Ring value={Math.max(0, Math.min(PROGRAM.totalWeeks, week - (beforeStart ? 1 : 0))) / PROGRAM.totalWeeks} size={58}>
+              <span className="mono text-[13px]">{beforeStart ? 0 : Math.min(week, PROGRAM.totalWeeks)}</span>
             </Ring>
-            <Eyebrow className="mt-2 !text-[9.5px]">WEEK / 16</Eyebrow>
+            <Eyebrow className="mt-2 !text-[9.5px]">WEEK / {PROGRAM.totalWeeks}</Eyebrow>
           </Card>
           <Card className="p-3.5 flex flex-col items-center text-center" onClick={() => nav('/progress')}>
             <Ring value={cons.score / 100} size={58} color="var(--text)">
@@ -206,6 +206,10 @@ export default function Home() {
         <motion.div {...fade(6)}>
           <FuelCard compact />
         </motion.div>
+
+        <motion.div {...fade(7)}>
+          <CoachCard />
+        </motion.div>
       </div>
     </div>
   );
@@ -217,6 +221,25 @@ function affirmationContext(before: boolean, deload: boolean, rest: boolean, sat
   if (rest) return 'rest';
   if (saturday) return 'saturday';
   return week === 3 ? 'heavy' : 'train';
+}
+
+function CoachCard() {
+  const nav = useNavigate();
+  const custom = !isDefaultProgram();
+  return (
+    <Card className="p-4 flex items-center justify-between gap-3" onClick={() => nav(custom ? '/coach/programs' : '/coach')}>
+      <div className="flex items-center gap-3 min-w-0">
+        <span className="h-10 w-10 rounded-[12px] bg-accent-soft grid place-items-center shrink-0">
+          <Sparkles size={18} className="text-accent-hi" />
+        </span>
+        <div className="min-w-0">
+          <div className="display-wide text-[13px]">AI COACH</div>
+          <div className="eyebrow !text-[9.5px] mt-0.5 truncate">{custom ? 'YOUR PROGRAMS · BUILD A NEW ONE' : 'HYPERTROPHY · CALISTHENICS · CROSSFIT · ANY SPORT'}</div>
+        </div>
+      </div>
+      <ArrowRight size={16} className="text-dim shrink-0" />
+    </Card>
+  );
 }
 
 /* ───────────────── mission ───────────────── */
@@ -407,9 +430,11 @@ function Countdown({ days, start }: { days: number; start: string }) {
         <Counter value={days} className="text-[96px] leading-none font-semibold tracking-tight" />
         <div className="pb-4 eyebrow">{days === 1 ? 'DAY' : 'DAYS'}</div>
       </div>
-      <div className="mt-2 display-wide text-[13px]">BLOCK 1 · DAY 1 · {fmtShort(start)}</div>
+      <div className="mt-2 display-wide text-[13px]">{isDefaultProgram() ? 'BLOCK 1' : PROGRAM.name} · DAY 1 · {fmtShort(start)}</div>
       <p className="text-[13.5px] text-muted mt-3 leading-relaxed">
-        Enjoy the time away. No compensating before or after — the build runs on maintenance eating.
+        {isDefaultProgram()
+          ? 'Enjoy the time away. No compensating before or after — the build runs on maintenance eating.'
+          : 'Your program is set. Sleep well, eat well and show up on day 1 fresh.'}
       </p>
       <div className="grid grid-cols-2 gap-2.5 mt-5">
         <button className="btn btn-ghost !text-[12px]" onClick={() => nav('/week')}>
@@ -429,13 +454,25 @@ function LockedWeek({ week }: { week: number }) {
     <Card className="p-5">
       <div className="flex items-center gap-2 text-muted">
         <Lock size={14} />
-        <Eyebrow>WEEK {Math.min(week, 16)}</Eyebrow>
+        <Eyebrow>WEEK {Math.min(week, PROGRAM.totalWeeks)}</Eyebrow>
       </div>
-      <div className="display text-[34px] mt-3 leading-[0.95]">{LOCKED_LABEL}</div>
-      <p className="text-[14px] text-muted mt-3">Block 1 is complete. Results are ready for Block 2.</p>
-      <button className="btn btn-primary w-full mt-5" onClick={() => nav('/review')}>
-        BLOCK REVIEW <ArrowRight size={18} />
-      </button>
+      {isDefaultProgram() ? (
+        <>
+          <div className="display text-[34px] mt-3 leading-[0.95]">{LOCKED_LABEL}</div>
+          <p className="text-[14px] text-muted mt-3">Block 1 is complete. Results are ready for Block 2.</p>
+          <button className="btn btn-primary w-full mt-5" onClick={() => nav('/review')}>
+            BLOCK REVIEW <ArrowRight size={18} />
+          </button>
+        </>
+      ) : (
+        <>
+          <div className="display text-[34px] mt-3 leading-[0.95]">PROGRAM COMPLETE</div>
+          <p className="text-[14px] text-muted mt-3">You finished {PROGRAM.name}. Have the coach build what comes next.</p>
+          <button className="btn btn-primary w-full mt-5" onClick={() => nav('/coach')}>
+            BUILD THE NEXT PROGRAM <ArrowRight size={18} />
+          </button>
+        </>
+      )}
     </Card>
   );
 }

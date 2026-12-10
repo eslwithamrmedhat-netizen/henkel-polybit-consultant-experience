@@ -1,4 +1,5 @@
 import type { SessionRef } from '@/domain/schedule';
+import { isDefaultProgram } from '@/program/program';
 
 export function sessionTitle(r: SessionRef): string {
   const s = r.session;
@@ -26,8 +27,10 @@ export function objectives(refs: SessionRef[]): string[] {
       const power = s.sections.find((x) => x.type === 'power')?.exercises[0];
       const b1 = s.sections.find((x) => x.type === 'B')?.exercises[0];
       if (a1) out.push(a1.retest ? `${a1.retest.toUpperCase()} RE-TEST` : a1.name.toUpperCase());
-      out.push(power ? power.name.replace(/\s*\(.*\)/, '').toUpperCase() : 'GLUTE ACTIVATION PRIME');
+      if (power) out.push(power.name.replace(/\s*\(.*\)/, '').toUpperCase());
+      else if (isDefaultProgram()) out.push('GLUTE ACTIVATION PRIME');
       if (b1) out.push(b1.name.toUpperCase());
+      if (!isDefaultProgram() && s.workout) out.push(s.workout.name.toUpperCase());
     } else if (s.kind === 'night') {
       if (s.skill) out.push(`SKILL: ${s.skill.name.toUpperCase()}`);
       if (s.workout) out.push(s.workout.name === 'DELOAD' ? 'EASY ENGINE' : s.workout.name);

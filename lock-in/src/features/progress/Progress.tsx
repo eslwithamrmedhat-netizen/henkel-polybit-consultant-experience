@@ -7,6 +7,7 @@ import { benchmarks, consistency, KPI_DEFS, kpiSummary, personalRecords, planStr
 import { useAppState } from '@/store/hooks';
 import { weekLoad } from '@/domain/extra';
 import { startDate, todayISO, weekOf } from '@/domain/schedule';
+import { PROGRAM } from '@/program/program';
 import { addDays } from '@/domain/dates';
 import Physique from './Physique';
 
@@ -118,7 +119,7 @@ function Performance() {
 function WeeklyLoad() {
   const state = useAppState();
   const start = startDate(state);
-  const current = Math.max(1, Math.min(16, weekOf(state, todayISO(state))));
+  const current = Math.max(1, Math.min(PROGRAM.totalWeeks, weekOf(state, todayISO(state))));
   const weeks = Array.from({ length: Math.max(current, 4) }, (_, i) => i + 1).slice(-6);
   const data = weeks.map((w) => ({ w, ...weekLoad(state, addDays(start, (w - 1) * 7)) }));
   const max = Math.max(1, ...data.map((d) => d.total));

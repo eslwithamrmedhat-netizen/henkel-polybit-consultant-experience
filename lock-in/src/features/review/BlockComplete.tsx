@@ -5,7 +5,7 @@ import { Counter, Eyebrow } from '@/components/ui';
 import { fmtTime } from '@/domain/dates';
 import { consistency, kpiSummary, KPI_DEFS } from '@/domain/metrics';
 import { engineResult } from '@/domain/review';
-import { ALL_SESSIONS } from '@/program/program';
+import { ALL_SESSIONS, isDefaultProgram, PROGRAM } from '@/program/program';
 import { useAppState } from '@/store/hooks';
 import { useStore } from '@/store/store';
 
@@ -34,10 +34,10 @@ export default function BlockComplete() {
       <div className="absolute inset-x-0 top-0 h-[70vh] bg-[radial-gradient(70%_60%_at_50%_0%,var(--accent-soft),transparent_70%)]" />
       <div className="relative flex-1 pt-12">
         <motion.div initial={{ opacity: 0, letterSpacing: '0.5em' }} animate={{ opacity: 1, letterSpacing: '0.16em' }} transition={{ duration: 1.2 }}>
-          <Eyebrow className="!text-accent-hi">16-WEEK HYBRID BUILD</Eyebrow>
+          <Eyebrow className="!text-accent-hi">{PROGRAM.name}</Eyebrow>
         </motion.div>
         <motion.h1 className="display text-[78px] mt-3 leading-[0.84]" initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: 0.2, duration: 0.8 }}>
-          BLOCK 1
+          {isDefaultProgram() ? 'BLOCK 1' : 'PROGRAM'}
           <br />
           COMPLETE
         </motion.h1>
@@ -86,10 +86,10 @@ export default function BlockComplete() {
         transition={{ delay: 1.8 }}
         onClick={() => {
           ack(1);
-          nav('/review', { replace: true });
+          nav(isDefaultProgram() ? '/review' : '/coach', { replace: true });
         }}
       >
-        BLOCK REVIEW <ArrowRight size={18} />
+        {isDefaultProgram() ? 'BLOCK REVIEW' : 'BUILD THE NEXT PROGRAM'} <ArrowRight size={18} />
       </motion.button>
     </div>
   );

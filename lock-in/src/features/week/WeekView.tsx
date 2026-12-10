@@ -26,7 +26,7 @@ export default function WeekView() {
   const ctx = useTodayContext();
   const [params, setParams] = useSearchParams();
   const view = (params.get('v') as 'week' | 'month') ?? 'week';
-  const initialWeek = Math.min(16, Math.max(1, ctx.week));
+  const initialWeek = Math.min(PROGRAM.totalWeeks, Math.max(1, ctx.week));
   const [week, setWeek] = useState(Number(params.get('w')) || initialWeek);
   const data = getWeek(week);
 

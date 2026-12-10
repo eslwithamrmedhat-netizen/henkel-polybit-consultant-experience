@@ -9,7 +9,10 @@ export function todayISO(state: Pick<LockInState, 'settings'>): ISODate {
   return state.settings.devDate ?? toISO(new Date());
 }
 
-export function startDate(state: Pick<LockInState, 'settings'>): ISODate {
+export function startDate(state: Pick<LockInState, 'settings'> & Partial<Pick<LockInState, 'activeProgramId' | 'customPrograms'>>): ISODate {
+  // A coach-written program keeps its own start date (always a Monday).
+  const custom = state.activeProgramId ? state.customPrograms?.[state.activeProgramId] : undefined;
+  if (custom) return custom.startDate;
   if (state.settings.startDate) return state.settings.startDate;
   if (state.settings.returnDate) return nextMonday(state.settings.returnDate);
   return nextMonday(toISO(new Date()));

@@ -1,4 +1,5 @@
-import { Award, Bell, BookOpen, Timer, ChevronRight, ClipboardCheck, Download, FileUp, FlaskConical, HeartPulse, Settings, Utensils } from 'lucide-react';
+import { Award, Bell, BookOpen, Timer, ChevronRight, ClipboardCheck, Download, FileUp, FlaskConical, HeartPulse, Settings, Sparkles, Utensils } from 'lucide-react';
+import { isDefaultProgram, PROGRAM } from '@/program/program';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Eyebrow } from '@/components/ui';
@@ -30,7 +31,8 @@ export default function More() {
       <div className="px-4 mt-4 space-y-3">
         <Card className="divide-y divide-line">
           {Row({ icon: <Award size={18} />, title: 'XP & ACHIEVEMENTS', sub: `${lvl.name} · ${xp} XP · ${earned}/7 EARNED`, to: '/more/achievements' })}
-          {Row({ icon: <ClipboardCheck size={18} />, title: 'BLOCK REVIEW', sub: 'RE-TESTS · DECISION RULES · EXPORT', to: '/review' })}
+          {Row({ icon: <Sparkles size={18} />, title: 'AI COACH', sub: isDefaultProgram() ? 'BUILD A PROGRAM FOR ANY SPORT' : `RUNNING ${PROGRAM.name} · YOUR PROGRAMS`, to: isDefaultProgram() ? '/coach' : '/coach/programs' })}
+          {isDefaultProgram() && Row({ icon: <ClipboardCheck size={18} />, title: 'BLOCK REVIEW', sub: 'RE-TESTS · DECISION RULES · EXPORT', to: '/review' })}
           {Row({ icon: <Utensils size={18} />, title: 'FUEL THE BUILD', sub: 'MAINTENANCE PHASE', to: '/more/fuel' })}
           {Row({ icon: <BookOpen size={18} />, title: 'HOW THIS BLOCK WORKS', sub: 'RULES · WARM-UP TRACKS · AT A GLANCE', to: '/more/rules' })}
         </Card>
@@ -38,10 +40,10 @@ export default function More() {
           {Row({ icon: <Timer size={18} />, title: 'TIMER', sub: 'COUNTDOWN · STOPWATCH · INTERVALS · EMOM · PROGRAM PIECES', to: '/timer' })}
           {Row({ icon: <Bell size={18} />, title: 'NOTIFICATIONS', sub: 'REMINDERS · CHECK-INS · AFFIRMATIONS · PROGRESS', to: '/more/notifications' })}
           {Row({ icon: <HeartPulse size={18} />, title: 'WHOOP & APPLE HEALTH', sub: 'RECOVERY · HRV · SLEEP · GARMIN INSTINCT', to: '/more/devices' })}
-          {Row({ icon: <FileUp size={18} />, title: 'IMPORT PROGRAM PDF', sub: 'LOAD BLOCKS 2–4 · REVIEW BEFORE ACTIVATING', to: '/more/import' })}
+          {isDefaultProgram() && Row({ icon: <FileUp size={18} />, title: 'IMPORT PROGRAM PDF', sub: 'LOAD BLOCKS 2–4 · REVIEW BEFORE ACTIVATING', to: '/more/import' })}
           {Row({ icon: <Download size={18} />, title: 'EXPORT & BACKUP', sub: 'JSON · CSV · PRINTABLE · IMPORT · RESET', to: '/more/data' })}
           {Row({ icon: <Settings size={18} />, title: 'SETTINGS', sub: 'DATES · REFERENCE MAXES · SOUND', to: '/more/settings' })}
-          {Row({ icon: <FlaskConical size={18} />, title: 'PROGRAM VALIDATION', sub: 'PDF PRESCRIPTION VS APP DATA', to: '/more/validation' })}
+          {isDefaultProgram() && Row({ icon: <FlaskConical size={18} />, title: 'PROGRAM VALIDATION', sub: 'PDF PRESCRIPTION VS APP DATA', to: '/more/validation' })}
         </Card>
         <p className="text-center eyebrow !text-[9px] !text-dim pt-4">ALL DATA STAYS ON THIS DEVICE · WORKS OFFLINE</p>
       </div>

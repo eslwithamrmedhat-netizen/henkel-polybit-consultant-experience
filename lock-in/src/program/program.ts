@@ -21,12 +21,32 @@ function lockedBlock(number: number): Block {
   };
 }
 
+export const DEFAULT_PROGRAM_ID = '16-week-hybrid-build';
+export const DEFAULT_PROGRAM_NAME = '16-WEEK HYBRID BUILD';
+
+/**
+ * The program the app is running. A mutable singleton so every screen reads the live one:
+ * the built-in 16-week build (with any imported blocks), or a program written by the coach.
+ */
 export const PROGRAM: Program = {
-  id: '16-week-hybrid-build',
-  name: '16-WEEK HYBRID BUILD',
+  id: DEFAULT_PROGRAM_ID,
+  name: DEFAULT_PROGRAM_NAME,
   totalWeeks: 16,
   blocks: [BLOCK1, lockedBlock(2), lockedBlock(3), lockedBlock(4)],
 };
+
+let importedBlocks: Block[] = [];
+let customProgram: Program | null = null;
+
+/** True while a coach-written program is running instead of the 16-week build. */
+export function isCustomProgram(): boolean {
+  return customProgram !== null;
+}
+
+/** The built-in program's hand-written block-1 rules (rehab, re-tests) only apply to it. */
+export function isDefaultProgram(): boolean {
+  return customProgram === null;
+}
 
 export const LOCKED_LABEL = 'LOCKED — PROGRAM NOT YET LOADED';
 
@@ -67,27 +87,47 @@ function rebuildIndex() {
 }
 rebuildIndex();
 
+function apply() {
+  if (customProgram) {
+    PROGRAM.id = customProgram.id;
+    PROGRAM.name = customProgram.name;
+    PROGRAM.totalWeeks = customProgram.totalWeeks;
+    PROGRAM.blocks = customProgram.blocks;
+  } else {
+    PROGRAM.id = DEFAULT_PROGRAM_ID;
+    PROGRAM.name = DEFAULT_PROGRAM_NAME;
+    PROGRAM.totalWeeks = 16;
+    PROGRAM.blocks = [BLOCK1, ...[2, 3, 4].map((n) => {
+      const b = importedBlocks.find((x) => x.number === n);
+      return b ? { ...b, status: 'loaded' as const } : lockedBlock(n);
+    })];
+  }
+  rebuildIndex();
+}
+
 /** Load an imported block (2–4). Block 1 is built in and hand-verified; it can't be replaced. */
 export function registerBlock(block: Block) {
   if (block.number < 2 || block.number > 4) return;
-  PROGRAM.blocks[block.number - 1] = { ...block, status: 'loaded' };
-  rebuildIndex();
+  importedBlocks = [...importedBlocks.filter((b) => b.number !== block.number), block];
+  apply();
 }
 
 export function unregisterBlock(n: number) {
   if (n < 2 || n > 4) return;
-  PROGRAM.blocks[n - 1] = lockedBlock(n);
-  rebuildIndex();
+  importedBlocks = importedBlocks.filter((b) => b.number !== n);
+  apply();
 }
 
 /** Make the registry match the set of imported blocks in the store. */
 export function syncImportedBlocks(blocks: Block[]) {
-  for (const n of [2, 3, 4]) {
-    const b = blocks.find((x) => x.number === n);
-    if (b) PROGRAM.blocks[n - 1] = { ...b, status: 'loaded' };
-    else PROGRAM.blocks[n - 1] = lockedBlock(n);
-  }
-  rebuildIndex();
+  importedBlocks = blocks.filter((b) => b.number >= 2 && b.number <= 4);
+  apply();
+}
+
+/** Run a coach-written program, or go back to the 16-week build with null. */
+export function activateCustomProgram(program: Program | null) {
+  customProgram = program;
+  apply();
 }
 
 export function findSession(id: string) {

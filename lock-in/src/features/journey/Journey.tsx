@@ -3,26 +3,27 @@ import { BookOpen, Check, ChevronRight, Lock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Card, cx, Eyebrow } from '@/components/ui';
 import { weekHandled, weekSummary } from '@/domain/metrics';
-import { LOCKED_LABEL, PROGRAM } from '@/program/program';
+import { isDefaultProgram, LOCKED_LABEL, PROGRAM } from '@/program/program';
 import { useTodayContext } from '@/store/hooks';
 
 export default function Journey() {
   const ctx = useTodayContext();
   const nav = useNavigate();
   const current = ctx.beforeStart ? 0 : ctx.week;
-  const progress = Math.max(0, Math.min(16, current - (ctx.beforeStart ? 0 : 0.5))) / 16;
-  const preview = PROGRAM.blocks[0].decisionRules.find((d) => d.id === 'preview');
+  const total = PROGRAM.totalWeeks;
+  const progress = Math.max(0, Math.min(total, current - (ctx.beforeStart ? 0 : 0.5))) / total;
+  const preview = PROGRAM.blocks[0]?.decisionRules.find((d) => d.id === 'preview');
 
   return (
     <div className="pb-nav">
       <header className="pt-safe px-5 pt-6">
         <Eyebrow>THE JOURNEY</Eyebrow>
-        <h1 className="display text-[52px] mt-2">16 WEEKS</h1>
+        <h1 className="display text-[52px] mt-2">{total} WEEKS</h1>
         <div className="mt-4 flex items-center gap-3">
           <div className="flex-1 h-1.5 rounded-full bg-surface-3 overflow-hidden">
             <motion.div className="h-full bg-accent" initial={{ width: 0 }} animate={{ width: `${progress * 100}%` }} transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }} />
           </div>
-          <span className="mono text-[12px] text-muted">{ctx.beforeStart ? 'W0' : `W${Math.min(16, current)}`}/16</span>
+          <span className="mono text-[12px] text-muted">{ctx.beforeStart ? 'W0' : `W${Math.min(total, current)}`}/{total}</span>
         </div>
       </header>
 
@@ -126,13 +127,15 @@ export default function Journey() {
           </div>
           <ChevronRight size={16} className="text-dim" />
         </Card>
-        <Card className="p-4 flex items-center justify-between" onClick={() => nav('/review')}>
-          <div>
-            <div className="display-wide text-[13px]">BLOCK 1 REVIEW</div>
-            <div className="eyebrow !text-[9.5px] mt-0.5">RE-TESTS · DECISION RULES · EXPORT</div>
-          </div>
-          <ChevronRight size={16} className="text-dim" />
-        </Card>
+        {isDefaultProgram() && (
+          <Card className="p-4 flex items-center justify-between" onClick={() => nav('/review')}>
+            <div>
+              <div className="display-wide text-[13px]">BLOCK 1 REVIEW</div>
+              <div className="eyebrow !text-[9.5px] mt-0.5">RE-TESTS · DECISION RULES · EXPORT</div>
+            </div>
+            <ChevronRight size={16} className="text-dim" />
+          </Card>
+        )}
       </div>
     </div>
   );

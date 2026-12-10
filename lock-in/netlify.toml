@@ -1,0 +1,6 @@
+# LOCK IN on Netlify: the app (dist/) plus the AI coach edge function at /api/coach.
+# Set ANTHROPIC_API_KEY in Site configuration → Environment variables (never in this file).
+[build]
+  command = "npm run build && npm run build:edge"
+  publish = "dist"
+  edge_functions = "netlify/edge-functions"

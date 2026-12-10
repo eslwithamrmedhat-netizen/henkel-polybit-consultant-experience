@@ -5,6 +5,7 @@ import { cx, Sheet } from '@/components/ui';
 import { addDays, fmtShort, fromISO, monthLabel, toISO, type ISODate } from '@/domain/dates';
 import { sessionState } from '@/domain/metrics';
 import { sessionsOn, startDate, weekOf } from '@/domain/schedule';
+import { PROGRAM } from '@/program/program';
 import { useTodayContext } from '@/store/hooks';
 import { sessionTitle } from '../home/mission';
 import { MoveSheet } from './MoveSheet';
@@ -22,7 +23,7 @@ export function CalendarView() {
   const gridStart = addDays(toISO(first), -offset);
   const cells = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
   const start = startDate(ctx.state);
-  const end = addDays(start, 16 * 7 - 1);
+  const end = addDays(start, PROGRAM.totalWeeks * 7 - 1);
 
   const shift = (d: number) => setYm(({ y, m }) => ({ y: m + d < 0 ? y - 1 : m + d > 11 ? y + 1 : y, m: (m + d + 12) % 12 }));
 

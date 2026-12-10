@@ -9,6 +9,9 @@ import { useTodayContext } from '@/store/hooks';
 import { useStore } from '@/store/store';
 import { initCloudSync } from '@/store/cloudSync';
 import CheckIn from './features/checkin/CheckIn';
+import CoachLibrary from './features/coach/CoachLibrary';
+import CoachPage from './features/coach/CoachPage';
+import ProgramPreview from './features/coach/ProgramPreview';
 import Validation from './features/dev/Validation';
 import ImportProgram from './features/import/ImportProgram';
 import Integrations from './features/integrations/Integrations';
@@ -37,7 +40,7 @@ const TABS = [
   { to: '/more', label: 'MORE', icon: LayoutGrid },
 ];
 
-const FOCUS_ROUTES = ['/session/', '/checkin', '/week-complete', '/block-complete', '/print', '/calendar'];
+const FOCUS_ROUTES = ['/coach', '/session/', '/checkin', '/week-complete', '/block-complete', '/print', '/calendar'];
 
 function BottomNav() {
   return (
@@ -110,6 +113,9 @@ function Shell() {
             <Route path="/more/notifications" element={<NotificationsPage />} />
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/timer" element={<TimerPage />} />
+            <Route path="/coach" element={<CoachPage />} />
+            <Route path="/coach/programs" element={<CoachLibrary />} />
+            <Route path="/coach/p/:id" element={<ProgramPreview />} />
             <Route path="/session/:id" element={<SessionPlayer />} />
             <Route path="/checkin" element={<CheckIn />} />
             <Route path="/review" element={<BlockReview />} />

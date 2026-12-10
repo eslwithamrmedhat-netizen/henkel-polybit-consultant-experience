@@ -2,3 +2,5 @@ node_modules
 dist
 *.local
 dist-artifact
+netlify/edge-functions/coach.js
+.netlify

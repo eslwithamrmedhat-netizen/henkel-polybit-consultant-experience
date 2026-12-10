@@ -4,6 +4,7 @@ import { Card, cx, Eyebrow, Segmented, Sparkline } from '@/components/ui';
 import { fmtShort } from '@/domain/dates';
 import { num } from '@/domain/metrics';
 import { weekOf } from '@/domain/schedule';
+import { PROGRAM } from '@/program/program';
 import { useTodayContext } from '@/store/hooks';
 import { deletePhoto, loadPhoto, photoKey, savePhoto } from '@/store/photos';
 import { useStore } from '@/store/store';
@@ -89,7 +90,7 @@ export default function Physique() {
         )}
       </Card>
 
-      <WeeklyPhotos currentWeek={Math.max(1, Math.min(16, weekOf(state, today)))} />
+      <WeeklyPhotos currentWeek={Math.max(1, Math.min(PROGRAM.totalWeeks, weekOf(state, today)))} />
     </div>
   );
 }
@@ -99,7 +100,7 @@ function WeeklyPhotos({ currentWeek }: { currentWeek: number }) {
   const setKey = useStore((s) => s.setPhotoKey);
   const [angle, setAngle] = useState<Angle>('front');
   const [compare, setCompare] = useState<[number, number] | null>(null);
-  const weeks = Array.from({ length: 16 }, (_, i) => i + 1).filter((w) => w <= currentWeek);
+  const weeks = Array.from({ length: PROGRAM.totalWeeks }, (_, i) => i + 1).filter((w) => w <= currentWeek);
   const taken = (w: number, a: Angle) => !!state.photoKeys[photoKey(w, a)];
 
   return (

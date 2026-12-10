@@ -7,7 +7,9 @@ import type { WhoopDay } from '@/native/whoop';
 import type { ISODate } from '@/domain/dates';
 import type { ReadinessState } from '@/domain/readiness';
 import type { Block } from '@/program/types';
-import { syncImportedBlocks } from '@/program/program';
+import { activateCustomProgram, syncImportedBlocks } from '@/program/program';
+import type { CoachAnswers, CoachSource, GeneratedPlan } from '@/coach/types';
+import { programFor } from '@/coach/library';
 
 /* ─────────── user-log types ─────────── */
 
@@ -178,6 +180,29 @@ export interface ImportedBlock {
   importedAt: string;
 }
 
+/** A program written by the coach (Claude or the on-device engine). */
+export interface CustomProgram {
+  id: string;
+  /** The cleaned plan; the week-by-week Program is rebuilt from it (see coach/library). */
+  plan: GeneratedPlan;
+  answers: CoachAnswers;
+  source: CoachSource;
+  createdAt: string;
+  /** Monday the program's week 1 starts on. */
+  startDate: ISODate;
+  /** Why Claude wasn't used, when the on-device coach wrote it. */
+  fallbackReason?: string;
+}
+
+export interface CoachSettings {
+  /** Your own Anthropic API key — stored on this device only. */
+  apiKey?: string;
+  /** A LOCK IN coach server (overrides the built-in one). */
+  serverUrl?: string;
+  /** Skip Claude and always use the on-device coach. */
+  offline?: boolean;
+}
+
 export interface LockInState {
   version: number;
   settings: Settings;
@@ -202,6 +227,11 @@ export interface LockInState {
   importedBlocks: Record<number, ImportedBlock>;
   /** HSW long-rule: wall-facing holds only until the week-4 re-test. */
   hswRestricted?: { since: ISODate; reason: string };
+  /** Programs written by the coach, by id. */
+  customPrograms: Record<string, CustomProgram>;
+  /** The coach program being followed; unset = the 16-week build. */
+  activeProgramId?: string;
+  coach: CoachSettings;
 }
 
 export const initialState: LockInState = {
@@ -220,6 +250,8 @@ export const initialState: LockInState = {
   devices: {},
   integrations: {},
   extras: {},
+  customPrograms: {},
+  coach: {},
 };
 
 interface Actions {
@@ -249,6 +281,11 @@ interface Actions {
   mergeDevices: (src: 'whoop' | 'health', days: (WhoopDay | HealthDay)[]) => void;
   setIntegration: (k: 'whoop' | 'health', p: Partial<NonNullable<LockInState['integrations']['health']>>) => void;
   removeBlock: (n: number) => void;
+  saveCustomProgram: (p: CustomProgram) => void;
+  /** Start a saved coach program (or the 16-week build with null). */
+  activateProgram: (id: string | null, startDate?: ISODate) => void;
+  deleteCustomProgram: (id: string) => void;
+  setCoach: (p: Partial<CoachSettings>) => void;
   importState: (s: LockInState) => void;
   reset: () => void;
 }
@@ -257,7 +294,7 @@ const emptySession = (): SessionLog => ({ status: 'in_progress', warmup: {}, exe
 
 export const useStore = create<LockInState & Actions>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       ...initialState,
       setSettings: (p) => set((s) => ({ settings: { ...s.settings, ...p } })),
       setMax: (k, v) => set((s) => ({ settings: { ...s.settings, maxes: { ...s.settings.maxes, [k]: v } } })),
@@ -387,14 +424,42 @@ export const useStore = create<LockInState & Actions>()(
           syncImportedBlocks(Object.values(importedBlocks).map((x) => x.block));
           return { importedBlocks };
         }),
+      saveCustomProgram: (p) => set((s) => ({ customPrograms: { ...s.customPrograms, [p.id]: p } })),
+      activateProgram: (id, startDate) =>
+        set((s) => {
+          const p = id ? s.customPrograms[id] : undefined;
+          if (!p) {
+            activateCustomProgram(null);
+            return { activeProgramId: undefined };
+          }
+          const next = startDate ? { ...p, startDate } : p;
+          activateCustomProgram(programFor(next));
+          return { activeProgramId: p.id, customPrograms: { ...s.customPrograms, [p.id]: next } };
+        }),
+      deleteCustomProgram: (id) =>
+        set((s) => {
+          const customPrograms = { ...s.customPrograms };
+          delete customPrograms[id];
+          // Drop the program's session logs too: their ids are unique to it.
+          const sessions = Object.fromEntries(Object.entries(s.sessions).filter(([k]) => !k.startsWith(`${id}-`)));
+          const reschedule = Object.fromEntries(Object.entries(s.reschedule).filter(([k]) => !k.startsWith(`${id}-`)));
+          if (s.activeProgramId === id) activateCustomProgram(null);
+          return { customPrograms, sessions, reschedule, activeProgramId: s.activeProgramId === id ? undefined : s.activeProgramId };
+        }),
+      setCoach: (p) => set((s) => ({ coach: { ...s.coach, ...p } })),
       importState: (incoming) =>
         set(() => {
-          syncImportedBlocks(Object.values(incoming.importedBlocks ?? {}).map((x) => x.block));
-          return { ...initialState, ...incoming };
+          const merged = { ...initialState, ...incoming };
+          syncImportedBlocks(Object.values(merged.importedBlocks ?? {}).map((x) => x.block));
+          const active = merged.activeProgramId ? merged.customPrograms[merged.activeProgramId] : undefined;
+          activateCustomProgram(active ? programFor(active) : null);
+          // A backup never carries an API key, so keep the one on this device.
+          return { ...merged, coach: { ...merged.coach, apiKey: get().coach.apiKey } };
         }),
       reset: () =>
         set(() => {
           syncImportedBlocks([]);
+          activateCustomProgram(null);
           return { ...initialState };
         }),
     }),
@@ -404,12 +469,15 @@ export const useStore = create<LockInState & Actions>()(
       version: 1,
       partialize: (s) => {
         // Persist data only (actions are recreated).
-        const { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted, importedBlocks, devices, integrations, extras } = s;
-        return { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted, importedBlocks, devices, integrations, extras };
+        const { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted, importedBlocks, devices, integrations, extras, customPrograms, activeProgramId, coach } = s;
+        return { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted, importedBlocks, devices, integrations, extras, customPrograms, activeProgramId, coach };
       },
       // imported programs must be registered before anything reads the schedule
       onRehydrateStorage: () => (s) => {
-        if (s) syncImportedBlocks(Object.values(s.importedBlocks ?? {}).map((x) => x.block));
+        if (!s) return;
+        syncImportedBlocks(Object.values(s.importedBlocks ?? {}).map((x) => x.block));
+        const active = s.activeProgramId ? s.customPrograms?.[s.activeProgramId] : undefined;
+        activateCustomProgram(active ? programFor(active) : null);
       },
     },
   ),
@@ -435,6 +503,10 @@ export function snapshot(): LockInState {
     devices: s.devices,
     integrations: s.integrations,
     extras: s.extras,
+    customPrograms: s.customPrograms,
+    activeProgramId: s.activeProgramId,
+    // Exports and backups never include the API key.
+    coach: { ...s.coach, apiKey: undefined },
   };
 }
 
