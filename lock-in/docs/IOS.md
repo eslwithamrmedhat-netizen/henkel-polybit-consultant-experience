@@ -63,6 +63,11 @@ More → **Notifications** (turn on once; iOS asks for permission). All local �
 - **Program follow-ups**: the readings the PDF asks for — the overhead re-test morning score, quad tightness tonight / 24 h / 48 h, shoulder soreness after handstand walks, calves & achilles after Jerry.
 - **Sunday progress**: sessions done, consistency, PRs, and what next week is.
 - **Rest-day note**: off by default.
+- **Sleep & recovery** (WHOOP, or Apple Health, which is how Garmin data arrives): on by default once a device is connected.
+  - **Go-steady day.** When today's numbers flag the day (WHOOP recovery under 67%, resting HR 7+ above your 7-day baseline, or under 6 h sleep), today's mission and session reminders start with the reason and "Go steady: do the session at the planned effort, no chasing numbers today". On a clearly good day they say "green light" instead. A device can make a day more careful but never turns it into a rest day; that's your call in the check-in.
+  - **Wind down.** After under 6.5 h sleep, or a 3-night average under 7 h, you get a reminder 30 minutes before your lights-out time (22:30 by default, adjustable).
+  - **Sync nudge.** If a connected watch has sent nothing for 2+ days, the next morning you're asked to open WHOOP / Garmin Connect so it syncs.
+  - **When this updates.** These use the latest data LOCK IN has pulled. Pulls happen when the app opens and every time you return to it. The app doesn't read your watch while it's closed. Reading in the background would need HealthKit background delivery in the native plugin, or WHOOP webhooks to a server with push notifications. Neither is built yet.
 
 Times and types are adjustable, affirmations can be switched off, and reminders re-plan every time you log something — so a reminder disappears as soon as its job is done. The web version shows the same follow-ups as cards on the Today screen.
 

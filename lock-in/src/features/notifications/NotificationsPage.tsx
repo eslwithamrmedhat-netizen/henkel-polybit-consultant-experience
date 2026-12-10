@@ -18,6 +18,12 @@ const TYPES: { k: keyof NotificationSettings['types']; label: string; sub: strin
   { k: 'followups', label: 'Program follow-ups', sub: 'Re-test scores, shoulder & calf checks the PDF asks for' },
   { k: 'weekly', label: 'Sunday progress', sub: 'Sessions, consistency, PRs, next week', time: 'weekly' },
   { k: 'rest', label: 'Rest-day note', sub: 'Off by default — rest days don’t need a ping' },
+  {
+    k: 'recovery',
+    label: 'Sleep & recovery',
+    sub: 'From WHOOP or Apple Health (Garmin): go-steady days, a wind-down 30 min before lights out after short sleep, and a nudge when your watch hasn’t synced. Updates each time you open the app.',
+    time: 'bedtime',
+  },
 ];
 
 export default function NotificationsPage() {
@@ -80,7 +86,7 @@ export default function NotificationsPage() {
               {i > 0 && <Divider />}
               <div className="flex items-center gap-3 py-1">
                 <div className="flex-1 min-w-0">
-                  <Toggle on={cfg.types[t.k]} onChange={(v) => update({ types: { ...cfg.types, [t.k]: v } })} label={<span className="block text-[14px]">{t.label}</span>} />
+                  <Toggle on={cfg.types[t.k] !== false} onChange={(v) => update({ types: { ...cfg.types, [t.k]: v } })} label={<span className="block text-[14px]">{t.label}</span>} />
                   <div className="text-[11.5px] text-muted -mt-2 pb-2">{t.sub}</div>
                 </div>
                 {t.time && (
@@ -88,7 +94,7 @@ export default function NotificationsPage() {
                     type="time"
                     aria-label={`${t.label} time`}
                     className="field !w-[96px] !h-10 !text-[13px] shrink-0"
-                    value={cfg[t.time] as string}
+                    value={(cfg[t.time] as string | undefined) ?? (DEFAULT_NOTIFICATIONS[t.time] as string)}
                     onChange={(e) => e.target.value && update({ [t.time!]: e.target.value } as Partial<NotificationSettings>)}
                   />
                 )}

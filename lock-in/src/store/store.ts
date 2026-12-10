@@ -152,6 +152,8 @@ export interface NotificationSettings {
   night: string;
   evening: string;
   weekly: string; // Sundays
+  /** Lights-out time; the wind-down reminder comes 30 minutes before. Optional on old saves. */
+  bedtime?: string;
   types: {
     mission: boolean;
     session: boolean;
@@ -160,6 +162,8 @@ export interface NotificationSettings {
     followups: boolean;
     weekly: boolean;
     rest: boolean;
+    /** Reminders from WHOOP / Apple Health data. Optional on old saves (defaults on). */
+    recovery?: boolean;
   };
 }
 
@@ -170,7 +174,8 @@ export const DEFAULT_NOTIFICATIONS: NotificationSettings = {
   night: '19:30',
   evening: '21:00',
   weekly: '19:00',
-  types: { mission: true, session: true, night: true, evening: true, followups: true, weekly: true, rest: false },
+  bedtime: '22:30',
+  types: { mission: true, session: true, night: true, evening: true, followups: true, weekly: true, rest: false, recovery: true },
 };
 
 export interface ImportedBlock {

@@ -8,10 +8,11 @@ import { DEFAULT_NOTIFICATIONS, type LockInState, type NotificationSettings } fr
 import { affirmation, type AffirmationContext } from './affirmations';
 import { usualSportsOn } from './extra';
 import { addDays, diffDays, toISO, type ISODate } from './dates';
+import { deviceSnapshot } from './devices';
 import { consistency, isHandled, planStreak, prEvents, weekSummary } from './metrics';
 import { dayIndexOf, plannedDate, programDay, sessionsOn, startDate, weekOf, type SessionRef } from './schedule';
 
-export type NotificationKind = 'mission' | 'session' | 'night' | 'evening' | 'followup' | 'weekly' | 'rest' | 'countdown';
+export type NotificationKind = 'mission' | 'session' | 'night' | 'evening' | 'followup' | 'weekly' | 'rest' | 'countdown' | 'recovery';
 
 export interface PlannedNotification {
   id: number;
@@ -69,6 +70,35 @@ function contextFor(state: LockInState, date: ISODate, refs: SessionRef[]): Affi
   return 'train';
 }
 
+const sleepOf = (state: Pick<LockInState, 'devices'>, date: ISODate) => state.devices[date]?.whoop?.sleepHours ?? state.devices[date]?.health?.sleepHours;
+const h1 = (x: number) => `${x.toFixed(1)} h`;
+
+/**
+ * One line from today's synced WHOOP / Apple Health data, for today's reminders.
+ * Devices can only make a day more careful (see deviceSnapshot): a flagged day says go steady,
+ * never skip. Nothing is said without real numbers for today.
+ */
+export function deviceLine(state: Pick<LockInState, 'devices'>, date: ISODate): string | null {
+  const snap = deviceSnapshot(state, date);
+  if (!snap) return null;
+  if (snap.zone === 'YELLOW') {
+    // WHOOP's own colour band is left out: a device never turns a day into a rest day here.
+    return `${snap.reasons.map((r) => r.replace(/ \((red|yellow|green)\)/i, '')).join(' · ')}. Go steady: do the session at the planned effort, no chasing numbers today.`;
+  }
+  const w = state.devices[date]?.whoop;
+  const green: string[] = [];
+  if (snap.recovery !== undefined && !w?.calibrating) green.push(`WHOOP recovery ${Math.round(snap.recovery)}%`);
+  if (snap.sleepHours !== undefined && snap.sleepHours >= 7) green.push(`${h1(snap.sleepHours)} sleep`);
+  if (!green.length || (snap.recovery !== undefined && snap.recovery < 67)) return null;
+  return `${green.join(' · ')}. Green light: hit the planned top sets.`;
+}
+
+function hhmmMinus(hhmm: string, minutes: number) {
+  const [h, m] = hhmm.split(':').map(Number);
+  const t = (((h || 0) * 60 + (m || 0) - minutes) % 1440 + 1440) % 1440;
+  return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+}
+
 export function planNotifications(state: LockInState, now: Date = new Date(), days = 7): PlannedNotification[] {
   const cfg = settingsOf(state);
   if (!cfg.enabled) return [];
@@ -88,6 +118,9 @@ export function planNotifications(state: LockInState, now: Date = new Date(), da
     const open = refs.filter((r) => !isHandled(state.sessions[r.session.id]));
     const ctx = contextFor(state, date, refs);
     const line = affirm ? ` ${affirmation(ctx, date)}` : '';
+    // Device numbers exist only for days already synced: today, never the days ahead.
+    const dev = i === 0 && cfg.types.recovery !== false ? deviceLine(state, date) : null;
+    const devPrefix = dev ? `${dev} ` : '';
 
     // ── before the block: countdown on the last 3 days
     if (date < start) {
@@ -113,7 +146,7 @@ export function planNotifications(state: LockInState, now: Date = new Date(), da
         kind: 'mission',
         at: at(date, cfg.morning),
         title: `WEEK ${week} · DAY ${dayIdx} — ${refs.map(title)[0]}`,
-        body: `Today’s mission: ${mission}.${checkedIn ? '' : ' Check in first — 15 seconds.'}${usualToday.length ? ` ${usualToday.join(' / ')} today too? Add it in the check-in so load and fuel count it.` : ''}${line}`,
+        body: `${devPrefix}Today’s mission: ${mission}.${checkedIn ? '' : ' Check in first — 15 seconds.'}${usualToday.length ? ` ${usualToday.join(' / ')} today too? Add it in the check-in so load and fuel count it.` : ''}${line}`,
         route: checkedIn ? '/' : '/checkin',
       });
     } else if (!refs.length && cfg.types.rest) {
@@ -131,7 +164,7 @@ export function planNotifications(state: LockInState, now: Date = new Date(), da
         kind: isNight ? 'night' : 'session',
         at: at(date, isNight ? cfg.night : cfg.session),
         title: isNight ? `NIGHT SESSION · ${title(r)}` : r.session.kind === 'long' ? `SATURDAY EVENT · ${title(r)}` : `TIME TO LOCK IN · ${title(r)}`,
-        body: `${firstMove(r)}${isNight && affirm ? ` ${affirmation(r.session.deload ? 'deload' : 'night', date)}` : ''}`,
+        body: `${devPrefix}${firstMove(r)}${isNight && affirm ? ` ${affirmation(r.session.deload ? 'deload' : 'night', date)}` : ''}`,
         route: `/session/${r.session.id}`,
       });
     }
@@ -179,6 +212,41 @@ export function planNotifications(state: LockInState, now: Date = new Date(), da
           if (d === date && q[k] === undefined)
             add({ key: `fu:quad:${k}`, kind: 'followup', at: at(date, cfg.evening), title: `QUAD RE-TEST · ${label}`, body: 'Rate quad tightness 0–10 against how week 1 felt.', route: '/review' });
       }
+    }
+
+    // ── sleep & recovery from WHOOP / Apple Health (today's data only)
+    if (i === 0 && cfg.types.recovery !== false) {
+      const last = sleepOf(state, date);
+      const nights = [0, 1, 2].map((k) => sleepOf(state, addDays(date, -k))).filter((x): x is number => x !== undefined);
+      const avg3 = nights.length >= 2 ? nights.reduce((a, b) => a + b, 0) / nights.length : undefined;
+      if (last !== undefined && (last < 6.5 || (avg3 !== undefined && avg3 < 7))) {
+        const bed = cfg.bedtime ?? DEFAULT_NOTIFICATIONS.bedtime ?? '22:30';
+        const tomorrow = sessionsOn(state, addDays(date, 1)).filter((r) => !isHandled(state.sessions[r.session.id]));
+        add({
+          key: `winddown:${date}`,
+          kind: 'recovery',
+          at: at(date, hhmmMinus(bed, 30)),
+          title: `WIND DOWN · LIGHTS OUT ${bed}`,
+          body: `${h1(last)} sleep last night${avg3 !== undefined && nights.length === 3 ? `, ${h1(avg3)} over 3 nights` : ''}. Screens off, aim for 8 hours in bed${tomorrow.length ? ` before tomorrow’s ${title(tomorrow[0])}` : ''}. Sleep is where the training lands.`,
+          route: '/',
+        });
+      }
+    }
+    if (i === 1 && cfg.types.recovery !== false) {
+      const sources = [state.integrations.whoop?.enabled && 'WHOOP', state.integrations.health?.enabled && 'Garmin Connect / Apple Health'].filter(Boolean) as string[];
+      const synced = Object.keys(state.devices)
+        .filter((d) => state.devices[d]?.whoop || state.devices[d]?.health)
+        .sort();
+      const newest = synced[synced.length - 1];
+      if (sources.length && (!newest || diffDays(today, newest) >= 2))
+        add({
+          key: `stale:${today}`,
+          kind: 'recovery',
+          at: at(date, cfg.morning),
+          title: 'NO WATCH DATA SINCE ' + (newest ? newest.slice(5).split('-').reverse().join('/') : 'YOU CONNECTED'),
+          body: `Open ${sources.join(' and ')} so it syncs, then open LOCK IN. Your reminders use last night’s sleep and recovery.`,
+          route: '/more/devices',
+        });
     }
 
     // ── weekly progress (Sunday)
