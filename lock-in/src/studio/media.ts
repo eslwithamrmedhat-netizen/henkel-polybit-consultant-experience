@@ -36,7 +36,10 @@ export class MediaError extends Error {}
 
 const baseName = (name: string) => name.replace(/\.[^.]+$/, '') || 'photo';
 
-/** Browsers apply the photo's rotation (EXIF) when an <img> decodes it. */
+/**
+ * Every photo is redrawn through a 2D canvas: that applies the photo's rotation (EXIF) in every
+ * browser, which a raw <img> handed to WebGL does not always do.
+ */
 export async function loadPhoto(file: File): Promise<Photo> {
   const url = URL.createObjectURL(file);
   try {
@@ -52,7 +55,6 @@ export async function loadPhoto(file: File): Promise<Photo> {
     const w = img.naturalWidth;
     const h = img.naturalHeight;
     const s = Math.min(1, MAX_PHOTO_SIDE / Math.max(w, h));
-    if (s === 1) return { kind: 'photo', name: baseName(file.name), image: img, width: w, height: h };
     const c = document.createElement('canvas');
     c.width = Math.round(w * s);
     c.height = Math.round(h * s);
@@ -157,17 +159,84 @@ export interface VideoExport {
   blob: Blob;
   ext: 'mp4' | 'webm';
   instagramReady: boolean;
+  /** What the recorder says it wrote: 'aac', 'opus' or unknown. */
+  audio: 'aac' | 'opus' | 'unknown';
+  /** Frames actually drawn per second of clip; below about 24 the result looks choppy. */
+  fps: number;
   width: number;
   height: number;
 }
 
 /**
- * Plays the clip through the grade into a canvas and records the canvas with the clip's sound.
- * Must start from a tap (it plays sound into the recorder, not the speaker).
+ * Sound and playback for a run of video exports. Phones only allow audio and unmuted playback that
+ * starts from a tap, so this is made inside the Export tap (before anything is awaited) and reused
+ * for every clip in the batch.
  */
-export async function exportClip(c: Clip, look: Look, onProgress: (f: number) => void, signal?: AbortSignal): Promise<VideoExport> {
+export interface ExportSession {
+  ac: AudioContext;
+  video: HTMLVideoElement;
+  source: MediaElementAudioSourceNode;
+  close(): void;
+}
+
+export function startExportSession(firstUrl?: string): ExportSession | null {
+  if (typeof window === 'undefined') return null;
+  const Ctx: typeof AudioContext | undefined = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctx) return null;
+  const ac = new Ctx();
+  void ac.resume().catch(() => {});
+  const video = document.createElement('video');
+  video.playsInline = true;
+  video.preload = 'auto';
+  if (firstUrl) {
+    video.src = firstUrl;
+    // unlock unmuted playback for this element while we are still inside the tap
+    video
+      .play()
+      .then(() => video.pause())
+      .catch(() => {});
+  }
+  const source = ac.createMediaElementSource(video); // sound goes to the recording only, never the speaker
+  return {
+    ac,
+    video,
+    source,
+    close() {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      ac.close().catch(() => {});
+    },
+  };
+}
+
+function withTimeout<T>(p: Promise<T>, ms: number, msg: string) {
+  return new Promise<T>((res, rej) => {
+    const t = setTimeout(() => rej(new MediaError(msg)), ms);
+    p.then(
+      (v) => (clearTimeout(t), res(v)),
+      (e) => (clearTimeout(t), rej(e)),
+    );
+  });
+}
+
+/**
+ * Plays the clip through the grade into a canvas and records the canvas with the clip's sound.
+ * Pass a session made in the Export tap; without one, this must itself be called straight from a tap.
+ */
+export async function exportClip(c: Clip, look: Look, onProgress: (f: number) => void, signal?: AbortSignal, session?: ExportSession | null): Promise<VideoExport> {
   const fmt = recorderFormat();
   if (!fmt || typeof HTMLCanvasElement.prototype.captureStream !== 'function') throw new MediaError('This phone can’t export video from the app yet. Photos still work.');
+  const own = session ? null : startExportSession(c.url);
+  const s = session ?? own;
+  if (!s) throw new MediaError('This phone can’t export video from the app yet. Photos still work.');
+  const aborted = new Promise<never>((_, rej) => {
+    if (signal?.aborted) rej(new DOMException('Stopped', 'AbortError'));
+    signal?.addEventListener('abort', () => rej(new DOMException('Stopped', 'AbortError')), { once: true });
+  });
+  aborted.catch(() => {});
+  const guard = <T>(p: Promise<T>) => Promise.race([p, aborted]);
+
   const f = frameFor(c.width, c.height, look.aspect, look.pos, true);
   const canvas = document.createElement('canvas');
   canvas.width = f.outW;
@@ -175,17 +244,21 @@ export async function exportClip(c: Clip, look: Look, onProgress: (f: number) =>
   const g = new Grader(canvas);
   g.setLut(buildLut(look.grade), 33);
 
-  const v = makeVideo(c.url);
+  const v = s.video;
   v.muted = false;
   v.volume = 1;
-  await once(v, 'loadeddata');
+  if (v.src !== c.url) {
+    v.src = c.url;
+    await guard(once(v, 'loadeddata'));
+  } else if (v.readyState < 2) await guard(once(v, 'loadeddata'));
+  if (v.currentTime > 0) {
+    v.currentTime = 0;
+    await guard(once(v, 'seeked'));
+  }
+  await guard(withTimeout(s.ac.resume(), 5000, 'The sound couldn’t start. Tap Export again.'));
 
-  const Ctx: typeof AudioContext = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-  const ac = new Ctx();
-  const dest = ac.createMediaStreamDestination();
-  ac.createMediaElementSource(v).connect(dest); // into the recording only, not the speaker
-  await ac.resume();
-
+  const dest = s.ac.createMediaStreamDestination();
+  s.source.connect(dest);
   const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
   const pixels = f.outW * f.outH;
   const rec = new MediaRecorder(stream, { mimeType: fmt.mime, videoBitsPerSecond: pixels > 1.5e6 ? 10_000_000 : 8_000_000, audioBitsPerSecond: 192_000 });
@@ -193,8 +266,11 @@ export async function exportClip(c: Clip, look: Look, onProgress: (f: number) =>
   rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
   const stopped = new Promise<void>((res) => (rec.onstop = () => res()));
 
+  const mipmaps = (f.crop.w * c.width) / f.outW > 1.6;
+  let painted = 0;
   const paint = () => {
-    g.setSource(v, c.width, c.height);
+    painted++;
+    g.setSource(v, c.width, c.height, mipmaps);
     g.draw(f, look.grade.sharpen);
   };
   let done = false;
@@ -207,34 +283,38 @@ export async function exportClip(c: Clip, look: Look, onProgress: (f: number) =>
     else requestAnimationFrame(loop);
   };
 
-  const cleanup = () => {
-    done = true;
-    stream.getTracks().forEach((t) => t.stop());
-    v.pause();
-    v.removeAttribute('src');
-    v.load();
-    ac.close().catch(() => {});
-    g.dispose();
-  };
-
   try {
     paint();
     loop();
     const ended = once(v, 'ended');
-    const aborted = new Promise<never>((_, rej) => signal?.addEventListener('abort', () => rej(new DOMException('Stopped', 'AbortError')), { once: true }));
     // start recording once playback has really started, so the file is no longer than the clip
-    await v.play();
+    await guard(withTimeout(v.play(), 8000, 'The video wouldn’t play for export. Tap Export again.'));
     rec.start(1000);
-    await Promise.race([ended, aborted]);
+    painted = 0;
+    await guard(ended);
+    const fps = Math.round(painted / Math.max(0.5, c.duration));
     paint();
     rec.stop();
     await stopped;
     onProgress(1);
-    return { blob: new Blob(chunks, { type: fmt.mime.split(';')[0] }), ext: fmt.ext, instagramReady: fmt.instagramReady, width: f.outW, height: f.outH };
+    // trust what the recorder reports it actually wrote, not what was asked for
+    const written = (rec.mimeType || fmt.mime).toLowerCase();
+    const audio = /mp4a|aac/.test(written) ? 'aac' : /opus/.test(written) ? 'opus' : 'unknown';
+    const ext = written.includes('webm') ? 'webm' : 'mp4';
+    return { blob: new Blob(chunks, { type: ext === 'webm' ? 'video/webm' : 'video/mp4' }), ext, instagramReady: ext === 'mp4' && audio === 'aac', audio, fps, width: f.outW, height: f.outH };
   } catch (e) {
     if (rec.state !== 'inactive') rec.stop();
     throw e;
   } finally {
-    cleanup();
+    done = true;
+    v.pause();
+    stream.getTracks().forEach((t) => t.stop());
+    try {
+      s.source.disconnect(dest);
+    } catch {
+      /* already disconnected */
+    }
+    g.dispose();
+    own?.close();
   }
 }

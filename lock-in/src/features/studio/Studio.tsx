@@ -5,7 +5,7 @@ import { saveFile } from '@/native/artifactEnv';
 import { autoGrade, buildLut, cubeFile, type Grade, lookGrade, LOOKS, NEUTRAL } from '@/studio/grade';
 import { ASPECTS, type Aspect, frameFor } from '@/studio/frame';
 import { Grader } from '@/studio/gl';
-import { exportClip, exportPhoto, loadMedia, type Media, MediaError, recorderFormat } from '@/studio/media';
+import { exportClip, exportPhoto, loadMedia, type Media, MediaError, recorderFormat, startExportSession, type VideoExport } from '@/studio/media';
 import { addMyLook, loadMyLooks, removeMyLook, type MyLook } from '@/studio/myLooks';
 
 interface Edit {
@@ -63,6 +63,14 @@ function finalGrade(e: Edit, mine: MyLook[]): Grade {
   const g = { ...NEUTRAL };
   for (const k of Object.keys(NEUTRAL) as Key[]) g[k] = Math.max(RANGE[k].min, Math.min(RANGE[k].max, base[k] + e.adjust[k]));
   return g;
+}
+
+/** What to tell the user about a video file that may not be what Instagram expects. */
+function noteFor(r: VideoExport) {
+  if (r.instagramReady) return '';
+  if (r.ext === 'webm') return 'Saved as WebM. Instagram may not take it; open it in CapCut and export as MP4.';
+  if (r.audio === 'opus') return 'Sound is saved as Opus, not AAC. If Instagram refuses it, open it in CapCut and export again.';
+  return 'If Instagram refuses this file, open it in CapCut and export again.';
 }
 
 const sourceOf = (m: Media) => (m.kind === 'photo' ? m.image : m.poster);
@@ -164,7 +172,7 @@ function Preview({ item, grade }: { item: Item; grade: Grade }) {
   if (failed) return <p className="text-[14.5px] text-muted">This phone can’t run the editor (it needs WebGL 2).</p>;
   return (
     <div>
-      <div className="relative mx-auto touch-none select-none" style={{ width: `min(100%, calc(56vh * ${ratio}))`, aspectRatio: `${frame.outW} / ${frame.outH}` }}>
+      <div className="relative mx-auto touch-pan-y select-none" style={{ width: `min(100%, calc(56vh * ${ratio}))`, aspectRatio: `${frame.outW} / ${frame.outH}` }}>
         <canvas
           ref={canvas}
           width={cw}
@@ -305,6 +313,9 @@ export default function Studio() {
     const out: Result[] = [];
     const ctrl = new AbortController();
     abort.current = ctrl;
+    // made here, inside the tap, so phones allow the clips' sound for the whole batch
+    const firstClip = items.find((x) => x.media.kind === 'video')?.media;
+    const session = firstClip?.kind === 'video' ? startExportSession(firstClip.url) : null;
     try {
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
@@ -315,14 +326,11 @@ export default function Studio() {
           const blob = await exportPhoto(it.media, look);
           out.push({ file: new File([blob], `${it.media.name}-lockin.jpg`, { type: 'image/jpeg' }) });
         } else {
-          const r = await exportClip(it.media, look, (f) => setBusy((b) => b && { ...b, f }), ctrl.signal);
+          const r = await exportClip(it.media, look, (f) => setBusy((b) => b && { ...b, f }), ctrl.signal, session);
           out.push({
             file: new File([r.blob], `${it.media.name}-lockin.${r.ext}`, { type: r.blob.type }),
-            note: r.instagramReady
-              ? undefined
-              : r.ext === 'webm'
-                ? 'Saved as WebM. Instagram may not take it; open it in CapCut and export as MP4.'
-                : 'Sound is saved as Opus, not AAC. If Instagram refuses it, open it in CapCut and export again.',
+            note:
+              [r.fps < 24 && `This phone drew ${r.fps} frames a second, so motion may look choppy. Closing other apps and trying again can help.`, noteFor(r)].filter(Boolean).join(' ') || undefined,
           });
         }
       }
@@ -331,6 +339,7 @@ export default function Studio() {
       if ((e as Error).name !== 'AbortError') setError(e instanceof MediaError ? e.message : 'Export stopped: ' + ((e as Error).message || 'unknown error'));
       if (out.length) setResults(out);
     } finally {
+      session?.close();
       setBusy(null);
       abort.current = null;
     }
