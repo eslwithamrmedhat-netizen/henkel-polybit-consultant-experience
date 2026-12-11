@@ -39,3 +39,40 @@ console.log('icons written');
   await b.close();
   console.log('ios assets written');
 }
+
+// iPhone home-screen launch images (PWA). iOS doesn't build these from the manifest, so without
+// them the app opens on a blank screen. One per screen size, logo and wordmark on black.
+{
+  const SCREENS = [
+    [375, 667, 2],
+    [414, 896, 2],
+    [375, 812, 3],
+    [414, 896, 3],
+    [390, 844, 3],
+    [428, 926, 3],
+    [393, 852, 3],
+    [430, 932, 3],
+    [402, 874, 3],
+    [440, 956, 3],
+    [420, 912, 3],
+  ];
+  const font = readFileSync(path.join(root, 'node_modules/@fontsource-variable/tektur/files/tektur-latin-wght-normal.woff2')).toString('base64');
+  const b = await chromium.launch();
+  const tags = [];
+  for (const [w, h, dpr] of SCREENS) {
+    const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dpr });
+    await p.setContent(`<html><head><style>@font-face{font-family:T;src:url(data:font/woff2;base64,${font}) format('woff2');font-weight:100 900}
+      body{margin:0;height:100vh;background:#08080a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+      span{font:700 22px T;letter-spacing:.32em;color:#eeece7;padding-left:.32em}</style></head>
+      <body>${svg.replace('<svg ', '<svg width="112" height="112" ')}<span>LOCK IN</span></body></html>`);
+    await p.evaluate(() => document.fonts.ready);
+    const name = `splash-${w * dpr}x${h * dpr}.png`;
+    await p.screenshot({ path: path.join(root, 'public/splash', name) });
+    tags.push(
+      `<link rel="apple-touch-startup-image" media="(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${dpr}) and (orientation: portrait)" href="./splash/${name}" />`,
+    );
+    await p.close();
+  }
+  await b.close();
+  console.log('launch images written; head tags:\n' + tags.join('\n'));
+}

@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       artifact && {
         name: 'artifact-head',
-        transformIndexHtml: (html: string) => html.replace(/\s*<link rel="(icon|apple-touch-icon)"[^>]*>/g, ''),
+        transformIndexHtml: (html: string) => html.replace(/\s*<link rel="(icon|apple-touch-icon|apple-touch-startup-image)"[^>]*>/g, ''),
       },
       artifact
         ? viteSingleFile({ removeViteModuleLoader: true })
@@ -24,11 +24,11 @@ export default defineConfig(({ mode }) => {
             registerType: 'autoUpdate',
             includeAssets: ['icons/*.png', 'favicon.svg'],
             manifest: {
-              name: 'LOCK IN — 16-Week Hybrid Build',
+              name: 'LOCK IN',
               short_name: 'LOCK IN',
-              description: 'Today has a mission. Execute it.',
-              theme_color: '#0a0a0b',
-              background_color: '#0a0a0b',
+              description: 'Your AI training partner: a plan for every day, logged as you train.',
+              theme_color: '#08080a',
+              background_color: '#08080a',
               display: 'standalone',
               orientation: 'portrait',
               start_url: './',
@@ -47,7 +47,8 @@ export default defineConfig(({ mode }) => {
               importScripts: ['push-sw.js'],
               // The form-check pose model (~55 MB) is fetched only when someone opens the form check,
               // then kept in its own cache for offline use.
-              globIgnores: ['mediapipe/**'],
+              // iOS loads the launch images (splash/) itself when the app is added to the home screen.
+              globIgnores: ['mediapipe/**', 'splash/**'],
               runtimeCaching: [
                 {
                   urlPattern: ({ url }: { url: URL }) => url.pathname.includes('/mediapipe/'),

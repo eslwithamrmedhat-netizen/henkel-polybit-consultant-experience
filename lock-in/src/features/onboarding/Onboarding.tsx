@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Eyebrow } from '@/components/ui';
+import { Mark } from '@/components/Mark';
 import { useStore } from '@/store/store';
 import { PATH_ROUTE, ProgramPaths, type ProgramPath } from '../program/ProgramSetup';
 
@@ -28,6 +29,7 @@ export default function Onboarding() {
         <>
           <div className="relative flex-1 flex flex-col justify-center">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }}>
+              <Mark size={48} className="text-ink mb-6" />
               <Eyebrow className="!text-accent-hi">Welcome</Eyebrow>
             </motion.div>
             <motion.h1 className="poster text-[124px] mt-4" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.7, ease }}>
