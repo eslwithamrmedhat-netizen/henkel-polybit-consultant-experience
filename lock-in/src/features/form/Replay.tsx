@@ -1,10 +1,12 @@
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { cx, Eyebrow } from '@/components/ui';
 import { EXERCISES } from '@/form/exercises';
 import { loadVideo, type LiftCheck, type MovementCheck, type SavedCheck } from '@/form/history';
 import { drawMovementReplay, drawReplay, hudSeries, movementCallouts, repCallouts, type Callout } from '@/form/hud';
 import { marksOf } from '@/form/marks';
+import { liveSeries } from '@/form/analyze';
+import { LiftPanel } from './LivePanel';
 import type { PoseTrack } from '@/form/types';
 
 const RATES = [1, 0.5, 0.25] as const;
@@ -25,12 +27,21 @@ export default function Replay({ check }: { check: LiftCheck }) {
   );
   const callouts = useMemo(() => repCallouts(check.analysis, check.context.targetReps), [check.analysis, check.context.targetReps]);
   const readings = useMemo(() => marksOf(check.analysis), [check.analysis]);
+  // The live readout re-runs the analysis once, frame by frame; it isn't saved with the check.
+  const live = useMemo(() => {
+    if (!track || track.frames.length < 3) return null;
+    const s = liveSeries(track, check.exercise, { heightCm: check.context.heightCm });
+    // Only readings the saved report could measure; a re-run on the same track should agree, but the report is what was shown.
+    const measured = new Set(check.analysis.checks.filter((c) => c.status !== 'not_visible').map((c) => c.id));
+    return { ...s, rows: s.rows.filter((r) => r.ids.some((id) => measured.has(id))) };
+  }, [track, check.exercise, check.context.heightCm, check.analysis]);
+  const name = check.analysis.variant?.name ?? check.context.exerciseName;
   const frameAt = useCallback((t: number) => (track ? frameNear(track, t) : null), [track]);
   const paint = useCallback<Paint>(
     (ctx, w, h, i, time, lines) => {
       if (!track || !hud) return;
       drawReplay(ctx, w, h, track.frames[i], i, hud, check.analysis, check.exercise, {
-        name: check.analysis.variant?.name ?? check.context.exerciseName,
+        name,
         muscles: check.analysis.variant ? 'shoulders · triceps · legs' : EXERCISES[check.exercise]?.muscles,
         target: check.context.targetReps,
         time,
@@ -38,13 +49,18 @@ export default function Replay({ check }: { check: LiftCheck }) {
         callouts,
         marks: readings,
         frameAt,
+        panel: { rows: live?.rows ?? [] },
       });
     },
-    [track, hud, check.analysis, check.exercise, check.context, callouts, readings, frameAt],
+    [track, hud, check.analysis, check.exercise, check.context, callouts, readings, frameAt, live, name],
   );
-  const marks = useMemo(() => check.analysis.reps.map((r) => ({ label: `Rep ${r.index}`, t: Math.max(0, r.start - 0.2) })), [check.analysis]);
+  const panel = useCallback<PanelRender>(
+    (time, duration, seek) =>
+      hud ? <LiftPanel a={check.analysis} ex={check.exercise} name={name} live={live} speed={hud.speed} marks={readings} time={time} duration={duration} seek={seek} /> : null,
+    [hud, check.analysis, check.exercise, name, live, readings],
+  );
   if (!hud) return null;
-  return <ClipPlayer check={check} paint={paint} callouts={callouts} marks={marks} what="set" />;
+  return <ClipPlayer check={check} paint={paint} callouts={callouts} marks={[]} what="set" panel={panel} />;
 }
 
 /** The same player for a technique clip from any sport: actions, speed per action, the acting limb's path. */
@@ -62,7 +78,24 @@ export function MovementReplay({ check }: { check: MovementCheck }) {
   return <ClipPlayer check={check} paint={paint} callouts={callouts} marks={marks} what="clip" />;
 }
 
-function ClipPlayer({ check, paint, callouts, marks, what }: { check: SavedCheck; paint: Paint; callouts: Callout[]; marks: { label: string; t: number }[]; what: string }) {
+type PanelRender = (time: number, duration: number, seek: (t: number) => void) => ReactNode;
+
+function ClipPlayer({
+  check,
+  paint,
+  callouts,
+  marks,
+  what,
+  panel,
+}: {
+  check: SavedCheck;
+  paint: Paint;
+  callouts: Callout[];
+  marks: { label: string; t: number }[];
+  what: string;
+  /** Numbers beside the clip (beside a portrait clip, under a landscape one). */
+  panel?: PanelRender;
+}) {
   const track = check.track;
   const [url, setUrl] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -174,9 +207,9 @@ function ClipPlayer({ check, paint, callouts, marks, what }: { check: SavedCheck
     setT(x);
   };
 
-  return (
-    <div className="card overflow-hidden no-print">
-      <div className="relative bg-black" style={{ aspectRatio: `${track.width} / ${track.height}`, maxHeight: '70vh', margin: '0 auto' }}>
+  const beside = !!panel && track.height > track.width * 1.1;
+  const clip = (
+    <div className="relative bg-black w-full" style={{ aspectRatio: `${track.width} / ${track.height}`, maxHeight: beside ? undefined : '70vh', margin: '0 auto' }}>
         {url && (
           <video
             ref={video}
@@ -190,8 +223,33 @@ function ClipPlayer({ check, paint, callouts, marks, what }: { check: SavedCheck
             onPlay={() => setPlaying(true)}
           />
         )}
-        <canvas ref={canvas} className="absolute inset-0 w-full h-full object-contain" aria-label="Replay with the measured body points, joint angles, bar path and bar speed" />
-      </div>
+        <canvas
+          ref={canvas}
+          className="absolute inset-0 w-full h-full object-contain"
+          aria-label="Replay with the measured body points, joint angles, bar path and bar speed"
+          onClick={() => {
+            quiet.current = false;
+            setPlaying((p) => !p);
+          }}
+        />
+        {beside && !playing && (
+          <span aria-hidden className="pointer-events-none absolute left-2 top-2 h-7 w-7 rounded-full bg-black/55 grid place-items-center">
+            <Play size={13} className="text-white" />
+          </span>
+        )}
+    </div>
+  );
+
+  return (
+    <div className={cx('card no-print', beside ? 'overflow-clip' : 'overflow-hidden')}>
+      {panel ? (
+        <div className={cx('bg-black', beside ? 'grid grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]' : '')}>
+          <div className={cx(beside && 'sticky top-0 self-start')}>{clip}</div>
+          {panel(t, duration, seek)}
+        </div>
+      ) : (
+        clip
+      )}
       <div className="p-3.5">
         <div className="flex items-center gap-3">
           <button
@@ -234,7 +292,7 @@ function ClipPlayer({ check, paint, callouts, marks, what }: { check: SavedCheck
           <button onClick={() => setVoice((v) => !v)} aria-pressed={voice} aria-label={voice ? 'Spoken count on' : 'Spoken count off'} className={cx('chip !text-[12px] inline-flex items-center gap-1', voice && '!border-accent !text-ink bg-accent-soft')}>
             {voice ? <Volume2 size={12} /> : <VolumeX size={12} />} Count
           </button>
-          <span className="w-px h-4 bg-line-2 mx-1" />
+          {marks.length > 0 && <span className="w-px h-4 bg-line-2 mx-1" />}
           {marks.map((m) => (
             <button key={m.label} onClick={() => seek(m.t)} className="chip !text-[12px]">
               {m.label}

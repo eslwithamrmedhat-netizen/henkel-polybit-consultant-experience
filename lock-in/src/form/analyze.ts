@@ -7,7 +7,7 @@
  * timing → technique checks gated by camera view → score.
  */
 import { keyMomentsOf } from './marks';
-import { loweringCheck, runChecks, type RepWindow } from './checks';
+import { loweringCheck, runChecks, type LiveRow, type RepWindow } from './checks';
 import { EXERCISES } from './exercises';
 import { SIDE, type Side } from './landmarks';
 import { derivative, fillGaps, linearFit, lowpass, mean, median, percentile } from './signal';
@@ -231,7 +231,21 @@ export function barMotion(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeO
   return { p, near: nearSide(p), xpx, ypx, speed, mpp };
 }
 
-export function analyze(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOptions = {}): FormAnalysis {
+/** Frame-by-frame numbers for the replay, from the same formulas the checks grade with. */
+export interface LiveSeries {
+  rows: LiveRow[];
+  /** Bar height above its lowest point in the clip, metres, per frame. */
+  barHeight: number[];
+}
+
+/** Runs the analysis again for the replay's live readout (not saved: it's one value per frame). */
+export function liveSeries(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOptions = {}): LiveSeries {
+  const out: { live?: LiveSeries } = {};
+  analyze(track, exercise, opts, out);
+  return out.live ?? { rows: [], barHeight: [] };
+}
+
+export function analyze(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOptions = {}, out?: { live?: LiveSeries }): FormAnalysis {
   const spec = EXERCISES[exercise];
   const p = prepare(track);
   const fs = p.fs;
@@ -365,7 +379,11 @@ export function analyze(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOpt
   }
 
   // ── technique ──
-  const { checks, variant } = runChecks({ p, spec, view, near, mpp, h, xb, reps: windows });
+  const { checks, variant, live } = runChecks({ p, spec, view, near, mpp, h, xb, reps: windows }, { live: !!out });
+  if (out) {
+    const floor = percentile(h, 0.01);
+    out.live = { rows: live ?? [], barHeight: h.map((x) => x - floor) };
+  }
   reps.forEach((r, k) => {
     let score = 100;
     for (const c of checks) {

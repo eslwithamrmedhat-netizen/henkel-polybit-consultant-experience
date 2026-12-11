@@ -11,6 +11,7 @@ import { angle } from './signal';
 import type { CheckStatus, ExerciseId, FormAnalysis, PoseFrame, PoseTrack } from './types';
 import { EFFECTOR, type MovementAction, type MovementAnalysis } from './movement';
 import { marksAt, repDots, repTimes, STATUS_WORD, type Mark } from './marks';
+import type { LiveRow } from './checks';
 
 export type Phase = 'down' | 'up' | 'hold';
 
@@ -335,6 +336,11 @@ export interface ReplayOptions {
   marks?: Mark[];
   /** Landmarks at another time, for drawing the earlier position a change is measured from. */
   frameAt?: (t: number) => Float32Array | null;
+  /**
+   * The numbers live in a panel beside the clip: draw no cards, only the body, the bar path,
+   * the readings and a numbered badge on each live row's joint.
+   */
+  panel?: { rows: LiveRow[] };
 }
 
 const GO = '#5ad19a';
@@ -352,8 +358,16 @@ export function drawReplay(ctx: CanvasRenderingContext2D, w: number, h: number, 
     trail(ctx, pts, s);
     // While a reading is up, it replaces the live angles: two numbers at one joint would disagree.
     live = o.marks ? marksAt(o.marks, o.time) : [];
-    if (live.length) drawMarks(ctx, frame.img, live, ex, hud.side, w, h, s, o.frameAt);
+    if (o.panel) {
+      // the panel carries the words; the picture keeps the geometry and the numbers' places
+      if (live.length) drawMarks(ctx, frame.img, live, ex, hud.side, w, h, s, o.frameAt, false);
+      drawBadges(ctx, frame.img, o.panel.rows, live, w, h, s);
+    } else if (live.length) drawMarks(ctx, frame.img, live, ex, hud.side, w, h, s, o.frameAt);
     else angles(ctx, frame.img, hud.side, ex, { knee: hud.knee[i], hip: hud.hip[i], elbow: hud.elbow[i] }, w, h, s);
+  }
+  if (o.panel) {
+    bubble(ctx, w, h - 10 * s, s, o.callouts, o.time);
+    return;
   }
   const m = 10 * s;
   const reps = a.reps;
@@ -601,6 +615,7 @@ export function drawMarks(
   h: number,
   s: number,
   frameAt?: (t: number) => Float32Array | null,
+  labels = true,
 ) {
   const S = SIDE[side];
   const Lf = SIDE.left;
@@ -753,8 +768,55 @@ export function drawMarks(
       default:
         break;
     }
-    if (anchor) markLabel(ctx, m, anchor, w, h, s, placed);
+    if (anchor && labels) markLabel(ctx, m, anchor, w, h, s, placed);
   }
+}
+
+/** Colour of a live row's badge: its check's result while that reading is up, else neutral. */
+export function badgeStatus(row: LiveRow, live: Mark[]): CheckStatus | null {
+  const m = live.filter((x) => row.ids.includes(x.id)).sort((x, y) => (x.status === 'fault' ? -1 : y.status === 'fault' ? 1 : 0))[0];
+  return m ? m.status : null;
+}
+
+/** Numbered badges beside the joints the panel's live rows measure, joined by a short line. */
+export function drawBadges(ctx: CanvasRenderingContext2D, img: Float32Array, rows: LiveRow[], live: Mark[], w: number, h: number, s: number) {
+  const P = (j: number): Pt | null => (img[j * 4 + 3] >= 0.5 ? [img[j * 4] * w, img[j * 4 + 1] * h] : null);
+  const hips = [P(23), P(24)].filter((x): x is Pt => !!x);
+  const cx = hips.length ? hips.reduce((t, p) => t + p[0], 0) / hips.length : w / 2;
+  const r = 10 * s;
+  const placed: Pt[] = [];
+  rows.forEach((row, k) => {
+    const pts = row.joints.map(P).filter((x): x is Pt => !!x);
+    if (!pts.length) return;
+    const a: Pt = [pts.reduce((t, p) => t + p[0], 0) / pts.length, pts.reduce((t, p) => t + p[1], 0) / pts.length];
+    const dir = a[0] >= cx ? 1 : -1;
+    let b: Pt = [a[0] + dir * 34 * s, a[1] - 8 * s];
+    b = [Math.max(r + 2, Math.min(w - r - 2, b[0])), Math.max(r + 2, Math.min(h - r - 2, b[1]))];
+    for (let n = 0; n < 6 && placed.some((q) => Math.hypot(q[0] - b[0], q[1] - b[1]) < 2.3 * r); n++) b = [b[0], b[1] + 2.4 * r];
+    placed.push(b);
+    const st = badgeStatus(row, live);
+    const col = st ? MARK_COLOR[st] : BONE;
+    ctx.save();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.5 * s;
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.stroke();
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(b[0], b[1], r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(8,8,10,0.7)';
+    ctx.lineWidth = 1.2 * s;
+    ctx.stroke();
+    ctx.fillStyle = '#0b0c0f';
+    ctx.font = `800 ${Math.round(11.5 * s)}px "Geist Variable", ui-sans-serif, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(k + 1), b[0], b[1] + 0.5);
+    ctx.restore();
+  });
 }
 
 /** The white spoken-count bubble, for 1.4 s after each callout. */

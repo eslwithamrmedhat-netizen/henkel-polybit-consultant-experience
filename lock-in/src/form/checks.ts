@@ -45,6 +45,26 @@ interface CheckDef {
   norm: string;
   measure: (k: number, rep: RepWindow) => RepCheck;
   cue: (worst: RepCheck[]) => string;
+  /** The same quantity frame by frame, for the replay's live readout. */
+  live?: LiveDef;
+}
+
+interface LiveDef {
+  label: string;
+  /** Landmarks the number sits on (their middle when several). */
+  joints: number[];
+  value: (i: number) => number;
+  show: (v: number, i: number) => string;
+}
+
+/** One live readout row: a check's quantity at every frame. */
+export interface LiveRow {
+  /** Check ids that read this quantity (two checks can share one, e.g. elbow depth and lockout). */
+  ids: string[];
+  label: string;
+  joints: number[];
+  values: number[];
+  show: (i: number) => string;
 }
 
 const fin = (...v: number[]) => v.every((k) => Number.isFinite(k));
@@ -76,7 +96,7 @@ const cmS = (v: number) => `${Math.round(v * 100)} cm`;
 /** Worst-first order for a check's overall status. */
 export const RANK: Record<CheckStatus, number> = { not_visible: 0, note: 1, variant: 2, good: 3, warn: 4, fault: 5 };
 
-export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: LiftVariant | null } {
+export function runChecks(c: CheckContext, opts: { live?: boolean } = {}): { checks: CheckResult[]; variant: LiftVariant | null; live?: LiveRow[] } {
   let variant: LiftVariant | null = null;
   const { p, spec, view, near } = c;
   const fs = p.fs;
@@ -145,6 +165,16 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
   const O = SIDE[near === 'left' ? 'right' : 'left'];
   const thighR = lengthPx(O.hip, O.knee);
   const DEPTH = lim(-3, -10, (v) => (v >= 0 ? `${v}° below parallel` : `${-v}° above parallel`), false);
+  const thigh = (i: number) => {
+    const a = Math.asin(Math.max(-1, Math.min(1, (p.y[S.hip][i] - p.y[S.knee][i]) / thighL)));
+    if (view === 'side') return deg(a);
+    const b = Math.asin(Math.max(-1, Math.min(1, (p.y[O.hip][i] - p.y[O.knee][i]) / thighR)));
+    return Number.isFinite(b) ? deg((a + b) / 2) : deg(a);
+  };
+  const leanText = (v: number) => (Math.abs(v) < 1 ? 'upright' : `${Math.round(Math.abs(v))}° ${v > 0 ? 'forward' : 'back'}`);
+  const kneeAng = (i: number) => ang(S.hip, S.knee, S.ankle, i);
+  const elbowAng = (i: number) => ang(S.shoulder, S.elbow, S.wrist, i);
+  const degText = (v: number) => `${Math.round(v)}°`;
   const depth: CheckDef = {
     id: 'depth',
     title: 'Depth',
@@ -152,13 +182,8 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
     method: 'Lowest hip-joint height against the knee joint, as an angle of the thigh to the floor (0° = parallel). Side view only: from the front, perspective makes the knee look lower than it is.',
     views: ['side', 'oblique'],
     joints: ['hip', 'knee'],
+    live: { label: 'Thigh vs parallel', joints: [S.hip], value: (i) => thigh(i), show: (v) => (v >= 0 ? `${Math.round(v)}° below` : `${Math.round(-v)}° above`) },
     measure: (_k, r) => {
-      const thigh = (i: number) => {
-        const a = Math.asin(Math.max(-1, Math.min(1, (p.y[S.hip][i] - p.y[S.knee][i]) / thighL)));
-        if (view === 'side') return deg(a);
-        const b = Math.asin(Math.max(-1, Math.min(1, (p.y[O.hip][i] - p.y[O.knee][i]) / thighR)));
-        return Number.isFinite(b) ? deg((a + b) / 2) : deg(a);
-      };
       const v = maxOf(bottom(r), thigh);
       if (!Number.isFinite(v)) return NV;
       const text = v >= 0 ? `${Math.round(v)}° below parallel` : `${Math.round(-v)}° above parallel`;
@@ -175,6 +200,8 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
     method: 'Change in forward trunk lean from the hips’ lowest point through the first 40% of the way up. If the hips rise faster than the shoulders, the chest tips forward.',
     views: ['side', 'oblique'],
     joints: ['shoulder', 'hip'],
+    // the reading is a change from the hips' lowest point; live, the lean itself
+    live: { label: 'Torso lean', joints: [S.shoulder], value: (i) => trunk(i), show: (v) => leanText(v) },
     measure: (_k, r) => {
       // Start from the hips' lowest point: when the hips shoot up the bar can keep sinking,
       // so the bar's low point already has some of the tip in it.
@@ -189,6 +216,11 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
     cue: () => 'Drive chest and hips up together. Push the floor away; don’t lift the hips first.',
   };
 
+  const kneeRatio = (i: number) => {
+    const kw = Math.abs(p.x[L.knee][i] - p.x[R.knee][i]);
+    const aw = Math.abs(p.x[L.ankle][i] - p.x[R.ankle][i]);
+    return fin(kw, aw) && aw > 0 ? kw / aw : NaN;
+  };
   const VALGUS = lim(0.9, 0.8, (v) => `${Math.round(v * 100)}%`, false);
   const valgus: CheckDef = {
     id: 'knee_valgus',
@@ -198,18 +230,16 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
     views: ['front'],
     joints: ['knee', 'ankle'],
     both: true,
+    live: { label: 'Knees vs ankles', joints: [L.knee, R.knee], value: (i) => kneeRatio(i), show: (v) => `${Math.round(v * 100)}%` },
     measure: (_k, r) => {
-      const ratio = (i: number) => {
-        const kw = Math.abs(p.x[L.knee][i] - p.x[R.knee][i]);
-        const aw = Math.abs(p.x[L.ankle][i] - p.x[R.ankle][i]);
-        return fin(kw, aw) && aw > 0 ? kw / aw : NaN;
-      };
+      const ratio = kneeRatio;
       const v = minOf(range(r.lo - sec(0.15), r.early + sec(0.1)), ratio);
       return by(VALGUS, v, `Knees at ${Math.round(v * 100)}% of ankle width`);
     },
     cue: () => 'Push the knees out over the toes on the way up.',
   };
 
+  const hipOff = (i: number) => ((p.x[L.hip][i] + p.x[R.hip][i]) / 2 - (p.x[L.ankle][i] + p.x[R.ankle][i]) / 2) * c.mpp;
   const SHIFT = lim(0.04, 0.07, cmS);
   const shift: CheckDef = {
     id: 'hip_shift',
@@ -219,8 +249,10 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
     views: ['front'],
     joints: ['hip', 'ankle'],
     both: true,
+    // the reading is the change from the start; live, the offset itself
+    live: { label: 'Hips vs feet centre', joints: [L.hip, R.hip], value: (i) => hipOff(i), show: (v) => `${Math.round(Math.abs(v) * 100)} cm` },
     measure: (_k, r) => {
-      const off = (i: number) => ((p.x[L.hip][i] + p.x[R.hip][i]) / 2 - (p.x[L.ankle][i] + p.x[R.ankle][i]) / 2) * c.mpp;
+      const off = hipOff;
       const base = off(clampI(r.hi));
       const start = off(clampI(r.lo - sec(1)));
       const ref = Number.isFinite(start) ? start : base;
@@ -230,6 +262,12 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
     cue: () => 'Keep weight even on both feet. Check for a tight hip or a weaker side.',
   };
 
+  const heelRest = (() => {
+    const ys: number[] = [];
+    for (let i = 0; i < p.n; i++) if (Number.isFinite(p.y[S.heel][i])) ys.push(p.y[S.heel][i]);
+    return ys.sort((a, b) => a - b)[Math.floor(ys.length * 0.8)];
+  })();
+  const heelUp = (i: number) => (heelRest - p.y[S.heel][i]) * c.mpp;
   const HEEL = lim(0.02, 0.04, cmS);
   const heel: CheckDef = {
     id: 'heel_lift',
@@ -238,16 +276,15 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
     method: 'Rise of the heel point above where it rests when standing.',
     views: ['side', 'oblique'],
     joints: ['heel', 'foot'],
+    live: { label: 'Heel up', joints: [S.heel], value: (i) => heelUp(i), show: (v) => (v > 0.01 ? `${Math.round(v * 100)} cm` : 'down') },
     measure: (_k, r) => {
-      const ys: number[] = [];
-      for (let i = 0; i < p.n; i++) if (Number.isFinite(p.y[S.heel][i])) ys.push(p.y[S.heel][i]);
-      const rest = ys.sort((a, b) => a - b)[Math.floor(ys.length * 0.8)];
-      const v = maxOf(range(r.lo - sec(0.4), r.ce), (i) => (rest - p.y[S.heel][i]) * c.mpp);
+      const v = maxOf(range(r.lo - sec(0.4), r.ce), heelUp);
       return by(HEEL, v, v > 0.01 ? `Heel up ${cm(v)}` : 'Heels down');
     },
     cue: () => 'Keep the whole foot down. Lifting shoes or ankle mobility work help.',
   };
 
+  const barOff = (i: number) => (c.xb[i] - midfootX(i) * c.mpp) * facing;
   const DRIFT = lim(0.06, 0.1, cmS);
   const barDrift = (title: string, cueText: string): CheckDef => ({
     id: 'bar_path',
@@ -256,8 +293,15 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
     method: 'Furthest the bar point moves forward or back from where it sits over the middle of the foot during the rep.',
     views: ['side', 'oblique'],
     joints: ['heel', 'foot', spec.bar === 'wrists' ? 'wrist' : 'shoulder'],
+    // the reading is drift from where the bar started; live, where it is against mid-foot
+    live: {
+      label: 'Bar vs mid-foot',
+      joints: spec.bar === 'wrists' ? [L.wrist, R.wrist] : [L.shoulder, R.shoulder],
+      value: (i) => barOff(i),
+      show: (v) => (Math.abs(v) < 0.01 ? 'over it' : `${Math.round(Math.abs(v) * 100)} cm ${v > 0 ? 'ahead' : 'behind'}`),
+    },
     measure: (_k, r) => {
-      const off = (i: number) => (c.xb[i] - midfootX(i) * c.mpp) * facing;
+      const off = barOff;
       const idx = spec.startsWith === 'concentric' ? range(r.cs, r.ce) : range(r.lo - sec(0.6), r.ce);
       refAt = spec.startsWith === 'concentric' ? r.cs : clampI(r.lo - sec(0.6));
       const ref = off(refAt);
@@ -274,6 +318,12 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
     method: 'Straightest knee and hip angle at the top of the rep (180° = straight).',
     views: ['side', 'oblique'],
     joints: ['shoulder', 'hip', 'knee', 'ankle'],
+    live: {
+      label: 'Knee · hip',
+      joints: [S.knee],
+      value: (i) => Math.min(kneeAng(i), ang(S.shoulder, S.hip, S.knee, i)),
+      show: (_v, i) => `${Math.round(kneeAng(i))}° · ${Math.round(ang(S.shoulder, S.hip, S.knee, i))}°`,
+    },
     measure: (_k, r) => {
       const knee = maxOf(top(r), (i) => ang(S.hip, S.knee, S.ankle, i));
       const hip = maxOf(top(r), (i) => ang(S.shoulder, S.hip, S.knee, i));
@@ -290,6 +340,7 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
     method: 'How far the shoulders go behind the hips, as an angle from upright.',
     views: ['side', 'oblique'],
     joints: ['shoulder', 'hip', 'heel', 'foot'],
+    live: { label: 'Torso lean', joints: [S.shoulder], value: (i) => -trunk(i), show: (v) => leanText(-v) },
     measure: (_k, r) => {
       const v = -minOf(when === 'top' ? top(r) : rise(r), trunk);
       return grade(v, warn, fault, v > 1 ? `${Math.round(v)}° back` : 'Upright');
@@ -304,8 +355,9 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
     method: 'Straightest elbow angle at the top of the rep (180° = straight arm).',
     views: spec.id === 'bench' ? ['side', 'oblique'] : ['side', 'oblique', 'front'],
     joints: ['shoulder', 'elbow', 'wrist'],
+    live: { label: 'Elbow', joints: [S.elbow], value: elbowAng, show: degText },
     measure: (_k, r) => {
-      const v = maxOf(top(r), (i) => ang(S.shoulder, S.elbow, S.wrist, i));
+      const v = maxOf(top(r), elbowAng);
       return grade(v, warn, fault, `Elbow ${Math.round(v)}°`, false);
     },
     cue: () => 'Press all the way to straight arms before the next rep.',
@@ -344,8 +396,9 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
           method: 'Most bent knee angle at the bottom. Under 140° the lift turns into a squat.',
           views: ['side', 'oblique'],
           joints: ['hip', 'knee', 'ankle'],
+          live: { label: 'Knee', joints: [S.knee], value: kneeAng, show: degText },
           measure: (_k, r) => {
-            const v = minOf(bottom(r), (i) => ang(S.hip, S.knee, S.ankle, i));
+            const v = minOf(bottom(r), kneeAng);
             return grade(v, 145, 130, `Knee ${Math.round(v)}° at the bottom`, false);
           },
           cue: () => 'Keep a soft, fixed knee bend and push the hips back.',
@@ -362,6 +415,7 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
         views: ['front'],
         joints: ['wrist'],
         both: true,
+        live: { label: 'Hands level', joints: [L.wrist, R.wrist], value: (i) => Math.abs(p.y[L.wrist][i] - p.y[R.wrist][i]) * c.mpp, show: (v) => `${Math.round(v * 100)} cm apart` },
         measure: (_k, r) => {
           const v = maxOf(rise(r), (i) => Math.abs(p.y[L.wrist][i] - p.y[R.wrist][i]) * c.mpp);
           return grade(v, 0.04, 0.07, `${cm(v)} between hands`);
@@ -372,7 +426,8 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
     case 'ohp': {
       // Strict press or push press? Decided over the whole set before anything is graded:
       // when most reps dip clearly, it's a push press and the dip is its technique, not a fault.
-      const dipKnee = (r: RepWindow) => minOf(range(r.cs - sec(0.3), r.ce), (i) => ang(S.hip, S.knee, S.ankle, i));
+      const dipKnee = (r: RepWindow) => minOf(range(r.cs - sec(0.3), r.ce), kneeAng);
+      const kneeLive: LiveDef = { label: 'Knee', joints: [S.knee], value: kneeAng, show: degText };
       const STRICT = lim(165, 155, dg, false);
       const kneesSeen = ['side', 'oblique'].includes(view) && (['hip', 'knee', 'ankle'] as const).every((j) => p.vis[S[j]] >= 0.5);
       const dips = kneesSeen ? c.reps.map(dipKnee) : [];
@@ -396,6 +451,7 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
             method: 'Most bent knee angle just before and during the drive.',
             views: ['side', 'oblique'],
             joints: ['hip', 'knee', 'ankle'],
+            live: kneeLive,
             measure: (_k, r) => {
               const v = dipKnee(r);
               if (!Number.isFinite(v)) return NV;
@@ -410,6 +466,8 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
             method: 'Change in forward trunk lean from the rack position to the bottom of the dip.',
             views: ['side', 'oblique'],
             joints: ['shoulder', 'hip'],
+            // the reading is a change from the rack; live, the lean itself
+            live: { label: 'Torso lean', joints: [S.shoulder], value: (i) => trunk(i), show: (v) => leanText(v) },
             measure: (_k, r) => {
               refAt = clampI(r.lo - sec(0.6));
               const ref = trunk(refAt);
@@ -428,6 +486,7 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
           method: 'Most bent knee angle just before and during the press. A dip turns it into a push press.',
           views: ['side', 'oblique'],
           joints: ['hip', 'knee', 'ankle'],
+          live: kneeLive,
           measure: (_k, r) => {
             const v = dipKnee(r);
             return by(STRICT, v, `Knee ${Math.round(v)}°`);
@@ -444,6 +503,7 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
           method: 'Horizontal distance of the hands from the shoulders at the top.',
           views: ['side', 'oblique'],
           joints: ['shoulder', 'wrist'],
+          live: { label: 'Hands ahead of shoulder', joints: [S.wrist], value: (i) => Math.abs(p.x[S.wrist][i] - p.x[S.shoulder][i]) * c.mpp, show: (v) => `${Math.round(v * 100)} cm` },
           measure: (_k, r) => {
             const v = minOf(top(r), (i) => Math.abs(p.x[S.wrist][i] - p.x[S.shoulder][i]) * c.mpp);
             return grade(v, 0.08, 0.12, `${cm(v)} in front`);
@@ -454,7 +514,12 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
       );
       break;
     }
-    case 'pullup':
+    case 'pullup': {
+      const noseOver = (i: number) => {
+        const hands = (p.y[L.wrist][i] + p.y[R.wrist][i]) / 2;
+        const wy = Number.isFinite(hands) ? hands : p.y[S.wrist][i];
+        return (wy - p.y[0][i]) * c.mpp;
+      };
       defs.push(
         {
           id: 'chin_over',
@@ -463,12 +528,9 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
           method: 'Highest point of the nose against the hands at the top of each rep.',
           views: ['front', 'oblique', 'side'],
           joints: ['wrist', 'shoulder'],
+          live: { label: 'Nose vs hands', joints: [0], value: (i) => noseOver(i), show: (v) => `${Math.round(Math.abs(v) * 100)} cm ${v >= 0 ? 'over' : 'under'}` },
           measure: (_k, r) => {
-            const v = maxOf(top(r), (i) => {
-              const hands = (p.y[L.wrist][i] + p.y[R.wrist][i]) / 2;
-              const wy = Number.isFinite(hands) ? hands : p.y[S.wrist][i];
-              return (wy - p.y[0][i]) * c.mpp;
-            });
+            const v = maxOf(top(r), noseOver);
             return grade(v, 0, -0.03, v >= 0 ? `Nose ${cm(v)} over the hands` : `Nose ${cm(-v)} short`, false);
           },
           cue: () => 'Pull until the chin clears the bar on every rep.',
@@ -480,8 +542,9 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
           method: 'Straightest elbow angle at the bottom of each rep (180° = dead hang).',
           views: ['front', 'oblique', 'side'],
           joints: ['shoulder', 'elbow', 'wrist'],
+          live: { label: 'Elbow', joints: [S.elbow], value: elbowAng, show: degText },
           measure: (_k, r) => {
-            const v = maxOf(range(r.lo - sec(0.4), r.cs + sec(0.1)), (i) => ang(S.shoulder, S.elbow, S.wrist, i));
+            const v = maxOf(range(r.lo - sec(0.4), r.cs + sec(0.1)), elbowAng);
             return grade(v, 150, 135, `Elbow ${Math.round(v)}°`, false);
           },
           cue: () => 'Lower all the way to straight arms between reps.',
@@ -493,6 +556,8 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
           method: 'Swing of the hip angle during the pull (side view).',
           views: ['side', 'oblique'],
           joints: ['shoulder', 'hip', 'knee'],
+          // the reading is the swing (largest minus smallest); live, the hip angle itself
+          live: { label: 'Hip angle', joints: [S.hip], value: (i) => ang(S.shoulder, S.hip, S.knee, i), show: degText },
           measure: (_k, r) => {
             const idx = range(r.lo - sec(0.3), r.ce);
             const f = (i: number) => ang(S.shoulder, S.hip, S.knee, i);
@@ -503,6 +568,7 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
         },
       );
       break;
+    }
     case 'pushup':
       defs.push(
         {
@@ -512,8 +578,9 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
           method: 'Most bent elbow angle at the bottom. 90° or less is a full rep.',
           views: ['side', 'oblique'],
           joints: ['shoulder', 'elbow', 'wrist'],
+          live: { label: 'Elbow', joints: [S.elbow], value: elbowAng, show: degText },
           measure: (_k, r) => {
-            const v = minOf(bottom(r), (i) => ang(S.shoulder, S.elbow, S.wrist, i));
+            const v = minOf(bottom(r), elbowAng);
             return grade(v, 95, 110, `Elbow ${Math.round(v)}°`);
           },
           cue: () => 'Lower until the chest is a fist from the floor.',
@@ -525,6 +592,7 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
           method: 'Bend at the hip between the shoulder–hip and hip–ankle lines during the rep.',
           views: ['side', 'oblique'],
           joints: ['shoulder', 'hip', 'ankle'],
+          live: { label: 'Body bend', joints: [S.hip], value: (i) => 180 - ang(S.shoulder, S.hip, S.ankle, i), show: (v) => (v < 5 ? 'Straight' : degText(v)) },
           measure: (_k, r) => {
             let worst = NaN;
             let sag = 0;
@@ -569,7 +637,18 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
     });
     return summarise(d, perRep, reason, c.reps.length);
   });
-  return { checks, variant };
+  if (!opts.live) return { checks, variant };
+  // One row per quantity: checks that read the same thing (elbow at the bottom and at lockout) share it.
+  const live: LiveRow[] = [];
+  defs.forEach((d, k) => {
+    if (!d.live || checks[k].status === 'not_visible') return;
+    const same = live.find((r) => r.label === d.live!.label);
+    if (same) return void same.ids.push(d.id);
+    const L2 = d.live;
+    const values = Array.from({ length: p.n }, (_, i) => L2.value(i));
+    live.push({ ids: [d.id], label: L2.label, joints: L2.joints, values, show: (i) => (Number.isFinite(values[i]) ? L2.show(values[i], i) : '–') });
+  });
+  return { checks, variant, live };
 }
 
 function summarise(d: Pick<CheckDef, 'id' | 'title' | 'method' | 'norm' | 'cue'>, perRep: RepCheck[], reason: string | undefined, reps: number): CheckResult {
