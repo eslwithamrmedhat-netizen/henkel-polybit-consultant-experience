@@ -51,8 +51,24 @@ export const SCREEN_CUTOFF = 3;
 
 /** Short, practical things to do now. */
 export const TOOLS = [
-  { id: 'breathe', title: 'Box breathing', line: 'In 4, hold 4, out 4, hold 4. Two minutes.' },
-  { id: 'ground', title: '5-4-3-2-1', line: 'Name 5 things you see, 4 you hear, 3 you can touch, 2 you smell, 1 you taste.' },
-  { id: 'walk', title: 'Ten-minute walk', line: 'Outside if you can, no phone. Movement lifts mood within minutes.' },
-  { id: 'reach', title: 'Message one person', line: 'A short “thinking of you” counts. Connection is protective.' },
+  {
+    id: 'breathe',
+    title: 'Box breathing',
+    line: 'In 4, hold 4, out 4, hold 4. Two minutes.',
+  },
+  {
+    id: 'ground',
+    title: '5-4-3-2-1',
+    line: 'Name 5 things you see, 4 you hear, 3 you can touch, 2 you smell, 1 you taste.',
+  },
+  {
+    id: 'walk',
+    title: 'Ten-minute walk',
+    line: 'Outside if you can, no phone. Movement lifts mood within minutes.',
+  },
+  {
+    id: 'reach',
+    title: 'Message one person',
+    line: 'A short “thinking of you” counts. Connection is protective.',
+  },
 ] as const;

@@ -18,7 +18,12 @@ export default function MindCheck() {
   const complete = a.every((x) => x != null);
 
   const finish = async () => {
-    const s = { date: today, at: Date.now(), phq: [a[0]!, a[1]!] as [number, number], gad: [a[2]!, a[3]!] as [number, number] };
+    const s = {
+      date: today,
+      at: Date.now(),
+      phq: [a[0]!, a[1]!] as [number, number],
+      gad: [a[2]!, a[3]!] as [number, number],
+    };
     await saveScreen(s);
     haptic(14);
     setDone(scoreScreen(s));
@@ -32,7 +37,8 @@ export default function MindCheck() {
           {done.flagged ? (
             <>
               <p className="text-[16px] leading-relaxed">
-                Your answers suggest {done.phq >= 3 && done.gad >= 3 ? 'low mood and worry have' : done.phq >= 3 ? 'low mood has' : 'worry has'} been weighing on you. Talking it through with a doctor, counsellor or someone you trust can really help.
+                Your answers suggest {done.phq >= 3 && done.gad >= 3 ? 'low mood and worry have' : done.phq >= 3 ? 'low mood has' : 'worry has'} been weighing on you. Talking it through with a doctor,
+                counsellor or someone you trust can really help.
               </p>
               <button className="btn btn-primary w-full" onClick={() => nav('/mind/help')}>
                 <LifeBuoy size={18} /> Who to talk to
@@ -42,7 +48,7 @@ export default function MindCheck() {
             <p className="text-[16px] leading-relaxed">Nothing in your answers stands out. Keep an eye on how you feel, and check in again in two weeks.</p>
           )}
           <p className="text-[13px] text-dim leading-relaxed rule-top">
-            This is a short screen (PHQ-2 and GAD-2), not a diagnosis. Your answers stay on this phone. If you ever feel unsafe, call 998.
+            This is a short screen (PHQ-2 and GAD-2), not a diagnosis. Your answers stay on this phone. If you ever feel unsafe, call your local emergency number (998 in the UAE).
           </p>
           <button className="btn btn-ghost w-full" onClick={() => nav('/mind', { replace: true })}>
             Back to journal

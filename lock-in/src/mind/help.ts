@@ -1,6 +1,7 @@
 /**
  * Where to get help. 998 and 999 are the UAE emergency numbers. Support lines change, so they
- * come from findahelpline.com, which keeps a checked list per country. A national line
+ * come from findahelpline.com, which keeps a checked list per country (the root is linked: the
+ * per-country page could not be loaded from the build machine to confirm its address). A national line
  * (800 4673, reported in the press) is not hardcoded until it is confirmed on an official page.
  * Last checked 11 December 2026.
  */
@@ -17,18 +18,36 @@ export interface HelpLine {
 }
 
 export const EMERGENCY: HelpLine[] = [
-  { name: 'Ambulance', detail: 'If you or someone else is in danger right now', tel: '998', shown: '998' },
+  {
+    name: 'Ambulance',
+    detail: 'If you or someone else is in danger right now',
+    tel: '998',
+    shown: '998',
+  },
   { name: 'Police', detail: 'Emergency', tel: '999', shown: '999' },
 ];
 
 export const SUPPORT: HelpLine[] = [
-  { name: 'Support lines in the UAE', detail: 'Free, confidential lines to talk to someone, checked and kept up to date', url: 'https://findahelpline.com/countries/ae', shown: 'findahelpline.com' },
-  { name: 'Anywhere else', detail: 'The same list for over 130 countries', url: 'https://findahelpline.com', shown: 'findahelpline.com' },
+  {
+    name: 'Support lines near you',
+    detail: 'Free, confidential lines to talk to someone. Pick your country; kept up to date.',
+    url: 'https://findahelpline.com',
+    shown: 'findahelpline.com',
+  },
 ];
 
 /**
  * Phrases that should bring the help card forward while writing. A crude check that only ever
  * adds help on screen; it never blocks, stores a flag or sends anything.
  */
-const URGENT = [/\bkill(ing)? my ?self\b/i, /\bsuicid/i, /\bend (it all|my life)\b/i, /\bself[- ]?harm/i, /\bhurt(ing)? my ?self\b/i, /\bdon'?t want to (live|be alive|be here)\b/i, /\bno reason to live\b/i, /\bbetter off (dead|without me)\b/i];
+const URGENT = [
+  /\bkill(ing)? my ?self\b/i,
+  /\bsuicid/i,
+  /\bend (it all|my life)\b/i,
+  /\bself[- ]?harm/i,
+  /\bhurt(ing)? my ?self\b/i,
+  /\bdon'?t want to (live|be alive|be here)\b/i,
+  /\bno reason to live\b/i,
+  /\bbetter off (dead|without me)\b/i,
+];
 export const needsHelpNow = (text: string) => URGENT.some((r) => r.test(text));

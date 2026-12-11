@@ -10,7 +10,10 @@ import type { JournalEntry, MindScreen } from './types';
 const db = createStore('lockin-journal', 'items');
 const EVENT = 'lockin-journal-changed';
 
-export async function loadMind(): Promise<{ entries: JournalEntry[]; screens: MindScreen[] }> {
+export async function loadMind(): Promise<{
+  entries: JournalEntry[];
+  screens: MindScreen[];
+}> {
   const all = await entries<string, JournalEntry | MindScreen>(db);
   const out = { entries: [] as JournalEntry[], screens: [] as MindScreen[] };
   for (const [k, v] of all) {
@@ -30,7 +33,11 @@ export const clearMind = async () => (await clear(db), changed());
 
 /** The journal, kept fresh across screens. `ready` is false until the first read finishes. */
 export function useMind() {
-  const [state, setState] = useState<{ entries: JournalEntry[]; screens: MindScreen[]; ready: boolean }>({ entries: [], screens: [], ready: false });
+  const [state, setState] = useState<{
+    entries: JournalEntry[];
+    screens: MindScreen[];
+    ready: boolean;
+  }>({ entries: [], screens: [], ready: false });
   const reload = useCallback(() => {
     loadMind()
       .then((m) => setState({ ...m, ready: true }))

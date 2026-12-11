@@ -47,7 +47,10 @@ export function insights(entries: JournalEntry[], state: Pick<LockInState, 'sess
   const off = [...mood].filter(([d]) => !trained.has(d)).map(([, m]) => m);
   if (on.length >= MIN_DAYS && off.length >= MIN_DAYS && Math.abs(mean(on) - mean(off)) >= MIN_GAP) {
     const better = mean(on) > mean(off);
-    out.push({ id: 'training', text: `Your mood averaged ${one(mean(on))} on training days and ${one(mean(off))} on rest days${better ? '.' : '. Check you are recovering well.'}` });
+    out.push({
+      id: 'training',
+      text: `Your mood averaged ${one(mean(on))} on training days and ${one(mean(off))} on rest days${better ? '.' : '. Check you are recovering well.'}`,
+    });
   }
 
   // sleep from the morning check-in, 1–5
@@ -55,17 +58,28 @@ export function insights(entries: JournalEntry[], state: Pick<LockInState, 'sess
   const good = slept.filter(([s]) => s! >= 4).map(([, m]) => m);
   const poor = slept.filter(([s]) => s! <= 2).map(([, m]) => m);
   if (good.length >= MIN_DAYS && poor.length >= MIN_DAYS && mean(good) - mean(poor) >= MIN_GAP) {
-    out.push({ id: 'sleep', text: `After good sleep your mood averaged ${one(mean(good))}; after poor sleep, ${one(mean(poor))}.` });
+    out.push({
+      id: 'sleep',
+      text: `After good sleep your mood averaged ${one(mean(good))}; after poor sleep, ${one(mean(poor))}.`,
+    });
   }
 
   const count = new Map<string, number>();
   for (const e of entries) if (e.date >= from && e.date <= today) for (const f of e.feelings) count.set(f, (count.get(f) ?? 0) + 1);
   const top = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3);
-  if (top.length && top[0][1] >= 2) out.push({ id: 'feelings', text: `Most often this month: ${top.map(([f]) => f.toLowerCase()).join(', ')}.` });
+  if (top.length && top[0][1] >= 2)
+    out.push({
+      id: 'feelings',
+      text: `Most often this month: ${top.map(([f]) => f.toLowerCase()).join(', ')}.`,
+    });
 
   // a run of low days is worth naming gently
   const recent = [...Array(7)].map((_, k) => mood.get(addDays(today, -k))).filter((m): m is number => m != null);
-  if (recent.length >= 4 && mean(recent) <= 2) out.push({ id: 'low', text: `Your mood has been ${moodLabel(mean(recent)).toLowerCase()} most of this week. Talking to someone can help.` });
+  if (recent.length >= 4 && mean(recent) <= 2)
+    out.push({
+      id: 'low',
+      text: `Your mood has been ${moodLabel(mean(recent)).toLowerCase()} most of this week. Talking to someone can help.`,
+    });
   return out;
 }
 

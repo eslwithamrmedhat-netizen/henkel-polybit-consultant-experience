@@ -7,7 +7,14 @@ import { daysSinceScreen, insights, journalMarkdown, moodByDay, scoreScreen, tra
 import type { JournalEntry } from './types';
 
 const TODAY = '2026-12-11';
-const e = (daysAgo: number, mood: number, feelings: string[] = [], text = ''): JournalEntry => ({ id: `${daysAgo}-${mood}`, date: addDays(TODAY, -daysAgo), at: 1e12 - daysAgo, mood, feelings, text });
+const e = (daysAgo: number, mood: number, feelings: string[] = [], text = ''): JournalEntry => ({
+  id: `${daysAgo}-${mood}`,
+  date: addDays(TODAY, -daysAgo),
+  at: 1e12 - daysAgo,
+  mood,
+  feelings,
+  text,
+});
 const empty = { sessions: {}, extras: {}, readiness: {} } as never;
 
 describe('journal insights', () => {
@@ -27,7 +34,13 @@ describe('journal insights', () => {
     const out = insights(entries, state, TODAY);
     expect(out.find((i) => i.id === 'training')?.text).toBe('Your mood averaged 4.0 on training days and 2.0 on rest days.');
     // same mood on both: no pattern
-    expect(insights([0, 1, 2, 3, 4, 5].map((k) => e(k, 3)), state, TODAY).find((i) => i.id === 'training')).toBeUndefined();
+    expect(
+      insights(
+        [0, 1, 2, 3, 4, 5].map((k) => e(k, 3)),
+        state,
+        TODAY,
+      ).find((i) => i.id === 'training'),
+    ).toBeUndefined();
   });
 
   it('links mood to the morning check-in sleep score', () => {
@@ -45,25 +58,44 @@ describe('journal insights', () => {
   });
 
   it('ignores entries outside the window', () => {
-    expect(insights([40, 41, 42, 43].map((k) => e(k, 1)), empty, TODAY)).toEqual([]);
+    expect(
+      insights(
+        [40, 41, 42, 43].map((k) => e(k, 1)),
+        empty,
+        TODAY,
+      ),
+    ).toEqual([]);
   });
 });
 
 describe('two-week screen', () => {
   it('flags a total of 3 or more on either pair', () => {
     expect(scoreScreen({ phq: [1, 1], gad: [1, 1] }).flagged).toBe(false);
-    expect(scoreScreen({ phq: [2, 1], gad: [0, 0] })).toEqual({ phq: 3, gad: 0, flagged: true });
+    expect(scoreScreen({ phq: [2, 1], gad: [0, 0] })).toEqual({
+      phq: 3,
+      gad: 0,
+      flagged: true,
+    });
     expect(scoreScreen({ phq: [0, 0], gad: [3, 0] }).flagged).toBe(true);
   });
   it('counts days since the latest screen', () => {
     expect(daysSinceScreen([], TODAY)).toBeNull();
-    expect(daysSinceScreen([{ date: addDays(TODAY, -20), at: 1, phq: [0, 0], gad: [0, 0] }, { date: addDays(TODAY, -3), at: 2, phq: [0, 0], gad: [0, 0] }], TODAY)).toBe(3);
+    expect(
+      daysSinceScreen(
+        [
+          { date: addDays(TODAY, -20), at: 1, phq: [0, 0], gad: [0, 0] },
+          { date: addDays(TODAY, -3), at: 2, phq: [0, 0], gad: [0, 0] },
+        ],
+        TODAY,
+      ),
+    ).toBe(3);
   });
 });
 
 describe('help and prompts', () => {
   it('brings help forward on urgent words, not on everyday ones', () => {
-    for (const t of ['I want to kill myself', 'thinking about suicide', "I don't want to be alive", 'everyone is better off without me', 'I self-harm sometimes']) expect(needsHelpNow(t), t).toBe(true);
+    for (const t of ['I want to kill myself', 'thinking about suicide', "I don't want to be alive", 'everyone is better off without me', 'I self-harm sometimes'])
+      expect(needsHelpNow(t), t).toBe(true);
     for (const t of ['killed my legs at the gym', 'this workout is killing me', 'long day, tired', 'ended my streak']) expect(needsHelpNow(t), t).toBe(false);
   });
   it('one prompt per day, stable', () => {

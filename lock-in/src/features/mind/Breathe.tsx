@@ -64,7 +64,9 @@ export default function Breathe() {
         >
           {running ? 'Pause' : finished ? 'Again' : t > 0 ? 'Resume' : 'Start'}
         </button>
-        <p className="text-[13.5px] text-muted mt-5 leading-relaxed text-center max-w-xs">In through the nose for 4, hold for 4, out slowly for 4, hold for 4. If holding feels uncomfortable, just breathe slowly.</p>
+        <p className="text-[13.5px] text-muted mt-5 leading-relaxed text-center max-w-xs">
+          In through the nose for 4, hold for 4, out slowly for 4, hold for 4. If holding feels uncomfortable, just breathe slowly.
+        </p>
       </div>
     </div>
   );

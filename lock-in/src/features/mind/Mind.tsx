@@ -25,7 +25,18 @@ function MoodStrip({ entries, today }: { entries: JournalEntry[]; today: ISODate
       {[1, 3, 5].map((m) => (
         <line key={m} x1={0} x2={W} y1={y(m)} y2={y(m)} stroke="var(--line)" strokeWidth={1} />
       ))}
-      {pts.length > 1 && <polyline points={[...pts].reverse().map((p) => `${x(p.k)},${y(p.m)}`).join(' ')} fill="none" stroke="var(--muted)" strokeWidth={1.2} strokeOpacity={0.6} />}
+      {pts.length > 1 && (
+        <polyline
+          points={[...pts]
+            .reverse()
+            .map((p) => `${x(p.k)},${y(p.m)}`)
+            .join(' ')}
+          fill="none"
+          stroke="var(--muted)"
+          strokeWidth={1.2}
+          strokeOpacity={0.6}
+        />
+      )}
       {pts.map((p) => (
         <circle key={p.k} cx={x(p.k)} cy={y(p.m)} r={3.2} fill={p.m <= 2 ? 'var(--caution)' : 'var(--text)'} />
       ))}
@@ -107,7 +118,11 @@ export default function Mind() {
             <span>
               <span className="block display-wide text-[15px]">Two-week check</span>
               <span className="block text-[13.5px] text-muted mt-0.5">
-                {since == null ? 'Four questions on mood and worry. Takes a minute.' : since >= 14 ? `Last done ${since} days ago. Due again.` : `Done ${since === 0 ? 'today' : `${since} day${since === 1 ? '' : 's'} ago`}${last?.flagged ? ' · worth talking to someone' : ''}.`}
+                {since == null
+                  ? 'Four questions on mood and worry. Takes a minute.'
+                  : since >= 14
+                    ? `Last done ${since} days ago. Due again.`
+                    : `Done ${since === 0 ? 'today' : `${since} day${since === 1 ? '' : 's'} ago`}${last?.flagged ? ' · worth talking to someone' : ''}.`}
               </span>
             </span>
             <ChevronRight size={16} className="text-dim shrink-0" />

@@ -1,7 +1,8 @@
 import { LifeBuoy, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { cx, Eyebrow, haptic, ScreenHeader } from '@/components/ui';
+import { cx, Eyebrow, haptic, ScreenHeader, Sheet } from '@/components/ui';
+import { HelpLines } from './MindHelp';
 import { fmtShort } from '@/domain/dates';
 import { useToday } from '@/store/hooks';
 import { FEELINGS, MOODS, promptFor } from '@/mind/content';
@@ -9,7 +10,7 @@ import { needsHelpNow } from '@/mind/help';
 import { deleteEntry, saveEntry, useMind } from '@/mind/store';
 import type { JournalEntry } from '@/mind/types';
 
-const newId = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+const newId = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 export default function WriteEntry() {
   const { id } = useParams();
@@ -22,6 +23,7 @@ export default function WriteEntry() {
   const [text, setText] = useState('');
   const [usePrompt, setUsePrompt] = useState(true);
   const [loaded, setLoaded] = useState(!id);
+  const [help, setHelp] = useState(false);
 
   useEffect(() => {
     if (!existing || loaded) return;
@@ -39,7 +41,15 @@ export default function WriteEntry() {
   const save = async () => {
     if (!mood) return;
     haptic(14);
-    const e: JournalEntry = { id: existing?.id ?? newId(), date, at: existing?.at ?? Date.now(), mood, feelings, text: text.trim(), prompt: usePrompt && text.trim() ? prompt : undefined };
+    const e: JournalEntry = {
+      id: existing?.id ?? newId(),
+      date,
+      at: existing?.at ?? Date.now(),
+      mood,
+      feelings,
+      text: text.trim(),
+      prompt: usePrompt && text.trim() ? prompt : undefined,
+    };
     await saveEntry(e);
     nav('/mind', { replace: true });
   };
@@ -99,7 +109,12 @@ export default function WriteEntry() {
             {FEELINGS.map((f) => {
               const on = feelings.includes(f);
               return (
-                <button key={f} aria-pressed={on} onClick={() => setFeelings((p) => (on ? p.filter((x) => x !== f) : [...p, f]))} className={cx('text-[15px] pb-0.5 border-b-2 transition-colors', on ? 'border-accent text-ink font-semibold' : 'border-transparent text-muted')}>
+                <button
+                  key={f}
+                  aria-pressed={on}
+                  onClick={() => setFeelings((p) => (on ? p.filter((x) => x !== f) : [...p, f]))}
+                  className={cx('text-[15px] pb-0.5 border-b-2 transition-colors', on ? 'border-accent text-ink font-semibold' : 'border-transparent text-muted')}
+                >
                   {f}
                 </button>
               );
@@ -126,11 +141,15 @@ export default function WriteEntry() {
         {urgent && (
           <div className="rule-top" role="note">
             <p className="text-[15px] leading-relaxed">It sounds like things are really hard right now. You don’t have to handle this alone.</p>
-            <button className="btn btn-ghost w-full mt-3" onClick={() => nav('/mind/help')}>
+            <button className="btn btn-ghost w-full mt-3" onClick={() => setHelp(true)}>
               <LifeBuoy size={18} /> Talk to someone now
             </button>
           </div>
         )}
+
+        <Sheet open={help} onClose={() => setHelp(false)} title="Get help" tall>
+          <HelpLines />
+        </Sheet>
 
         <div className="sticky bottom-0 -mx-5 px-5 pt-3 pb-4 bg-bg border-t border-line">
           <button disabled={!mood || !loaded} className="btn btn-primary w-full" onClick={save}>
