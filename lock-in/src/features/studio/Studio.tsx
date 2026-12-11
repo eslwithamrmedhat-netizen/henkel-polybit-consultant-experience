@@ -329,7 +329,7 @@ export default function Studio() {
         setItems((xs) => xs.map((x) => (x.id === it.id ? { ...x, edit: { ...x.edit, lookId: 'original', strength: 100, adjust: r.grade }, ai: r.why || r.scene } : x)));
       }
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') setAiNote(e instanceof CoachError ? e.message : 'The AI grade didn’t work. Try again.');
+      if (!ctrl.signal.aborted) setAiNote(e instanceof CoachError ? e.message : 'The AI grade didn’t work. Try again.');
     } finally {
       setAiBusy(null);
       aiAbort.current = null;
@@ -346,13 +346,14 @@ export default function Studio() {
   function auto() {
     if (!item) return;
     haptic();
-    setEdit({ adjust: { ...NEUTRAL, ...autoGrade(smallPixels(item.media)), sharpen: item.edit.adjust.sharpen } });
+    const adjust = { ...NEUTRAL, ...autoGrade(smallPixels(item.media)), sharpen: item.edit.adjust.sharpen };
+    setItems((xs) => xs.map((x, i) => (i === active ? { ...x, ai: undefined, edit: { ...x.edit, adjust } } : x)));
   }
 
   function applyToAll() {
     if (!item) return;
     haptic();
-    setItems((xs) => xs.map((x) => ({ ...x, edit: { ...item.edit, pos: x === item ? item.edit.pos : 0 } })));
+    setItems((xs) => xs.map((x) => ({ ...x, ai: item.ai, edit: { ...item.edit, pos: x === item ? item.edit.pos : 0 } })));
   }
 
   function saveLook() {
@@ -686,8 +687,8 @@ export default function Studio() {
 
       <Sheet open={!!consent} onClose={() => setConsent(null)} title="AI grade">
         <p className="text-[15px] leading-relaxed">
-          AI grade sends a small copy of the picture (768 pixels, a still for videos) and a few colour measurements to Claude, Anthropic’s AI, which suggests the settings. Your full-size photos and
-          videos never leave this phone.
+          AI grade sends a small copy of each picture you grade (768 pixels, a still for videos) and a few colour measurements to Claude, Anthropic’s AI, which suggests the settings. Your full-size
+          photos and videos never leave this phone.
         </p>
         <p className="text-[13.5px] text-muted mt-3">Asked once. It only runs when you tap AI grade.</p>
         <button

@@ -127,6 +127,17 @@ function encode(src: CanvasImageSource, w: number, h: number) {
   return { data, px: sg.getImageData(0, 0, 96, 96).data };
 }
 
+/** The coach's error messages talk about programs and files; say it for a picture instead. */
+function studioError(e: CoachError): CoachError {
+  const text: Partial<Record<CoachError['code'], string>> = {
+    server: 'The AI server couldn’t take this request right now. It may need updating; try again later.',
+    network: 'Couldn’t reach the AI. Check the connection and try again.',
+    busy: 'The AI is busy right now. Try again in a minute.',
+    auth: 'The AI key was rejected. Check it in the AI coach settings.',
+  };
+  return text[e.code] ? new CoachError(text[e.code]!, e.code) : e;
+}
+
 /** Asks Claude to grade one picture. Throws CoachError (or the AbortError). */
 export async function aiGrade(req: AiGradeRequest, mode: Exclude<CoachMode, { kind: 'engine' }>, signal?: AbortSignal): Promise<AiGrade> {
   const { data, px } = encode(req.source, req.width, req.height);
@@ -154,6 +165,6 @@ export async function aiGrade(req: AiGradeRequest, mode: Exclude<CoachMode, { ki
     return sanitiseAiGrade(raw);
   } catch (err) {
     if (signal?.aborted) throw err;
-    throw await explain(err);
+    throw studioError(await explain(err));
   }
 }

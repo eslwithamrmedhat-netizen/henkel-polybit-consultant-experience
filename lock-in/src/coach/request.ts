@@ -17,7 +17,7 @@ import type { Blueprint, CoachAnswers, CoachFile } from './types';
 /** Server-side fallbacks: if a request is refused, the API retries it on a fallback model. */
 export const COACH_BETAS = ['server-side-fallback-2026-07-01'];
 
-export const MAX_TOKENS = { blueprint: 8000, phase: 32000, form: 6000, technique: 6000, grade: 4000 } as const;
+export const MAX_TOKENS = { blueprint: 8000, phase: 32000, form: 6000, technique: 6000, grade: 8000 } as const;
 export const EFFORT = { blueprint: 'high', phase: 'medium', form: 'high', technique: 'high', grade: 'medium' } as const;
 
 type Kind = keyof typeof MAX_TOKENS;
