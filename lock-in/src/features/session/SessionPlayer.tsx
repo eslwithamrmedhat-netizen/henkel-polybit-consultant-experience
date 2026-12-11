@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import SessionMuscles from './SessionMuscles';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { cx, Eyebrow, haptic, posterSize } from '@/components/ui';
 import { planRows } from '../home/mission';
@@ -70,6 +70,19 @@ export default function SessionPlayer() {
     return out;
   }, [ref]);
 
+  // The slide confirms, the check draws in, then finish runs. Leaving the screen in that pause
+  // still completes the session, at once, rather than on a timer after the screen has gone.
+  const finishTimer = useRef<number | undefined>(undefined);
+  const finishRef = useRef<() => void>(() => undefined);
+  useEffect(
+    () => () => {
+      if (finishTimer.current === undefined) return;
+      window.clearTimeout(finishTimer.current);
+      finishTimer.current = undefined;
+      finishRef.current();
+    },
+    [],
+  );
   if (!ref) {
     return (
       <div className="p-8 pt-safe">
@@ -123,6 +136,7 @@ export default function SessionPlayer() {
       week: week.number,
     });
   };
+  finishRef.current = finish;
 
   if (!started) {
     return (
@@ -284,7 +298,10 @@ export default function SessionPlayer() {
                     onConfirm={() => {
                       // Let the check draw in before the debrief takes the screen.
                       haptic(12);
-                      window.setTimeout(finish, 750);
+                      finishTimer.current = window.setTimeout(() => {
+                        finishTimer.current = undefined;
+                        finishRef.current();
+                      }, 750);
                     }}
                   >
                     Slide to complete mission
