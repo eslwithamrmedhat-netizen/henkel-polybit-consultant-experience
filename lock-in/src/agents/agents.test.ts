@@ -146,6 +146,19 @@ describe('what agents can see', () => {
     expect(snap.mood).toEqual([{ date: '2026-12-11', mood: 2 }]);
     expect(JSON.stringify(snap)).not.toContain('my private journal words');
   });
+
+  it('stops serving mood once a snapshot without it is uploaded', async () => {
+    const { store } = memory();
+    const token = newToken();
+    await upload(store, token, buildSnapshot({ ...state, agents: { enabled: true, shareMood: true } }, journal));
+    const client = await connectClient(store, `${ORIGIN}/api/agents/mcp/${token}`);
+    const before = JSON.stringify(await client.callTool({ name: 'get_recovery', arguments: {} }));
+    expect(before).toContain('mood');
+    await upload(store, token, buildSnapshot({ ...state, agents: { enabled: true, shareMood: false } }, journal));
+    const after = JSON.stringify(await client.callTool({ name: 'get_recovery', arguments: {} }));
+    expect(after).not.toContain('mood');
+    await client.close();
+  });
 });
 
 describe('what agents see with a program running', () => {

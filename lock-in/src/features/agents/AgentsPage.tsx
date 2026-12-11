@@ -9,7 +9,7 @@ const AGENTS: { name: string; status: 'try' | 'docs' | 'none'; how: string }[] =
   {
     name: 'Claude',
     status: 'try',
-    how: 'In Claude, open settings, go to Connectors, add a custom connector, paste your link and choose no sign-in. Some people report that connectors without sign-in don’t always connect; if it fails, try again later.',
+    how: 'In Claude, open settings, go to Connectors, add a custom connector, paste your link and choose no sign-in. Some people report that Claude refuses connectors without sign-in, so it may not connect; we haven’t been able to test it with Claude itself.',
   },
   {
     name: 'Claude Duet',
