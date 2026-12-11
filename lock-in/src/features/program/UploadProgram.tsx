@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Eyebrow, ScreenHeader, Segmented, haptic } from '@/components/ui';
 import { DEFAULT_COACH_URL } from '@/coach/ai';
+import { SERVER_DOWN } from '@/coach/jobClient';
 import { FileProblem, readCoachFile } from '@/coach/files';
 import { newProgramId } from '@/coach/library';
 import type { CoachAnswers, CoachFile } from '@/coach/types';
@@ -73,6 +74,7 @@ export default function UploadProgram() {
   async function fetchLink(): Promise<CoachFile> {
     const res = await fetch(apiUrl('/api/program-link'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: directLink(link) }) });
     const body = (await res.json().catch(() => ({}))) as Partial<LinkFile> & { error?: string };
+    if (body.error === 'usage_exceeded') throw new FileProblem(SERVER_DOWN);
     if (!res.ok || !body.data || !body.kind) throw new FileProblem(body.error ?? 'Couldn’t open that link. Download the file and upload it instead.');
     const pdf = body.kind === 'pdf';
     return {

@@ -61,7 +61,9 @@ src/coach/
   expand.ts     cleans the plan (clamps everything) and expands it into a Program
   library.ts    saved programs, ids, Monday start dates
   files.ts      photos / PDFs / text for the coach: read, shrink, limits, draft storage
-  edge.ts       the Netlify Edge Function that holds the API key
+  edge.ts       the Netlify Edge Function that holds the API key (streaming route)
+  jobs.ts       coach jobs: each request runs in a background function (the main route)
+  jobClient.ts  the app side of coach jobs: start a job, check on it until it's done
 src/features/coach/  intake, generating, preview and library screens
 ```
 
@@ -76,7 +78,13 @@ Claude requests use `claude-opus-5-5` with adaptive thinking, structured outputs
 
 ### Coach server on Netlify
 
-A full program takes 1–3 minutes to write. That's longer than the 30–60 s limit on normal Netlify Functions, so the server is an **Edge Function** that streams Claude's answer straight through (`/api/coach`). It rebuilds every request from the coach's own prompt and schemas, so it can only ever write training programs, and it is rate-limited per visitor.
+A full program takes 1–3 minutes to write, and reading an uploaded PDF or photo can take a single request past a minute. Netlify cuts a streamed connection after about 60 s, and a phone that pauses the app drops it too. So each request runs as a **coach job**:
+
+- the app posts the request to `/api/coach-job` and gets an id back;
+- a **background function** (`/api/coach-run`, up to 15 minutes) calls Claude and keeps the result in Netlify Blobs;
+- the app checks `/api/coach-job/<id>` every 2.5 s, shows the progress, and collects the answer.
+
+A coach server without jobs (an older deploy, or your own proxy) still works: the app streams to its `/v1/messages` instead (`/api/coach`, the Edge Function). Both routes rebuild every request from the coach's own prompt and schemas, so they can only ever write training programs, and both are rate-limited per visitor.
 
 1. Create a Netlify site from this repo with **base directory `lock-in`**. `netlify.toml` builds the app and bundles the edge function (`npm run build:edge`).
 2. Site configuration → Environment variables:

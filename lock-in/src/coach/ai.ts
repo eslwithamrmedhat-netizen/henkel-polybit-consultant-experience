@@ -2,7 +2,9 @@
  * Writes a program with Claude, then falls back to the on-device engine if anything fails.
  *
  * Two ways to reach Claude:
- *  - server: the LOCK IN coach edge function (holds the API key; see netlify/README in docs)
+ *  - server: the LOCK IN coach server (holds the API key). Each request runs there as a background
+ *            job the app checks on (jobClient.ts), so no long connection can be cut partway.
+ *            A server without jobs gets the request streamed to its /v1/messages instead.
  *  - key:    the athlete's own Anthropic API key, kept on this device only
  *
  * The program is written in two steps: a blueprint (split, phases, principles), then one
@@ -15,6 +17,9 @@ import type { FormAnalysis } from '@/form/types';
 import type { MovementAnalysis } from '@/form/movement';
 import type { FormContext } from './formPrompt';
 import { coachParams, STILL_LIMITS, type CoachCall, type FormStill } from './request';
+import { JobFailure, JobsUnavailable, jobUrl, LOST, runCoachJob, SERVER_DOWN } from './jobClient';
+import type { JobMessage } from './jobs';
+import type { BetaMessageStreamParams } from '@anthropic-ai/sdk/resources/beta/messages/messages';
 import type { Blueprint, CoachAnswers, CoachFile, GeneratedPlan, PhasePlan } from './types';
 
 export type CoachMode = { kind: 'server'; url: string } | { kind: 'key'; apiKey: string } | { kind: 'engine' };
@@ -62,13 +67,15 @@ export async function makeClient(mode: Exclude<CoachMode, { kind: 'engine' }>): 
 
 export async function explain(err: unknown): Promise<CoachError> {
   if (err instanceof CoachError) return err;
+  if (err instanceof JobFailure) return new CoachError(err.message, err.code);
   const { default: SDK } = await import('@anthropic-ai/sdk');
   if (err instanceof SDK.AuthenticationError || err instanceof SDK.PermissionDeniedError) return new CoachError('The API key was rejected.', 'auth');
   if (err instanceof SDK.RateLimitError) return new CoachError('The coach is busy right now.', 'busy');
   if (err instanceof SDK.BadRequestError || (err instanceof SDK.APIError && err.status === 413))
     return new CoachError('The coach couldn’t take this request. A file may be too large or unreadable.', 'server');
-  if (err instanceof SDK.APIConnectionError) return new CoachError('Could not reach the coach.', 'network');
+  if (err instanceof SDK.APIConnectionError) return new CoachError(LOST, 'network');
   if (err instanceof SDK.APIError) {
+    if ((err.error as { error?: unknown } | undefined)?.error === 'usage_exceeded') return new CoachError(SERVER_DOWN, 'server');
     // The coach server's own refusals carry a message written for the person using the app.
     const own = (err.error as { error?: { type?: string; message?: string } } | undefined)?.error;
     if (own?.type === 'coach_error' && own.message) return new CoachError(own.message, 'server');
@@ -78,19 +85,39 @@ export async function explain(err: unknown): Promise<CoachError> {
   return new CoachError(err instanceof Error ? err.message : 'Something went wrong.', 'server');
 }
 
-async function ask<T>(client: Anthropic, call: CoachCall, signal: AbortSignal | undefined, onChars: (n: number) => void): Promise<T> {
-  const stream = client.beta.messages.stream(coachParams(call), { signal });
+/**
+ * One Claude request, by whichever route the mode allows: a job on the coach server, or a
+ * stream (your own key, or a coach server without jobs). Returns the finished answer.
+ */
+export async function callClaude(mode: Exclude<CoachMode, { kind: 'engine' }>, params: BetaMessageStreamParams, signal: AbortSignal | undefined, onChars: (n: number) => void): Promise<JobMessage> {
+  if (mode.kind === 'server') {
+    const url = jobUrl(mode.url);
+    if (url) {
+      try {
+        return await runCoachJob(url, params, { signal, onChars });
+      } catch (err) {
+        if (!(err instanceof JobsUnavailable)) throw err;
+      }
+    }
+  }
+  const client = await makeClient(mode);
+  const stream = client.beta.messages.stream(params, { signal });
   let chars = 0;
   stream.on('text', (delta) => {
     chars += delta.length;
     onChars(chars);
   });
   const msg = await stream.finalMessage();
+  return { content: msg.content.flatMap((b) => (b.type === 'text' ? [{ type: 'text' as const, text: b.text }] : [])), stop_reason: msg.stop_reason };
+}
+
+async function ask<T>(mode: Exclude<CoachMode, { kind: 'engine' }>, call: CoachCall, signal: AbortSignal | undefined, onChars: (n: number) => void): Promise<T> {
+  const msg = await callClaude(mode, coachParams(call), signal, onChars);
   const notes = call.kind === 'form' || call.kind === 'technique';
   const what = notes ? 'these notes' : 'this program';
   if (msg.stop_reason === 'refusal') throw new CoachError(`The coach declined to write ${what}.`, 'refused');
   if (msg.stop_reason === 'max_tokens') throw new CoachError(notes ? 'The notes came out too long.' : 'The program came out too long.', 'too_long');
-  const text = msg.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
+  const text = msg.content.map((b) => b.text).join('');
   try {
     return JSON.parse(text) as T;
   } catch {
@@ -109,9 +136,8 @@ export interface GenerateOptions {
 export async function generateWithClaude(a: CoachAnswers, mode: Exclude<CoachMode, { kind: 'engine' }>, opts: GenerateOptions = {}): Promise<GeneratedPlan> {
   const report = opts.onProgress ?? (() => {});
   try {
-    const client = await makeClient(mode);
     report({ stage: 'blueprint', done: 0, total: 0, chars: 0 });
-    const raw = await ask<Blueprint>(client, { kind: 'blueprint', answers: a, files: opts.files }, opts.signal, (chars) => report({ stage: 'blueprint', done: 0, total: 0, chars }));
+    const raw = await ask<Blueprint>(mode, { kind: 'blueprint', answers: a, files: opts.files }, opts.signal, (chars) => report({ stage: 'blueprint', done: 0, total: 0, chars }));
     const blueprint = sanitiseBlueprint(raw, a.days, a.weeks);
 
     const total = blueprint.phases.length;
@@ -128,11 +154,11 @@ export async function generateWithClaude(a: CoachAnswers, mode: Exclude<CoachMod
         };
         let plan: PhasePlan;
         try {
-          plan = await ask<PhasePlan>(client, call, opts.signal, onChars);
+          plan = await ask<PhasePlan>(mode, call, opts.signal, onChars);
         } catch (err) {
           // One retry for a phase that came back cut off or unreadable.
           if (!(err instanceof CoachError) || (err.code !== 'too_long' && err.code !== 'bad_output')) throw err;
-          plan = await ask<PhasePlan>(client, call, opts.signal, onChars);
+          plan = await ask<PhasePlan>(mode, call, opts.signal, onChars);
         }
         done += 1;
         tick();
@@ -217,8 +243,7 @@ export function sanitiseFormNotes(raw: unknown): FormNotes {
 /** Asks Claude for coaching notes on a measured set. Throws CoachError (or the AbortError). */
 export async function formNotes(analysis: FormAnalysis, context: FormContext, stills: FormStill[], mode: Exclude<CoachMode, { kind: 'engine' }>, signal?: AbortSignal): Promise<FormNotes> {
   try {
-    const client = await makeClient(mode);
-    const raw = await ask<unknown>(client, { kind: 'form', analysis, context, stills: stills.slice(0, STILL_LIMITS.count) }, signal, () => {});
+    const raw = await ask<unknown>(mode, { kind: 'form', analysis, context, stills: stills.slice(0, STILL_LIMITS.count) }, signal, () => {});
     const notes = sanitiseFormNotes(raw);
     if (!notes.headline) throw new CoachError('The coach returned empty notes.', 'bad_output');
     return notes;
@@ -237,8 +262,7 @@ export function sanitiseTechniqueNotes(raw: unknown): FormNotes {
 /** Asks Claude for coaching notes on a technique clip from any sport. Throws CoachError (or the AbortError). */
 export async function techniqueNotes(movement: MovementAnalysis, context: FormContext, stills: FormStill[], mode: Exclude<CoachMode, { kind: 'engine' }>, signal?: AbortSignal): Promise<FormNotes> {
   try {
-    const client = await makeClient(mode);
-    const raw = await ask<unknown>(client, { kind: 'technique', movement, context, stills: stills.slice(0, STILL_LIMITS.count) }, signal, () => {});
+    const raw = await ask<unknown>(mode, { kind: 'technique', movement, context, stills: stills.slice(0, STILL_LIMITS.count) }, signal, () => {});
     const notes = sanitiseTechniqueNotes(raw);
     if (!notes.headline) throw new CoachError('The coach returned empty notes.', 'bad_output');
     return notes;

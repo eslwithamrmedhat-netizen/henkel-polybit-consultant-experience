@@ -3,7 +3,7 @@
  * through the same server (or the person's own key) as the AI coach, and turns the answer into
  * slider values. Only ever runs when the person taps it.
  */
-import { CoachError, explain, makeClient, type CoachMode } from '@/coach/ai';
+import { callClaude, CoachError, explain, type CoachMode } from '@/coach/ai';
 import { cleanWords, type GradeInput, type PictureStats } from '@/coach/gradePrompt';
 import { coachParams, STILL_LIMITS } from '@/coach/request';
 import { autoGrade, type Grade, NEUTRAL } from './grade';
@@ -151,11 +151,10 @@ export async function aiGrade(req: AiGradeRequest, mode: Exclude<CoachMode, { ki
     style: cleanWords(req.style),
   };
   try {
-    const client = await makeClient(mode);
-    const msg = await client.beta.messages.stream(coachParams({ kind: 'grade', image: data, input }), { signal }).finalMessage();
+    const msg = await callClaude(mode, coachParams({ kind: 'grade', image: data, input }), signal, () => {});
     if (msg.stop_reason === 'refusal') throw new CoachError('The AI declined to grade this picture.', 'refused');
     if (msg.stop_reason === 'max_tokens') throw new CoachError('The AI’s answer was cut off.', 'too_long');
-    const text = msg.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
+    const text = msg.content.map((b) => b.text).join('');
     let raw: unknown;
     try {
       raw = JSON.parse(text);
