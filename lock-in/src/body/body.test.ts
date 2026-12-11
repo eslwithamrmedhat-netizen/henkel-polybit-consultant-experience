@@ -178,12 +178,21 @@ describe('credits screen', () => {
   it('shows each licence in full, without repo paths or markdown', () => {
     const text = readFileSync('THIRD_PARTY_NOTICES.md', 'utf8');
     const blocks = creditBlocks(text);
-    expect(blocks.filter((b) => b.heading).map((b) => b.heading)).toEqual(['MuscleMap: body outlines', 'exercises-dataset: exercise text', 'PHQ-2 and GAD-2']);
+    expect(blocks.filter((b) => b.heading).map((b) => b.heading)).toEqual([
+      'MuscleMap: body outlines',
+      'exercises-dataset: exercise text',
+      'PHQ-2 and GAD-2',
+      'Liquid Glass: glass buttons, tabs and slide to confirm',
+      'UI SDK: behaviour of the glass tabs and buttons',
+    ]);
     const body = blocks.map((b) => b.body ?? '').join('\n');
     expect(body).not.toMatch(/src\/|scripts\/|`|^#/m);
     expect(body).toContain('Copyright (c) 2026 Melih Colpan');
     expect(body).toContain('Copyright (c) 2026 Hasan Emir Yıldırım');
-    expect(body.match(/THE SOFTWARE IS PROVIDED "AS IS"/g)).toHaveLength(2);
+    expect(body).toContain('Copyright (c) bilalgursen');
+    expect(body).toContain('Copyright 2026 Vercel, Inc.');
+    expect(body.match(/THE SOFTWARE IS PROVIDED "AS IS"/g)).toHaveLength(3);
+    expect(body).toContain('Apache License');
   });
 });
 

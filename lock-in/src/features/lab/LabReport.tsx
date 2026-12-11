@@ -2,6 +2,7 @@ import { ArrowLeftRight, Info, Pause, Play, Printer, Trash2 } from 'lucide-react
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Card, Eyebrow, ScreenHeader, Segmented } from '@/components/ui';
+import { GlassButton } from '@/components/glass';
 import { analyzeLab, swapSides } from '@/lab/analyze';
 import { deleteLab, listLab, loadLab, loadLabVideo, updateLab } from '@/lab/history';
 import { buildScene } from '@/lab/scene';
@@ -198,11 +199,19 @@ export default function LabReport() {
               ]}
             />
           )}
-          {tab === 'video' && videoUrl ? (
-            <VideoOverlay src={videoUrl} track={viewTrack} time={time} playing={playing} onTime={onVideoTime} onEnd={() => setPlaying(false)} />
-          ) : (
-            <Viewer3D scene={scene} time={time} />
-          )}
+          <div className="relative">
+            {tab === 'video' && videoUrl ? (
+              <VideoOverlay src={videoUrl} track={viewTrack} time={time} playing={playing} onTime={onVideoTime} onEnd={() => setPlaying(false)} />
+            ) : (
+              <Viewer3D scene={scene} time={time} />
+            )}
+            {/* Glass over a still picture only: while the clip plays, the button below pauses it. */}
+            {!playing && (
+              <GlassButton size="md" pull={false} icon={<Play size={16} />} iconPosition="start" className="!absolute bottom-2 left-2" onClick={() => setPlaying(true)} fallback={null}>
+                Play
+              </GlassButton>
+            )}
+          </div>
           <div className="flex items-center gap-3">
             <button className="h-10 w-10 rounded-full bg-surface-3 grid place-items-center shrink-0" aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPlaying((p) => !p)}>
               {playing ? <Pause size={17} /> : <Play size={17} />}

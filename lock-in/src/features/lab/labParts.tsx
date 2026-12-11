@@ -1,4 +1,5 @@
 import { Rotate3d } from 'lucide-react';
+import { GlassButton } from '@/components/glass';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '@/components/ui';
 import { drawSkeleton, nearestFrame } from '@/form/pose';
@@ -295,15 +296,25 @@ export function Viewer3D({ scene, time }: { scene: Scene; time: number }) {
           <Rotate3d size={13} /> Drag to turn · Depth is an estimate
         </span>
       </div>
-      <div className="absolute bottom-2 right-2 flex gap-1">
+      <div className="absolute bottom-2 right-2 flex gap-2">
         {[
           ['Front', 0, 0.12],
           ['Side', Math.PI / 2, 0.12],
           ['Above', 0.3, 1.1],
         ].map(([label, yaw, pitch]) => (
-          <button key={label as string} className="h-7 px-2.5 rounded-full bg-surface-3 text-[11.5px] text-muted" onClick={() => setView({ yaw: yaw as number, pitch: pitch as number })}>
+          <GlassButton
+            key={label as string}
+            size="sm"
+            pull={false}
+            onClick={() => setView({ yaw: yaw as number, pitch: pitch as number })}
+            fallback={
+              <button className="h-8 px-4 rounded-full bg-surface-3 text-[13px] font-semibold text-muted" onClick={() => setView({ yaw: yaw as number, pitch: pitch as number })}>
+                {label}
+              </button>
+            }
+          >
             {label}
-          </button>
+          </GlassButton>
         ))}
       </div>
     </div>

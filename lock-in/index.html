@@ -2,6 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Tailwind's layer order, fixed before any other style. The glass controls add a stylesheet
+         with "@layer components" that React would place first (data-precedence puts it after this
+         line instead); without this, that would rank
+         components below base and turn every .btn-primary transparent. -->
+    <style data-precedence="default">@layer theme, base, components, utilities;</style>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#08080a" />
     <meta name="color-scheme" content="dark" />

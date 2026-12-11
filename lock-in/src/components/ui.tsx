@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import type { Trend } from '@/domain/metrics';
+import { GlassTabs } from './glass';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -187,19 +188,25 @@ export function Scale({
   );
 }
 
-export function Segmented<T extends string>({ options, value, onChange, className }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; className?: string }) {
-  return (
-    <div className={cx('flex border-b border-line-2', className)}>
-      {options.map((o) => (
-        <button key={o.value} onClick={() => onChange(o.value)} className={cx('relative flex-1 h-11 text-[15px] font-semibold transition-colors', value === o.value ? 'text-ink' : 'text-muted')}>
-          {/* CSS, not a shared-layout animation: switching tabs unmounts a layoutId element, which
-              leaves the page's exit waiting forever, so the next navigation stalls. */}
-          <span aria-hidden className={cx('absolute inset-x-0 -bottom-px h-0.5 bg-accent transition-opacity duration-200', value === o.value ? 'opacity-100' : 'opacity-0')} />
-          <span className="relative">{o.label}</span>
-        </button>
-      ))}
-    </div>
-  );
+/**
+ * A row of choices whose selection travels as a glass lens (Liquid Glass, WebGL). No framer
+ * shared-layout animation here: one that unmounts leaves the page's exit waiting forever.
+ * Stretches to the full width; each choice takes an equal share.
+ */
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  className,
+  label = 'View',
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  className?: string;
+  label?: string;
+}) {
+  return <GlassTabs<T> label={label} value={value} onValueChange={onChange} options={options} highlightClassName="bg-white dark:bg-[#2a2a2f]" className={className} />;
 }
 
 export function ScreenHeader({ eyebrow, title, back, right }: { eyebrow?: ReactNode; title: ReactNode; back?: boolean; right?: ReactNode }) {

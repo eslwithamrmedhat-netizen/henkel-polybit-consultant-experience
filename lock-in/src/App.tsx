@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { HashRouter, MemoryRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { isArtifact } from '@/native/artifactEnv';
 import { cx } from '@/components/ui';
+import { GlassLayer } from '@/components/glass';
 import { useTheme } from '@/components/theme';
 import { findSession } from '@/program/program';
 import { useTodayContext } from '@/store/hooks';
@@ -57,10 +58,13 @@ const FOCUS_ROUTES = ['/studio', '/mind/write', '/mind/e/', '/mind/check', '/coa
 
 function BottomNav() {
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-40 pb-safe glass border-t border-line no-print">
-      <div className="max-w-lg mx-auto grid grid-cols-5">
+    // A floating bar of clear glass: the page scrolls under it and bends through it. The host keeps
+    // a frosted CSS look until the glass draws, and for good on phones without WebGL2.
+    <nav className="fixed bottom-0 inset-x-0 z-40 px-3 pb-safe no-print pointer-events-none">
+      <div data-glass-host="" className="pointer-events-auto relative max-w-lg mx-auto grid grid-cols-5 h-[64px] rounded-[32px] border border-line-2 bg-bg/80 backdrop-blur-xl">
+        <GlassLayer material="clear" swell={false} pull={false} blur={6} tint={0.35} />
         {TABS.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} end={to === '/'} className="relative flex flex-col items-center gap-1 pt-2.5 pb-1">
+          <NavLink key={to} to={to} end={to === '/'} className="relative z-10 flex flex-col items-center justify-center gap-1">
             {({ isActive }) => (
               <>
                 <Icon size={21} strokeWidth={isActive ? 2.1 : 1.6} className={isActive ? 'text-ink' : 'text-dim'} />

@@ -14,6 +14,7 @@ import type { Section } from '@/program/types';
 import { useAppState } from '@/store/hooks';
 import { useStore, type Feel } from '@/store/store';
 import { OverheadRetestCard, QuadRetestCard } from '../review/RetestCards';
+import { GlassSlideToConfirm } from '@/components/glass';
 import { MissionComplete, type CompleteInfo } from './MissionComplete';
 import { PieceStep, SkillStep } from './Piece';
 import { RestTimerBar } from './RestTimerBar';
@@ -85,7 +86,7 @@ export default function SessionPlayer() {
   const started = !!log && log.status !== 'recovery';
   const isComplete = log?.status === 'complete';
   const today = todayISO(state);
-  const elapsed = isComplete ? log!.elapsedSec ?? 0 : log?.startedAt ? Math.floor((now - log.startedAt) / 1000) : 0;
+  const elapsed = isComplete ? (log!.elapsedSec ?? 0) : log?.startedAt ? Math.floor((now - log.startedAt) / 1000) : 0;
   const step = steps[stepIdx];
   const allEx = session.sections.flatMap((x) => x.exercises);
   const setTotals = {
@@ -167,7 +168,11 @@ export default function SessionPlayer() {
           </div>
           <div className="w-16 text-right">
             <div className={cx('mono text-[15px] tabular-nums', isComplete ? 'text-go' : 'text-ink')}>{fmtTime(elapsed)}</div>
-            {setTotals.total > 0 && <div className="mono text-[12px] text-muted tabular-nums">{setTotals.done}/{setTotals.total} sets</div>}
+            {setTotals.total > 0 && (
+              <div className="mono text-[12px] text-muted tabular-nums">
+                {setTotals.done}/{setTotals.total} sets
+              </div>
+            )}
           </div>
         </div>
         <div className="flex gap-1 px-2 overflow-x-auto no-scrollbar">
@@ -217,14 +222,7 @@ export default function SessionPlayer() {
                     <StopRulePanel rule={quadRule} sessionId={session.id} compact />
                   </>
                 )}
-                <LiftSectionStep
-                  section={step.section}
-                  sessionId={session.id}
-                  week={week.number}
-                  deload={session.deload}
-                  onTempo={(t, n) => setTempo({ t, n })}
-                  onRest={(s, l) => rest.start(s, l)}
-                />
+                <LiftSectionStep section={step.section} sessionId={session.id} week={week.number} deload={session.deload} onTempo={(t, n) => setTempo({ t, n })} onRest={(s, l) => rest.start(s, l)} />
                 {step.section.type === 'A' && session.retest === 'overhead' && <OverheadRetestCard inSession />}
                 {step.section.type === 'A' && session.retest === 'quad' && <QuadRetestCard inSession />}
               </>
@@ -273,9 +271,24 @@ export default function SessionPlayer() {
                   <div className="eyebrow !text-[12px] mt-2 !text-dim">e.g. “Grip died on final deadlift set.”</div>
                 </div>
                 {!isComplete ? (
-                  <button className="btn btn-primary w-full !h-16 !text-[15px]" onClick={finish}>
-                    Complete mission <Check size={20} />
-                  </button>
+                  <GlassSlideToConfirm
+                    size="lg"
+                    fillClassName="bg-accent text-white"
+                    successLabel="Mission complete"
+                    className="w-full"
+                    fallback={
+                      <button className="btn btn-primary w-full !h-14 !text-[15px]" onClick={finish}>
+                        Complete mission <Check size={20} />
+                      </button>
+                    }
+                    onConfirm={() => {
+                      // Let the check draw in before the debrief takes the screen.
+                      haptic(12);
+                      window.setTimeout(finish, 750);
+                    }}
+                  >
+                    Slide to complete mission
+                  </GlassSlideToConfirm>
                 ) : (
                   <button className="btn btn-ghost w-full" onClick={() => nav('/')}>
                     Save & exit
@@ -350,17 +363,7 @@ function QuadWarnings({ refData }: { refData: NonNullable<ReturnType<typeof find
   );
 }
 
-function Intro({
-  refData,
-  onStart,
-  onClose,
-  planned,
-}: {
-  refData: NonNullable<ReturnType<typeof findSession>>;
-  onStart: () => void;
-  onClose: () => void;
-  planned: string;
-}) {
+function Intro({ refData, onStart, onClose, planned }: { refData: NonNullable<ReturnType<typeof findSession>>; onStart: () => void; onClose: () => void; planned: string }) {
   const state = useAppState();
   const { session, week } = refData;
   const readiness = state.readiness[todayISO(state)];
@@ -428,4 +431,3 @@ function Intro({
     </div>
   );
 }
-

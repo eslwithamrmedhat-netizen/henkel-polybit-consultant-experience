@@ -5,6 +5,10 @@
 @import '@fontsource-variable/tektur/standard.css';
 @import 'tailwindcss';
 
+/* `dark:` follows the app's own Day / Night choice (data-theme), not only the phone's.
+   The glass controls in components/liquid-glass colour themselves with it. */
+@custom-variant dark (&:where(:root:not([data-theme='day']), :root:not([data-theme='day']) *));
+
 :root {
   --bg: #08080a;
   --surface: #101012;
