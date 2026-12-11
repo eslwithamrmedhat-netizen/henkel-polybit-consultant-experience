@@ -11,7 +11,7 @@
  *
  * Secrets, set in the Cloudflare dashboard (Worker → Settings → Variables and Secrets), never in this repo:
  *   ANTHROPIC_API_KEY (the coach). Optional: VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY (else one pair is made and
- *   kept in KV), COACH_ALLOWED_ORIGINS (apps hosted on other sites), VAPID_SUBJECT.
+ *   kept in KV), COACH_ALLOWED_ORIGINS (apps hosted on other sites), VAPID_SUBJECT (else the site's own address).
  */
 import { handleAgents, type AgentRecord, type AgentStore } from '../src/agents/server';
 import { handleCoach, listOf } from '../src/coach/coachServer';
@@ -77,6 +77,12 @@ function kvStore<T>(kv: KV, prefix: string) {
 
 const subjectFor = (env: Env, url: string) => env.VAPID_SUBJECT || new URL(url).origin;
 
+/** The cron has no request to read the site's address from, so the push routes keep it (one KV write, once). */
+const ORIGIN_KEY = 'config:origin';
+async function rememberOrigin(kv: KV, origin: string) {
+  if ((await kv.get(ORIGIN_KEY, 'json')) !== origin) await kv.put(ORIGIN_KEY, JSON.stringify(origin));
+}
+
 /* ───────────── routes ───────────── */
 
 export default {
@@ -99,6 +105,7 @@ export default {
 
     if (path.startsWith('/api/push/')) {
       const keys = await pushEnv(env);
+      if (req.method === 'POST' && !env.VAPID_SUBJECT) await rememberOrigin(env.KV, new URL(req.url).origin);
       return handleApi(req, kvStore<PushRecord>(env.KV, 'push:') as RecordStore, pushSender(keys, subjectFor(env, req.url)), keys);
     }
 
@@ -113,7 +120,10 @@ export default {
     ctx.waitUntil(
       (async () => {
         const keys = await pushEnv(env);
-        const report = await sendDue(kvStore<PushRecord>(env.KV, 'push:') as RecordStore, pushSender(keys, env.VAPID_SUBJECT || 'https://lockin.invalid'));
+        const report = await sendDue(
+          kvStore<PushRecord>(env.KV, 'push:') as RecordStore,
+          pushSender(keys, env.VAPID_SUBJECT || ((await env.KV.get(ORIGIN_KEY, 'json')) as string | null) || 'https://lockin.invalid'),
+        );
         console.log('push-send', JSON.stringify(report));
       })(),
     );
