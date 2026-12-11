@@ -452,7 +452,8 @@ export function drawReplay(ctx: CanvasRenderingContext2D, w: number, h: number, 
   }
   text(ctx, status, m + 40 * s, sy + 23 * s, 15 * s, '#fff', 700);
   // A reading on screen names its rep (a press dip comes before that rep's drive starts).
-  const shownRep = (live.length ? reps[live[0].rep - 1] : null) ?? current ?? null;
+  const newest = live.reduce<Mark | null>((b, x) => (!b || x.at > b.at ? x : b), null);
+  const shownRep = (newest ? reps[newest.rep - 1] : null) ?? current ?? null;
   const sub = reps.length
     ? `rep ${shownRep ? shownRep.index : Math.max(1, Math.min(done + (left > 0 ? 1 : 0), total))} of ${total}${shownRep ? ` · score ${shownRep.score}` : perRep ? ` · ${perRep.toFixed(1)} s per rep` : ''}`
     : 'No reps found in this clip';
@@ -876,7 +877,7 @@ export function drawMovementReplay(ctx: CanvasRenderingContext2D, w: number, h: 
       trail(ctx, pts, s);
     }
     const at = acts.find((x) => o.time >= x.t - 0.15 && o.time <= x.t + 0.8);
-    if (at) drawActionMark(ctx, frame.img, at, w, h, s);
+    if (at) drawActionMark(ctx, frame.img, at, w, h, s, false); // the numbers are on the card above
   }
   const m = 10 * s;
 
@@ -969,7 +970,7 @@ export function actionReading(x: MovementAction): string {
 }
 
 /** The acting limb's angle at peak speed (knee for a kick, elbow for a strike) with the action's numbers. */
-export function drawActionMark(ctx: CanvasRenderingContext2D, img: Float32Array, x: MovementAction, w: number, h: number, s: number) {
+export function drawActionMark(ctx: CanvasRenderingContext2D, img: Float32Array, x: MovementAction, w: number, h: number, s: number, withLabel = true) {
   const S = SIDE[x.limb.startsWith('left') ? 'left' : 'right'];
   const P = (j: number): Pt | null => (img[j * 4 + 3] >= 0.5 ? [img[j * 4] * w, img[j * 4 + 1] * h] : null);
   const foot = x.limb.endsWith('foot');
@@ -981,5 +982,5 @@ export function drawActionMark(ctx: CanvasRenderingContext2D, img: Float32Array,
   const end = P(EFFECTOR[x.limb]);
   if (end) ring(ctx, end, MARK_COLOR.note, s);
   const anchor = end ?? B;
-  if (anchor) markLabel(ctx, { id: 'action', title: '', rep: x.index, status: 'note', text: actionReading(x), at: x.t, exact: true }, anchor, w, h, s, []);
+  if (anchor && withLabel) markLabel(ctx, { id: 'action', title: '', rep: x.index, status: 'note', text: actionReading(x), at: x.t, exact: true }, anchor, w, h, s, []);
 }

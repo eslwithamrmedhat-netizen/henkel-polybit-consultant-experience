@@ -115,6 +115,7 @@ export function repAt(reps: RepResult[], t: number): RepResult | null {
 export function repDots(checks: CheckResult[], rep: number): CheckStatus[] {
   const RANK: Record<CheckStatus, number> = { not_visible: 0, note: 1, variant: 2, good: 3, warn: 4, fault: 5 };
   return checks
+    .filter((c) => c.id !== 'lowering') // shown, not scored: a dot would sit oddly beside the score
     .map((c) => c.perRep[rep - 1]?.status)
     .filter((s): s is CheckStatus => !!s && s !== 'not_visible' && s !== 'note')
     .sort((x, y) => RANK[y] - RANK[x]);
@@ -163,10 +164,16 @@ export function keyMomentsOf(a: Pick<FormAnalysis, 'checks' | 'reps' | 'exercise
   };
   for (const m of bad) add(m.at, `Rep ${m.rep} · ${phase(m)}`, 3);
   if (!bad.length) add(worst.bottom, `Rep ${worst.index} · bottom`);
-  // the best rep at the same moment as the main fault, for a like-for-like comparison
-  const same = bad.length ? all.find((m) => m.rep === best.index && m.id === bad[0].id && m.rep !== bad[0].rep) : undefined;
-  if (same) add(same.at, `Rep ${same.rep} · ${phase(same)}`);
-  else if (best !== worst || !bad.length) add(best.bottom, `Rep ${best.index} · bottom`);
+  // The best rep at the same point of its rep as the main fault (same time after its drive
+  // starts), for a like-for-like comparison. Its own reading may sit elsewhere in the rep: a clean
+  // rep's worst frame is arbitrary, so the photo can come out without a mark.
+  const lead = bad[0];
+  if (lead && best.index !== lead.rep) {
+    const from = repTimes(reps[lead.rep - 1], a.exercise);
+    const to = repTimes(best, a.exercise);
+    const t = Math.max(best.start - 1, Math.min(best.end + 0.5, to.upStart + (lead.at - from.upStart)));
+    add(t, `Rep ${best.index} · ${phase({ ...lead, rep: best.index, at: t })}`);
+  } else if (best !== worst || !bad.length) add(best.bottom, `Rep ${best.index} · bottom`);
   if (last !== best) add(last.bottom, `Rep ${last.index} · bottom`);
   return out;
 }

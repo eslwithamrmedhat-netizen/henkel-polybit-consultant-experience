@@ -123,6 +123,6 @@ export interface FormAnalysis {
   /** Set when the clip shows a recognised variant (missing on older checks). */
   variant?: LiftVariant | null;
   confidence: Confidence;
-  /** Times (s) worth showing as stills: worst rep bottom, best rep bottom, last rep. */
+  /** Times (s) worth showing as stills: where flagged readings were taken, then the best rep for comparison (see marks.ts). */
   keyMoments: { t: number; label: string }[];
 }

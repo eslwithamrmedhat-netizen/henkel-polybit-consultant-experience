@@ -272,8 +272,8 @@ function backdrop(ctx: CanvasRenderingContext2D, w: number, h: number) {
   }
 }
 
-/** Landmarks of the tracked frame nearest to t (null when no one was tracked there). */
+/** Landmarks of the tracked frame at t, picked as the stills pick theirs (null when no one was tracked there). */
 export function frameNear(track: PoseTrack, t: number): Float32Array | null {
-  const i = Math.min(Math.max(Math.round(t * track.fps), 0), track.frames.length - 1);
+  const i = Math.min(Math.max(Math.floor(t * track.fps), 0), track.frames.length - 1);
   return track.frames[i]?.img ?? null;
 }
