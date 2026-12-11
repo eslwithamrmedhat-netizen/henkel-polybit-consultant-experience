@@ -73,7 +73,7 @@ function LiftReport({ check, onChange: setCheck }: { check: LiftCheck; onChange:
         }
       />
       <div className="px-4 space-y-3">
-        <Setup>{setupLine(a, variant ? name : check.context.exerciseName || spec.name)}</Setup>
+        <Setup>{setupLine(a, variant ? name : check.context.exerciseName || spec.name, spec.name)}</Setup>
         <Strip items={stripItems(a)} />
         <Verdict>
           <p className="text-[15px] leading-snug">{assessment.summary}</p>
@@ -147,7 +147,7 @@ function LiftReport({ check, onChange: setCheck }: { check: LiftCheck; onChange:
           lines={[
             `${check.model === 'heavy' ? 'Pose model: MediaPipe Pose Landmarker, heavy (the most accurate)' : 'Pose model: MediaPipe Pose Landmarker, full (the faster one)'}. 33 body points on each of ${a.frames} frames, worked out on this phone. The video never leaves it.`,
             `Person tracked in ${Math.round(a.confidence.tracked * 100)}% of frames · key joints visible ${Math.round(a.confidence.jointVisibility * 100)}% · filmed from the ${a.confidence.view} · distances scaled from ${a.confidence.scaleFrom === 'height' ? 'your height' : 'body proportions (add your height to sharpen them)'}.`,
-            'Every graded check has a target: on target, borderline, or fix. Variant and note rows are measured but not scored. The score starts at 100 per rep: −20 for each fix, −8 for each borderline, −30 for a short rep.',
+            'Every graded check has a target: on target, borderline, or fix. Variant and note rows are measured but not scored. The score starts at 100 per rep: −20 for each fix, −8 for each borderline, −30 for a short rep. Lowering speed is shown but not part of the score.',
             ...a.confidence.notes,
           ]}
           methods={a.checks.map((c) => ({ title: c.title, method: c.method, norm: c.norm }))}
@@ -176,10 +176,10 @@ const list = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1
 const muscleNames = (keys: string[]) => keys.map((k) => MUSCLE_LABEL[k as keyof typeof MUSCLE_LABEL].toLowerCase());
 
 /** "Filmed from the side, 3 reps in one set (12 s). Works the shoulders and triceps; helping: …" */
-export function setupLine(a: FormAnalysis, liftName: string): string {
+export function setupLine(a: FormAnalysis, liftName: string, fallback?: string): string {
   const n = a.reps.length;
   const filmed = `Filmed from the ${a.confidence.view}, ${n} rep${n === 1 ? '' : 's'} in one set (${Math.round(a.durationSec)} s clip).`;
-  const m = musclesForName(liftName);
+  const m = musclesForName(liftName) ?? (fallback ? musclesForName(fallback) : undefined);
   if (!m) return filmed;
   const helpers = m.secondary.length ? `; helping: ${list(muscleNames(m.secondary))}` : '';
   return `${filmed} Works the ${list(muscleNames(m.primary))}${helpers}.`;
@@ -221,6 +221,24 @@ export function repRows(a: FormAnalysis): TableRow[] {
     .map((c) => ({ key: c.id, title: c.title, cells: c.perRep.map((p) => ({ text: p.status === 'not_visible' ? '–' : p.text, status: p.status })), conclusion: conclusionOf(c) }));
   if (!a.reps.length) return rows;
   const best = Math.max(...a.reps.filter((r) => !r.partial).map((r) => r.mcv), 0);
+  // Checks saved before lowering became a check still show the time down.
+  if (!a.checks.some((c) => c.id === 'lowering') && a.reps.some((r) => r.eccentricSec != null)) {
+    rows.push({
+      key: 'down',
+      title: 'Time down',
+      cells: a.reps.map((r) => ({ text: r.eccentricSec != null ? `${r.eccentricSec.toFixed(1)} s` : '–', status: r.eccentricSec != null ? 'note' : 'not_visible' })),
+      conclusion: { status: 'note', text: 'Measured, not scored' },
+    });
+  }
+  rows.push({
+    key: 'up',
+    title: 'Time up',
+    cells: a.reps.map((r) => ({ text: `${r.concentricSec.toFixed(1)} s`, status: 'note' })),
+    conclusion: {
+      status: 'note',
+      text: a.reps.length > 1 ? `${a.reps[0].concentricSec.toFixed(1)} s on rep 1, ${a.reps[a.reps.length - 1].concentricSec.toFixed(1)} s on rep ${a.reps.length}` : 'Measured, not scored',
+    },
+  });
   const loss = a.velocity.lossPct;
   rows.push({
     key: 'mcv',

@@ -283,6 +283,14 @@ describe('overhead press and push press from the side', () => {
     expect(m.checks.find((c) => c.check === 'Dip depth (knee)')?.status).toBe('variant');
   });
 
+  it('touch-and-go push presses: no rest in the rack, lowering and torso still read right', () => {
+    const r = run([0.6, 0.65, 0.72, 0.8].map((ascentSec, i) => ({ ascentSec, dipKneeDeg: 130, rackSec: i ? 0 : 0.9, dipLeanDeg: 12 })));
+    expect(r.variant?.id).toBe('push_press');
+    expect(r.reps).toHaveLength(4);
+    r.reps.forEach((x) => expect(Math.abs(x.eccentricSec! - 1.0)).toBeLessThan(0.15));
+    r.checks.find((c) => c.id === 'dip_torso')!.perRep.forEach((p) => expect(Math.abs(p.value! - 12)).toBeLessThan(3));
+  });
+
   it('every graded check carries its target', () => {
     for (const r of [run(strict), run(pushPress)]) for (const c of r.checks) expect(c.norm, c.id).toBeTruthy();
   });

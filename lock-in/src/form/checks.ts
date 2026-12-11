@@ -595,7 +595,7 @@ export function loweringCheck(spec: ExerciseSpec, reps: RepResult[]): CheckResul
         spec.startsWith === 'eccentric'
           ? 'Time the bar takes to come down into each rep, counted while it moves faster than a tenth of its top speed down.'
           : 'Time the bar takes to come down after each rep, counted while it moves faster than a tenth of its top speed down. A rest in the rack and the next dip aren’t counted.',
-      norm: graded ? `≥ ${LOWERING.show(LOWERING.warn)}; faster is borderline` : 'Measured, not scored for this lift',
+      norm: graded ? `≥ ${LOWERING.show(LOWERING.warn)}; faster is borderline. Shown, not scored` : 'Measured, not scored for this lift',
       cue: () => 'Lower under control: about a second or more on the way down.',
     },
     perRep,

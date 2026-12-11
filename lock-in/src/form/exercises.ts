@@ -21,7 +21,7 @@ export interface ExerciseSpec {
 }
 
 /** Lifts whose rep counting, bar speed and checks have been tested against simulated sets. */
-export const TESTED: ReadonlySet<ExerciseId> = new Set<ExerciseId>(['back_squat', 'front_squat', 'deadlift', 'pushup']);
+export const TESTED: ReadonlySet<ExerciseId> = new Set<ExerciseId>(['back_squat', 'front_squat', 'deadlift', 'pushup', 'ohp']);
 
 /** Filming advice for every lift. */
 export const FILMING_TIPS = [

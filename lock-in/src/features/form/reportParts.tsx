@@ -31,10 +31,10 @@ export interface StripItem {
 /** The numbers that matter, side by side. */
 export function Strip({ items }: { items: StripItem[] }) {
   return (
-    <Card className="p-0 print-avoid overflow-hidden">
-      <dl className="grid grid-cols-2 sm:grid-cols-3 print:grid-cols-5 gap-px bg-line">
+    <Card className="print-avoid">
+      <dl className="grid grid-cols-2 sm:grid-cols-3 print:grid-cols-5 gap-x-4">
         {items.map((x, i) => (
-          <div key={x.label} className={cx('bg-surface p-3.5', i === items.length - 1 && items.length % 2 === 1 && 'col-span-2 sm:col-span-1')}>
+          <div key={x.label} className={cx('py-3', i >= 2 && 'border-t border-line', i === items.length - 1 && items.length % 2 === 1 && 'col-span-2 sm:col-span-1')}>
             <dt className="eyebrow !text-[12px]">{x.label}</dt>
             <dd className="mono text-[20px] mt-1 leading-tight">{x.value}</dd>
             {x.sub && <dd className="text-[12.5px] text-muted mt-1 leading-snug">{x.sub}</dd>}
@@ -89,15 +89,15 @@ export function RepTable({ title, rows, columns, footnote, legend }: { title: st
   return (
     <Card className="p-4">
       <Eyebrow>{title}</Eyebrow>
-      <div className="mt-3 -mx-4 overflow-x-auto">
-        <table className="text-[13px] border-separate border-spacing-0 min-w-full">
+      <div className="mt-3 -mx-4 overflow-x-auto print:overflow-visible print:mx-0">
+        <table className="text-[13px] print:text-[11px] border-separate border-spacing-0 min-w-full print:w-full">
           <thead>
             <tr className="text-left">
-              <th scope="col" className="sticky left-0 z-[1] bg-surface eyebrow !text-[12px] font-normal pl-4 pr-2 pb-2 w-[148px] min-w-[148px]">
+              <th scope="col" className="sticky left-0 z-[1] bg-bg eyebrow !text-[12px] font-normal pl-4 pr-2 pb-2 w-[148px] min-w-[148px] print:min-w-[110px] print:w-[110px] print:pl-0">
                 Check
               </th>
               {columns.map((c) => (
-                <th key={c} scope="col" className="eyebrow !text-[12px] font-normal px-2 pb-2 min-w-[64px] whitespace-nowrap">
+                <th key={c} scope="col" className="eyebrow !text-[12px] font-normal px-2 pb-2 min-w-[64px] print:min-w-0 print:px-1 whitespace-nowrap">
                   {c}
                 </th>
               ))}
@@ -107,7 +107,7 @@ export function RepTable({ title, rows, columns, footnote, legend }: { title: st
           <tbody>
             {rows.map((r) => (
               <tr key={r.key} className="align-top print-avoid">
-                <th scope="row" className="sticky left-0 z-[1] bg-surface text-left font-normal pl-4 pr-2 py-2.5 border-t border-line">
+                <th scope="row" className="sticky left-0 z-[1] bg-bg text-left font-normal pl-4 print:pl-0 pr-2 py-2.5 border-t border-line">
                   <span className="block font-semibold text-[13px] leading-snug">{r.title}</span>
                   <span className={cx('mt-1 flex items-start gap-1.5 text-[12px] leading-snug', STATUS[r.conclusion.status].cell || 'text-go')}>
                     <Dot s={r.conclusion.status} className="mt-[5px]" />
@@ -115,7 +115,7 @@ export function RepTable({ title, rows, columns, footnote, legend }: { title: st
                   </span>
                 </th>
                 {r.cells.map((c, i) => (
-                  <td key={i} className={cx('mono text-[12.5px] px-2 py-2.5 border-t border-line leading-snug', STATUS[c.status].cell)}>
+                  <td key={i} className={cx('mono text-[12.5px] print:text-[10.5px] px-2 print:px-1 py-2.5 border-t border-line leading-snug', STATUS[c.status].cell)}>
                     {c.text}
                   </td>
                 ))}
