@@ -10,6 +10,7 @@ import { startDate, todayISO, weekOf } from '@/domain/schedule';
 import { PROGRAM } from '@/program/program';
 import { addDays } from '@/domain/dates';
 import Physique from './Physique';
+import MuscleMapCard from './MuscleMapCard';
 
 export default function Progress() {
   const [params, setParams] = useSearchParams();
@@ -80,6 +81,8 @@ function Performance() {
           <div className="mono text-[12px] text-muted mt-1">Rest days count. Recovery counts.</div>
         </Card>
       </div>
+
+      <MuscleMapCard />
 
       {(['STRENGTH', 'POWER', 'ENGINE', 'GYMNASTICS'] as const).map((cat) => (
         <div key={cat}>

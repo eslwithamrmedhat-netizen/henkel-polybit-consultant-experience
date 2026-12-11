@@ -132,6 +132,8 @@ export interface Settings {
   heightCm?: number;
   /** Day or night look; auto follows the phone. */
   theme?: ThemeSetting;
+  /** Figure drawn on the muscle map. Chosen by the user, never inferred. */
+  bodyShape?: 'male' | 'female';
 }
 
 export type ThemeSetting = 'auto' | 'day' | 'night';

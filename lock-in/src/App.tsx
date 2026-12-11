@@ -26,6 +26,7 @@ import Journey from './features/journey/Journey';
 import DataPage from './features/more/DataPage';
 import More from './features/more/More';
 import { AchievementsPage, FuelPage, RulesPage, SettingsPage } from './features/more/Pages';
+import Credits from './features/more/Credits';
 import Onboarding from './features/onboarding/Onboarding';
 import Progress from './features/progress/Progress';
 import BlockComplete from './features/review/BlockComplete';
@@ -105,6 +106,7 @@ function Shell() {
             <Route path="/more/rules" element={<RulesPage />} />
             <Route path="/more/settings" element={<SettingsPage />} />
             <Route path="/more/data" element={<DataPage />} />
+            <Route path="/more/credits" element={<Credits />} />
             <Route path="/more/validation" element={<Validation />} />
             <Route path="/more/import" element={<ImportProgram />} />
             <Route path="/more/devices" element={<Integrations />} />

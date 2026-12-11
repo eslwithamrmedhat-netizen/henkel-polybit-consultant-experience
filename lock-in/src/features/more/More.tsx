@@ -1,4 +1,4 @@
-import { Award, Bell, ScanLine, BookOpen, Timer, ChevronRight, ClipboardCheck, Download, FileUp, FlaskConical, HeartPulse, Settings, Sparkles, Utensils } from 'lucide-react';
+import { Award, Bell, ScanLine, BookOpen, Timer, ChevronRight, ClipboardCheck, Download, FileUp, FlaskConical, HeartPulse, Scale, Settings, Sparkles, Utensils } from 'lucide-react';
 import { isDefaultProgram, PROGRAM } from '@/program/program';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -45,6 +45,7 @@ export default function More() {
           {Row({ icon: <Download size={18} />, title: 'EXPORT & BACKUP', sub: 'JSON · CSV · PRINTABLE · IMPORT · RESET', to: '/more/data' })}
           {Row({ icon: <Settings size={18} />, title: 'SETTINGS', sub: 'DATES · REFERENCE MAXES · SOUND', to: '/more/settings' })}
           {isDefaultProgram() && Row({ icon: <FlaskConical size={18} />, title: 'PROGRAM VALIDATION', sub: 'PDF PRESCRIPTION VS APP DATA', to: '/more/validation' })}
+          {Row({ icon: <Scale size={18} />, title: 'CREDITS & LICENCES', sub: 'OPEN-SOURCE BODY OUTLINES AND EXERCISE TEXT', to: '/more/credits' })}
         </Card>
         <p className="text-center eyebrow !text-[12px] !text-dim pt-4">All data stays on this device · Works offline</p>
       </div>
