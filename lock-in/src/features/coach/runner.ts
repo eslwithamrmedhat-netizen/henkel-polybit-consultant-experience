@@ -4,6 +4,7 @@
  */
 import { create } from 'zustand';
 import { DEFAULT_COACH_URL, generatePlan, type CoachMode, type CoachProgress } from '@/coach/ai';
+import { hostAvailable } from '@/coach/host';
 import { buildProgram } from '@/coach/expand';
 import { newProgramId } from '@/coach/library';
 import type { CoachAnswers, CoachFile } from '@/coach/types';
@@ -14,6 +15,7 @@ export function coachMode(c: CoachSettings): CoachMode {
   if (c.offline) return { kind: 'engine' };
   const key = c.apiKey?.trim();
   if (key) return { kind: 'key', apiKey: key };
+  if (hostAvailable()) return { kind: 'host' };
   const url = c.serverUrl?.trim() || DEFAULT_COACH_URL;
   if (url) return { kind: 'server', url };
   return { kind: 'engine' };
@@ -22,6 +24,7 @@ export function coachMode(c: CoachSettings): CoachMode {
 export const MODE_LABEL: Record<CoachMode['kind'], string> = {
   server: 'CLAUDE · LOCK IN COACH',
   key: 'CLAUDE · YOUR API KEY',
+  host: 'CLAUDE · ON CLAUDE.AI',
   engine: 'ON-DEVICE COACH',
 };
 

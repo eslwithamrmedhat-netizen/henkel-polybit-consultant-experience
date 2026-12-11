@@ -20,9 +20,10 @@ import { coachParams, STILL_LIMITS, type CoachCall, type FormStill } from './req
 import { JobFailure, JobsUnavailable, jobUrl, LOST, runCoachJob, SERVER_DOWN } from './jobClient';
 import type { JobMessage } from './jobs';
 import type { BetaMessageStreamParams } from '@anthropic-ai/sdk/resources/beta/messages/messages';
+import { callHost, HostProblem } from './host';
 import type { Blueprint, CoachAnswers, CoachFile, GeneratedPlan, PhasePlan } from './types';
 
-export type CoachMode = { kind: 'server'; url: string } | { kind: 'key'; apiKey: string } | { kind: 'engine' };
+export type CoachMode = { kind: 'server'; url: string } | { kind: 'key'; apiKey: string } | { kind: 'host' } | { kind: 'engine' };
 
 export interface CoachProgress {
   stage: 'blueprint' | 'phases' | 'building';
@@ -51,7 +52,7 @@ export class CoachError extends Error {
 /** Default coach server, set at build time (VITE_COACH_URL). Empty when not configured. */
 export const DEFAULT_COACH_URL: string = (import.meta.env.VITE_COACH_URL as string | undefined) ?? '';
 
-export async function makeClient(mode: Exclude<CoachMode, { kind: 'engine' }>): Promise<Anthropic> {
+export async function makeClient(mode: Exclude<CoachMode, { kind: 'engine' } | { kind: 'host' }>): Promise<Anthropic> {
   const { default: AnthropicSDK } = await import('@anthropic-ai/sdk');
   if (mode.kind === 'server') {
     return new AnthropicSDK({
@@ -68,6 +69,7 @@ export async function makeClient(mode: Exclude<CoachMode, { kind: 'engine' }>): 
 export async function explain(err: unknown): Promise<CoachError> {
   if (err instanceof CoachError) return err;
   if (err instanceof JobFailure) return new CoachError(err.message, err.code);
+  if (err instanceof HostProblem) return new CoachError(err.message, err.code);
   const { default: SDK } = await import('@anthropic-ai/sdk');
   if (err instanceof SDK.AuthenticationError || err instanceof SDK.PermissionDeniedError) return new CoachError('The API key was rejected.', 'auth');
   if (err instanceof SDK.RateLimitError) return new CoachError('The coach is busy right now.', 'busy');
@@ -90,6 +92,7 @@ export async function explain(err: unknown): Promise<CoachError> {
  * stream (your own key, or a coach server without jobs). Returns the finished answer.
  */
 export async function callClaude(mode: Exclude<CoachMode, { kind: 'engine' }>, params: BetaMessageStreamParams, signal: AbortSignal | undefined, onChars: (n: number) => void): Promise<JobMessage> {
+  if (mode.kind === 'host') return callHost(params, signal, onChars);
   if (mode.kind === 'server') {
     const url = jobUrl(mode.url);
     if (url) {
