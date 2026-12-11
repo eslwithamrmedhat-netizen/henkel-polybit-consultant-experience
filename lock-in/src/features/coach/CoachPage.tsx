@@ -552,7 +552,8 @@ export function Generating() {
         )}
         {ai && (
           <p className="text-[13px] text-muted mt-5 leading-relaxed">
-            {up ? 'Reading a program takes one to three minutes.' : 'A full program takes one to three minutes.'} You can leave this screen; it keeps going and saves to Your programs.
+            {up ? 'Reading a program takes one to three minutes.' : 'A full program takes one to three minutes.'} You can move to other screens and it keeps going, then saves to Your programs. Keep
+            the app open until it’s done: a phone may stop it if you switch apps or lock the screen.
           </p>
         )}
       </div>

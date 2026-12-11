@@ -174,8 +174,19 @@ export async function fetchProgramLink(raw: string, fetchImpl: typeof fetch = fe
 }
 
 /** The /api/program-link handler: POST {url} → LinkFile JSON. */
-export async function handleProgramLink(req: Request, fetchImpl: typeof fetch = fetch): Promise<Response> {
-  const headers = { 'content-type': 'application/json', 'cache-control': 'no-store' };
+/** CORS for an app hosted on another site; that site must be listed in COACH_ALLOWED_ORIGINS. */
+function linkCors(req: Request, allowed: string[]): Record<string, string> | null {
+  const origin = req.headers.get('origin');
+  if (!origin || origin === new URL(req.url).origin) return {};
+  if (!allowed.includes(origin)) return null;
+  return { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', vary: 'origin' };
+}
+
+export async function handleProgramLink(req: Request, fetchImpl: typeof fetch = fetch, allowedOrigins: string[] = []): Promise<Response> {
+  const cors = linkCors(req, allowedOrigins);
+  const headers = { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors };
+  if (!cors) return new Response(JSON.stringify({ error: 'Origin not allowed.' }), { status: 403, headers });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (req.method !== 'POST') return new Response(JSON.stringify({ error: 'Use POST.' }), { status: 405, headers });
   let url = '';
   try {
