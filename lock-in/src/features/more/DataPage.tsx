@@ -9,6 +9,7 @@ import { allPhotos, clearPhotos, restorePhotos } from '@/store/photos';
 import { snapshot, useStore } from '@/store/store';
 import { isArtifact } from '@/native/artifactEnv';
 import { clearMind } from '@/mind/store';
+import { clearMyLooks } from '@/studio/myLooks';
 
 export default function DataPage() {
   const nav = useNavigate();
@@ -83,6 +84,7 @@ export default function DataPage() {
             reset();
             await clearPhotos();
             await clearMind();
+            clearMyLooks();
             setConfirmReset(false);
             nav('/', { replace: true });
           }}
