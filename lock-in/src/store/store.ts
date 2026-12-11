@@ -351,6 +351,24 @@ interface Actions {
 
 const emptySession = (): SessionLog => ({ status: 'in_progress', warmup: {}, exercises: {} });
 
+/**
+ * The browser's storage, or a stand-in kept in memory where the browser refuses it (private windows,
+ * embedded previews). Without this the store has no persist API and the app shows a blank screen.
+ */
+export function webStorage(): StateStorage {
+  try {
+    const ls = window.localStorage;
+    const probe = '__lockin_probe__';
+    ls.setItem(probe, '1');
+    ls.removeItem(probe);
+    return ls;
+  } catch (e) {
+    if (typeof window === 'undefined') throw e; // not a browser (tests): no storage, as before
+    const mem = new Map<string, string>();
+    return { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => void mem.set(k, v), removeItem: (k) => void mem.delete(k) };
+  }
+}
+
 export const useStore = create<LockInState & Actions>()(
   persist(
     (set, get) => ({
@@ -530,7 +548,7 @@ export const useStore = create<LockInState & Actions>()(
     }),
     {
       name: 'lockin.v1',
-      storage: createJSONStorage(() => (Capacitor.isNativePlatform() ? nativeStorage : localStorage)),
+      storage: createJSONStorage(() => (Capacitor.isNativePlatform() ? nativeStorage : webStorage())),
       partialize: (s) => {
         // Persist data only (actions are recreated).
         const {
