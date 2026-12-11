@@ -12,6 +12,7 @@
     "build:artifact": "vite build --mode artifact && node scripts/artifact-page.mjs",
     "survey": "node survey/build.mjs",
     "build:edge": "node scripts/build-coach-edge.mjs",
+    "build:cf": "VITE_COACH_URL=/api/coach VITE_POSE_HEAVY_URL=https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task npm run build",
     "pose-model": "node scripts/fetch-pose-model.mjs",
     "prebuild": "node scripts/fetch-pose-model.mjs",
     "predev": "node scripts/fetch-pose-model.mjs"
@@ -57,7 +58,8 @@
     "vite": "^6.0.5",
     "vite-plugin-pwa": "^0.21.1",
     "vite-plugin-singlefile": "^2.1.0",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "wrangler": "^4.173.1"
   },
   "overrides": {
     "@tailwindcss/node": "4.1.4",

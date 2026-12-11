@@ -9,6 +9,14 @@ import type { PoseFrame, PoseTrack } from './types';
 
 export type ModelVariant = 'heavy' | 'full';
 
+/**
+ * A model served from elsewhere instead of this site: on Cloudflare the heavy model (30 MB) is over the 25 MiB
+ * file limit, so that build loads it from Google's MediaPipe host (VITE_POSE_HEAVY_URL).
+ */
+const MODEL_URL: Partial<Record<ModelVariant, string>> = {
+  heavy: (import.meta.env.VITE_POSE_HEAVY_URL as string | undefined) || undefined,
+};
+
 const cache = new Map<ModelVariant, Promise<PoseLandmarker>>();
 /** VIDEO mode needs strictly increasing timestamps for the life of a landmarker, across clips. */
 let clockMs = 0;
@@ -22,7 +30,7 @@ async function create(variant: ModelVariant): Promise<PoseLandmarker> {
   const base = assetBase();
   const fileset = await FilesetResolver.forVisionTasks(`${base}wasm`);
   const options = (delegate: 'GPU' | 'CPU') => ({
-    baseOptions: { modelAssetPath: `${base}models/pose_landmarker_${variant}.task`, delegate },
+    baseOptions: { modelAssetPath: MODEL_URL[variant] ?? `${base}models/pose_landmarker_${variant}.task`, delegate },
     runningMode: 'VIDEO' as const,
     numPoses: 1,
     minPoseDetectionConfidence: 0.5,

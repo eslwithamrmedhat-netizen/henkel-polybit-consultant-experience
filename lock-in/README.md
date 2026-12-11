@@ -76,6 +76,15 @@ src/features/coach/  intake, generating, preview and library screens
 
 Claude requests use `claude-opus-5-5` with adaptive thinking, structured outputs (JSON schema) and streaming. They also send server-side fallbacks (`server-side-fallback-2026-07-01`, `fallbacks: "default"`): if a request is refused, the API retries it on a fallback model. Everything the model returns is treated as untrusted. `expand.ts` clamps sets, rest, list lengths and week counts so a bad answer can't break the player.
 
+### Hosting on Cloudflare (free plan)
+
+One Worker (`cloudflare/worker.ts`, config in `wrangler.jsonc`) serves the app from `dist/` and the whole API: the coach (`/api/coach`, streamed, with no time limit while the phone listens), `/api/program-link`, web push (`/api/push/*`, plus a cron trigger every 5 minutes) and the agents MCP server. Data lives in one KV namespace. Unknown `/api` paths answer 404, so the app skips coach jobs and streams.
+
+- **Build and deploy:** `npm run build:cf && npx wrangler deploy`. `build:cf` loads the 30 MB heavy pose model from Google's MediaPipe host: it is over Cloudflare's 25 MiB file limit (`public/.assetsignore`).
+- **Secrets** (dashboard → Worker → Settings → Variables and Secrets): `ANTHROPIC_API_KEY`. Push needs no setup: without `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` the Worker makes a key pair once and keeps it in KV.
+- **CPU:** the free plan allows about 10 ms of CPU per request. The coach cuts file texts out of the raw body before parsing (`cutBlobs` in `src/coach/request.ts`): a 4.5 MB upload costs about 6 ms instead of 52.
+- **Survey:** `survey/worker.ts` (config `survey/wrangler.jsonc`, deploy from `survey/`) serves the survey and stores replies in KV. Download them at `/responses.csv?form=workout&key=…` (or `form=coach`) with the secret `SURVEY_EXPORT_KEY`.
+
 ### Coach server on Netlify
 
 A full program takes 1–3 minutes to write, and reading an uploaded PDF or photo can take a single request past a minute. Netlify cuts a streamed connection after about 60 s, and a phone that pauses the app drops it too. So each request runs as a **coach job**:

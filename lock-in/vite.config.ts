@@ -53,7 +53,7 @@ export default defineConfig(({ mode }) => {
               globIgnores: ['mediapipe/**', 'splash/**'],
               runtimeCaching: [
                 {
-                  urlPattern: ({ url }: { url: URL }) => url.pathname.includes('/mediapipe/'),
+                  urlPattern: ({ url }: { url: URL }) => url.pathname.includes('/mediapipe/') || (url.hostname === 'storage.googleapis.com' && url.pathname.startsWith('/mediapipe-models/')),
                   handler: 'CacheFirst',
                   options: { cacheName: 'lockin-pose-model', expiration: { maxEntries: 8 } },
                 },

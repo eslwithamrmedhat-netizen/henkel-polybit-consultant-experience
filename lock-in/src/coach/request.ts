@@ -136,7 +136,12 @@ export const MAX_MESSAGE_CHARS = 24_000;
  * Server side: rebuilds a safe request from an incoming body. Everything except the athlete
  * message comes from our own constants; anything that isn't a coach request returns null.
  */
-export function vetCoachBody(body: unknown): BetaMessageStreamParams | null {
+/**
+ * Checks a coach request from a client and rebuilds it from the coach's own prompt and schemas.
+ * `blobs`: long file texts a server cut out of the raw body before parsing (see `cutBlobs`). The body then holds
+ * a reference in their place, which is kept as is and checked against the same size limits.
+ */
+export function vetCoachBody(body: unknown, blobs?: readonly string[]): BetaMessageStreamParams | null {
   if (!body || typeof body !== 'object') return null;
   const b = body as Record<string, unknown>;
   if (b.model !== COACH_MODEL) return null;
@@ -156,7 +161,13 @@ export function vetCoachBody(body: unknown): BetaMessageStreamParams | null {
   } else {
     // Only program requests carry files, and only the form and technique checks carry stills.
     const blocks =
-      kind === 'blueprint' || kind === 'phase' ? vetFileBlocks(m.content) : kind === 'form' || kind === 'technique' ? vetStillBlocks(m.content) : kind === 'grade' ? vetGradeBlocks(m.content) : null;
+      kind === 'blueprint' || kind === 'phase'
+        ? vetFileBlocks(m.content, blobs)
+        : kind === 'form' || kind === 'technique'
+          ? vetStillBlocks(m.content, blobs)
+          : kind === 'grade'
+            ? vetGradeBlocks(m.content, blobs)
+            : null;
     if (!blocks) return null;
     // A phase only carries files when it is copying an uploaded program.
     if (kind === 'phase') {
@@ -169,12 +180,12 @@ export function vetCoachBody(body: unknown): BetaMessageStreamParams | null {
 }
 
 /** Checks an AI grade message: exactly one JPEG, then one short text. */
-export function vetGradeBlocks(content: unknown): BetaContentBlockParam[] | null {
+export function vetGradeBlocks(content: unknown, blobs?: readonly string[]): BetaContentBlockParam[] | null {
   if (!Array.isArray(content) || content.length !== 2) return null;
   const img = content[0] as { type?: unknown; source?: { type?: unknown; media_type?: unknown; data?: unknown } };
   const src = img?.source;
   if (img?.type !== 'image' || src?.type !== 'base64' || src.media_type !== 'image/jpeg') return null;
-  if (typeof src.data !== 'string' || !src.data || src.data.length > STILL_LIMITS.chars || !BASE64.test(src.data)) return null;
+  if (typeof src.data !== 'string' || !base64Ok(src.data, STILL_LIMITS.chars, blobs)) return null;
   const last = content[1] as { type?: unknown; text?: unknown };
   if (last?.type !== 'text' || typeof last.text !== 'string' || !last.text || last.text.length > GRADE_TEXT_MAX) return null;
   return gradeContent(src.data, last.text);
@@ -183,7 +194,7 @@ export function vetGradeBlocks(content: unknown): BetaContentBlockParam[] | null
 const STILL_LABEL = /^<still index="[1-4]" t="\d{1,3}\.\d{2}">[^<>"\n\r]{0,60}<\/still>$/;
 
 /** Checks form-check blocks: [label, JPEG] pairs (at most 4) and the request text last. */
-export function vetStillBlocks(content: unknown): BetaContentBlockParam[] | null {
+export function vetStillBlocks(content: unknown, blobs?: readonly string[]): BetaContentBlockParam[] | null {
   if (!Array.isArray(content) || content.length < 3 || content.length % 2 !== 1) return null;
   const pairs = (content.length - 1) / 2;
   if (pairs > STILL_LIMITS.count) return null;
@@ -195,7 +206,7 @@ export function vetStillBlocks(content: unknown): BetaContentBlockParam[] | null
     const img = content[2 * k + 1] as { type?: unknown; source?: { type?: unknown; media_type?: unknown; data?: unknown } };
     const src = img?.source;
     if (img?.type !== 'image' || src?.type !== 'base64' || src.media_type !== 'image/jpeg') return null;
-    if (typeof src.data !== 'string' || !src.data || src.data.length > STILL_LIMITS.chars || !BASE64.test(src.data)) return null;
+    if (typeof src.data !== 'string' || !base64Ok(src.data, STILL_LIMITS.chars, blobs)) return null;
     out.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: src.data } });
   }
   const last = content[content.length - 1] as { type?: unknown; text?: unknown };
@@ -207,11 +218,75 @@ export function vetStillBlocks(content: unknown): BetaContentBlockParam[] | null
 const LABEL = /^<file index="\d{1,2}" name="[^"<>\n\r]{0,80}">[^<>\n\r]{0,200}<\/file>$/;
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
+/* ───────────── long file texts cut out before parsing ───────────── */
+
+/** A reference to a cut-out text, as it reads once parsed: U+0001, then the text's index. */
+const BLOB_REF = /^\u0001(\d{1,2})$/;
+const DATA_KEY = '"data":"';
+/** Shorter texts are parsed as usual. */
+const BLOB_MIN = 4096;
+
+/**
+ * Cuts long file texts (`"data":"…"`) out of a raw JSON body, so parsing and checking the rest costs little
+ * CPU however large the files are. Only text with no quote or backslash is cut, so it can never end its JSON
+ * string: put back by `pasteBlobs`, it is exactly what the client sent.
+ */
+export function cutBlobs(raw: string): { skeleton: string; blobs: string[] } {
+  const blobs: string[] = [];
+  let skeleton = '';
+  let from = 0;
+  for (let at = raw.indexOf(DATA_KEY); at >= 0 && blobs.length < 99; at = raw.indexOf(DATA_KEY, from)) {
+    const start = at + DATA_KEY.length;
+    const end = raw.indexOf('"', start);
+    if (end < 0) break;
+    const backslash = raw.indexOf('\\', start);
+    if (end - start < BLOB_MIN || (backslash >= 0 && backslash < end)) {
+      skeleton += raw.slice(from, end);
+      from = end;
+      continue;
+    }
+    // The reference is written as a JSON escape, so the skeleton stays valid JSON.
+    skeleton += `${raw.slice(from, start)}\\u0001${blobs.length}`;
+    blobs.push(raw.slice(start, end));
+    from = end;
+  }
+  return { skeleton: skeleton + raw.slice(from), blobs };
+}
+
+/** Puts cut-out texts back into a serialised request (only as whole `"data"` values). */
+export function pasteBlobs(json: string, blobs: readonly string[]): string {
+  if (!blobs.length) return json;
+  return json.replace(/"data":"\\u0001(\d{1,2})"/g, (whole, i: string) => {
+    const blob = blobs[Number(i)];
+    return blob === undefined ? whole : `"data":"${blob}"`;
+  });
+}
+
+/** Length of a file's text, following a reference; null for a reference that points nowhere. */
+function dataLength(data: string, blobs?: readonly string[]): number | null {
+  if (!blobs || data.charCodeAt(0) !== 1) return data.length;
+  const m = BLOB_REF.exec(data);
+  const blob = m ? blobs[Number(m[1])] : undefined;
+  return blob === undefined ? null : blob.length;
+}
+
+/**
+ * A non-empty base64 text within `max`. A cut-out text is only measured: it holds no quote or backslash, so
+ * it can't change the request around it, and the API rejects anything that isn't base64.
+ */
+function base64Ok(data: string, max: number, blobs?: readonly string[]): boolean {
+  if (blobs && data.charCodeAt(0) === 1) {
+    const n = dataLength(data, blobs);
+    return n !== null && n > 0 && n <= max;
+  }
+  return !!data && data.length <= max && BASE64.test(data);
+}
+
 /**
  * Checks file blocks from a client: [label, file] pairs (at most FILE_LIMITS.count) and the
  * request text last. Returns freshly built blocks, or null if anything is off.
  */
-export function vetFileBlocks(content: unknown): BetaContentBlockParam[] | null {
+export function vetFileBlocks(content: unknown, blobs?: readonly string[]): BetaContentBlockParam[] | null {
   if (!Array.isArray(content) || content.length < 3 || content.length % 2 !== 1) return null;
   const pairs = (content.length - 1) / 2;
   if (pairs > FILE_LIMITS.count) return null;
@@ -225,17 +300,19 @@ export function vetFileBlocks(content: unknown): BetaContentBlockParam[] | null 
     const src = f?.source;
     if (!src || typeof src.data !== 'string' || !src.data) return null;
     const data = src.data;
-    total += data.length;
+    const size = dataLength(data, blobs);
+    if (size === null) return null;
+    total += size;
     const title = typeof f.title === 'string' ? f.title.slice(0, 80) : 'file';
     if (f.type === 'image') {
       if (src.type !== 'base64' || !IMAGE_TYPES.includes(src.media_type as (typeof IMAGE_TYPES)[number])) return null;
-      if (data.length > FILE_LIMITS.imageChars || !BASE64.test(data)) return null;
+      if (!base64Ok(data, FILE_LIMITS.imageChars, blobs)) return null;
       out.push(fileBlock({ kind: 'image', mediaType: src.media_type as CoachFile['mediaType'], data, name: title }));
     } else if (f.type === 'document' && src.type === 'base64') {
-      if (src.media_type !== 'application/pdf' || data.length > FILE_LIMITS.pdfChars || !BASE64.test(data)) return null;
+      if (src.media_type !== 'application/pdf' || !base64Ok(data, FILE_LIMITS.pdfChars, blobs)) return null;
       out.push(fileBlock({ kind: 'pdf', mediaType: 'application/pdf', data, name: title }));
     } else if (f.type === 'document' && src.type === 'text') {
-      if (src.media_type !== 'text/plain' || data.length > FILE_LIMITS.textChars) return null;
+      if (src.media_type !== 'text/plain' || size > FILE_LIMITS.textChars) return null;
       out.push(fileBlock({ kind: 'text', mediaType: 'text/plain', data, name: title }));
     } else return null;
   }

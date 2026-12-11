@@ -1,0 +1,16 @@
+// "How the UAE moves" on Cloudflare Workers: the pre-built survey (site/) and its answers (worker.ts).
+// Deploy from lock-in/survey with `npx wrangler deploy`. SURVEY_EXPORT_KEY is a secret set in the dashboard.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "uaemoves",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    // Replies are posted to "/", and the answers download from /responses.csv.
+    "run_worker_first": ["/", "/responses.csv"]
+  },
+  "kv_namespaces": [{ "binding": "KV" }],
+  "observability": { "enabled": true }
+}

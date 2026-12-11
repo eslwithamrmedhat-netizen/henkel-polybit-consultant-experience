@@ -6,3 +6,5 @@ netlify/edge-functions/coach.js
 .netlify
 public/mediapipe
 deploy-*.zip
+.wrangler
+.dev.vars
