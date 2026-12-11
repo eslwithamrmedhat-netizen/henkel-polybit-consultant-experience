@@ -63,7 +63,7 @@ const LIB: Record<Pattern, Record<Kit, Move[]>> = {
     bw: [m('Slider hamstring curl', 'reps'), m('Nordic curl negative', 'reps', ['knee'])],
   },
   glute: {
-    gym: [m('Hip thrust'), m('Cable kickback'), m('45° back extension (glute bias)', 'lift', ['lower_back'])],
+    gym: [m('Hip thrust'), m('Cable glute kickback'), m('45° back extension (glute bias)', 'lift', ['lower_back'])],
     db: [m('Dumbbell hip thrust'), m('Frog pump', 'reps')],
     bw: [m('Single-leg hip thrust', 'reps'), m('Frog pump', 'reps')],
   },

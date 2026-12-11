@@ -1,6 +1,6 @@
 # Third-party notices
 
-LOCK IN includes material from the projects below. Each is used under the MIT License, reproduced in full.
+Lock In includes material from the projects below. Each is used under the MIT License, reproduced in full.
 
 ## MuscleMap: body outlines
 

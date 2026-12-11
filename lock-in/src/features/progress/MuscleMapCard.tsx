@@ -45,8 +45,8 @@ export default function MuscleMapCard() {
         value={mode}
         onChange={(m) => setMode(m)}
         options={[
-          { value: 'week', label: 'Sets this week' },
-          { value: 'recent', label: 'Last 48 h' },
+          { value: 'week', label: 'Sets, last 7 days' },
+          { value: 'recent', label: 'Today and yesterday' },
         ]}
       />
 
@@ -58,7 +58,7 @@ export default function MuscleMapCard() {
         {mode === 'week' ? (
           <ShadeKey items={[[0, 'None'], [1, 'Under 6 sets'], [2, '6–11 sets'], [3, '12+ sets']]} />
         ) : (
-          <ShadeKey items={[[0, 'Not in the last 48 h'], [3, 'Main muscle in the last 48 h']]} />
+          <ShadeKey items={[[0, 'Not trained'], [3, 'Main muscle today or yesterday']]} />
         )}
       </div>
 
@@ -68,23 +68,23 @@ export default function MuscleMapCard() {
             <span className="font-semibold">{MUSCLE_LABEL[pick]}</span>
             <span className="text-muted">
               {' '}
-              · {fmtSets(v.sets[pick])} {v.sets[pick] === 1 ? 'set' : 'sets'} this week
+              · {fmtSets(v.sets[pick])} {v.sets[pick] === 1 ? 'set' : 'sets'} in the last 7 days
               {v.lastHit[pick] ? ` · last main work ${weekday(v.lastHit[pick]!)}` : ''}
             </span>
           </>
         ) : v.sessions === 0 ? (
-          <span className="text-muted">No gym sets logged in the last 7 days.</span>
+          <span className="text-muted">No gym sets ticked off in the last 7 days.</span>
         ) : untrained.length ? (
           <span className="text-muted">
-            Not trained this week: {untrained.map((m) => MUSCLE_LABEL[m].toLowerCase()).join(', ')}.
+            Not trained in the last 7 days: {untrained.map((m) => MUSCLE_LABEL[m].toLowerCase()).join(', ')}.
           </span>
         ) : (
-          <span className="text-muted">Every muscle group got some work this week.</span>
+          <span className="text-muted">Every muscle group got some work in the last 7 days.</span>
         )}
       </div>
 
       <p className="mt-3 text-[12px] text-dim leading-snug">
-        Counts gym sets you logged: a full set for the main muscles, half a set for helpers. Other activities aren't
+        Counts gym sets you ticked off: a full set for the main muscles, half a set for helpers. Other activities aren't
         counted.
         {v.unmapped.length > 0 && ` Not placed on the map: ${v.unmapped.join(', ')}.`}
       </p>

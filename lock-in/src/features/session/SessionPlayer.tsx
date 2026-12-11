@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
+import SessionMuscles from './SessionMuscles';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -396,6 +397,7 @@ function Intro({
           </p>
         )}
         {session.deload && <p className="text-[15px] text-muted py-3 border-b border-line">Deload. Move well, leave fresh.</p>}
+        {!isEvent && <SessionMuscles session={session} />}
         <div className="flex items-baseline justify-between gap-4 py-3 border-b border-line">
           <span className="text-[16px] leading-snug">Warm-up</span>
         </div>

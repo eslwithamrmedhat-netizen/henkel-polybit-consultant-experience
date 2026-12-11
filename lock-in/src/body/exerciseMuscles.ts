@@ -16,13 +16,33 @@ type Rule = [RegExp, MuscleKey[], MuscleKey[]];
  * ("rear-delt fly" before "fly", "leg curl" before "curl", "romanian deadlift" before "deadlift").
  * A name no rule matches is left out of the map instead of guessed.
  */
+/**
+ * Conditioning and names that mean different things in different gyms. These are never counted,
+ * whatever log type they come with: "Row 500 m" is not a barbell row, a bare "kickback" can be
+ * glutes or triceps.
+ */
+const NEVER: RegExp[] = [
+  /\b(jump rope|skipping|double unders?|single unders?|rowing|easy row|row erg|ski ?erg|ski|bike|cycling|run|running|sprint|swim|burpee|stretch|stretching|mobility|foam roll)\b/,
+  /\brow \d/,
+  /^(cable |band )?kickbacks?$/,
+];
+
 const RULES: Rule[] = [
   // named before anything that shares a word with them ("Copenhagen plank", "muscle-up … high pull-up")
   [/\babductor\b/, ['glutes'], []],
   [/\b(adductor|copenhagen)\b/, ['adductors'], []],
   [/\bmuscle up\b/, ['upper-back'], ['biceps', 'triceps']],
+  [/\b(wrist curl|wrist roller|grip trainer|gripper)\b/, ['forearms'], []],
+  [/\blower back curl\b/, ['lower-back'], ['glutes']],
+  [/\bcurl up\b/, ['abs'], ['obliques']],
+  [/\bbiceps? curl\b/, ['biceps'], ['forearms']],
+  [/\bchest dip\b/, ['chest', 'triceps'], ['shoulders']],
+  [/\bcalf\b/, ['calves'], []],
+  [/\bupright row\b/, ['shoulders', 'traps'], ['biceps']],
+  [/\bstraight arm (pull|push)down\b|\bpushdown straight arm\b/, ['upper-back'], ['triceps']],
+  [/\bhanging pike\b/, ['abs'], ['forearms']],
   // shoulders and upper back, small lifts
-  [/\b(rear delt|reverse pec deck|face pull|pull apart)\b/, ['shoulders', 'upper-back'], ['traps']],
+  [/\b(rear delt|rear fly|reverse fly|revers fly|reverse pec deck|face pull|pull apart)\b/, ['shoulders', 'upper-back'], ['traps']],
   [/\by( t)? raise\b/, ['shoulders', 'upper-back'], ['traps']],
   [/\blateral raise\b/, ['shoulders'], ['traps']],
   [/\b(pike|handstand)\b/, ['shoulders', 'triceps'], ['traps']],
@@ -32,10 +52,9 @@ const RULES: Rule[] = [
   [/\b(pallof|woodchop|rotational throw|oblique|side plank|suitcase)\b/, ['obliques'], ['abs']],
   [/\b(crunch|ab wheel|dead bug|hollow|plank|knee raise|leg raise|l sit|sit up|slam)\b/, ['abs'], ['obliques']],
   // hips and legs, small lifts
-  [/\bcalf raise\b/, ['calves'], []],
   [/\b(leg curl|hamstring curl|nordic)\b/, ['hamstrings'], ['calves']],
   [/\b(leg extension|sissy squat|spanish squat)\b/, ['quads'], []],
-  [/\b(hip thrust|glute bridge|hip bridge|frog pump|glute kickback|cable kickback)\b/, ['glutes'], ['hamstrings']],
+  [/\b(hip thrust|glute bridge|hip bridge|frog pump|glute kickback|donkey kickback)\b/, ['glutes'], ['hamstrings']],
   [/\bback extension\b/, ['lower-back', 'glutes'], ['hamstrings']],
   [/\b(good morning|hip hinge)\b/, ['hamstrings', 'lower-back'], ['glutes']],
   // hinges and Olympic lifts
@@ -50,7 +69,7 @@ const RULES: Rule[] = [
   [/\b(squat|leg press|wall sit)\b/, ['quads', 'glutes'], ['adductors']],
   // pulling
   [/\bdead hang\b/, ['forearms'], ['upper-back']],
-  [/\b(pullover|straight arm pulldown)\b/, ['upper-back'], ['chest', 'triceps']],
+  [/\bpullover\b/, ['upper-back', 'chest'], ['triceps']],
   [/\b(pull up|chin up|pulldown|front lever|muscle up|scapular pull)\b/, ['upper-back'], ['biceps', 'forearms']],
   [/\brow\b/, ['upper-back'], ['biceps', 'shoulders']],
   // arms
@@ -81,6 +100,7 @@ export function normaliseName(name: string): string {
 /** Muscles a named exercise trains, or undefined when the name isn't one we can place with confidence. */
 export function musclesForName(name: string): MuscleHit | undefined {
   const n = normaliseName(name);
+  if (NEVER.some((re) => re.test(n))) return undefined;
   for (const [re, primary, secondary] of RULES) {
     if (re.test(n)) return { primary, secondary: secondary.filter((m) => !primary.includes(m)) };
   }
