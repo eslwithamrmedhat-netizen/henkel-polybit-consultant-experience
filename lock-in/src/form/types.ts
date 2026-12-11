@@ -37,6 +37,10 @@ export interface RepCheck {
   value: number | null;
   /** Human-readable measurement, e.g. "4° below parallel". */
   text: string;
+  /** Seconds into the clip where the value was read (missing on older checks). */
+  at?: number;
+  /** For changes from an earlier position (torso tip, bar drift): when that position was taken, seconds. */
+  ref?: number;
 }
 
 export interface CheckResult {

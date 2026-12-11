@@ -96,12 +96,18 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
     const C = pt(cc, i);
     return fin(...A, ...B, ...C) ? angle(A, B, C) : NaN;
   };
+  // Where the last extreme was found, and the reference frame of a change, so the replay and
+  // the stills can show each value at the frame it was read.
+  let lastAt = -1;
+  let refAt = -1;
   const maxOf = (idx: number[], f: (i: number) => number) => {
     let m = NaN;
+    let at = -1;
     for (const i of idx) {
       const v = f(i);
-      if (Number.isFinite(v) && !(v <= m)) m = v;
+      if (Number.isFinite(v) && !(v <= m)) (m = v), (at = i);
     }
+    if (at >= 0) lastAt = at;
     return m;
   };
   const minOf = (idx: number[], f: (i: number) => number) => -maxOf(idx, (i) => -f(i));
@@ -176,6 +182,7 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
       for (const i of range(r.lo - sec(0.5), r.lo + sec(0.3))) if (p.y[S.hip][i] > (p.y[S.hip][bottomI] ?? -Infinity)) bottomI = i;
       const from = Math.min(bottomI, r.lo);
       const t0 = trunk(bottomI);
+      refAt = bottomI;
       const v = maxOf(range(from, Math.max(r.early, bottomI)), trunk) - t0;
       return by(HIPS, v, `Chest tipped ${Math.max(0, Math.round(v))}° forward`);
     },
@@ -252,7 +259,8 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
     measure: (_k, r) => {
       const off = (i: number) => (c.xb[i] - midfootX(i) * c.mpp) * facing;
       const idx = spec.startsWith === 'concentric' ? range(r.cs, r.ce) : range(r.lo - sec(0.6), r.ce);
-      const ref = off(spec.startsWith === 'concentric' ? r.cs : clampI(r.lo - sec(0.6)));
+      refAt = spec.startsWith === 'concentric' ? r.cs : clampI(r.lo - sec(0.6));
+      const ref = off(refAt);
       const v = maxOf(idx, (i) => Math.abs(off(i) - ref));
       return by(DRIFT, v, `Moved ${cm(v)} off line`);
     },
@@ -403,7 +411,8 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
             views: ['side', 'oblique'],
             joints: ['shoulder', 'hip'],
             measure: (_k, r) => {
-              const ref = trunk(clampI(r.lo - sec(0.6)));
+              refAt = clampI(r.lo - sec(0.6));
+              const ref = trunk(refAt);
               const v = maxOf(range(r.lo - sec(0.4), r.cs + sec(0.05)), trunk) - ref;
               if (!Number.isFinite(v)) return NV;
               return by(DIP_TORSO, v, v > 1 ? `${Math.round(v)}° forward` : 'Upright');
@@ -525,6 +534,7 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
               const dev = 180 - a;
               if (!(dev <= worst)) {
                 worst = dev;
+                lastAt = i;
                 const tt = (p.x[S.hip][i] - p.x[S.shoulder][i]) / (p.x[S.ankle][i] - p.x[S.shoulder][i]);
                 const lineY = p.y[S.shoulder][i] + tt * (p.y[S.ankle][i] - p.y[S.shoulder][i]);
                 sag = p.y[S.hip][i] > lineY ? 1 : -1;
@@ -550,7 +560,13 @@ export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: Li
     let reason: string | undefined;
     if (!viewOk) reason = `Needs a ${d.views.filter((v) => v !== 'oblique').join(' or ')} view.`;
     else if (!visOk) reason = 'The joints it needs were out of frame or hidden.';
-    const perRep = c.reps.map((r, k) => (reason ? NV : d.measure(k, r)));
+    const perRep = c.reps.map((r, k) => {
+      if (reason) return NV;
+      lastAt = refAt = -1;
+      const rc = d.measure(k, r);
+      if (rc.status === 'not_visible' || lastAt < 0) return rc;
+      return { ...rc, at: p.t[lastAt], ...(refAt >= 0 ? { ref: p.t[refAt] } : {}) };
+    });
     return summarise(d, perRep, reason, c.reps.length);
   });
   return { checks, variant };

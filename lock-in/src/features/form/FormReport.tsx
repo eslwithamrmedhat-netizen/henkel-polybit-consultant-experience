@@ -16,6 +16,7 @@ import { coachMode } from '../coach/runner';
 import MovementReport from './MovementReport';
 import Replay from './Replay';
 import { conclusionOf, HowMeasured, rangeText, repList, RepTable, Setup, STATUS, Strip, Verdict, WhatWorks, type StripItem, type TableRow } from './reportParts';
+import { LiftStills } from './MarkedStills';
 
 const GRADE_COLOR: Record<string, string> = { A: 'text-go', B: 'text-go', C: 'text-caution', D: 'text-stop', F: 'text-stop' };
 
@@ -101,18 +102,7 @@ function LiftReport({ check, onChange: setCheck }: { check: LiftCheck; onChange:
           </Card>
         )}
         <Replay check={check} />
-        {check.stills.length > 0 && (
-          <div className="grid grid-cols-2 print:grid-cols-4 gap-2 print-avoid">
-            {check.stills.map((s) => (
-              <figure key={s.t} className="card overflow-hidden">
-                <img src={s.dataUrl} alt={`${s.label}, with the tracked skeleton`} className="w-full aspect-[3/4] object-cover bg-black" />
-                <figcaption className="eyebrow !text-[12px] px-2.5 py-2">
-                  {s.label} · {s.t.toFixed(1)}s
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        )}
+        <LiftStills check={check} />
         <RepTable
           title="What each rep showed"
           columns={a.reps.map((r) => `Rep ${r.index}${r.partial ? ' ½' : ''}`)}

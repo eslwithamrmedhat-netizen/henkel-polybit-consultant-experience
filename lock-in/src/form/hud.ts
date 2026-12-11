@@ -8,8 +8,9 @@ import { barMotion } from './analyze';
 import { EXERCISES } from './exercises';
 import { BONES, SIDE, type Side } from './landmarks';
 import { angle } from './signal';
-import type { ExerciseId, FormAnalysis, PoseFrame, PoseTrack } from './types';
+import type { CheckStatus, ExerciseId, FormAnalysis, PoseFrame, PoseTrack } from './types';
 import { EFFECTOR, type MovementAction, type MovementAnalysis } from './movement';
+import { marksAt, repDots, repTimes, STATUS_WORD, type Mark } from './marks';
 
 export type Phase = 'down' | 'up' | 'hold';
 
@@ -54,13 +55,16 @@ export function hudSeries(track: PoseTrack, exercise: ExerciseId, analysis: Form
   const startsDown = EXERCISES[exercise].startsWith === 'eccentric';
   const rep: number[] = [];
   const phase: Phase[] = [];
-  const repStart = reps.map((r) => Math.max(0, Math.floor((startsDown ? r.start : r.end - r.concentricSec) * track.fps)));
+  const times = reps.map((r) => repTimes(r, exercise));
+  const repStart = reps.map((r, k) => Math.max(0, Math.floor((startsDown ? r.start : times[k].upStart) * track.fps)));
   for (let i = 0; i < n; i++) {
     const t = p.t[i];
     let k = 0;
-    for (const r of reps) if (t >= (startsDown ? r.start : r.end - r.concentricSec) - 0.05) k = r.index;
+    reps.forEach((r, j) => {
+      if (t >= (startsDown ? r.start : times[j].upStart) - 0.05) k = r.index;
+    });
     rep.push(k);
-    const up = reps.some((r) => t >= r.end - r.concentricSec && t <= r.end);
+    const up = times.some((x) => t >= x.upStart && t <= x.top);
     phase.push(up ? 'up' : fin(speed[i]) && speed[i] < -0.05 ? 'down' : 'hold');
   }
   const peak = Math.max(0.3, ...reps.map((r) => r.pcv));
@@ -327,6 +331,10 @@ export interface ReplayOptions {
   /** Draw the tracked skeleton, joint angles and bar path over the footage. */
   lines: boolean;
   callouts: Callout[];
+  /** Check readings with their times (marksOf), shown on the body as they happen. */
+  marks?: Mark[];
+  /** Landmarks at another time, for drawing the earlier position a change is measured from. */
+  frameAt?: (t: number) => Float32Array | null;
 }
 
 const GO = '#5ad19a';
@@ -335,13 +343,17 @@ const DIM = 'rgba(255,255,255,0.55)';
 /** Overlay for one frame of the replay (after analysis): tracking lines plus the reel-style cards. */
 export function drawReplay(ctx: CanvasRenderingContext2D, w: number, h: number, frame: PoseFrame | null, i: number, hud: HudSeries, a: FormAnalysis, ex: ExerciseId, o: ReplayOptions) {
   const s = Math.max(1, Math.min(w, h) / 420);
+  let live: Mark[] = [];
   if (frame?.img && o.lines) {
     const start = hud.rep[i] ? hud.repStart[hud.rep[i] - 1] : Math.max(0, i - 45);
     const pts: [number, number][] = [];
     for (let k = Math.max(start, i - 240); k <= i; k++) if (fin(hud.barX[k]) && fin(hud.barY[k])) pts.push([hud.barX[k] * w, hud.barY[k] * h]);
     drawBones(ctx, frame.img, w, h, s);
     trail(ctx, pts, s);
-    angles(ctx, frame.img, hud.side, ex, { knee: hud.knee[i], hip: hud.hip[i], elbow: hud.elbow[i] }, w, h, s);
+    // While a reading is up, it replaces the live angles: two numbers at one joint would disagree.
+    live = o.marks ? marksAt(o.marks, o.time) : [];
+    if (live.length) drawMarks(ctx, frame.img, live, ex, hud.side, w, h, s, o.frameAt);
+    else angles(ctx, frame.img, hud.side, ex, { knee: hud.knee[i], hip: hud.hip[i], elbow: hud.elbow[i] }, w, h, s);
   }
   const m = 10 * s;
   const reps = a.reps;
@@ -439,11 +451,309 @@ export function drawReplay(ctx: CanvasRenderingContext2D, w: number, h: number, 
     ctx.fill();
   }
   text(ctx, status, m + 40 * s, sy + 23 * s, 15 * s, '#fff', 700);
-  const sub = reps.length ? `rep ${Math.max(1, Math.min(done + (left > 0 ? 1 : 0), total))} of ${total}${perRep ? ` · ${perRep.toFixed(1)} s per rep` : ''}` : 'No reps found in this clip';
+  // A reading on screen names its rep (a press dip comes before that rep's drive starts).
+  const shownRep = (live.length ? reps[live[0].rep - 1] : null) ?? current ?? null;
+  const sub = reps.length
+    ? `rep ${shownRep ? shownRep.index : Math.max(1, Math.min(done + (left > 0 ? 1 : 0), total))} of ${total}${shownRep ? ` · score ${shownRep.score}` : perRep ? ` · ${perRep.toFixed(1)} s per rep` : ''}`
+    : 'No reps found in this clip';
   text(ctx, sub, m + 40 * s, sy + 40 * s, 10.5 * s, DIM, 500);
+  // This rep's results, worst first: the same dots as the table under the replay.
+  if (shownRep) {
+    const dots = repDots(a.checks, shownRep.index).slice(0, 10);
+    const r = 4 * s;
+    let x = w - m - 14 * s - r;
+    for (const st of dots.slice().reverse()) {
+      statusDot(ctx, st, x, sy + sh / 2, r, s);
+      x -= 2 * r + 5 * s;
+    }
+  }
 
   // ── Spoken count, just above the status
   bubble(ctx, w, sy, s, o.callouts, o.time);
+}
+
+// ── check readings on the body ──
+
+/** Status colours for dark footage (fixed: the day theme's tokens are too dark for video). */
+export const MARK_COLOR: Record<CheckStatus, string> = {
+  good: '#5ad19a',
+  warn: '#f2b84b',
+  fault: '#ff5c62',
+  variant: BONE,
+  note: 'rgba(255,255,255,0.7)',
+  not_visible: 'rgba(255,255,255,0.45)',
+};
+
+/** Filled dot, or a hollow ring for a variant (neither good nor bad), as in the report's table. */
+function statusDot(ctx: CanvasRenderingContext2D, st: CheckStatus, x: number, y: number, r: number, s: number) {
+  ctx.beginPath();
+  ctx.arc(x, y, st === 'variant' ? r - 0.75 * s : r, 0, Math.PI * 2);
+  if (st === 'variant') {
+    ctx.strokeStyle = MARK_COLOR.variant;
+    ctx.lineWidth = 1.5 * s;
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = MARK_COLOR[st];
+    ctx.fill();
+  }
+}
+
+type Pt = [number, number];
+
+function seg(ctx: CanvasRenderingContext2D, a: Pt, b: Pt, color: string, width: number, dash: number[] = []) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = 'round';
+  ctx.setLineDash(dash);
+  ctx.shadowColor = 'rgba(0,0,0,0.6)';
+  ctx.shadowBlur = width;
+  ctx.beginPath();
+  ctx.moveTo(a[0], a[1]);
+  ctx.lineTo(b[0], b[1]);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function ring(ctx: CanvasRenderingContext2D, p: Pt, color: string, s: number) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.5 * s;
+  ctx.beginPath();
+  ctx.arc(p[0], p[1], 9 * s, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** The angle at joint b, filled and outlined in the status colour. No number: the label carries the reading. */
+function arcAt(ctx: CanvasRenderingContext2D, a: Pt, b: Pt, c: Pt, color: string, s: number) {
+  const r = 24 * s;
+  const a1 = Math.atan2(a[1] - b[1], a[0] - b[0]);
+  const a2 = Math.atan2(c[1] - b[1], c[0] - b[0]);
+  let d = a2 - a1;
+  while (d > Math.PI) d -= 2 * Math.PI;
+  while (d < -Math.PI) d += 2 * Math.PI;
+  ctx.save();
+  ctx.globalAlpha = 0.22;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(b[0], b[1]);
+  ctx.arc(b[0], b[1], r, a1, a1 + d, d < 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.5 * s;
+  ctx.beginPath();
+  ctx.arc(b[0], b[1], r, a1, a1 + d, d < 0);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** "Fix · Knee 150°" on a dark pill beside the point, nudged clear of the pills already placed. */
+function markLabel(ctx: CanvasRenderingContext2D, m: Mark, at: Pt, w: number, h: number, s: number, placed: number[][]) {
+  const word = STATUS_WORD[m.status];
+  const rest = sentence(m.text);
+  const fs = Math.round(12 * s);
+  ctx.font = `700 ${fs}px "Geist Variable", ui-sans-serif, sans-serif`;
+  const ww = word ? ctx.measureText(`${word} · `).width : 0;
+  ctx.font = `500 ${fs}px "Geist Variable", ui-sans-serif, sans-serif`;
+  const tw = ctx.measureText(rest).width;
+  const pw = 22 * s + ww + tw;
+  const ph = 22 * s;
+  let x = at[0] + 16 * s;
+  if (x + pw > w - 6 * s) x = at[0] - 16 * s - pw;
+  x = Math.max(6 * s, Math.min(w - 6 * s - pw, x));
+  let y = Math.max(6 * s, Math.min(h - 6 * s - ph, at[1] - ph / 2));
+  const hit = (yy: number) => placed.some(([px, py, pw2, ph2]) => x < px + pw2 && x + pw > px && yy < py + ph2 && yy + ph > py);
+  for (let k = 0; k < 8 && hit(y); k++) y = Math.min(h - 6 * s - ph, y + ph + 4 * s);
+  placed.push([x, y, pw, ph]);
+  ctx.fillStyle = 'rgba(10,11,14,0.82)';
+  roundRect(ctx, x, y, pw, ph, 6 * s);
+  ctx.fill();
+  statusDot(ctx, m.status, x + 11 * s, y + ph / 2, 4 * s, s);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  let tx = x + 20 * s;
+  if (word) {
+    ctx.font = `700 ${fs}px "Geist Variable", ui-sans-serif, sans-serif`;
+    ctx.fillStyle = MARK_COLOR[m.status];
+    ctx.fillText(`${word} · `, tx, y + ph / 2 + 0.5);
+    tx += ww;
+  }
+  ctx.font = `500 ${fs}px "Geist Variable", ui-sans-serif, sans-serif`;
+  ctx.fillStyle = '#fff';
+  ctx.fillText(rest, tx, y + ph / 2 + 0.5);
+}
+
+/**
+ * Each reading drawn where it was measured: the angle at the joint, the trunk against where it
+ * started, the gap between hands and shoulders. Coloured by its result, with the value beside it.
+ */
+export function drawMarks(
+  ctx: CanvasRenderingContext2D,
+  img: Float32Array,
+  marks: Mark[],
+  ex: ExerciseId,
+  side: Side,
+  w: number,
+  h: number,
+  s: number,
+  frameAt?: (t: number) => Float32Array | null,
+) {
+  const S = SIDE[side];
+  const Lf = SIDE.left;
+  const Rt = SIDE.right;
+  const P = (j: number, g: Float32Array = img): Pt | null => (g[j * 4 + 3] >= 0.5 ? [g[j * 4] * w, g[j * 4 + 1] * h] : null);
+  const mid = (a: Pt | null, b: Pt | null): Pt | null => (a && b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a ?? b);
+  const len = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const bar = (g: Float32Array) => (EXERCISES[ex]?.bar === 'wrists' ? mid(P(Lf.wrist, g), P(Rt.wrist, g)) ?? P(S.wrist, g) : mid(P(Lf.shoulder, g), P(Rt.shoulder, g)) ?? P(S.shoulder, g));
+  const W = 4 * s;
+  const ghost = 'rgba(255,255,255,0.6)';
+  const dash = [5 * s, 5 * s];
+  const placed: number[][] = [];
+  const arc3 = (a: number, b: number, c: number, col: string): Pt | null => {
+    const A = P(a);
+    const B = P(b);
+    const C = P(c);
+    if (!A || !B || !C) return null;
+    arcAt(ctx, A, B, C, col, s);
+    return B;
+  };
+  for (const m of marks) {
+    const col = MARK_COLOR[m.status];
+    let anchor: Pt | null = null;
+    switch (m.id) {
+      case 'depth': {
+        if (ex === 'pushup') {
+          anchor = arc3(S.shoulder, S.elbow, S.wrist, col);
+          break;
+        }
+        const hip = P(S.hip);
+        const knee = P(S.knee);
+        if (!hip || !knee) break;
+        const l = len(hip, knee) * 0.9;
+        seg(ctx, [knee[0] - l, knee[1]], [knee[0] + l, knee[1]], ghost, 1.5 * s, dash);
+        seg(ctx, hip, knee, col, W);
+        anchor = hip;
+        break;
+      }
+      case 'hips_shoot':
+      case 'dip_torso':
+      case 'lean_back': {
+        const hip = P(S.hip);
+        const sh = P(S.shoulder);
+        if (!hip || !sh) break;
+        const l = len(hip, sh);
+        const r = m.ref != null && frameAt ? frameAt(m.ref) : null;
+        const rh = r ? P(S.hip, r) : null;
+        const rs = r ? P(S.shoulder, r) : null;
+        if (m.id === 'lean_back') seg(ctx, hip, [hip[0], hip[1] - l], ghost, 1.5 * s, dash);
+        else if (rh && rs) {
+          // where the trunk started, from today's hip: the angle between the two is the reading
+          const k = l / Math.max(1, len(rh, rs));
+          seg(ctx, hip, [hip[0] + (rs[0] - rh[0]) * k, hip[1] + (rs[1] - rh[1]) * k], ghost, 1.5 * s, dash);
+        }
+        seg(ctx, hip, sh, col, W);
+        anchor = sh;
+        break;
+      }
+      case 'knee_valgus': {
+        const lk = P(Lf.knee);
+        const rk = P(Rt.knee);
+        const la = P(Lf.ankle);
+        const ra = P(Rt.ankle);
+        if (la && ra) seg(ctx, la, ra, ghost, 1.5 * s, dash);
+        if (lk && rk) seg(ctx, lk, rk, col, W);
+        anchor = mid(lk, rk);
+        break;
+      }
+      case 'hip_shift': {
+        const hm = mid(P(Lf.hip), P(Rt.hip));
+        const am = mid(P(Lf.ankle), P(Rt.ankle));
+        if (!hm || !am) break;
+        seg(ctx, am, [am[0], hm[1]], ghost, 1.5 * s, dash);
+        seg(ctx, [am[0], hm[1]], hm, col, W);
+        ring(ctx, hm, col, s);
+        anchor = hm;
+        break;
+      }
+      case 'heel_lift': {
+        const heel = P(S.heel);
+        if (!heel) break;
+        ring(ctx, heel, col, s);
+        anchor = heel;
+        break;
+      }
+      case 'bar_path': {
+        const b = bar(img);
+        if (!b) break;
+        const r = m.ref != null && frameAt ? frameAt(m.ref) : null;
+        const rb = r ? bar(r) : null;
+        if (rb) {
+          seg(ctx, [rb[0], b[1] - 70 * s], [rb[0], b[1] + 70 * s], ghost, 1.5 * s, dash);
+          seg(ctx, [rb[0], b[1]], b, col, W);
+        }
+        ring(ctx, b, col, s);
+        anchor = b;
+        break;
+      }
+      case 'lockout':
+        if (upperBody(ex)) anchor = arc3(S.shoulder, S.elbow, S.wrist, col);
+        else {
+          arc3(S.hip, S.knee, S.ankle, col);
+          anchor = arc3(S.shoulder, S.hip, S.knee, col) ?? P(S.knee);
+        }
+        break;
+      case 'soft_knees':
+      case 'dip_depth':
+      case 'leg_drive':
+        anchor = arc3(S.hip, S.knee, S.ankle, col);
+        break;
+      case 'full_hang':
+        anchor = arc3(S.shoulder, S.elbow, S.wrist, col);
+        break;
+      case 'kipping':
+        anchor = arc3(S.shoulder, S.hip, S.knee, col);
+        break;
+      case 'uneven': {
+        const lw = P(Lf.wrist);
+        const rw = P(Rt.wrist);
+        if (lw && rw) seg(ctx, lw, rw, col, W);
+        anchor = mid(lw, rw);
+        break;
+      }
+      case 'bar_forward': {
+        const sh = P(S.shoulder);
+        const wr = P(S.wrist);
+        if (!sh || !wr) break;
+        seg(ctx, sh, [sh[0], wr[1]], ghost, 1.5 * s, dash);
+        seg(ctx, [sh[0], wr[1]], wr, col, W);
+        anchor = wr;
+        break;
+      }
+      case 'chin_over': {
+        const hands = mid(P(Lf.wrist), P(Rt.wrist));
+        const nose = P(0);
+        if (hands) seg(ctx, [hands[0] - 60 * s, hands[1]], [hands[0] + 60 * s, hands[1]], ghost, 1.5 * s, dash);
+        if (nose) ring(ctx, nose, col, s);
+        anchor = nose ?? hands;
+        break;
+      }
+      case 'body_line': {
+        const sh = P(S.shoulder);
+        const an = P(S.ankle);
+        const hip = P(S.hip);
+        if (sh && an) seg(ctx, sh, an, ghost, 1.5 * s, dash);
+        if (hip) ring(ctx, hip, col, s);
+        anchor = hip;
+        break;
+      }
+      default:
+        break;
+    }
+    if (anchor) markLabel(ctx, m, anchor, w, h, s, placed);
+  }
 }
 
 /** The white spoken-count bubble, for 1.4 s after each callout. */
@@ -565,6 +875,8 @@ export function drawMovementReplay(ctx: CanvasRenderingContext2D, w: number, h: 
       }
       trail(ctx, pts, s);
     }
+    const at = acts.find((x) => o.time >= x.t - 0.15 && o.time <= x.t + 0.8);
+    if (at) drawActionMark(ctx, frame.img, at, w, h, s);
   }
   const m = 10 * s;
 
@@ -645,4 +957,29 @@ export function drawMovementReplay(ctx: CanvasRenderingContext2D, w: number, h: 
   text(ctx, sub, m + 40 * s, sy + 40 * s, 10.5 * s, DIM, 500);
 
   bubble(ctx, w, sy, s, o.callouts, o.time);
+}
+
+/** One action's numbers at its moment of peak speed (plain measurements, not graded). */
+export function actionReading(x: MovementAction): string {
+  const foot = x.limb.endsWith('foot');
+  const parts = foot
+    ? [x.knee != null ? `knee ${Math.round(x.knee)}°` : null, x.footHeight != null ? `foot ${x.footHeight >= 0 ? 'above' : 'below'} hip` : null]
+    : [x.elbow != null ? `elbow ${Math.round(x.elbow)}°` : null, x.reach != null ? `reach ${Math.round(x.reach)}%` : null];
+  return [`#${x.index} ${speedText(x)}`, ...parts.filter(Boolean)].join(' · ');
+}
+
+/** The acting limb's angle at peak speed (knee for a kick, elbow for a strike) with the action's numbers. */
+export function drawActionMark(ctx: CanvasRenderingContext2D, img: Float32Array, x: MovementAction, w: number, h: number, s: number) {
+  const S = SIDE[x.limb.startsWith('left') ? 'left' : 'right'];
+  const P = (j: number): Pt | null => (img[j * 4 + 3] >= 0.5 ? [img[j * 4] * w, img[j * 4 + 1] * h] : null);
+  const foot = x.limb.endsWith('foot');
+  const [a, b, c] = foot ? [S.hip, S.knee, S.ankle] : [S.shoulder, S.elbow, S.wrist];
+  const A = P(a);
+  const B = P(b);
+  const C = P(c);
+  if (A && B && C) arcAt(ctx, A, B, C, MARK_COLOR.note, s);
+  const end = P(EFFECTOR[x.limb]);
+  if (end) ring(ctx, end, MARK_COLOR.note, s);
+  const anchor = end ?? B;
+  if (anchor) markLabel(ctx, { id: 'action', title: '', rep: x.index, status: 'note', text: actionReading(x), at: x.t, exact: true }, anchor, w, h, s, []);
 }

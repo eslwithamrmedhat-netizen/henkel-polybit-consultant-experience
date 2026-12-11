@@ -7,6 +7,7 @@ import { LIMBS, type MovementAction, type MovementAnalysis } from '@/form/moveme
 import { CoachNotes } from './FormReport';
 import { MovementReplay } from './Replay';
 import { HowMeasured, RepTable, Setup, Strip, Verdict, type StripItem, type TableRow } from './reportParts';
+import { MovementStills } from './MarkedStills';
 
 const speed = (x: MovementAction) => (x.peakMs != null ? `${x.peakMs.toFixed(1)} m/s` : `${x.peakTorsoPerSec.toFixed(1)} torso/s`);
 const deg = (v: number | null) => (v == null ? '–' : `${Math.round(v)}°`);
@@ -42,18 +43,7 @@ export default function MovementReport({ check, onChange }: { check: MovementChe
           <p className="text-[13px] text-muted mt-2 leading-relaxed">These are measurements, not a grade: the AI coach notes judge them against your sport and level.</p>
         </Verdict>
         <MovementReplay check={check} />
-        {check.stills.length > 0 && (
-          <div className="grid grid-cols-2 print:grid-cols-4 gap-2 print-avoid">
-            {check.stills.map((s) => (
-              <figure key={s.t} className="card overflow-hidden">
-                <img src={s.dataUrl} alt={`${s.label}, with the tracked skeleton`} className="w-full aspect-[3/4] object-cover bg-black" />
-                <figcaption className="eyebrow !text-[12px] px-2.5 py-2">
-                  {s.label} · {s.t.toFixed(1)}s
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        )}
+        <MovementStills check={check} />
         <RepTable
           title="What each action showed"
           columns={m.actions.map((x) => `#${x.index}`)}

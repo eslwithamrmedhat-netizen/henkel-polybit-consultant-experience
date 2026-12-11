@@ -4,6 +4,8 @@ import { cx, Eyebrow } from '@/components/ui';
 import { EXERCISES } from '@/form/exercises';
 import { loadVideo, type LiftCheck, type MovementCheck, type SavedCheck } from '@/form/history';
 import { drawMovementReplay, drawReplay, hudSeries, movementCallouts, repCallouts, type Callout } from '@/form/hud';
+import { marksOf } from '@/form/marks';
+import type { PoseTrack } from '@/form/types';
 
 const RATES = [1, 0.5, 0.25] as const;
 
@@ -22,6 +24,8 @@ export default function Replay({ check }: { check: LiftCheck }) {
     [track, check.exercise, check.analysis, check.context.heightCm],
   );
   const callouts = useMemo(() => repCallouts(check.analysis, check.context.targetReps), [check.analysis, check.context.targetReps]);
+  const readings = useMemo(() => marksOf(check.analysis), [check.analysis]);
+  const frameAt = useCallback((t: number) => (track ? frameNear(track, t) : null), [track]);
   const paint = useCallback<Paint>(
     (ctx, w, h, i, time, lines) => {
       if (!track || !hud) return;
@@ -32,9 +36,11 @@ export default function Replay({ check }: { check: LiftCheck }) {
         time,
         lines,
         callouts,
+        marks: readings,
+        frameAt,
       });
     },
-    [track, hud, check.analysis, check.exercise, check.context, callouts],
+    [track, hud, check.analysis, check.exercise, check.context, callouts, readings, frameAt],
   );
   const marks = useMemo(() => check.analysis.reps.map((r) => ({ label: `Rep ${r.index}`, t: Math.max(0, r.start - 0.2) })), [check.analysis]);
   if (!hud) return null;
@@ -264,4 +270,10 @@ function backdrop(ctx: CanvasRenderingContext2D, w: number, h: number) {
     ctx.lineTo(w, y);
     ctx.stroke();
   }
+}
+
+/** Landmarks of the tracked frame nearest to t (null when no one was tracked there). */
+export function frameNear(track: PoseTrack, t: number): Float32Array | null {
+  const i = Math.min(Math.max(Math.round(t * track.fps), 0), track.frames.length - 1);
+  return track.frames[i]?.img ?? null;
 }

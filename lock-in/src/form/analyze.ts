@@ -6,6 +6,7 @@
  * bar height over time → reps from the up/down pattern → per-rep velocity and phase
  * timing → technique checks gated by camera view → score.
  */
+import { keyMomentsOf } from './marks';
 import { loweringCheck, runChecks, type RepWindow } from './checks';
 import { EXERCISES } from './exercises';
 import { SIDE, type Side } from './landmarks';
@@ -422,13 +423,7 @@ export function analyze(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOpt
 
   const counted = reps.length ? reps : [];
   const score = counted.length ? Math.round(mean(counted.map((r) => r.score))) : 0;
-  const worst = [...counted].sort((a, b) => a.score - b.score)[0];
-  const bestRep = [...counted].sort((a, b) => b.score - a.score)[0];
-  const keyMoments: FormAnalysis['keyMoments'] = [];
-  if (worst) keyMoments.push({ t: worst.bottom, label: `Rep ${worst.index} · bottom` });
-  if (bestRep && bestRep !== worst) keyMoments.push({ t: bestRep.bottom, label: `Rep ${bestRep.index} · bottom` });
-  const lastRep = counted[counted.length - 1];
-  if (lastRep && lastRep !== worst && lastRep !== bestRep) keyMoments.push({ t: lastRep.bottom, label: `Rep ${lastRep.index} · bottom` });
+  const keyMoments = keyMomentsOf({ checks, reps: counted, exercise });
 
   return {
     exercise,
