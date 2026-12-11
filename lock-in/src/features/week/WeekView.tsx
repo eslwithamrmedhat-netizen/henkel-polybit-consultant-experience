@@ -9,7 +9,7 @@ import { programDay, sessionsOn, weekDates, type SessionRef } from '@/domain/sch
 import { getWeek, LOCKED_LABEL, PROGRAM, blockForWeek } from '@/program/program';
 import { useTodayContext } from '@/store/hooks';
 import { sessionTitle } from '../home/mission';
-import { SPORTS, usualSportsOn } from '@/domain/extra';
+import { activityDef, defOf, usualSportsOn } from '@/domain/extra';
 import { CalendarView } from './CalendarView';
 import { MoveSheet } from './MoveSheet';
 
@@ -178,12 +178,12 @@ function ExtraChips({ date }: { date: ISODate }) {
     <div className="flex flex-wrap gap-1.5 px-2 pb-1.5 pt-0.5">
       {logged.map((a) => (
         <span key={a.id} className="chip !h-5 !text-[12px] !text-ink !border-line-2">
-          + {SPORTS[a.sport].label} · {a.minutes}′ · RPE {a.rpe}
+          + {defOf(a, state).label} · {a.minutes}′ · RPE {a.rpe}
         </span>
       ))}
       {usual.map((s) => (
         <span key={s} className="chip !h-5 !text-[12px] border-dashed">
-          {SPORTS[s].label} · Usual
+          {activityDef(s, state.settings.customActivities).label} · Usual
         </span>
       ))}
     </div>

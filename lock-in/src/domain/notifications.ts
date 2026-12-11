@@ -6,7 +6,7 @@
 import { ALL_SESSIONS, getWeek, lastLoadedWeek } from '@/program/program';
 import { DEFAULT_NOTIFICATIONS, type LockInState, type NotificationSettings } from '@/store/store';
 import { affirmation, type AffirmationContext } from './affirmations';
-import { usualSportsOn } from './extra';
+import { activityDef, usualSportsOn } from './extra';
 import { sentence } from '@/components/case';
 import { addDays, diffDays, toISO, type ISODate } from './dates';
 import { deviceSnapshot } from './devices';
@@ -138,7 +138,7 @@ export function planNotifications(state: LockInState, now: Date = new Date(), da
     const checkedIn = !!state.readiness[date];
     const usualToday = usualSportsOn(state, date)
       .filter((s) => !(state.extras?.[date] ?? []).some((a) => a.sport === s))
-      .map((s) => (s === 'kickboxing' ? 'Kickboxing' : 'Football'));
+      .map((s) => activityDef(s, state.settings.customActivities).label);
 
     // ── morning mission / rest day
     if (refs.length && cfg.types.mission && open.length) {

@@ -115,7 +115,7 @@ function Performance() {
   );
 }
 
-/** Session-RPE load per week: program vs kickboxing / football. */
+/** Session-RPE load per week: program vs other activities. */
 function WeeklyLoad() {
   const state = useAppState();
   const start = startDate(state);

@@ -123,8 +123,10 @@ export interface Settings {
   showDev: boolean;
   /** Show affirmation lines in the app and in notifications. */
   affirmations?: boolean;
-  /** Other sports you do alongside the program, and the days you usually do them (1 = Mon … 7 = Sun). */
+  /** Other activities you do alongside the program (catalogue or your own ids), and the days you usually do them (1 = Mon … 7 = Sun). */
   sports?: Record<Sport, { enabled: boolean; days: number[] }>;
+  /** Activities the user added that aren't in the catalogue. */
+  customActivities?: CustomActivity[];
   notifications?: NotificationSettings;
   /** Used by the form check to turn pixels into metres. */
   heightCm?: number;
@@ -134,12 +136,23 @@ export interface Settings {
 
 export type ThemeSetting = 'auto' | 'day' | 'night';
 
-export type Sport = 'kickboxing' | 'football';
+/** An activity id: one from the catalogue (src/domain/extra.ts) or a custom one (“c-…”). */
+export type Sport = string;
 
-/** Kickboxing / football on top of the program. Tracked for load & fuel — never for XP. */
+export interface CustomActivity {
+  id: string;
+  label: string;
+  intensity: 'light' | 'moderate' | 'vigorous';
+  legs?: boolean;
+  shoulders?: boolean;
+}
+
+/** Any other activity on top of the program. Tracked for load & fuel — never for XP. */
 export interface ExtraActivity {
   id: string;
   sport: Sport;
+  /** The activity's name when it was logged, so it still reads right if a custom activity is removed. */
+  label?: string;
   kind: string;
   minutes: number;
   rpe: number;

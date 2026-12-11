@@ -9,6 +9,7 @@ import { useAppState } from '@/store/hooks';
 import { useStore } from '@/store/store';
 import { sentence } from '@/components/case';
 import { FuelCard } from '../fuel/FuelCard';
+import { ActivitiesSettings } from '../extra/ActivityPicker';
 
 /* ───────────── achievements ───────────── */
 
@@ -318,29 +319,9 @@ export function SettingsPage() {
           </div>
         </Card>
         <Card className="p-4">
-          <Eyebrow>Other sports</Eyebrow>
-          <p className="text-[12px] text-muted mt-2">The check-in asks about these. Usual days get pre-highlighted and a reminder to log them. They never earn XP.</p>
-          {(['kickboxing', 'football'] as const).map((sp) => {
-            const cur = s.sports?.[sp] ?? { enabled: true, days: [] };
-            const put = (p: Partial<typeof cur>) => set({ sports: { kickboxing: { enabled: true, days: [] }, football: { enabled: true, days: [] }, ...s.sports, [sp]: { ...cur, ...p } } });
-            return (
-              <div key={sp} className="mt-3">
-                <Toggle on={cur.enabled} onChange={(v) => put({ enabled: v })} label={<span className="text-[14px] capitalize">{sp}</span>} />
-                {cur.enabled && (
-                  <div className="grid grid-cols-7 gap-1 -mt-1">
-                    {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => {
-                      const on = cur.days.includes(i + 1);
-                      return (
-                        <button key={i} aria-label={`${sp} usual day ${i + 1}`} onClick={() => put({ days: on ? cur.days.filter((x) => x !== i + 1) : [...cur.days, i + 1].sort() })} className={cx('h-9 rounded-lg mono text-[12px] border', on ? 'bg-ink text-bg border-ink' : 'border-line-2 text-muted')}>
-                          {d}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          <Eyebrow>Your activities</Eyebrow>
+          <p className="text-[12px] text-muted mt-2">Anything you do besides the program. The check-in asks about these, usual days get a reminder, and Apple Health workouts from any app (Garmin, WHOOP, Strava…) are matched to them. They never earn XP.</p>
+          <ActivitiesSettings />
         </Card>
         <Card className="px-4">
           <Toggle on={s.sound} onChange={(v) => set({ sound: v })} label="Timer sounds" />

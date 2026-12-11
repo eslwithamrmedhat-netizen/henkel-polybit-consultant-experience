@@ -39,7 +39,7 @@ export function FuelCard({ compact }: { compact?: boolean }) {
       )}
       {extraKcal > 0 && (
         <p className="text-[12.5px] text-accent-hi mt-2">
-          + ≈{extraKcal} kcal for today’s kickboxing / football — maintenance includes it.
+          + ≈{extraKcal} kcal for today’s other activities — maintenance includes it.
         </p>
       )}
     </Shell>

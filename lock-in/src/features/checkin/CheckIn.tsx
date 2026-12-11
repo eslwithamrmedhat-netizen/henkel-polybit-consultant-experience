@@ -172,7 +172,7 @@ export default function CheckIn() {
           </div>
         )}
 
-        <ExtraToday date={today} title="Kickboxing or football today?" />
+        <ExtraToday date={today} title="Anything else today?" />
 
         <div className="card p-4">
           <button className="flex w-full items-center justify-between" onClick={() => setConcernOn((x) => !x)}>
