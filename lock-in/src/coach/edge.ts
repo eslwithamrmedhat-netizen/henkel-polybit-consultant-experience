@@ -64,7 +64,13 @@ export default async function coach(req: Request): Promise<Response> {
   if (!params) return json(400, 'Not a LOCK IN coach request.', cors);
 
   const apiKey = Netlify.env.get('ANTHROPIC_API_KEY');
-  if (!apiKey) return json(500, 'The coach server has no API key configured.', cors);
+  // Not worth retrying: say so (the SDK honours x-should-retry) so the app shows this at once.
+  if (!apiKey)
+    return json(503, 'The coach server isn’t set up yet (it has no API key). Add your own key in Programs → settings, or try again later.', {
+      ...cors,
+      'x-should-retry': 'false',
+      'access-control-expose-headers': 'x-should-retry',
+    });
 
   const client = new Anthropic({ apiKey, maxRetries: 2 });
   try {

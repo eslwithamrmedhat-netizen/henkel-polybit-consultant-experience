@@ -69,6 +69,9 @@ export async function explain(err: unknown): Promise<CoachError> {
     return new CoachError('The coach couldn’t take this request. A file may be too large or unreadable.', 'server');
   if (err instanceof SDK.APIConnectionError) return new CoachError('Could not reach the coach.', 'network');
   if (err instanceof SDK.APIError) {
+    // The coach server's own refusals carry a message written for the person using the app.
+    const own = (err.error as { error?: { type?: string; message?: string } } | undefined)?.error;
+    if (own?.type === 'coach_error' && own.message) return new CoachError(own.message, 'server');
     if (err.status === 529 || err.status === 503) return new CoachError('The coach is overloaded right now.', 'busy');
     return new CoachError(`The coach server answered ${err.status ?? 'with an error'}.`, 'server');
   }
