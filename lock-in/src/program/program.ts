@@ -1,4 +1,3 @@
-import { BLOCK1 } from './block1';
 import type { Block, Day, Program, Session, Week } from './types';
 
 /**
@@ -21,37 +20,81 @@ function lockedBlock(number: number): Block {
   };
 }
 
+/** The owner's own 16-week build. Not part of the product: it loads only on installs that ran it. */
 export const DEFAULT_PROGRAM_ID = '16-week-hybrid-build';
 export const DEFAULT_PROGRAM_NAME = '16-WEEK HYBRID BUILD';
+export const NO_PROGRAM_ID = 'none';
 
 /**
- * The program the app is running. A mutable singleton so every screen reads the live one:
- * the built-in 16-week build (with any imported blocks), or a program written by the coach.
+ * The program the app is running. A mutable singleton so every screen reads the live one.
+ * Three states: no program yet (the person picks coach / AI / upload), the personal 16-week
+ * build (with any imported blocks), or a program from the coach or an upload.
  */
 export const PROGRAM: Program = {
-  id: DEFAULT_PROGRAM_ID,
-  name: DEFAULT_PROGRAM_NAME,
-  totalWeeks: 16,
-  blocks: [BLOCK1, lockedBlock(2), lockedBlock(3), lockedBlock(4)],
+  id: NO_PROGRAM_ID,
+  name: '',
+  totalWeeks: 0,
+  blocks: [],
 };
 
 let importedBlocks: Block[] = [];
 let customProgram: Program | null = null;
+/** Block 1 of the personal build, once its chunk has loaded. */
+let personalBlock1: Block | null = null;
+let personalOn = false;
 
-/** True while a coach-written program is running instead of the 16-week build. */
+/** True while a coach-written or uploaded program is running. */
 export function isCustomProgram(): boolean {
   return customProgram !== null;
 }
 
-/** The built-in program's hand-written block-1 rules (rehab, re-tests) only apply to it. */
-export function isDefaultProgram(): boolean {
-  return customProgram === null;
+/** The personal build's hand-written block-1 rules (rehab, re-tests, block review) only apply to it. */
+export function isPersonalProgram(): boolean {
+  return customProgram === null && personalOn && personalBlock1 !== null;
+}
+
+/** False until the person has a program: then the app shows the three ways to get one. */
+export function hasProgram(): boolean {
+  return customProgram !== null || isPersonalProgram();
+}
+
+/** Hand block 1 of the personal build to the registry (tests and the lazy loader). */
+export function providePersonal(block: Block) {
+  personalBlock1 = block;
+  apply();
+}
+
+let personalLoad: Promise<void> | null = null;
+
+/** Turn the personal build on or off. On loads its chunk; await `programReady()` before reading it. */
+export function setPersonalActive(on: boolean) {
+  personalOn = on;
+  if (on && !personalBlock1 && !personalLoad)
+    personalLoad = import('./block1')
+      .then((m) => providePersonal(m.BLOCK1))
+      .catch(() => undefined)
+      .finally(() => {
+        personalLoad = null;
+      });
+  apply();
+}
+
+/** Resolves once any program chunk that was asked for has loaded. */
+export function programReady(): Promise<void> {
+  return personalLoad ?? Promise.resolve();
+}
+
+/** The loaded personal block 1, for screens that only exist for the personal build. */
+export function personalBlock(): Block | null {
+  return personalBlock1;
 }
 
 export const LOCKED_LABEL = 'LOCKED — PROGRAM NOT YET LOADED';
 
+const EMPTY_BLOCK: Block = { ...lockedBlock(1), weekNumbers: [] };
+
 export function blockForWeek(week: number): Block {
-  return PROGRAM.blocks.find((b) => b.weekNumbers.includes(week)) ?? PROGRAM.blocks[0];
+  return PROGRAM.blocks.find((b) => b.weekNumbers.includes(week)) ?? PROGRAM.blocks[0] ?? EMPTY_BLOCK;
 }
 
 export function getWeek(week: number): Week | undefined {
@@ -64,7 +107,7 @@ export function isWeekLoaded(week: number): boolean {
 
 /** Last week that has programming loaded. */
 export function lastLoadedWeek(): number {
-  return Math.max(...PROGRAM.blocks.flatMap((b) => b.weeks.map((w) => w.number)));
+  return Math.max(0, ...PROGRAM.blocks.flatMap((b) => b.weeks.map((w) => w.number)));
 }
 
 type SessionEntry = { session: Session; day: Day; week: Week; block: Block };
@@ -93,19 +136,27 @@ function apply() {
     PROGRAM.name = customProgram.name;
     PROGRAM.totalWeeks = customProgram.totalWeeks;
     PROGRAM.blocks = customProgram.blocks;
-  } else {
+  } else if (personalOn && personalBlock1) {
     PROGRAM.id = DEFAULT_PROGRAM_ID;
     PROGRAM.name = DEFAULT_PROGRAM_NAME;
     PROGRAM.totalWeeks = 16;
-    PROGRAM.blocks = [BLOCK1, ...[2, 3, 4].map((n) => {
-      const b = importedBlocks.find((x) => x.number === n);
-      return b ? { ...b, status: 'loaded' as const } : lockedBlock(n);
-    })];
+    PROGRAM.blocks = [
+      personalBlock1,
+      ...[2, 3, 4].map((n) => {
+        const b = importedBlocks.find((x) => x.number === n);
+        return b ? { ...b, status: 'loaded' as const } : lockedBlock(n);
+      }),
+    ];
+  } else {
+    PROGRAM.id = NO_PROGRAM_ID;
+    PROGRAM.name = '';
+    PROGRAM.totalWeeks = 0;
+    PROGRAM.blocks = [];
   }
   rebuildIndex();
 }
 
-/** Load an imported block (2–4). Block 1 is built in and hand-verified; it can't be replaced. */
+/** Load an imported block (2–4) of the personal build. Block 1 is hand-verified; it can't be replaced. */
 export function registerBlock(block: Block) {
   if (block.number < 2 || block.number > 4) return;
   importedBlocks = [...importedBlocks.filter((b) => b.number !== block.number), block];
@@ -124,7 +175,7 @@ export function syncImportedBlocks(blocks: Block[]) {
   apply();
 }
 
-/** Run a coach-written program, or go back to the 16-week build with null. */
+/** Run a coach-written or uploaded program, or with null go back to the personal build (if on) or to no program. */
 export function activateCustomProgram(program: Program | null) {
   customProgram = program;
   apply();
@@ -135,9 +186,7 @@ export function findSession(id: string) {
 }
 
 export function allExercises() {
-  return ALL_SESSIONS.flatMap(({ session, day, week }) =>
-    session.sections.flatMap((section) => section.exercises.map((exercise) => ({ exercise, section, session, day, week }))),
-  );
+  return ALL_SESSIONS.flatMap(({ session, day, week }) => session.sections.flatMap((section) => section.exercises.map((exercise) => ({ exercise, section, session, day, week }))));
 }
 
 export function warmupTrack(id: string, blockNumber?: number) {

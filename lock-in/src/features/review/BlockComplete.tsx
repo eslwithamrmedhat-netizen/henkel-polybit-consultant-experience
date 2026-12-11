@@ -5,7 +5,7 @@ import { Counter, Eyebrow } from '@/components/ui';
 import { fmtTime } from '@/domain/dates';
 import { consistency, kpiSummary, KPI_DEFS } from '@/domain/metrics';
 import { engineResult } from '@/domain/review';
-import { ALL_SESSIONS, isDefaultProgram, PROGRAM } from '@/program/program';
+import { ALL_SESSIONS, isPersonalProgram, PROGRAM } from '@/program/program';
 import { useAppState } from '@/store/hooks';
 import { useStore } from '@/store/store';
 
@@ -36,7 +36,7 @@ export default function BlockComplete() {
           <Eyebrow className="!text-accent-hi">{PROGRAM.name}</Eyebrow>
         </motion.div>
         <motion.h1 className="display text-[78px] mt-3 leading-[0.84]" initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: 0.2, duration: 0.8 }}>
-          {isDefaultProgram() ? 'Block 1' : 'Program'}
+          {isPersonalProgram() ? 'Block 1' : 'Program'}
           <br />
           Complete
         </motion.h1>
@@ -85,10 +85,10 @@ export default function BlockComplete() {
         transition={{ delay: 1.8 }}
         onClick={() => {
           ack(1);
-          nav(isDefaultProgram() ? '/review' : '/coach', { replace: true });
+          nav(isPersonalProgram() ? '/review' : '/coach', { replace: true });
         }}
       >
-        {isDefaultProgram() ? 'Block review' : 'Build the next program'} <ArrowRight size={18} />
+        {isPersonalProgram() ? 'Block review' : 'Build the next program'} <ArrowRight size={18} />
       </motion.button>
     </div>
   );

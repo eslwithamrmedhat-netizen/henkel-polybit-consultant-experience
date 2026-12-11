@@ -5,7 +5,7 @@
  * and the Studio's AI grade.
  */
 import type { BetaContentBlockParam, BetaMessageStreamParams } from '@anthropic-ai/sdk/resources/beta/messages/messages';
-import { blueprintRequest, COACH_MODEL, fileLabel, phaseRequest, SYSTEM_PROMPT } from './prompt';
+import { blueprintRequest, COACH_MODEL, fileLabel, phaseRequest, SYSTEM_PROMPT, UPLOAD_RULES } from './prompt';
 import type { FormAnalysis } from '@/form/types';
 import { FORM_SYSTEM, formRequestText, stillLabel, type FormContext } from './formPrompt';
 import type { MovementAnalysis } from '@/form/movement';
@@ -33,7 +33,8 @@ export interface FormStill {
 
 export type CoachCall =
   | { kind: 'blueprint'; answers: CoachAnswers; files?: CoachFile[] }
-  | { kind: 'phase'; answers: CoachAnswers; blueprint: Blueprint; index: number }
+  /** An uploaded program's phases are written from the file too, so it rides along. */
+  | { kind: 'phase'; answers: CoachAnswers; blueprint: Blueprint; index: number; files?: CoachFile[] }
   | { kind: 'form'; analysis: FormAnalysis; context: FormContext; stills?: FormStill[] }
   | { kind: 'technique'; movement: MovementAnalysis; context: FormContext; stills?: FormStill[] }
   /** One JPEG (base64, at most STILL_LIMITS.chars) of the picture to grade. */
@@ -70,7 +71,10 @@ function fileBlock(f: Pick<CoachFile, 'kind' | 'mediaType' | 'data' | 'name'>): 
 
 /** The blueprint message: each file with its label first, then the request text. */
 function blueprintContent(answers: CoachAnswers, files: CoachFile[]): string | BetaContentBlockParam[] {
-  const text = blueprintRequest(answers, files);
+  return withFiles(blueprintRequest(answers, files), files);
+}
+
+function withFiles(text: string, files: CoachFile[]): string | BetaContentBlockParam[] {
   if (!files.length) return text;
   return [...files.flatMap((f, i): BetaContentBlockParam[] => [{ type: 'text', text: fileLabel(f, i) }, fileBlock(f)]), { type: 'text', text }];
 }
@@ -114,7 +118,7 @@ export function coachParams(call: CoachCall): BetaMessageStreamParams {
     call.kind === 'blueprint'
       ? blueprintContent(call.answers, call.files ?? [])
       : call.kind === 'phase'
-        ? phaseRequest(call.answers, call.blueprint, call.index)
+        ? withFiles(phaseRequest(call.answers, call.blueprint, call.index), call.answers.from === 'upload' ? (call.files ?? []) : [])
         : call.kind === 'form'
           ? stillsContent(formRequestText(call.analysis, call.context), call.stills)
           : call.kind === 'technique'
@@ -150,9 +154,15 @@ export function vetCoachBody(body: unknown): BetaMessageStreamParams | null {
     if (m.content.length > MAX_MESSAGE_CHARS) return null;
     content = m.content;
   } else {
-    // Only the blueprint request carries files, and only the form and technique checks carry stills.
-    const blocks = kind === 'blueprint' ? vetFileBlocks(m.content) : kind === 'form' || kind === 'technique' ? vetStillBlocks(m.content) : kind === 'grade' ? vetGradeBlocks(m.content) : null;
+    // Only program requests carry files, and only the form and technique checks carry stills.
+    const blocks =
+      kind === 'blueprint' || kind === 'phase' ? vetFileBlocks(m.content) : kind === 'form' || kind === 'technique' ? vetStillBlocks(m.content) : kind === 'grade' ? vetGradeBlocks(m.content) : null;
     if (!blocks) return null;
+    // A phase only carries files when it is copying an uploaded program.
+    if (kind === 'phase') {
+      const last = blocks.at(-1) as { type?: string; text?: string } | undefined;
+      if (last?.type !== 'text' || !last.text?.includes(UPLOAD_RULES)) return null;
+    }
     content = blocks;
   }
   return build(kind, content);

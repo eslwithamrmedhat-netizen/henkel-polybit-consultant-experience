@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { activateCustomProgram, ALL_SESSIONS, DEFAULT_PROGRAM_ID, findSession, isDefaultProgram, PROGRAM } from '@/program/program';
+import { activateCustomProgram, ALL_SESSIONS, DEFAULT_PROGRAM_ID, findSession, isPersonalProgram, PROGRAM } from '@/program/program';
 import { dayIndexOf, programDay, sessionsOn, startDate, weekOf } from '@/domain/schedule';
 import { initialState, type CustomProgram, type LockInState } from '@/store/store';
 import { generateLocally } from './engine';
@@ -35,7 +35,7 @@ describe('program switching', () => {
     const before = ALL_SESSIONS.length;
     const p = saved('cabc12');
     activateCustomProgram(programFor(p));
-    expect(isDefaultProgram()).toBe(false);
+    expect(isPersonalProgram()).toBe(false);
     expect(PROGRAM.totalWeeks).toBe(6);
     expect(ALL_SESSIONS.length).toBe(6 * 3);
     expect(ALL_SESSIONS.every((s) => s.session.id.startsWith('cabc12-'))).toBe(true);

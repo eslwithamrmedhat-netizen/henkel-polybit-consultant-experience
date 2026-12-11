@@ -11,17 +11,7 @@
  */
 import type { DayCode } from '@/program/types';
 
-export type Style =
-  | 'hypertrophy'
-  | 'strength'
-  | 'calisthenics'
-  | 'crossfit'
-  | 'hybrid'
-  | 'running'
-  | 'combat'
-  | 'sport'
-  | 'fatloss'
-  | 'mobility';
+export type Style = 'hypertrophy' | 'strength' | 'calisthenics' | 'crossfit' | 'hybrid' | 'running' | 'combat' | 'sport' | 'fatloss' | 'mobility';
 
 export type Level = 'beginner' | 'intermediate' | 'advanced';
 
@@ -49,6 +39,8 @@ export interface CoachAnswers {
   otherSports: string;
   /** Free prompt to the coach. */
   prompt: string;
+  /** 'upload': the attached file IS the program; the coach transcribes it instead of designing one. */
+  from?: 'upload';
 }
 
 /**

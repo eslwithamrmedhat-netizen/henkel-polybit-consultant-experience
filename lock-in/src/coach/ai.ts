@@ -63,8 +63,7 @@ export async function makeClient(mode: Exclude<CoachMode, { kind: 'engine' }>): 
 export async function explain(err: unknown): Promise<CoachError> {
   if (err instanceof CoachError) return err;
   const { default: SDK } = await import('@anthropic-ai/sdk');
-  if (err instanceof SDK.AuthenticationError || err instanceof SDK.PermissionDeniedError)
-    return new CoachError('The API key was rejected.', 'auth');
+  if (err instanceof SDK.AuthenticationError || err instanceof SDK.PermissionDeniedError) return new CoachError('The API key was rejected.', 'auth');
   if (err instanceof SDK.RateLimitError) return new CoachError('The coach is busy right now.', 'busy');
   if (err instanceof SDK.BadRequestError || (err instanceof SDK.APIError && err.status === 413))
     return new CoachError('The coach couldn’t take this request. A file may be too large or unreadable.', 'server');
@@ -104,18 +103,12 @@ export interface GenerateOptions {
 }
 
 /** Writes a program with Claude. Throws CoachError; an abort rethrows the AbortError. */
-export async function generateWithClaude(
-  a: CoachAnswers,
-  mode: Exclude<CoachMode, { kind: 'engine' }>,
-  opts: GenerateOptions = {},
-): Promise<GeneratedPlan> {
+export async function generateWithClaude(a: CoachAnswers, mode: Exclude<CoachMode, { kind: 'engine' }>, opts: GenerateOptions = {}): Promise<GeneratedPlan> {
   const report = opts.onProgress ?? (() => {});
   try {
     const client = await makeClient(mode);
     report({ stage: 'blueprint', done: 0, total: 0, chars: 0 });
-    const raw = await ask<Blueprint>(client, { kind: 'blueprint', answers: a, files: opts.files }, opts.signal, (chars) =>
-      report({ stage: 'blueprint', done: 0, total: 0, chars }),
-    );
+    const raw = await ask<Blueprint>(client, { kind: 'blueprint', answers: a, files: opts.files }, opts.signal, (chars) => report({ stage: 'blueprint', done: 0, total: 0, chars }));
     const blueprint = sanitiseBlueprint(raw, a.days, a.weeks);
 
     const total = blueprint.phases.length;
@@ -125,7 +118,7 @@ export async function generateWithClaude(
     tick();
     const phases = await Promise.all(
       blueprint.phases.map(async (ph, index) => {
-        const call: CoachCall = { kind: 'phase', answers: a, blueprint, index };
+        const call: CoachCall = { kind: 'phase', answers: a, blueprint, index, files: a.from === 'upload' ? opts.files : undefined };
         const onChars = (n: number) => {
           written[index] = n;
           tick();
@@ -155,11 +148,17 @@ export async function generateWithClaude(
  * The entry point for the app: Claude when a server or key is set up, the on-device coach
  * otherwise or when Claude fails. Only an abort is thrown.
  */
-export async function generatePlan(
-  a: CoachAnswers,
-  mode: CoachMode,
-  opts: GenerateOptions = {},
-): Promise<CoachResult> {
+export async function generatePlan(a: CoachAnswers, mode: CoachMode, opts: GenerateOptions = {}): Promise<CoachResult> {
+  if (a.from === 'upload') {
+    // The on-device coach can't read a file, so an upload never falls back to a made-up program.
+    if (mode.kind === 'engine') throw new CoachError('Reading an uploaded program needs the AI coach. Turn off on-device mode or add a coach server in Programs → settings.', 'server');
+    try {
+      return { plan: await generateWithClaude(a, mode, opts) };
+    } catch (err) {
+      if (opts.signal?.aborted) throw err;
+      throw err instanceof CoachError ? err : await explain(err);
+    }
+  }
   if (mode.kind !== 'engine') {
     try {
       return { plan: await generateWithClaude(a, mode, opts) };
@@ -213,13 +212,7 @@ export function sanitiseFormNotes(raw: unknown): FormNotes {
 }
 
 /** Asks Claude for coaching notes on a measured set. Throws CoachError (or the AbortError). */
-export async function formNotes(
-  analysis: FormAnalysis,
-  context: FormContext,
-  stills: FormStill[],
-  mode: Exclude<CoachMode, { kind: 'engine' }>,
-  signal?: AbortSignal,
-): Promise<FormNotes> {
+export async function formNotes(analysis: FormAnalysis, context: FormContext, stills: FormStill[], mode: Exclude<CoachMode, { kind: 'engine' }>, signal?: AbortSignal): Promise<FormNotes> {
   try {
     const client = await makeClient(mode);
     const raw = await ask<unknown>(client, { kind: 'form', analysis, context, stills: stills.slice(0, STILL_LIMITS.count) }, signal, () => {});
@@ -239,13 +232,7 @@ export function sanitiseTechniqueNotes(raw: unknown): FormNotes {
 }
 
 /** Asks Claude for coaching notes on a technique clip from any sport. Throws CoachError (or the AbortError). */
-export async function techniqueNotes(
-  movement: MovementAnalysis,
-  context: FormContext,
-  stills: FormStill[],
-  mode: Exclude<CoachMode, { kind: 'engine' }>,
-  signal?: AbortSignal,
-): Promise<FormNotes> {
+export async function techniqueNotes(movement: MovementAnalysis, context: FormContext, stills: FormStill[], mode: Exclude<CoachMode, { kind: 'engine' }>, signal?: AbortSignal): Promise<FormNotes> {
   try {
     const client = await makeClient(mode);
     const raw = await ask<unknown>(client, { kind: 'technique', movement, context, stills: stills.slice(0, STILL_LIMITS.count) }, signal, () => {});

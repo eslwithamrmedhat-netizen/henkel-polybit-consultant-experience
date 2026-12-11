@@ -192,9 +192,7 @@ export default function CoachPage() {
             {step === 2 && <StepSchedule a={a} set={set} />}
             {step === 3 && <StepEquipment a={a} set={set} />}
             {step === 4 && <StepBody a={a} set={set} />}
-            {step === 5 && (
-              <StepPrompt a={a} set={set} modeLabel={MODE_LABEL[mode.kind]} files={files} setFiles={setFiles} canRead={mode.kind !== 'engine'} />
-            )}
+            {step === 5 && <StepPrompt a={a} set={set} modeLabel={MODE_LABEL[mode.kind]} files={files} setFiles={setFiles} canRead={mode.kind !== 'engine'} />}
           </motion.div>
         </AnimatePresence>
       </div>
@@ -244,11 +242,7 @@ function Option({ on, onClick, title, sub, className }: { on: boolean; onClick: 
         onClick();
       }}
       aria-pressed={on}
-      className={cx(
-        'text-left rounded-lg border px-3.5 py-3 transition-colors',
-        on ? 'border-accent bg-accent-soft' : 'border-line bg-surface-2',
-        className,
-      )}
+      className={cx('text-left rounded-lg border px-3.5 py-3 transition-colors', on ? 'border-accent bg-accent-soft' : 'border-line bg-surface-2', className)}
     >
       <div className="flex items-center justify-between gap-2">
         <span className="display-wide text-[12.5px]">{title}</span>
@@ -268,10 +262,7 @@ function Pill({ on, onClick, children, label }: { on: boolean; onClick: () => vo
         haptic();
         onClick();
       }}
-      className={cx(
-        'h-11 min-w-11 px-3 rounded-lg border mono text-[14px] transition-colors',
-        on ? 'border-accent bg-accent-soft text-ink' : 'border-line bg-surface-2 text-muted',
-      )}
+      className={cx('h-11 min-w-11 px-3 rounded-lg border mono text-[14px] transition-colors', on ? 'border-accent bg-accent-soft text-ink' : 'border-line bg-surface-2 text-muted')}
     >
       {children}
     </button>
@@ -317,7 +308,13 @@ function StepGoal({ a, set }: StepProps) {
       </div>
       <label className="block mt-4">
         <Eyebrow>Or in your words</Eyebrow>
-        <input className="field field-left mt-2 !font-sans !text-[15px]" maxLength={120} value={a.goal} onChange={(e) => set({ goal: e.target.value })} placeholder="e.g. 10 strict pull-ups by summer" />
+        <input
+          className="field field-left mt-2 !font-sans !text-[15px]"
+          maxLength={120}
+          value={a.goal}
+          onChange={(e) => set({ goal: e.target.value })}
+          placeholder="e.g. 10 strict pull-ups by summer"
+        />
       </label>
 
       <Eyebrow className="mt-8">Your level</Eyebrow>
@@ -386,7 +383,13 @@ function StepEquipment({ a, set }: StepProps) {
       <Title sub="The coach only programs what you can actually use.">Where do you train?</Title>
       <div className="grid gap-2">
         {EQUIPMENT.map((e) => (
-          <Option key={e} on={a.equipment === e} title={EQUIPMENT_LABEL[e].split(' (')[0].toUpperCase()} sub={EQUIPMENT_LABEL[e].includes('(') ? EQUIPMENT_LABEL[e].split(' (')[1].replace(/\)$/, '') : undefined} onClick={() => set({ equipment: e })} />
+          <Option
+            key={e}
+            on={a.equipment === e}
+            title={EQUIPMENT_LABEL[e].split(' (')[0].toUpperCase()}
+            sub={EQUIPMENT_LABEL[e].includes('(') ? EQUIPMENT_LABEL[e].split(' (')[1].replace(/\)$/, '') : undefined}
+            onClick={() => set({ equipment: e })}
+          />
         ))}
       </div>
     </>
@@ -413,27 +416,32 @@ function StepBody({ a, set }: StepProps) {
       {a.limits.length > 0 && (
         <label className="block mt-4">
           <Eyebrow>What happens?</Eyebrow>
-          <input className="field field-left mt-2 !font-sans !text-[15px]" maxLength={300} value={a.limitNote} onChange={(e) => set({ limitNote: e.target.value })} placeholder="e.g. right shoulder pinches overhead" />
+          <input
+            className="field field-left mt-2 !font-sans !text-[15px]"
+            maxLength={300}
+            value={a.limitNote}
+            onChange={(e) => set({ limitNote: e.target.value })}
+            placeholder="e.g. right shoulder pinches overhead"
+          />
         </label>
       )}
       <p className="text-[12px] text-dim mt-3 leading-relaxed">For sharp, new or worsening pain, see a physio first. The coach adapts training; it doesn’t diagnose.</p>
 
       <label className="block mt-8">
         <Eyebrow>Other sport during the week · Optional</Eyebrow>
-        <input className="field field-left mt-2 !font-sans !text-[15px]" maxLength={120} value={a.otherSports} onChange={(e) => set({ otherSports: e.target.value })} placeholder="e.g. padel Wed + Sat, football Friday" />
+        <input
+          className="field field-left mt-2 !font-sans !text-[15px]"
+          maxLength={120}
+          value={a.otherSports}
+          onChange={(e) => set({ otherSports: e.target.value })}
+          placeholder="e.g. padel Wed + Sat, football Friday"
+        />
       </label>
     </>
   );
 }
 
-function StepPrompt({
-  a,
-  set,
-  modeLabel,
-  files,
-  setFiles,
-  canRead,
-}: StepProps & { modeLabel: string; files: CoachFile[]; setFiles: (f: CoachFile[]) => void; canRead: boolean }) {
+function StepPrompt({ a, set, modeLabel, files, setFiles, canRead }: StepProps & { modeLabel: string; files: CoachFile[]; setFiles: (f: CoachFile[]) => void; canRead: boolean }) {
   return (
     <>
       <Title sub="Talk to it like a coach. Your numbers, what you like, what you hate, what’s coming up.">Tell your coach</Title>
@@ -460,8 +468,7 @@ function StepPrompt({
       <Card className="p-4 mt-6">
         <Eyebrow>Summary</Eyebrow>
         <div className="text-[13.5px] mt-2 leading-relaxed">
-          {STYLE_LABEL[a.style]} · {a.goal || '—'} · {LEVEL_LABEL[a.level].split(' (')[0]} · {a.days}×/week · {a.minutes} min · {a.weeks} weeks ·{' '}
-          {EQUIPMENT_LABEL[a.equipment].split(' (')[0]}
+          {STYLE_LABEL[a.style]} · {a.goal || '—'} · {LEVEL_LABEL[a.level].split(' (')[0]} · {a.days}×/week · {a.minutes} min · {a.weeks} weeks · {EQUIPMENT_LABEL[a.equipment].split(' (')[0]}
           {a.limits.length > 0 && ` · around: ${a.limits.map((l) => LIMIT_LABEL[l]).join(', ')}`}
           {canRead && files.length > 0 && ` · ${files.length} file${files.length > 1 ? 's' : ''} to assess`}
         </div>
@@ -473,8 +480,9 @@ function StepPrompt({
 
 /* ───────────── generating ───────────── */
 
-function Generating() {
+export function Generating() {
   const run = useCoachRun();
+  const up = !!run.upload;
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 500);
@@ -487,10 +495,11 @@ function Generating() {
 
   const steps: { label: string; state: 'done' | 'now' | 'next' }[] = ai
     ? [
-        { label: 'Reading your answers', state: 'done' },
-        { label: 'Designing the split and phases', state: !p || p.stage === 'blueprint' ? 'now' : 'done' },
+        { label: up ? 'Opening your file' : 'Reading your answers', state: 'done' },
+        { label: up ? 'Reading the split and phases' : 'Designing the split and phases', state: !p || p.stage === 'blueprint' ? 'now' : 'done' },
         {
-          label: p?.stage === 'phases' && p.total ? `Writing every session · phase ${Math.min(p.done + 1, p.total)} of ${p.total}` : 'Writing every session',
+          label:
+            p?.stage === 'phases' && p.total ? `${up ? 'Copying' : 'Writing'} every session · phase ${Math.min(p.done + 1, p.total)} of ${p.total}` : `${up ? 'Copying' : 'Writing'} every session`,
           state: p?.stage === 'phases' ? 'now' : p?.stage === 'building' ? 'done' : 'next',
         },
         { label: 'Building your weeks', state: p?.stage === 'building' ? 'now' : 'next' },
@@ -505,7 +514,7 @@ function Generating() {
       <div className="relative flex-1 pt-16">
         <Eyebrow className="!text-accent-hi">{MODE_LABEL[run.mode ?? 'engine']}</Eyebrow>
         <h1 className="display text-[64px] mt-3 leading-[0.86]">
-          Writing
+          {up ? 'Reading' : 'Writing'}
           <br />
           Your
           <br />
@@ -514,8 +523,14 @@ function Generating() {
         <div className="mt-10 space-y-3.5">
           {steps.map((s) => (
             <div key={s.label} className="flex items-center gap-3">
-              <span className={cx('h-5 w-5 rounded-lg grid place-items-center border shrink-0', s.state === 'done' ? 'bg-accent border-accent' : s.state === 'now' ? 'border-accent' : 'border-line-2')}>
-                {s.state === 'done' ? <Check size={12} /> : s.state === 'now' ? <motion.span className="h-2 w-2 rounded-full bg-accent" animate={{ opacity: [1, 0.2, 1] }} transition={{ repeat: Infinity, duration: 1.1 }} /> : null}
+              <span
+                className={cx('h-5 w-5 rounded-lg grid place-items-center border shrink-0', s.state === 'done' ? 'bg-accent border-accent' : s.state === 'now' ? 'border-accent' : 'border-line-2')}
+              >
+                {s.state === 'done' ? (
+                  <Check size={12} />
+                ) : s.state === 'now' ? (
+                  <motion.span className="h-2 w-2 rounded-full bg-accent" animate={{ opacity: [1, 0.2, 1] }} transition={{ repeat: Infinity, duration: 1.1 }} />
+                ) : null}
               </span>
               <span className={cx('text-[14.5px]', s.state === 'next' ? 'text-dim' : 'text-ink')}>{s.label}</span>
             </div>
@@ -535,7 +550,11 @@ function Generating() {
             </Card>
           </div>
         )}
-        {ai && <p className="text-[13px] text-muted mt-5 leading-relaxed">A full program takes one to three minutes. You can leave this screen; it keeps going and saves to Your programs.</p>}
+        {ai && (
+          <p className="text-[13px] text-muted mt-5 leading-relaxed">
+            {up ? 'Reading a program takes one to three minutes.' : 'A full program takes one to three minutes.'} You can leave this screen; it keeps going and saves to Your programs.
+          </p>
+        )}
       </div>
       <button className="relative btn btn-quiet w-full" onClick={cancelRun}>
         <X size={14} /> Cancel

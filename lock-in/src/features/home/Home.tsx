@@ -18,7 +18,7 @@ import {
 } from '@/domain/metrics';
 import { READINESS_COPY } from '@/domain/readiness';
 import { plannedDate, sessionsOn, weekSessions } from '@/domain/schedule';
-import { isDefaultProgram, LOCKED_LABEL, PROGRAM } from '@/program/program';
+import { isPersonalProgram, LOCKED_LABEL, PROGRAM } from '@/program/program';
 import { useTodayContext } from '@/store/hooks';
 import { useStore } from '@/store/store';
 import { useTheme } from '@/components/theme';
@@ -369,9 +369,9 @@ function RestDay() {
 function Countdown({ days, start }: { days: number; start: string }) {
   const nav = useNavigate();
   return (
-    <Hero kicker={isDefaultProgram() ? 'Block 1' : PROGRAM.name} title={`${days} ${days === 1 ? 'day' : 'days'} to go`} sub={`Day 1 is ${fmtShort(start)}.`}>
+    <Hero kicker={isPersonalProgram() ? 'Block 1' : PROGRAM.name} title={`${days} ${days === 1 ? 'day' : 'days'} to go`} sub={`Day 1 is ${fmtShort(start)}.`}>
       <p className="text-[15px] text-muted mt-3 leading-relaxed">
-        {isDefaultProgram()
+        {isPersonalProgram()
           ? 'Enjoy the time away. No compensating before or after. The build runs on maintenance eating.'
           : 'Your program is set. Sleep well, eat well and show up on day 1 fresh.'}
       </p>
@@ -387,7 +387,7 @@ function Countdown({ days, start }: { days: number; start: string }) {
 
 function LockedWeek() {
   const nav = useNavigate();
-  const def = isDefaultProgram();
+  const def = isPersonalProgram();
   return (
     <Hero
       kicker={PROGRAM.name}
@@ -565,7 +565,7 @@ function Focus({ refs }: { refs: SessionRef[] }) {
 
 function CoachCard() {
   const nav = useNavigate();
-  const custom = !isDefaultProgram();
+  const custom = !isPersonalProgram();
   return (
     <button className={cx(TILE, 'w-full flex items-center gap-3.5 text-left')} onClick={() => nav(custom ? '/coach/programs' : '/coach')}>
       <span className="h-11 w-11 rounded-full bg-accent/15 text-accent-hi grid place-items-center shrink-0">

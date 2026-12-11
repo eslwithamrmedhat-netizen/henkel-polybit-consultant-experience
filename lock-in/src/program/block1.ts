@@ -148,8 +148,7 @@ export const WARMUP_TRACKS: WarmupTrack[] = [
   },
 ];
 
-export const WARMUP_NOTE =
-  "These are not optional and not decorative. They are the rehab plan for the shoulder and the quads, and they're where the week-4 re-tests get decided.";
+export { WARMUP_NOTE } from './personalNotes';
 
 /* ───────────────────────────── stop rules ───────────────────────────── */
 

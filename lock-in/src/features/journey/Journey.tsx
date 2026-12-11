@@ -3,7 +3,7 @@ import { BookOpen, Check, ChevronRight, Lock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Card, cx, Eyebrow } from '@/components/ui';
 import { weekHandled, weekSummary } from '@/domain/metrics';
-import { isDefaultProgram, LOCKED_LABEL, PROGRAM } from '@/program/program';
+import { isPersonalProgram, LOCKED_LABEL, PROGRAM } from '@/program/program';
 import { useTodayContext } from '@/store/hooks';
 
 export default function Journey() {
@@ -127,7 +127,7 @@ export default function Journey() {
           </div>
           <ChevronRight size={16} className="text-dim" />
         </Card>
-        {isDefaultProgram() && (
+        {isPersonalProgram() && (
           <Card className="p-4 flex items-center justify-between" onClick={() => nav('/review')}>
             <div>
               <div className="display-wide text-[13px]">Block 1 review</div>

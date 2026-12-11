@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card, cx, Eyebrow, ScreenHeader, Sheet } from '@/components/ui';
 import { fmtShort } from '@/domain/dates';
 import type { ImportResult } from '@/import/importPdf';
-import { BLOCK1 } from '@/program/block1';
+import { personalBlock } from '@/program/program';
 import { blockExercises, checkExercise, checkSources } from '@/program/validation';
 import { useAppState } from '@/store/hooks';
 import { useStore } from '@/store/store';
@@ -213,7 +213,7 @@ function Review({ res, onActivate }: { res: ImportResult; onActivate: () => void
 
 function compareToBlock1(res: ImportResult) {
   const a = blockExercises(res.block);
-  const b = blockExercises(BLOCK1);
+  const b = blockExercises(personalBlock() ?? res.block);
   const fields = ['sets', 'reps', 'tempo', 'percentage', 'rpe', 'rest', 'load', 'log'] as const;
   let same = 0;
   b.forEach((e) => {

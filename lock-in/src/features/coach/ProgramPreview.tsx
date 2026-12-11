@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, Pencil, Play, Trash2 } from 'lucide-react';
+import { ArrowRight, Pencil, Play, Share2, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Card, cx, Eyebrow, haptic, ScreenHeader } from '@/components/ui';
@@ -7,6 +7,8 @@ import { mondayOptions, programFor } from '@/coach/library';
 import { fmtShort, toISO } from '@/domain/dates';
 import type { Exercise, Session, Week } from '@/program/types';
 import { useStore } from '@/store/store';
+import { downloadText } from '@/domain/export';
+import { exportProgramFile, programFileName } from '@/program/share';
 import { seedDraft } from './CoachPage';
 
 export default function ProgramPreview() {
@@ -17,6 +19,7 @@ export default function ProgramPreview() {
   const devDate = useStore((s) => s.settings.devDate);
   const activate = useStore((s) => s.activateProgram);
   const remove = useStore((s) => s.deleteCustomProgram);
+  const coachName = useStore((s) => (s.settings.role === 'coach' ? s.settings.name : undefined));
   const today = devDate ?? toISO(new Date());
   const options = mondayOptions(today, 4);
   const [start, setStart] = useState(options[0]);
@@ -89,7 +92,9 @@ export default function ProgramPreview() {
                 <Play size={17} /> Start this program
               </button>
               <p className="text-[13px] text-dim mt-2.5 leading-relaxed">
-                {activeId ? 'Switches from your current program. Logs from every program are kept.' : 'Replaces the 16-week build on Today, Week and Journey. Your logs are kept and you can switch back any time.'}
+                {activeId
+                  ? 'Switches from your current program. Logs from every program are kept.'
+                  : 'Replaces the 16-week build on Today, Week and Journey. Your logs are kept and you can switch back any time.'}
               </p>
             </>
           )}
@@ -126,7 +131,8 @@ export default function ProgramPreview() {
           <Card className="p-4">
             <Eyebrow>Your files</Eyebrow>
             <p className="text-[13px] text-muted mt-2 leading-relaxed">
-              {p.files.length} file{p.files.length > 1 ? 's were' : ' was'} attached but not assessed{p.source === 'ai' ? '' : ': the on-device coach wrote this program'}. Rebuild with the AI coach to have them read.
+              {p.files.length} file{p.files.length > 1 ? 's were' : ' was'} attached but not assessed{p.source === 'ai' ? '' : ': the on-device coach wrote this program'}. Rebuild with the AI coach to
+              have them read.
             </p>
           </Card>
         )}
@@ -173,7 +179,11 @@ export default function ProgramPreview() {
               key={w.number}
               onClick={() => setWeekNo(w.number)}
               aria-pressed={w.number === week.number}
-              className={cx('shrink-0 h-9 px-3 rounded-lg border mono text-[12.5px]', w.number === week.number ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted', w.deload && 'italic')}
+              className={cx(
+                'shrink-0 h-9 px-3 rounded-lg border mono text-[12.5px]',
+                w.number === week.number ? 'border-accent bg-accent-soft text-ink' : 'border-line text-muted',
+                w.deload && 'italic',
+              )}
             >
               W{w.number}
             </button>
@@ -211,6 +221,11 @@ export default function ProgramPreview() {
           )}
         </Card>
 
+        <button className="btn btn-ghost w-full mt-2" onClick={() => void shareProgram(p, coachName)}>
+          <Share2 size={16} /> Share program file
+        </button>
+        <p className="text-[12.5px] text-dim px-1 -mt-1">Send it to a client or another phone. They open it in Programs → Upload; nothing personal from your intake is in the file.</p>
+
         <div className="grid grid-cols-2 gap-2.5 pt-2">
           <button
             className="btn btn-ghost !text-[12px]"
@@ -235,6 +250,21 @@ export default function ProgramPreview() {
       </div>
     </div>
   );
+}
+
+async function shareProgram(p: Parameters<typeof exportProgramFile>[0], by?: string) {
+  const text = exportProgramFile(p, { by });
+  const name = programFileName(p.plan.blueprint.name);
+  try {
+    const file = new File([text], name, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], title: p.plan.blueprint.name });
+      return;
+    }
+  } catch (e) {
+    if ((e as { name?: string })?.name === 'AbortError') return;
+  }
+  downloadText(name, text, 'application/json');
 }
 
 function line(e: Exercise) {

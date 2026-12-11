@@ -1,4 +1,4 @@
-import { Check, ChevronRight, Plus } from 'lucide-react';
+import { Check, ChevronRight, Plus, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, cx, Eyebrow, ScreenHeader, Toggle } from '@/components/ui';
@@ -13,49 +13,59 @@ export default function CoachLibrary() {
   const programs = useStore((s) => s.customPrograms);
   const activeId = useStore((s) => s.activeProgramId);
   const activate = useStore((s) => s.activateProgram);
+  const personal = useStore((s) => !!s.settings.personal);
   const list = Object.values(programs).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
     <div className="pb-nav">
-      <ScreenHeader back eyebrow="AI coach" title="Your programs" />
+      <ScreenHeader back eyebrow="Programs" title="Your programs" />
       <div className="px-4 space-y-3">
-        <button className="btn btn-primary w-full !h-14" onClick={() => nav('/coach')}>
-          <Plus size={18} /> Build a new program
-        </button>
+        <div className="grid grid-cols-2 gap-2.5">
+          <button className="btn btn-primary w-full !h-14" onClick={() => nav('/coach')}>
+            <Plus size={18} /> Build with AI
+          </button>
+          <button className="btn btn-ghost w-full !h-14" onClick={() => nav('/program/upload')}>
+            <Upload size={18} /> Upload
+          </button>
+        </div>
 
-        <Card className="divide-y divide-line">
-          {list.map((p) => (
-            <button key={p.id} onClick={() => nav(`/coach/p/${p.id}`)} className="w-full text-left flex items-center justify-between gap-3 p-4">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="display-wide text-[13.5px] truncate">{p.plan.blueprint.name.toUpperCase()}</span>
-                  {activeId === p.id && <span className="chip !h-5 !text-[12px] !text-go !border-go/40">Active</span>}
+        {(list.length > 0 || personal) && (
+          <Card className="divide-y divide-line">
+            {list.map((p) => (
+              <button key={p.id} onClick={() => nav(`/coach/p/${p.id}`)} className="w-full text-left flex items-center justify-between gap-3 p-4">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="display-wide text-[13.5px] truncate">{p.plan.blueprint.name.toUpperCase()}</span>
+                    {activeId === p.id && <span className="chip !h-5 !text-[12px] !text-go !border-go/40">Active</span>}
+                  </div>
+                  <div className="eyebrow !text-[12px] mt-1 truncate">
+                    {STYLE_LABEL[p.answers.style]} · {p.answers.weeks} wk · {p.answers.days}×/wk · {p.source === 'ai' ? 'Claude' : 'on-device'}
+                  </div>
                 </div>
-                <div className="eyebrow !text-[12px] mt-1 truncate">
-                  {STYLE_LABEL[p.answers.style]} · {p.answers.weeks} wk · {p.answers.days}×/wk · {p.source === 'ai' ? 'Claude' : 'on-device'}
-                </div>
-              </div>
-              <ChevronRight size={16} className="text-dim shrink-0" />
-            </button>
-          ))}
-          <div className="flex items-center justify-between gap-3 p-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="display-wide text-[13.5px]">{DEFAULT_PROGRAM_NAME}</span>
-                {!activeId && <span className="chip !h-5 !text-[12px] !text-go !border-go/40">Active</span>}
-              </div>
-              <div className="eyebrow !text-[12px] mt-1">The original build · Block 1 + imported blocks</div>
-            </div>
-            {activeId ? (
-              <button className="btn btn-quiet shrink-0" onClick={() => activate(null)}>
-                Switch back
+                <ChevronRight size={16} className="text-dim shrink-0" />
               </button>
-            ) : (
-              <Check size={16} className="text-go shrink-0" />
+            ))}
+            {personal && (
+              <div className="flex items-center justify-between gap-3 p-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="display-wide text-[13.5px]">{DEFAULT_PROGRAM_NAME}</span>
+                    {!activeId && <span className="chip !h-5 !text-[12px] !text-go !border-go/40">Active</span>}
+                  </div>
+                  <div className="eyebrow !text-[12px] mt-1">Your personal build · Block 1 + imported blocks</div>
+                </div>
+                {activeId ? (
+                  <button className="btn btn-quiet shrink-0" onClick={() => activate(null)}>
+                    Switch back
+                  </button>
+                ) : (
+                  <Check size={16} className="text-go shrink-0" />
+                )}
+              </div>
             )}
-          </div>
-        </Card>
-        {list.length === 0 && <p className="text-[13px] text-muted px-1">No coach programs yet. Answer a few questions and the coach writes one for you.</p>}
+          </Card>
+        )}
+        {list.length === 0 && <p className="text-[13px] text-muted px-1">No programs yet. Answer a few questions and the AI coach writes one, or upload the program you already have.</p>}
 
         <CoachSettingsCard />
       </div>
@@ -87,15 +97,7 @@ function CoachSettingsCard() {
 
       <label className="block mt-4">
         <Eyebrow className="!text-[12px]">Your Anthropic API key · Optional</Eyebrow>
-        <input
-          className="field field-left mt-2 !text-[13px]"
-          type="password"
-          autoComplete="off"
-          spellCheck={false}
-          value={key}
-          onChange={(e) => setKey(e.target.value)}
-          placeholder="sk-ant-…"
-        />
+        <input className="field field-left mt-2 !text-[13px]" type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} placeholder="sk-ant-…" />
       </label>
       <p className="text-[13px] text-dim mt-1.5 leading-relaxed">Stored on this device only, never in backups. Calls go straight from this phone to Anthropic and are billed to your key.</p>
 

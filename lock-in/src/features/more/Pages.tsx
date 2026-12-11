@@ -3,8 +3,8 @@ import { Card, Counter, cx, Divider, Eyebrow, ScreenHeader, Toggle } from '@/com
 import { fmtShort, nextMonday, type ISODate } from '@/domain/dates';
 import { achievements, levelFor, LEVELS, planStreak, totalXp, XP, xpEvents } from '@/domain/metrics';
 import { startDate, todayISO } from '@/domain/schedule';
-import { PROGRAM } from '@/program/program';
-import { WARMUP_NOTE } from '@/program/block1';
+import { PROGRAM, isPersonalProgram, programReady, setPersonalActive } from '@/program/program';
+import { WARMUP_NOTE } from '@/program/personalNotes';
 import { useAppState } from '@/store/hooks';
 import { useStore } from '@/store/store';
 import { sentence } from '@/components/case';
@@ -69,11 +69,11 @@ export function AchievementsPage() {
             </div>
           </Card>
         </div>
-        <p className="text-[12px] text-muted px-1 leading-relaxed">
-          No XP for unscheduled extra work. Scheduled rest never costs you. Choosing recovery for pain or illness never costs you.
-        </p>
+        <p className="text-[12px] text-muted px-1 leading-relaxed">No XP for unscheduled extra work. Scheduled rest never costs you. Choosing recovery for pain or illness never costs you.</p>
 
-        <Eyebrow className="px-1 pt-3">Achievements · {list.filter((a) => a.earned).length}/{list.length}</Eyebrow>
+        <Eyebrow className="px-1 pt-3">
+          Achievements · {list.filter((a) => a.earned).length}/{list.length}
+        </Eyebrow>
         <div className="grid grid-cols-2 gap-3">
           {list.map((a) => (
             <Card key={a.id} className="p-4">
@@ -145,7 +145,11 @@ export function FuelPage() {
             <div className="text-[14px]">Carbohydrate quality</div>
             <div className="grid grid-cols-3 gap-2 mt-2">
               {(['good', 'ok', 'poor'] as const).map((q) => (
-                <button key={q} onClick={() => setDay(today, { carbQuality: q })} className={cx('h-10 rounded-xl border text-[13px] font-semibold ', d.carbQuality === q ? 'bg-ink text-bg border-ink' : 'border-line-2 text-muted')}>
+                <button
+                  key={q}
+                  onClick={() => setDay(today, { carbQuality: q })}
+                  className={cx('h-10 rounded-xl border text-[13px] font-semibold ', d.carbQuality === q ? 'bg-ink text-bg border-ink' : 'border-line-2 text-muted')}
+                >
                   {q === 'ok' ? 'OK' : q.charAt(0).toUpperCase() + q.slice(1)}
                 </button>
               ))}
@@ -209,7 +213,7 @@ export function RulesPage() {
               </div>
             </Card>
           ))}
-        <p className="text-[12px] italic text-muted px-1">{WARMUP_NOTE}</p>
+        {isPersonalProgram() && <p className="text-[12px] italic text-muted px-1">{WARMUP_NOTE}</p>}
         <Eyebrow className="px-1 pt-3">Stop rules</Eyebrow>
         {b.stopRules.map((r) => (
           <Card key={r.id} className="p-4 !border-stop/30">
@@ -270,7 +274,13 @@ export function SettingsPage() {
             ).map(([v, l, Icon]) => {
               const on = (s.theme ?? 'auto') === v;
               return (
-                <button key={v} role="radio" aria-checked={on} onClick={() => set({ theme: v })} className={cx('h-11 rounded-[11px] flex items-center justify-center gap-2 text-[15px] font-semibold transition-colors', on ? 'bg-[var(--tile)] text-ink shadow-sm' : 'text-muted')}>
+                <button
+                  key={v}
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => set({ theme: v })}
+                  className={cx('h-11 rounded-[11px] flex items-center justify-center gap-2 text-[15px] font-semibold transition-colors', on ? 'bg-[var(--tile)] text-ink shadow-sm' : 'text-muted')}
+                >
                   <Icon size={16} /> {l}
                 </button>
               );
@@ -279,48 +289,60 @@ export function SettingsPage() {
           <p className="text-[13px] text-muted mt-2">Auto follows your phone, so it can switch to night at sunset.</p>
         </Card>
         <Card className="p-4">
-          <Eyebrow>Schedule</Eyebrow>
+          <Eyebrow>You</Eyebrow>
           <label className="block mt-3">
-            <span className="eyebrow !text-[12px]">Return date</span>
-            <input
-              type="date"
-              className="field field-left mt-1.5"
-              value={s.returnDate ?? ''}
-              onChange={(e) => set({ returnDate: e.target.value || undefined, startDate: e.target.value ? nextMonday(e.target.value) : s.startDate })}
-            />
+            <span className="text-[13px] text-muted">Name on the welcome page</span>
+            <input className="field field-left mt-1.5" placeholder="Your first name" value={s.name ?? ''} onChange={(e) => set({ name: e.target.value.slice(0, 40) || undefined })} data-raw />
           </label>
-          <label className="block mt-3">
-            <span className="eyebrow !text-[12px]">Block 1 · Day 1 (Monday)</span>
-            <input
-              type="date"
-              className="field field-left mt-1.5"
-              value={start}
-              onChange={(e) => e.target.value && set({ startDate: nextMonday(e.target.value as ISODate) })}
-            />
-          </label>
-          <p className="text-[13px] text-dim mt-2">The program week runs Monday → Sunday. Any date snaps to the next Monday.</p>
-        </Card>
-        <Card className="p-4">
-          <Eyebrow>Reference maxes · Optional</Eyebrow>
-          <p className="text-[12px] text-muted mt-2">Used only to show kg next to prescribed percentages. The percentages themselves never change.</p>
-          <div className="grid grid-cols-3 gap-2 mt-3">
-            {(
-              [
-                ['deadlift', 'DEADLIFT'],
-                ['clean', 'CLEAN'],
-                ['frontSquat', 'FRONT SQ'],
-              ] as const
-            ).map(([k, l]) => (
-              <label key={k}>
-                <span className="eyebrow !text-[12px]">{l} 1rm</span>
-                <input className="field mt-1.5" inputMode="decimal" placeholder="kg" value={s.maxes[k] ?? ''} onChange={(e) => setMax(k, e.target.value)} />
-              </label>
-            ))}
+          <div className="mt-2 -mx-1">
+            <Toggle on={s.welcome !== false} onChange={(v) => set({ welcome: v })} label="Open on the welcome page" />
           </div>
         </Card>
+        {isPersonalProgram() && (
+          <Card className="p-4">
+            <Eyebrow>Schedule</Eyebrow>
+            <label className="block mt-3">
+              <span className="eyebrow !text-[12px]">Return date</span>
+              <input
+                type="date"
+                className="field field-left mt-1.5"
+                value={s.returnDate ?? ''}
+                onChange={(e) => set({ returnDate: e.target.value || undefined, startDate: e.target.value ? nextMonday(e.target.value) : s.startDate })}
+              />
+            </label>
+            <label className="block mt-3">
+              <span className="eyebrow !text-[12px]">Block 1 · Day 1 (Monday)</span>
+              <input type="date" className="field field-left mt-1.5" value={start} onChange={(e) => e.target.value && set({ startDate: nextMonday(e.target.value as ISODate) })} />
+            </label>
+            <p className="text-[13px] text-dim mt-2">The program week runs Monday → Sunday. Any date snaps to the next Monday.</p>
+          </Card>
+        )}
+        {isPersonalProgram() && (
+          <Card className="p-4">
+            <Eyebrow>Reference maxes · Optional</Eyebrow>
+            <p className="text-[12px] text-muted mt-2">Used only to show kg next to prescribed percentages. The percentages themselves never change.</p>
+            <div className="grid grid-cols-3 gap-2 mt-3">
+              {(
+                [
+                  ['deadlift', 'DEADLIFT'],
+                  ['clean', 'CLEAN'],
+                  ['frontSquat', 'FRONT SQ'],
+                ] as const
+              ).map(([k, l]) => (
+                <label key={k}>
+                  <span className="eyebrow !text-[12px]">{l} 1rm</span>
+                  <input className="field mt-1.5" inputMode="decimal" placeholder="kg" value={s.maxes[k] ?? ''} onChange={(e) => setMax(k, e.target.value)} />
+                </label>
+              ))}
+            </div>
+          </Card>
+        )}
         <Card className="p-4">
           <Eyebrow>Your activities</Eyebrow>
-          <p className="text-[12px] text-muted mt-2">Anything you do besides the program. The check-in asks about these, usual days get a reminder, and workouts from your Garmin (through Apple Health), your WHOOP and apps like Strava are matched to them. They never earn XP.</p>
+          <p className="text-[12px] text-muted mt-2">
+            Anything you do besides the program. The check-in asks about these, usual days get a reminder, and workouts from your Garmin (through Apple Health), your WHOOP and apps like Strava are
+            matched to them. They never earn XP.
+          </p>
           <ActivitiesSettings />
         </Card>
         <Card className="px-4">
@@ -344,6 +366,20 @@ export function SettingsPage() {
                 Back to real today
               </button>
             )}
+          </Card>
+        )}
+        {s.showDev && (
+          <Card className="px-4">
+            <Toggle
+              on={!!s.personal}
+              onChange={async (v) => {
+                setPersonalActive(v);
+                await programReady();
+                set({ personal: v, startDate: v ? (s.startDate ?? nextMonday(todayISO(state))) : s.startDate });
+              }}
+              label="Personal 16-week build (owner testing)"
+            />
+            <p className="text-[12.5px] text-dim pb-3 -mt-1">Not part of the product. A coach or uploaded program you’re running stays first.</p>
           </Card>
         )}
       </div>

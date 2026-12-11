@@ -32,6 +32,8 @@ interface RunState {
   startedAt?: number;
   resultId?: string;
   error?: string;
+  /** Reading an uploaded program rather than writing a new one. */
+  upload?: boolean;
 }
 
 export const useCoachRun = create<RunState>(() => ({ status: 'idle' }));
@@ -43,7 +45,7 @@ export async function startRun(answers: CoachAnswers, files: CoachFile[] = []) {
   const store = useStore.getState();
   const mode = coachMode(store.coach);
   controller = new AbortController();
-  useCoachRun.setState({ status: 'running', mode: mode.kind, startedAt: Date.now(), progress: undefined, resultId: undefined, error: undefined });
+  useCoachRun.setState({ status: 'running', mode: mode.kind, startedAt: Date.now(), progress: undefined, resultId: undefined, error: undefined, upload: answers.from === 'upload' });
   try {
     const { plan, fallbackReason } = await generatePlan(answers, mode, {
       signal: controller.signal,

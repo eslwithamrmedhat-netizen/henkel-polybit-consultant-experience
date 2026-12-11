@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { ArrowDown, Check, RotateCcw, ShieldAlert } from 'lucide-react';
 import { Fragment } from 'react';
 import { cx, Eyebrow, haptic, Scale } from '@/components/ui';
-import { isDefaultProgram, warmupTrack } from '@/program/program';
+import { isPersonalProgram, warmupTrack } from '@/program/program';
 import type { Section, Session, StopRule } from '@/program/types';
 import { useAppState } from '@/store/hooks';
 import { useStore } from '@/store/store';
@@ -72,7 +72,7 @@ export function WarmupStep({ session, sessionId }: { session: Session; sessionId
           </div>
         </div>
       )}
-      {session.kind !== 'night' && isDefaultProgram() && (
+      {session.kind !== 'night' && isPersonalProgram() && (
         <p className="text-[12px] text-dim leading-relaxed italic px-1">
           These are not optional and not decorative. They are the rehab plan for the shoulder and the quads, and they’re where the week-4 re-tests get decided.
         </p>

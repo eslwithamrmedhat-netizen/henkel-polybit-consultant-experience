@@ -93,7 +93,7 @@ describe('coach files', () => {
     }
   });
 
-  it('refuses more than the file limit and files on phase requests', () => {
+  it('refuses more than the file limit, and files on phase requests that are not copying an upload', () => {
     const many = Array.from({ length: FILE_LIMITS.count + 1 }, (_, i) => ({ ...files[0], id: String(i) }));
     expect(vetCoachBody(wire(coachParams({ kind: 'blueprint', answers, files: many })))).toBeNull();
     expect(limitProblem(many)).toMatch(/Up to/);
@@ -104,7 +104,12 @@ describe('coach files', () => {
   });
 
   it('keeps the assessment, cleaned, and passes it to the phases', () => {
-    const raw = { assessment: [{ file: 'front.jpg', findings: 'Upper back is lagging.', changes: 'Extra rows.' }, { file: 'x', findings: '', changes: '' }] } as Blueprint;
+    const raw = {
+      assessment: [
+        { file: 'front.jpg', findings: 'Upper back is lagging.', changes: 'Extra rows.' },
+        { file: 'x', findings: '', changes: '' },
+      ],
+    } as Blueprint;
     const bp = sanitiseBlueprint(raw, 4, 8);
     expect(bp.assessment).toEqual([{ file: 'front.jpg', findings: 'Upper back is lagging.', changes: 'Extra rows.' }]);
     const phase = coachParams({ kind: 'phase', answers, blueprint: bp, index: 0 }).messages[0].content as string;

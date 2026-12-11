@@ -7,7 +7,7 @@ import type { WhoopDay } from '@/native/whoop';
 import type { ISODate } from '@/domain/dates';
 import type { ReadinessState } from '@/domain/readiness';
 import type { Block } from '@/program/types';
-import { activateCustomProgram, syncImportedBlocks } from '@/program/program';
+import { activateCustomProgram, setPersonalActive, syncImportedBlocks } from '@/program/program';
 import type { CoachAnswers, CoachSource, GeneratedPlan } from '@/coach/types';
 import { programFor } from '@/coach/library';
 
@@ -114,6 +114,16 @@ export interface NutritionDay {
 
 export interface Settings {
   onboarded: boolean;
+  /** What the person likes to be called, shown on the welcome page. */
+  name?: string;
+  /** How they use LOCK IN: training themselves, or coaching others. */
+  role?: 'athlete' | 'coach';
+  /** Where the welcome page's weather is for (rounded location or a typed city). */
+  place?: { lat: number; lon: number; label: string };
+  /** Open on the welcome page each time the app starts (default on). */
+  welcome?: boolean;
+  /** The owner's own 16-week build is loaded (installs that ran it before it left the product, or turned on in Dev). */
+  personal?: boolean;
   returnDate?: ISODate;
   startDate?: ISODate;
   maxes: { deadlift?: string; clean?: string; frontSquat?: string };
@@ -262,13 +272,25 @@ export interface LockInState {
   hswRestricted?: { since: ISODate; reason: string };
   /** Programs written by the coach, by id. */
   customPrograms: Record<string, CustomProgram>;
-  /** The coach program being followed; unset = the 16-week build. */
+  /** The coach or uploaded program being followed; unset = the personal build if on, else none. */
   activeProgramId?: string;
   coach: CoachSettings;
+  /** AI agents (Claude Duet, Muse, any MCP client) reading LOCK IN. Off until turned on. */
+  agents?: AgentSettings;
+}
+
+export interface AgentSettings {
+  enabled: boolean;
+  /** Public id of the connection; the secret token itself stays in this device's storage only. */
+  id?: string;
+  /** Share journal moods (never the text). */
+  shareMood?: boolean;
+  lastPush?: string;
+  error?: string;
 }
 
 export const initialState: LockInState = {
-  version: 1,
+  version: 2,
   settings: { onboarded: false, maxes: {}, sound: true, showDev: false },
   sessions: {},
   readiness: {},
@@ -319,6 +341,7 @@ interface Actions {
   activateProgram: (id: string | null, startDate?: ISODate) => void;
   deleteCustomProgram: (id: string) => void;
   setCoach: (p: Partial<CoachSettings>) => void;
+  setAgents: (p: Partial<AgentSettings>) => void;
   importState: (s: LockInState) => void;
   reset: () => void;
 }
@@ -337,8 +360,7 @@ export const useStore = create<LockInState & Actions>()(
           if (existing && existing.status !== 'recovery') return s;
           return { sessions: { ...s.sessions, [id]: { ...emptySession(), startedAt: Date.now(), date } } };
         }),
-      updateSession: (id, fn) =>
-        set((s) => ({ sessions: { ...s.sessions, [id]: fn(s.sessions[id] ?? emptySession()) } })),
+      updateSession: (id, fn) => set((s) => ({ sessions: { ...s.sessions, [id]: fn(s.sessions[id] ?? emptySession()) } })),
       setSet: (sessionId, exerciseId, idx, patch) =>
         set((s) => {
           const sess = s.sessions[sessionId] ?? emptySession();
@@ -415,10 +437,8 @@ export const useStore = create<LockInState & Actions>()(
         set((s) => ({
           nutrition: { ...s.nutrition, days: { ...s.nutrition.days, [date]: { ...s.nutrition.days[date], ...p } } },
         })),
-      acknowledgeWeek: (w) =>
-        set((s) => ({ weeksAcknowledged: Array.from(new Set([...s.weeksAcknowledged, w])) })),
-      acknowledgeBlock: (b) =>
-        set((s) => ({ blockAcknowledged: Array.from(new Set([...s.blockAcknowledged, b])) })),
+      acknowledgeWeek: (w) => set((s) => ({ weeksAcknowledged: Array.from(new Set([...s.weeksAcknowledged, w])) })),
+      acknowledgeBlock: (b) => set((s) => ({ blockAcknowledged: Array.from(new Set([...s.blockAcknowledged, b])) })),
       setHswRestricted: (v) => set(() => ({ hswRestricted: v })),
       saveExtra: (date, a) =>
         set((s) => {
@@ -442,8 +462,7 @@ export const useStore = create<LockInState & Actions>()(
           }
           return { devices };
         }),
-      setIntegration: (k, p) =>
-        set((s) => ({ integrations: { ...s.integrations, [k]: { enabled: false, ...s.integrations[k], ...p } } })),
+      setIntegration: (k, p) => set((s) => ({ integrations: { ...s.integrations, [k]: { enabled: false, ...s.integrations[k], ...p } } })),
       activateBlock: (b) =>
         set((s) => {
           const importedBlocks = { ...s.importedBlocks, [b.block.number]: b };
@@ -480,9 +499,11 @@ export const useStore = create<LockInState & Actions>()(
           return { customPrograms, sessions, reschedule, activeProgramId: s.activeProgramId === id ? undefined : s.activeProgramId };
         }),
       setCoach: (p) => set((s) => ({ coach: { ...s.coach, ...p } })),
+      setAgents: (p) => set((s) => ({ agents: { enabled: false, ...s.agents, ...p } })),
       importState: (incoming) =>
         set(() => {
-          const merged = { ...initialState, ...incoming };
+          const merged = { ...initialState, ...migrateState(incoming) };
+          setPersonalActive(!!merged.settings.personal);
           syncImportedBlocks(Object.values(merged.importedBlocks ?? {}).map((x) => x.block));
           const active = merged.activeProgramId ? merged.customPrograms[merged.activeProgramId] : undefined;
           activateCustomProgram(active ? programFor(active) : null);
@@ -491,6 +512,7 @@ export const useStore = create<LockInState & Actions>()(
         }),
       reset: () =>
         set(() => {
+          setPersonalActive(false);
           syncImportedBlocks([]);
           activateCustomProgram(null);
           return { ...initialState };
@@ -499,15 +521,60 @@ export const useStore = create<LockInState & Actions>()(
     {
       name: 'lockin.v1',
       storage: createJSONStorage(() => (Capacitor.isNativePlatform() ? nativeStorage : localStorage)),
-      version: 1,
       partialize: (s) => {
         // Persist data only (actions are recreated).
-        const { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted, importedBlocks, devices, integrations, extras, customPrograms, activeProgramId, coach } = s;
-        return { version, settings, sessions, readiness, retests, reschedule, physique, photoKeys, nutrition, weeksAcknowledged, blockAcknowledged, hswRestricted, importedBlocks, devices, integrations, extras, customPrograms, activeProgramId, coach };
+        const {
+          version,
+          settings,
+          sessions,
+          readiness,
+          retests,
+          reschedule,
+          physique,
+          photoKeys,
+          nutrition,
+          weeksAcknowledged,
+          blockAcknowledged,
+          hswRestricted,
+          importedBlocks,
+          devices,
+          integrations,
+          extras,
+          customPrograms,
+          activeProgramId,
+          coach,
+          agents,
+        } = s;
+        return {
+          version,
+          settings,
+          sessions,
+          readiness,
+          retests,
+          reschedule,
+          physique,
+          photoKeys,
+          nutrition,
+          weeksAcknowledged,
+          blockAcknowledged,
+          hswRestricted,
+          importedBlocks,
+          devices,
+          integrations,
+          extras,
+          customPrograms,
+          activeProgramId,
+          coach,
+          agents,
+        };
       },
+      // Version 2: the 16-week build stopped being everyone's default. Installs that ran it keep it.
+      version: 2,
+      migrate: (persisted) => migrateState(persisted as Partial<LockInState>) as unknown as LockInState & Actions,
       // imported programs must be registered before anything reads the schedule
       onRehydrateStorage: () => (s) => {
         if (!s) return;
+        setPersonalActive(!!s.settings?.personal);
         syncImportedBlocks(Object.values(s.importedBlocks ?? {}).map((x) => x.block));
         const active = s.activeProgramId ? s.customPrograms?.[s.activeProgramId] : undefined;
         activateCustomProgram(active ? programFor(active) : null);
@@ -515,6 +582,17 @@ export const useStore = create<LockInState & Actions>()(
     },
   ),
 );
+
+/**
+ * Older saves (version 1) ran the 16-week build by default, so a save that was set up keeps it
+ * as its personal program. New installs start with no program.
+ */
+export function migrateState<T extends Partial<LockInState>>(s: T): T {
+  if (!s || typeof s !== 'object') return s;
+  if ((s.version ?? 1) >= 2 || !s.settings) return { ...s, version: 2 };
+  const ranBuild = s.settings.onboarded && s.settings.personal === undefined;
+  return { ...s, version: 2, settings: ranBuild ? { ...s.settings, personal: true } : s.settings };
+}
 
 /** Plain data snapshot (for exports & pure metric functions). */
 export function snapshot(): LockInState {
@@ -540,6 +618,7 @@ export function snapshot(): LockInState {
     activeProgramId: s.activeProgramId,
     // Exports and backups never include the API key.
     coach: { ...s.coach, apiKey: undefined },
+    agents: s.agents,
   };
 }
 

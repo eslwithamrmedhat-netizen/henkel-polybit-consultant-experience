@@ -4,7 +4,7 @@ import { Card, Eyebrow } from '@/components/ui';
 import { loadsDroppingTwoSessions } from '@/domain/metrics';
 import { dayLoad } from '@/domain/extra';
 import { todayISO } from '@/domain/schedule';
-import { isDefaultProgram } from '@/program/program';
+import { isPersonalProgram } from '@/program/program';
 import { useAppState } from '@/store/hooks';
 
 export function FuelCard({ compact }: { compact?: boolean }) {
@@ -16,8 +16,8 @@ export function FuelCard({ compact }: { compact?: boolean }) {
   return (
     <Shell compact={compact} onClick={compact ? () => nav('/more/fuel') : undefined}>
       <div className="flex items-center justify-between">
-        <Eyebrow>{isDefaultProgram() ? 'Fuel the build' : 'Fuel'}</Eyebrow>
-        {isDefaultProgram() && <span className="chip">Maintenance phase</span>}
+        <Eyebrow>{isPersonalProgram() ? 'Fuel the build' : 'Fuel'}</Eyebrow>
+        {isPersonalProgram() && <span className="chip">Maintenance phase</span>}
       </div>
       {dropping ? (
         <div className="mt-3">
@@ -32,7 +32,7 @@ export function FuelCard({ compact }: { compact?: boolean }) {
         </div>
       ) : (
         <p className="text-[13.5px] text-ink/85 mt-3 leading-relaxed">
-          {isDefaultProgram()
+          {isPersonalProgram()
             ? 'Maintenance. That’s what lets the A-lifts climb across the block.'
             : 'Protein at every meal, water through the day. Eat for the work you’re doing, then judge the weekly trend.'}
         </p>
