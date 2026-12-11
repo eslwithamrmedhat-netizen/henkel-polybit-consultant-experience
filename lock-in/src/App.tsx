@@ -16,6 +16,9 @@ import ProgramPreview from './features/coach/ProgramPreview';
 import Validation from './features/dev/Validation';
 import FormCheck from './features/form/FormCheck';
 import FormReport from './features/form/FormReport';
+import LabHome from './features/lab/LabHome';
+import LabRun from './features/lab/LabRun';
+import LabReport from './features/lab/LabReport';
 import ImportProgram from './features/import/ImportProgram';
 import Integrations from './features/integrations/Integrations';
 import NotificationsPage from './features/notifications/NotificationsPage';
@@ -78,7 +81,7 @@ function usePhase() {
   useEffect(() => {
     const m = loc.pathname.match(/^\/session\/(.+)$/);
     const sessionDeload = m ? !!findSession(m[1])?.session.deload : undefined;
-    const phase = sessionDeload ?? deload ? 'deload' : 'build';
+    const phase = (sessionDeload ?? deload) ? 'deload' : 'build';
     document.documentElement.dataset.phase = phase;
   }, [loc.pathname, deload]);
 }
@@ -94,13 +97,7 @@ function Shell() {
   return (
     <div className="mx-auto w-full max-w-lg md:max-w-2xl min-h-screen">
       <AnimatePresence mode="wait">
-        <motion.main
-          key={loc.pathname}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-        >
+        <motion.main key={loc.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}>
           <Routes location={loc}>
             <Route path="/" element={<Home />} />
             <Route path="/week" element={<WeekView />} />
@@ -121,6 +118,9 @@ function Shell() {
             <Route path="/timer" element={<TimerPage />} />
             <Route path="/form" element={<FormCheck />} />
             <Route path="/form/r/:id" element={<FormReport />} />
+            <Route path="/lab" element={<LabHome />} />
+            <Route path="/lab/new/:test" element={<LabRun />} />
+            <Route path="/lab/r/:id" element={<LabReport />} />
             <Route path="/mind" element={<Mind />} />
             <Route path="/studio" element={<Studio />} />
             <Route path="/mind/write" element={<WriteEntry />} />

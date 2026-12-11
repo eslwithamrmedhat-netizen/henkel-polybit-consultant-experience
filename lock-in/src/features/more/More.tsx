@@ -1,4 +1,23 @@
-import { Aperture, Award, Bell, NotebookPen, ScanLine, BookOpen, Timer, ChevronRight, ClipboardCheck, Download, FileUp, FlaskConical, HeartPulse, Scale, Settings, Sparkles, Utensils } from 'lucide-react';
+import {
+  Activity,
+  Aperture,
+  Award,
+  Bell,
+  NotebookPen,
+  ScanLine,
+  BookOpen,
+  Timer,
+  ChevronRight,
+  ClipboardCheck,
+  Download,
+  FileUp,
+  FlaskConical,
+  HeartPulse,
+  Scale,
+  Settings,
+  Sparkles,
+  Utensils,
+} from 'lucide-react';
 import { isDefaultProgram, PROGRAM } from '@/program/program';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -31,9 +50,15 @@ export default function More() {
       <div className="px-4 mt-4 space-y-3">
         <Card className="divide-y divide-line">
           {Row({ icon: <Award size={18} />, title: 'XP & ACHIEVEMENTS', sub: `${lvl.name} · ${xp} XP · ${earned}/7 EARNED`, to: '/more/achievements' })}
-          {Row({ icon: <Sparkles size={18} />, title: 'AI COACH', sub: isDefaultProgram() ? 'BUILD A PROGRAM FOR ANY SPORT' : `RUNNING ${PROGRAM.name} · YOUR PROGRAMS`, to: isDefaultProgram() ? '/coach' : '/coach/programs' })}
+          {Row({
+            icon: <Sparkles size={18} />,
+            title: 'AI COACH',
+            sub: isDefaultProgram() ? 'BUILD A PROGRAM FOR ANY SPORT' : `RUNNING ${PROGRAM.name} · YOUR PROGRAMS`,
+            to: isDefaultProgram() ? '/coach' : '/coach/programs',
+          })}
           {isDefaultProgram() && Row({ icon: <ClipboardCheck size={18} />, title: 'BLOCK REVIEW', sub: 'RE-TESTS · DECISION RULES · EXPORT', to: '/review' })}
           {Row({ icon: <ScanLine size={18} />, title: 'FORM CHECK', sub: 'FILM A SET · EVERY REP GRADED · BAR SPEED', to: '/form' })}
+          {Row({ icon: <Activity size={18} />, title: 'MOVEMENT LAB', sub: 'LEFT VS RIGHT · KNEES · HIPS · JUMPS · 3D', to: '/lab' })}
           {Row({ icon: <NotebookPen size={18} />, title: 'JOURNAL', sub: 'MOOD · REFLECT · TWO-WEEK CHECK · PRIVATE', to: '/mind' })}
           {Row({ icon: <Aperture size={18} />, title: 'STUDIO', sub: 'LOOKS · COLOUR · INSTAGRAM EXPORT', to: '/studio' })}
           {Row({ icon: <Utensils size={18} />, title: 'FUEL THE BUILD', sub: 'MAINTENANCE PHASE', to: '/more/fuel' })}

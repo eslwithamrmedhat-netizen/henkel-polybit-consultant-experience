@@ -102,19 +102,7 @@ export function TrendMark({ trend, className }: { trend: Trend; className?: stri
 }
 
 /** Bottom sheet modal. */
-export function Sheet({
-  open,
-  onClose,
-  title,
-  children,
-  tall,
-}: {
-  open: boolean;
-  onClose: () => void;
-  title?: ReactNode;
-  children: ReactNode;
-  tall?: boolean;
-}) {
+export function Sheet({ open, onClose, title, children, tall }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; tall?: boolean }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -128,10 +116,7 @@ export function Sheet({
           <div className="absolute inset-0 bg-black/75" onClick={onClose} />
           <motion.div
             role="dialog"
-            className={cx(
-              'relative w-full max-w-lg glass rounded-t-[18px] md:rounded-[14px] pb-safe overflow-y-auto',
-              tall ? 'max-h-[92vh]' : 'max-h-[85vh]',
-            )}
+            className={cx('relative w-full max-w-lg glass rounded-t-[18px] md:rounded-[14px] pb-safe overflow-y-auto', tall ? 'max-h-[92vh]' : 'max-h-[85vh]')}
             initial={{ y: 60, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 60, opacity: 0 }}
@@ -185,10 +170,7 @@ export function Scale({
                 haptic();
                 onChange(n);
               }}
-              className={cx(
-                'flex-1 h-11 rounded-[10px] mono text-[16px] transition-all',
-                active ? (hot ? 'bg-stop text-white' : 'bg-ink text-bg font-semibold') : 'bg-surface-2 text-muted',
-              )}
+              className={cx('flex-1 h-11 rounded-[10px] mono text-[16px] transition-all', active ? (hot ? 'bg-stop text-white' : 'bg-ink text-bg font-semibold') : 'bg-surface-2 text-muted')}
             >
               {n}
             </button>
@@ -205,28 +187,14 @@ export function Scale({
   );
 }
 
-export function Segmented<T extends string>({
-  options,
-  value,
-  onChange,
-  className,
-}: {
-  options: { value: T; label: string }[];
-  value: T;
-  onChange: (v: T) => void;
-  className?: string;
-}) {
+export function Segmented<T extends string>({ options, value, onChange, className }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; className?: string }) {
   return (
     <div className={cx('flex border-b border-line-2', className)}>
       {options.map((o) => (
-        <button
-          key={o.value}
-          onClick={() => onChange(o.value)}
-          className={cx('relative flex-1 h-11 text-[15px] font-semibold transition-colors', value === o.value ? 'text-ink' : 'text-muted')}
-        >
-          {value === o.value && (
-            <motion.div layoutId={`seg-${options.map((x) => x.value).join('')}`} className="absolute inset-x-0 -bottom-px h-0.5 bg-accent" />
-          )}
+        <button key={o.value} onClick={() => onChange(o.value)} className={cx('relative flex-1 h-11 text-[15px] font-semibold transition-colors', value === o.value ? 'text-ink' : 'text-muted')}>
+          {/* CSS, not a shared-layout animation: switching tabs unmounts a layoutId element, which
+              leaves the page's exit waiting forever, so the next navigation stalls. */}
+          <span aria-hidden className={cx('absolute inset-x-0 -bottom-px h-0.5 bg-accent transition-opacity duration-200', value === o.value ? 'opacity-100' : 'opacity-0')} />
           <span className="relative">{o.label}</span>
         </button>
       ))}
@@ -255,19 +223,7 @@ export function ScreenHeader({ eyebrow, title, back, right }: { eyebrow?: ReactN
 }
 
 /** Minimal line chart. */
-export function Sparkline({
-  values,
-  width = 280,
-  height = 64,
-  lowerBetter,
-  labels,
-}: {
-  values: number[];
-  width?: number;
-  height?: number;
-  lowerBetter?: boolean;
-  labels?: string[];
-}) {
+export function Sparkline({ values, width = 280, height = 64, lowerBetter, labels }: { values: number[]; width?: number; height?: number; lowerBetter?: boolean; labels?: string[] }) {
   if (values.length === 0)
     return (
       <div className="grid place-items-center text-dim eyebrow" style={{ height }}>
@@ -291,7 +247,15 @@ export function Sparkline({
         <line key={f} x1={0} x2={width} y1={height * f} y2={height * f} stroke="var(--line)" strokeDasharray="2 4" />
       ))}
       {values.length > 1 && (
-        <motion.path d={d} fill="none" stroke="var(--accent)" strokeWidth={1.8} initial={{ pathLength: 0 } as never} animate={{ pathLength: 1 } as never} transition={{ duration: 1, ease: 'easeOut' }} />
+        <motion.path
+          d={d}
+          fill="none"
+          stroke="var(--accent)"
+          strokeWidth={1.8}
+          initial={{ pathLength: 0 } as never}
+          animate={{ pathLength: 1 } as never}
+          transition={{ duration: 1, ease: 'easeOut' }}
+        />
       )}
       {xs.map((x, i) => (
         <g key={i}>
@@ -329,7 +293,9 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
 export function Switch({ on, danger }: { on: boolean; danger?: boolean }) {
   return (
     <span className={cx('relative h-[28px] w-[48px] rounded-full transition-colors shrink-0', on ? (danger ? 'bg-stop' : 'bg-accent') : 'bg-surface-3')}>
-      <motion.span layout className={cx('absolute top-[3px] h-[22px] w-[22px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.25)]', on ? 'right-[3px]' : 'left-[3px]')} />
+      {/* CSS, not a framer-motion layout element: one that unmounts inside a page (a setup step
+          giving way to a progress step) leaves the page's exit waiting forever, and navigation stalls. */}
+      <span className={cx('absolute top-[3px] h-[22px] w-[22px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.25)] transition-[left] duration-200', on ? 'left-[23px]' : 'left-[3px]')} />
     </span>
   );
 }

@@ -1,4 +1,4 @@
-import { Camera, ChevronRight, Info, Upload, Video, Zap } from 'lucide-react';
+import { Activity, Camera, ChevronRight, Info, Upload, Video, Zap } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Card, cx, Eyebrow, ScreenHeader } from '@/components/ui';
@@ -43,7 +43,9 @@ export default function FormCheck() {
   const liveRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    listChecks().then(setHistory).catch(() => setHistory([]));
+    listChecks()
+      .then(setHistory)
+      .catch(() => setHistory([]));
     return () => abort.current?.abort();
   }, []);
 
@@ -167,11 +169,11 @@ export default function FormCheck() {
           <div className="mt-4 h-2 rounded-lg bg-surface-3 overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
             <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${p ? pct : 4}%` }} />
           </div>
-          <p className="mono text-[12px] text-muted mt-3">
-            {p ? `${p.done} / ${p.total} frames${p.etaSec != null ? ` · ~${fmtEta(p.etaSec)} LEFT` : ''}` : 'First time: About 40 MB downloads once'}
-          </p>
+          <p className="mono text-[12px] text-muted mt-3">{p ? `${p.done} / ${p.total} frames${p.etaSec != null ? ` · ~${fmtEta(p.etaSec)} LEFT` : ''}` : 'First time: About 40 MB downloads once'}</p>
           {p?.model === 'full' && <p className="text-[12.5px] text-dim mt-2">This phone is slower, so the faster pose model is being used.</p>}
-          <p className="text-[13px] text-muted mt-4 leading-relaxed">The tracking runs on this phone. Your clip stays on this phone for the replay; only a few stills go to the AI coach for notes, and only if you ask. Keep this screen open.</p>
+          <p className="text-[13px] text-muted mt-4 leading-relaxed">
+            The tracking runs on this phone. Your clip stays on this phone for the replay; only a few stills go to the AI coach for notes, and only if you ask. Keep this screen open.
+          </p>
           <button
             className="btn btn-quiet w-full mt-5"
             onClick={() => {
@@ -219,9 +221,7 @@ export default function FormCheck() {
           {!TESTED.has(lift) && (
             <Card className="p-4 flex gap-3">
               <Info size={18} className="text-caution shrink-0 mt-0.5" />
-              <p className="text-[13px] text-muted leading-relaxed">
-                Rep counting and bar speed for this lift are less tested than for squats, deadlifts and push-ups. Treat the grades as a guide.
-              </p>
+              <p className="text-[13px] text-muted leading-relaxed">Rep counting and bar speed for this lift are less tested than for squats, deadlifts and push-ups. Treat the grades as a guide.</p>
             </Card>
           )}
           <Card className="p-4">
@@ -250,11 +250,23 @@ export default function FormCheck() {
             <Eyebrow>Optional · Makes it more accurate</Eyebrow>
             <label className="block">
               <span className="text-[13px] text-muted">Your height (cm): turns pixels into real distances and bar speed</span>
-              <input className="field field-left mt-1.5 !font-sans !text-[15px]" inputMode="numeric" value={height} onChange={(e) => setHeight(e.target.value.replace(/[^\d.]/g, ''))} placeholder="e.g. 178" />
+              <input
+                className="field field-left mt-1.5 !font-sans !text-[15px]"
+                inputMode="numeric"
+                value={height}
+                onChange={(e) => setHeight(e.target.value.replace(/[^\d.]/g, ''))}
+                placeholder="e.g. 178"
+              />
             </label>
             <label className="block">
               <span className="text-[13px] text-muted">Weight on the bar (kg)</span>
-              <input className="field field-left mt-1.5 !font-sans !text-[15px]" inputMode="decimal" value={load} onChange={(e) => setLoad(e.target.value.replace(/[^\d.]/g, ''))} placeholder="e.g. 100" />
+              <input
+                className="field field-left mt-1.5 !font-sans !text-[15px]"
+                inputMode="decimal"
+                value={load}
+                onChange={(e) => setLoad(e.target.value.replace(/[^\d.]/g, ''))}
+                placeholder="e.g. 100"
+              />
             </label>
             <label className="block">
               <span className="text-[13px] text-muted">Anything the coach should know</span>
@@ -289,15 +301,19 @@ export default function FormCheck() {
           </span>
           <ChevronRight size={16} className="text-dim" />
         </button>
+        <button onClick={() => nav('/lab')} className="card w-full flex items-center gap-3 p-4 text-left">
+          <Activity size={20} className="text-accent-hi shrink-0" />
+          <span className="flex-1 min-w-0">
+            <span className="block display-wide text-[13px]">Movement lab · Left vs right</span>
+            <span className="block text-[13px] text-muted mt-1 leading-snug">Single-leg squats, squats and jumps for you, your trainer or physio: knee angles, hip drop, jump height, 3D view.</span>
+          </span>
+          <ChevronRight size={16} className="text-dim" />
+        </button>
         <Card className="p-4">
           <Eyebrow>Or pick the lift</Eyebrow>
           <div className="grid grid-cols-2 gap-2 mt-3">
             {EXERCISE_LIST.map((id) => (
-              <button
-                key={id}
-                onClick={() => setPhase({ kind: 'setup', lift: id })}
-                className="text-left rounded-lg bg-surface-2 px-3.5 py-3 active:bg-surface-3"
-              >
+              <button key={id} onClick={() => setPhase({ kind: 'setup', lift: id })} className="text-left rounded-lg bg-surface-2 px-3.5 py-3 active:bg-surface-3">
                 <span className="block display-wide text-[12px]">{EXERCISES[id].name}</span>
                 <span className="block eyebrow !text-[12px] mt-1">{EXERCISES[id].bestView === 'front' ? 'Film from the front' : 'Film from the side'}</span>
               </button>
@@ -308,7 +324,8 @@ export default function FormCheck() {
           <div className="flex gap-3">
             <Video size={18} className="text-accent-hi shrink-0 mt-0.5" />
             <p className="text-[13px] text-muted leading-relaxed">
-              Film one set. Lock In tracks 33 body points on every frame, counts your reps, measures bar speed and how much it drops, checks your technique rep by rep and grades each one. Your AI coach can then add notes and pro tips.
+              Film one set. Lock In tracks 33 body points on every frame, counts your reps, measures bar speed and how much it drops, checks your technique rep by rep and grades each one. Your AI
+              coach can then add notes and pro tips.
             </p>
           </div>
         </Card>
@@ -452,11 +469,23 @@ function SportSetup(p: {
           <Eyebrow>Optional · Makes it more accurate</Eyebrow>
           <label className="block">
             <span className="text-[13px] text-muted">Your height (cm): turns pixels into real speeds</span>
-            <input className="field field-left mt-1.5 !font-sans !text-[15px]" inputMode="numeric" value={p.height} onChange={(e) => p.setHeight(e.target.value.replace(/[^\d.]/g, ''))} placeholder="e.g. 178" />
+            <input
+              className="field field-left mt-1.5 !font-sans !text-[15px]"
+              inputMode="numeric"
+              value={p.height}
+              onChange={(e) => p.setHeight(e.target.value.replace(/[^\d.]/g, ''))}
+              placeholder="e.g. 178"
+            />
           </label>
           <label className="block">
             <span className="text-[13px] text-muted">Anything the coach should know</span>
-            <input className="field field-left mt-1.5 !font-sans !text-[15px]" maxLength={300} value={p.note} onChange={(e) => p.setNote(e.target.value)} placeholder="e.g. my left kick feels slower" />
+            <input
+              className="field field-left mt-1.5 !font-sans !text-[15px]"
+              maxLength={300}
+              value={p.note}
+              onChange={(e) => p.setNote(e.target.value)}
+              placeholder="e.g. my left kick feels slower"
+            />
           </label>
         </Card>
         <input ref={recordRef} type="file" accept="video/*" capture="environment" className="hidden" onChange={p.onFile} aria-label="Record a video" />

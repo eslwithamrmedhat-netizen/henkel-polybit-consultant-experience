@@ -10,6 +10,7 @@ import { snapshot, useStore } from '@/store/store';
 import { isArtifact } from '@/native/artifactEnv';
 import { clearMind } from '@/mind/store';
 import { clearMyLooks } from '@/studio/myLooks';
+import { clearLab } from '@/lab/history';
 
 export default function DataPage() {
   const nav = useNavigate();
@@ -55,15 +56,23 @@ export default function DataPage() {
         <Card className="divide-y divide-line">
           {Btn({ icon: <FileJson size={18} />, title: 'EXPORT BACKUP · JSON', sub: 'ALL LOGS AND SETTINGS', onClick: () => exportBackup(false) })}
           {Btn({ icon: <FileJson size={18} />, title: 'BACKUP + PHOTOS · JSON', sub: 'INCLUDES PROGRESS PHOTOS (LARGER FILE)', onClick: () => exportBackup(true) })}
-          {Btn({ icon: <FileSpreadsheet size={18} />, title: 'TRAINING LOG · CSV', sub: 'ONE ROW PER SET, SCORE AND CHECK-IN', onClick: () => downloadText(`lock-in-log-${today}.csv`, logsCsv(snapshot()), 'text/csv') })}
-          {Btn({ icon: <Download size={18} />, title: 'BLOCK REVIEW REPORT · MD', sub: 'FOR A COACH OR AI TO BUILD BLOCK 2', onClick: () => downloadText(`lock-in-block-1-review-${today}.md`, blockReviewMarkdown(snapshot()), 'text/markdown') })}
+          {Btn({
+            icon: <FileSpreadsheet size={18} />,
+            title: 'TRAINING LOG · CSV',
+            sub: 'ONE ROW PER SET, SCORE AND CHECK-IN',
+            onClick: () => downloadText(`lock-in-log-${today}.csv`, logsCsv(snapshot()), 'text/csv'),
+          })}
+          {Btn({
+            icon: <Download size={18} />,
+            title: 'BLOCK REVIEW REPORT · MD',
+            sub: 'FOR A COACH OR AI TO BUILD BLOCK 2',
+            onClick: () => downloadText(`lock-in-block-1-review-${today}.md`, blockReviewMarkdown(snapshot()), 'text/markdown'),
+          })}
           {!isArtifact() && Btn({ icon: <Printer size={18} />, title: 'PRINTABLE SUMMARY', sub: 'PRINT OR SAVE AS PDF', onClick: () => nav('/print') })}
         </Card>
 
         <Eyebrow className="px-1 pt-3">Restore</Eyebrow>
-        <Card className="divide-y divide-line">
-          {Btn({ icon: <Upload size={18} />, title: 'IMPORT BACKUP', sub: 'REPLACES CURRENT DATA', onClick: () => file.current?.click() })}
-        </Card>
+        <Card className="divide-y divide-line">{Btn({ icon: <Upload size={18} />, title: 'IMPORT BACKUP', sub: 'REPLACES CURRENT DATA', onClick: () => file.current?.click() })}</Card>
         <input ref={file} type="file" accept="application/json,.json" className="hidden" onChange={(e) => e.target.files?.[0] && onImport(e.target.files[0])} />
         {msg && <p className="mono text-[12px] text-accent-hi px-1">{msg}</p>}
 
@@ -85,6 +94,7 @@ export default function DataPage() {
             await clearPhotos();
             await clearMind();
             clearMyLooks();
+            await clearLab();
             setConfirmReset(false);
             nav('/', { replace: true });
           }}

@@ -6,7 +6,7 @@
  */
 import type { PoseFrame, PoseTrack } from './types';
 
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
 
 export interface Truth {
   reps: { mcv: number; pcv: number; rom: number; bottomT: number }[];
@@ -31,7 +31,7 @@ export interface CameraOpts {
   seed?: number;
 }
 
-function rng(seed: number) {
+export function rng(seed: number) {
   let a = seed >>> 0;
   const next = () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -76,7 +76,7 @@ function body(p: {
   return L;
 }
 
-function film(frames: (V3[] | null)[], t: number[], cam: CameraOpts, nearZSign = 1): PoseTrack {
+export function film(frames: (V3[] | null)[], t: number[], cam: CameraOpts, nearZSign = 1): PoseTrack {
   const fps = cam.fps ?? 30;
   const W = cam.width ?? 1080;
   const Hh = cam.height ?? 1920;
