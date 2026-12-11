@@ -108,3 +108,23 @@ export const TECHNIQUE_NOTES_SCHEMA = obj({
   nextTime: str,
   caveats: str,
 });
+
+/** The Studio's AI grade: the final value of every slider, plus two short sentences. */
+const num = { type: 'number' } as const;
+export const GRADE_SCHEMA = obj({
+  scene: str,
+  exposure: num,
+  contrast: num,
+  highlights: num,
+  shadows: num,
+  whites: num,
+  blacks: num,
+  temp: num,
+  tint: num,
+  vibrance: num,
+  saturation: num,
+  sky: num,
+  skin: num,
+  sharpen: num,
+  why: str,
+});

@@ -1,26 +1,28 @@
 /**
- * One place that builds every Claude request the coach makes. The app (own-key mode) sends
+ * One place that builds every Claude request the app makes. The app (own-key mode) sends
  * these through the SDK, and the server edge function checks incoming requests against them,
- * so the server can only ever be used to write training programs.
+ * so the server can only be used for the coach's own jobs: programs, form and technique notes,
+ * and the Studio's AI grade.
  */
 import type { BetaContentBlockParam, BetaMessageStreamParams } from '@anthropic-ai/sdk/resources/beta/messages/messages';
 import { blueprintRequest, COACH_MODEL, fileLabel, phaseRequest, SYSTEM_PROMPT } from './prompt';
 import type { FormAnalysis } from '@/form/types';
 import { FORM_SYSTEM, formRequestText, stillLabel, type FormContext } from './formPrompt';
 import type { MovementAnalysis } from '@/form/movement';
-import { BLUEPRINT_SCHEMA, FORM_NOTES_SCHEMA, PHASE_SCHEMA, TECHNIQUE_NOTES_SCHEMA } from './schema';
+import { BLUEPRINT_SCHEMA, FORM_NOTES_SCHEMA, GRADE_SCHEMA, PHASE_SCHEMA, TECHNIQUE_NOTES_SCHEMA } from './schema';
+import { GRADE_SYSTEM, GRADE_TEXT_MAX, gradeRequestText, type GradeInput } from './gradePrompt';
 import { TECHNIQUE_SYSTEM, techniqueRequestText } from './techniquePrompt';
 import type { Blueprint, CoachAnswers, CoachFile } from './types';
 
 /** Server-side fallbacks: if a request is refused, the API retries it on a fallback model. */
 export const COACH_BETAS = ['server-side-fallback-2026-07-01'];
 
-export const MAX_TOKENS = { blueprint: 8000, phase: 32000, form: 6000, technique: 6000 } as const;
-export const EFFORT = { blueprint: 'high', phase: 'medium', form: 'high', technique: 'high' } as const;
+export const MAX_TOKENS = { blueprint: 8000, phase: 32000, form: 6000, technique: 6000, grade: 4000 } as const;
+export const EFFORT = { blueprint: 'high', phase: 'medium', form: 'high', technique: 'high', grade: 'medium' } as const;
 
 type Kind = keyof typeof MAX_TOKENS;
-const SYSTEM: Record<Kind, string> = { blueprint: SYSTEM_PROMPT, phase: SYSTEM_PROMPT, form: FORM_SYSTEM, technique: TECHNIQUE_SYSTEM };
-const SCHEMA: Record<Kind, unknown> = { blueprint: BLUEPRINT_SCHEMA, phase: PHASE_SCHEMA, form: FORM_NOTES_SCHEMA, technique: TECHNIQUE_NOTES_SCHEMA };
+const SYSTEM: Record<Kind, string> = { blueprint: SYSTEM_PROMPT, phase: SYSTEM_PROMPT, form: FORM_SYSTEM, technique: TECHNIQUE_SYSTEM, grade: GRADE_SYSTEM };
+const SCHEMA: Record<Kind, unknown> = { blueprint: BLUEPRINT_SCHEMA, phase: PHASE_SCHEMA, form: FORM_NOTES_SCHEMA, technique: TECHNIQUE_NOTES_SCHEMA, grade: GRADE_SCHEMA };
 
 /** A still from a form-check clip: JPEG (base64, no data: prefix) with the skeleton drawn on. */
 export interface FormStill {
@@ -33,7 +35,9 @@ export type CoachCall =
   | { kind: 'blueprint'; answers: CoachAnswers; files?: CoachFile[] }
   | { kind: 'phase'; answers: CoachAnswers; blueprint: Blueprint; index: number }
   | { kind: 'form'; analysis: FormAnalysis; context: FormContext; stills?: FormStill[] }
-  | { kind: 'technique'; movement: MovementAnalysis; context: FormContext; stills?: FormStill[] };
+  | { kind: 'technique'; movement: MovementAnalysis; context: FormContext; stills?: FormStill[] }
+  /** One JPEG (base64, at most STILL_LIMITS.chars) of the picture to grade. */
+  | { kind: 'grade'; image: string; input: GradeInput };
 
 /** Stills sent with a form check, enforced in the app and again on the server. */
 export const STILL_LIMITS = { count: 4, chars: 700_000 } as const;
@@ -68,10 +72,7 @@ function fileBlock(f: Pick<CoachFile, 'kind' | 'mediaType' | 'data' | 'name'>): 
 function blueprintContent(answers: CoachAnswers, files: CoachFile[]): string | BetaContentBlockParam[] {
   const text = blueprintRequest(answers, files);
   if (!files.length) return text;
-  return [
-    ...files.flatMap((f, i): BetaContentBlockParam[] => [{ type: 'text', text: fileLabel(f, i) }, fileBlock(f)]),
-    { type: 'text', text },
-  ];
+  return [...files.flatMap((f, i): BetaContentBlockParam[] => [{ type: 'text', text: fileLabel(f, i) }, fileBlock(f)]), { type: 'text', text }];
 }
 
 /** The form- and technique-check message: each still with its label first, then the measurements. */
@@ -83,6 +84,14 @@ function stillsContent(text: string, all: FormStill[] = []): string | BetaConten
       { type: 'text', text: stillLabel(s, i) },
       { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: s.data } },
     ]),
+    { type: 'text', text },
+  ];
+}
+
+/** The AI grade message: the picture, then the measurements and wishes. */
+function gradeContent(image: string, text: string): BetaContentBlockParam[] {
+  return [
+    { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } },
     { type: 'text', text },
   ];
 }
@@ -108,7 +117,9 @@ export function coachParams(call: CoachCall): BetaMessageStreamParams {
         ? phaseRequest(call.answers, call.blueprint, call.index)
         : call.kind === 'form'
           ? stillsContent(formRequestText(call.analysis, call.context), call.stills)
-          : stillsContent(techniqueRequestText(call.movement, call.context), call.stills);
+          : call.kind === 'technique'
+            ? stillsContent(techniqueRequestText(call.movement, call.context), call.stills)
+            : gradeContent(call.image, gradeRequestText(call.input));
   return build(call.kind, content);
 }
 
@@ -140,11 +151,23 @@ export function vetCoachBody(body: unknown): BetaMessageStreamParams | null {
     content = m.content;
   } else {
     // Only the blueprint request carries files, and only the form and technique checks carry stills.
-    const blocks = kind === 'blueprint' ? vetFileBlocks(m.content) : kind === 'form' || kind === 'technique' ? vetStillBlocks(m.content) : null;
+    const blocks = kind === 'blueprint' ? vetFileBlocks(m.content) : kind === 'form' || kind === 'technique' ? vetStillBlocks(m.content) : kind === 'grade' ? vetGradeBlocks(m.content) : null;
     if (!blocks) return null;
     content = blocks;
   }
   return build(kind, content);
+}
+
+/** Checks an AI grade message: exactly one JPEG, then one short text. */
+export function vetGradeBlocks(content: unknown): BetaContentBlockParam[] | null {
+  if (!Array.isArray(content) || content.length !== 2) return null;
+  const img = content[0] as { type?: unknown; source?: { type?: unknown; media_type?: unknown; data?: unknown } };
+  const src = img?.source;
+  if (img?.type !== 'image' || src?.type !== 'base64' || src.media_type !== 'image/jpeg') return null;
+  if (typeof src.data !== 'string' || !src.data || src.data.length > STILL_LIMITS.chars || !BASE64.test(src.data)) return null;
+  const last = content[1] as { type?: unknown; text?: unknown };
+  if (last?.type !== 'text' || typeof last.text !== 'string' || !last.text || last.text.length > GRADE_TEXT_MAX) return null;
+  return gradeContent(src.data, last.text);
 }
 
 const STILL_LABEL = /^<still index="[1-4]" t="\d{1,3}\.\d{2}">[^<>"\n\r]{0,60}<\/still>$/;

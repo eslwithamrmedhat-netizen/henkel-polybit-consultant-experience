@@ -2,8 +2,8 @@
  * LOCK IN coach server: a Netlify Edge Function that holds the Anthropic API key.
  *
  * The app's SDK client points its baseURL here. Each request is checked against the coach's
- * own prompt and schemas (`vetCoachBody`) and rebuilt from them, so this endpoint can only
- * write training programs. Claude's streamed answer is piped straight back without parsing,
+ * own prompt and schemas (`vetCoachBody`) and rebuilt from them, so this endpoint can only do
+ * the coach's own jobs (programs, form notes, the Studio's AI grade). Claude's streamed answer is piped straight back without parsing,
  * which keeps edge CPU time tiny while a long program is written.
  *
  * Bundled into netlify/edge-functions/coach.js by `npm run build:edge`.

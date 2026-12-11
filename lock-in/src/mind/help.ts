@@ -1,8 +1,9 @@
 /**
  * Where to get help. 998 and 999 are the UAE emergency numbers. Support lines change, so they
  * come from findahelpline.com, which keeps a checked list per country (the root is linked: the
- * per-country page could not be loaded from the build machine to confirm its address). A national line
- * (800 4673, reported in the press) is not hardcoded until it is confirmed on an official page.
+ * per-country page could not be loaded from the build machine to confirm its address). The national
+ * Mental Support Line, 800 HOPE (800 4673), is listed on u.ae and on the page of the Emirates
+ * Foundation, which runs it (Arabic and English, call or WhatsApp; the two pages give different hours, so none are shown).
  * Last checked 11 December 2026.
  */
 export const HELP_CHECKED = '11 Dec 2026';
@@ -28,6 +29,12 @@ export const EMERGENCY: HelpLine[] = [
 ];
 
 export const SUPPORT: HelpLine[] = [
+  {
+    name: 'Mental Support Line',
+    detail: 'UAE national line, 800 HOPE. Free and confidential, in Arabic and English. Call or WhatsApp.',
+    tel: '8004673',
+    shown: '800 4673',
+  },
   {
     name: 'Support lines near you',
     detail: 'Free, confidential lines to talk to someone. Pick your country; kept up to date.',

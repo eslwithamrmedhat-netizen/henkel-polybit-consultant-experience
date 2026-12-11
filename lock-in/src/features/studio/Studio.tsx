@@ -1,4 +1,4 @@
-import { Columns2, ImagePlus, Plus, RotateCcw, Share2, Sparkles, Trash2, X } from 'lucide-react';
+import { Columns2, ImagePlus, Plus, RotateCcw, Share2, Sparkles, Trash2, Wand2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cx, Eyebrow, haptic, ScreenHeader, Segmented, Sheet } from '@/components/ui';
 import { saveFile } from '@/native/artifactEnv';
@@ -6,7 +6,12 @@ import { autoGrade, buildLut, cubeFile, type Grade, lookGrade, LOOKS, NEUTRAL } 
 import { ASPECTS, type Aspect, frameFor } from '@/studio/frame';
 import { Grader } from '@/studio/gl';
 import { exportClip, exportPhoto, loadMedia, type Media, MediaError, recorderFormat, startExportSession, type VideoExport } from '@/studio/media';
-import { addMyLook, loadMyLooks, removeMyLook, type MyLook } from '@/studio/myLooks';
+import { addMyLook, aiConsented, loadMyLooks, loadStyle, removeMyLook, saveStyle, setAiConsent, type MyLook } from '@/studio/myLooks';
+import { aiGrade } from '@/studio/ai';
+import { CoachError } from '@/coach/ai';
+import { WISH_MAX } from '@/coach/gradePrompt';
+import { useStore } from '@/store/store';
+import { coachMode } from '../coach/runner';
 
 interface Edit {
   lookId: string;
@@ -21,6 +26,8 @@ interface Item {
   media: Media;
   edit: Edit;
   thumb: string;
+  /** What the AI said about its grade. */
+  ai?: string;
 }
 
 const START: Edit = { lookId: 'natural', strength: 100, adjust: NEUTRAL, aspect: 'full', pos: 0 };
@@ -245,6 +252,14 @@ export default function Studio() {
   const [mine, setMine] = useState<MyLook[]>(() => loadMyLooks());
   const [busy, setBusy] = useState<{ i: number; n: number; f: number; video: boolean } | null>(null);
   const [results, setResults] = useState<Result[] | null>(null);
+  const mode = coachMode(useStore((st) => st.coach));
+  const [wish, setWish] = useState('');
+  const [style, setStyle] = useState(() => loadStyle());
+  const [styleOpen, setStyleOpen] = useState(false);
+  const [aiBusy, setAiBusy] = useState<{ i: number; n: number } | null>(null);
+  const [aiNote, setAiNote] = useState<string | null>(null);
+  const [consent, setConsent] = useState<'one' | 'all' | null>(null);
+  const aiAbort = useRef<AbortController | null>(null);
   const abort = useRef<AbortController | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const item = items[active];
@@ -286,6 +301,46 @@ export default function Studio() {
     if (it.media.kind === 'video') URL.revokeObjectURL(it.media.url);
     setItems((xs) => xs.filter((_, j) => j !== i));
     setActive((a) => Math.max(0, Math.min(a > i ? a - 1 : a, items.length - 2)));
+  }
+
+  /** AI grade for the current picture or all of them, one at a time. Only from a tap. */
+  async function runAi(which: 'one' | 'all') {
+    if (!item || aiBusy) return;
+    setAiNote(null);
+    if (mode.kind === 'engine') {
+      auto();
+      setAiNote('The AI isn’t connected in this app, so the on-device auto fix was used. Set up the AI coach to use it.');
+      return;
+    }
+    if (!aiConsented()) {
+      setConsent(which);
+      return;
+    }
+    haptic();
+    const targets = which === 'all' ? items.map((_, i) => i) : [active];
+    const ctrl = new AbortController();
+    aiAbort.current = ctrl;
+    try {
+      for (let k = 0; k < targets.length; k++) {
+        const it = items[targets[k]];
+        setAiBusy({ i: k, n: targets.length });
+        const m = it.media;
+        const r = await aiGrade({ source: sourceOf(m), width: m.width, height: m.height, media: m.kind, wish, style }, mode, ctrl.signal);
+        setItems((xs) => xs.map((x) => (x.id === it.id ? { ...x, edit: { ...x.edit, lookId: 'original', strength: 100, adjust: r.grade }, ai: r.why || r.scene } : x)));
+      }
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') setAiNote(e instanceof CoachError ? e.message : 'The AI grade didn’t work. Try again.');
+    } finally {
+      setAiBusy(null);
+      aiAbort.current = null;
+    }
+  }
+
+  /** A look picked after an AI grade replaces it, so the two never stack unseen. */
+  function pickLook(id: string) {
+    setItems((xs) =>
+      xs.map((x, i) => (i !== active ? x : x.ai ? { ...x, ai: undefined, edit: { ...x.edit, lookId: id, strength: 100, adjust: NEUTRAL } } : { ...x, edit: { ...x.edit, lookId: id, strength: 100 } })),
+    );
   }
 
   function auto() {
@@ -373,7 +428,7 @@ export default function Studio() {
 
   return (
     <div className="pb-6">
-      <ScreenHeader back eyebrow="Studio · on this phone only" title={items.length ? 'Edit' : 'Studio'} />
+      <ScreenHeader back eyebrow="Studio · AI colour" title={items.length ? 'Edit' : 'Studio'} />
       <input
         ref={picker}
         type="file"
@@ -388,7 +443,7 @@ export default function Studio() {
 
       {!items.length ? (
         <div className="px-5 space-y-6">
-          <p className="text-[17px] leading-snug display-wide">Pick photos or videos, choose a look, tune the colour and export them sized for Instagram.</p>
+          <p className="text-[17px] leading-snug display-wide">Pick photos or videos and let the AI grade them, or choose a look yourself. Export sized for Instagram.</p>
           <button className="btn btn-primary w-full" onClick={() => picker.current?.click()} disabled={loading}>
             <ImagePlus size={18} /> {loading ? 'Opening…' : 'Choose photos or videos'}
           </button>
@@ -397,7 +452,7 @@ export default function Studio() {
             <li>Natural looks: true blacks, clean whites, no fade or grain.</li>
             <li>Full frame by default, at the picture’s own shape. 4:5, 1:1 and 9:16 if you want them.</li>
             <li>Videos keep their sound. Export plays the clip once, so it takes as long as the clip (up to 3 minutes).</li>
-            <li>Edits stay on this phone. Nothing is uploaded.</li>
+            <li>Editing and export happen on this phone. AI grade sends a small copy of a picture to Claude, only when you tap it.</li>
           </ul>
         </div>
       ) : (
@@ -449,9 +504,59 @@ export default function Studio() {
 
           {item && tab === 'looks' && (
             <section className="space-y-4">
+              <div className="space-y-3">
+                <input
+                  className="field field-left w-full !text-[15.5px]"
+                  value={wish}
+                  maxLength={WISH_MAX}
+                  onChange={(e) => setWish(e.target.value)}
+                  placeholder="What you want (optional): warmer, deeper blue sea…"
+                  aria-label="What you want from the AI grade"
+                />
+                <div className="flex gap-2">
+                  <button className="btn btn-primary flex-1" onClick={() => void runAi('one')} disabled={!!aiBusy}>
+                    <Wand2 size={18} /> {aiBusy ? (aiBusy.n > 1 ? `Grading ${aiBusy.i + 1} of ${aiBusy.n}…` : 'Grading…') : 'AI grade'}
+                  </button>
+                  {aiBusy ? (
+                    <button className="btn btn-ghost" onClick={() => aiAbort.current?.abort()}>
+                      Stop
+                    </button>
+                  ) : (
+                    items.length > 1 && (
+                      <button className="btn btn-ghost" onClick={() => void runAi('all')}>
+                        All {items.length}
+                      </button>
+                    )
+                  )}
+                </div>
+                {item.ai && item.edit.lookId === 'original' && (
+                  <p className="text-[14px] leading-relaxed">
+                    <span className="eyebrow !text-[11px] mr-1.5">AI</span>
+                    <span data-raw>{item.ai}</span>
+                  </p>
+                )}
+                {aiNote && <p className="text-[13.5px] text-muted">{aiNote}</p>}
+                <button className="btn-quiet text-muted text-[14px]" onClick={() => setStyleOpen((o) => !o)} aria-expanded={styleOpen}>
+                  {style ? 'Your usual style · edit' : 'Add your usual style'}
+                </button>
+                {styleOpen && (
+                  <textarea
+                    className="field field-left w-full !h-auto min-h-[76px] py-2 !text-[15px]"
+                    value={style}
+                    maxLength={WISH_MAX}
+                    onChange={(e) => {
+                      setStyle(e.target.value);
+                      saveStyle(e.target.value);
+                    }}
+                    placeholder="Sent with every AI grade. e.g. warm and vivid, deep blue skies, a light natural tan, never faded."
+                    aria-label="Your usual style"
+                  />
+                )}
+              </div>
+              <Eyebrow>Or pick a look</Eyebrow>
               <div className="flex gap-3 overflow-x-auto -mx-5 px-5 pb-1 no-scrollbar">
                 {[...LOOKS, ...mine].map((l) => (
-                  <button key={l.id} onClick={() => setEdit({ lookId: l.id, strength: 100 })} className="shrink-0 w-[76px] text-left" aria-pressed={item.edit.lookId === l.id}>
+                  <button key={l.id} onClick={() => pickLook(l.id)} className="shrink-0 w-[76px] text-left" aria-pressed={item.edit.lookId === l.id}>
                     <span className={cx('block h-[76px] w-[76px] overflow-hidden bg-surface-2', item.edit.lookId === l.id && 'ring-2 ring-accent')}>
                       {thumbs[l.id] && <img src={thumbs[l.id]} alt="" className="h-full w-full object-cover" />}
                     </span>
@@ -462,7 +567,7 @@ export default function Studio() {
               {look.id !== 'original' && <Slider label={`${look.name} strength`} value={item.edit.strength} min={0} max={100} step={1} onChange={(v) => setEdit({ strength: v })} />}
               <div className="flex items-center gap-4">
                 <button className="btn btn-ghost flex-1" onClick={auto}>
-                  <Sparkles size={17} /> Auto fix light + colour
+                  <Sparkles size={17} /> Auto fix, on this phone
                 </button>
               </div>
               <div className="flex items-center justify-between text-[14px]">
@@ -571,13 +676,32 @@ export default function Studio() {
                   {exportLabel}
                 </button>
                 <p className="text-[12.5px] text-muted mt-2 text-center">
-                  {!videoOk && videos > 0 ? 'This phone can’t export video from the app yet. Photos still work.' : 'Edits stay on this phone. Nothing is uploaded.'}
+                  {!videoOk && videos > 0 ? 'This phone can’t export video from the app yet. Photos still work.' : 'Made on this phone, at full quality.'}
                 </p>
               </>
             )}
           </div>
         </div>
       )}
+
+      <Sheet open={!!consent} onClose={() => setConsent(null)} title="AI grade">
+        <p className="text-[15px] leading-relaxed">
+          AI grade sends a small copy of the picture (768 pixels, a still for videos) and a few colour measurements to Claude, Anthropic’s AI, which suggests the settings. Your full-size photos and
+          videos never leave this phone.
+        </p>
+        <p className="text-[13.5px] text-muted mt-3">Asked once. It only runs when you tap AI grade.</p>
+        <button
+          className="btn btn-primary w-full mt-5"
+          onClick={() => {
+            const which = consent;
+            setAiConsent();
+            setConsent(null);
+            if (which) void runAi(which);
+          }}
+        >
+          Send and grade
+        </button>
+      </Sheet>
 
       <Sheet open={!!results} onClose={() => setResults(null)} title="Ready">
         <ul className="divide-y divide-line">

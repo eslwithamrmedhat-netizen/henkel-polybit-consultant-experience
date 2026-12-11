@@ -46,7 +46,7 @@ export class CoachError extends Error {
 /** Default coach server, set at build time (VITE_COACH_URL). Empty when not configured. */
 export const DEFAULT_COACH_URL: string = (import.meta.env.VITE_COACH_URL as string | undefined) ?? '';
 
-async function makeClient(mode: Exclude<CoachMode, { kind: 'engine' }>): Promise<Anthropic> {
+export async function makeClient(mode: Exclude<CoachMode, { kind: 'engine' }>): Promise<Anthropic> {
   const { default: AnthropicSDK } = await import('@anthropic-ai/sdk');
   if (mode.kind === 'server') {
     return new AnthropicSDK({
@@ -60,7 +60,7 @@ async function makeClient(mode: Exclude<CoachMode, { kind: 'engine' }>): Promise
   return new AnthropicSDK({ apiKey: mode.apiKey, dangerouslyAllowBrowser: true, maxRetries: 2, timeout: 10 * 60 * 1000 });
 }
 
-async function explain(err: unknown): Promise<CoachError> {
+export async function explain(err: unknown): Promise<CoachError> {
   if (err instanceof CoachError) return err;
   const { default: SDK } = await import('@anthropic-ai/sdk');
   if (err instanceof SDK.AuthenticationError || err instanceof SDK.PermissionDeniedError)

@@ -1,6 +1,6 @@
 /**
- * Loading photos and videos from the phone, and exporting them graded. Everything happens on the
- * device: nothing is uploaded. Video export plays the clip once through the grade and records the
+ * Loading photos and videos from the phone, and exporting them graded. All of this happens on the
+ * device; only the optional AI grade (ai.ts) sends a small copy of a picture out, when tapped. Video export plays the clip once through the grade and records the
  * result, so it takes as long as the clip itself.
  */
 import { buildLut, type Grade } from './grade';
