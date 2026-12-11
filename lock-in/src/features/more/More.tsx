@@ -1,3 +1,4 @@
+import { agentsConnected } from '@/agents/client';
 import {
   Activity,
   Aperture,
@@ -34,7 +35,7 @@ export default function More() {
   const xp = totalXp(state);
   const lvl = levelFor(xp);
   const earned = achievements(state).filter((a) => a.earned).length;
-  const agentsOn = !!state.agents?.enabled;
+  const agentsOn = agentsConnected(state.agents);
   const Row = ({ icon, title, sub, to }: { icon: ReactNode; title: string; sub: string; to: string }) => (
     <button onClick={() => nav(to)} className="w-full flex items-center gap-4 px-4 py-4 text-left">
       <span className="h-10 w-10 rounded-xl bg-surface-3 grid place-items-center text-muted">{icon}</span>
@@ -61,7 +62,7 @@ export default function More() {
             to: '/coach/programs',
           })}
           {Row({ icon: <Users size={18} />, title: 'COACH MODE', sub: 'PROGRAMS FOR CLIENTS · SHARE AS A FILE', to: '/clients' })}
-          {Row({ icon: <Bot size={18} />, title: 'AI AGENTS', sub: agentsOn ? 'CONNECTED · READ-ONLY' : 'CLAUDE DUET · MUSE · ANY MCP AGENT', to: '/more/agents' })}
+          {Row({ icon: <Bot size={18} />, title: 'AI AGENTS', sub: agentsOn ? 'CONNECTED · READ-ONLY' : 'CLAUDE · ANY MCP AGENT', to: '/more/agents' })}
           {isPersonalProgram() && Row({ icon: <ClipboardCheck size={18} />, title: 'BLOCK REVIEW', sub: 'RE-TESTS · DECISION RULES · EXPORT', to: '/review' })}
           {Row({ icon: <ScanLine size={18} />, title: 'FORM CHECK', sub: 'FILM A SET · EVERY REP GRADED · BAR SPEED', to: '/form' })}
           {Row({ icon: <Activity size={18} />, title: 'MOVEMENT LAB', sub: 'LEFT VS RIGHT · KNEES · HIPS · JUMPS · 3D', to: '/lab' })}

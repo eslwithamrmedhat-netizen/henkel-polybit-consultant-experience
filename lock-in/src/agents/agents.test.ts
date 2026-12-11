@@ -1,11 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { handleAgents, tokenKey, type AgentRecord, type AgentStore } from './server';
+import { EXPIRE_MS, handleAgents, tokenKey, type AgentRecord, type AgentStore } from './server';
 import { buildSnapshot } from './share';
 import { newToken } from './client';
 import { initialState, type LockInState } from '@/store/store';
 import type { AgentSnapshot } from './types';
+import { generateLocally } from '@/coach/engine';
+import { buildProgram } from '@/coach/expand';
+import { programFor } from '@/coach/library';
+import type { CoachAnswers } from '@/coach/types';
+import { activateCustomProgram } from '@/program/program';
+import { sessionsOn } from '@/domain/schedule';
 
 const ORIGIN = 'https://lockin.test';
 
@@ -88,6 +94,21 @@ describe('agents server', () => {
     expect(res.status).toBe(404);
   });
 
+  it('deletes a shared copy that has not been updated for 30 days', async () => {
+    const { m, store } = memory();
+    const token = newToken();
+    await upload(store, token);
+    const later = Date.now() + EXPIRE_MS + 60_000;
+    const res = await handleAgents(
+      new Request(`${ORIGIN}/api/agents/mcp/${token}`, { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }) }),
+      store,
+      { allowedOrigins: [] },
+      later,
+    );
+    expect(res.status).toBe(404);
+    expect(m.size).toBe(0);
+  });
+
   it('refuses uploads without a token, bad snapshots and other origins', async () => {
     const { store } = memory();
     expect((await serve(store)(`${ORIGIN}/api/agents/sync`, { method: 'POST', body: JSON.stringify({ snapshot: SNAP }) })).status).toBe(401);
@@ -124,5 +145,65 @@ describe('what agents can see', () => {
     const snap = buildSnapshot({ ...state, agents: { enabled: true, shareMood: true } }, journal);
     expect(snap.mood).toEqual([{ date: '2026-12-11', mood: 2 }]);
     expect(JSON.stringify(snap)).not.toContain('my private journal words');
+  });
+});
+
+describe('what agents see with a program running', () => {
+  const answers: CoachAnswers = {
+    style: 'hypertrophy',
+    goal: 'Build muscle',
+    level: 'intermediate',
+    days: 4,
+    minutes: 60,
+    preferredDays: [],
+    equipment: 'full_gym',
+    weeks: 8,
+    limits: [],
+    limitNote: '',
+    otherSports: '',
+    prompt: '',
+  };
+  afterEach(() => activateCustomProgram(null));
+
+  it('shares the plan, exercises and best sets, but no notes or source text', () => {
+    const { plan } = buildProgram(generateLocally(answers), answers.days, answers.weeks, 'cagt01');
+    const p = { id: 'cagt01', plan, answers, source: 'engine' as const, createdAt: '2026-12-01T10:00:00Z', startDate: '2026-12-07' };
+    activateCustomProgram(programFor(p));
+    const base: LockInState = { ...initialState, settings: { ...initialState.settings, onboarded: true, devDate: '2026-12-11' }, customPrograms: { [p.id]: p }, activeProgramId: p.id };
+    // Log the first session of the week with one heavy set.
+    const days = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11'];
+    const done = days.flatMap((d) => sessionsOn(base, d).map((ref) => ({ d, ref })))[0];
+    const ex = done.ref.session.sections.flatMap((x) => x.exercises).find((e) => e.sets)!;
+    const state: LockInState = {
+      ...base,
+      sessions: {
+        [done.ref.session.id]: {
+          status: 'complete',
+          date: done.d,
+          elapsedSec: 3000,
+          warmup: {},
+          exercises: { [ex.id]: { sets: [{ load: '100', reps: '5', rpe: '8', note: 'secret set note' } as never] } },
+        } as never,
+      },
+    };
+    const snap = buildSnapshot(state);
+    expect(snap.program?.totalWeeks).toBe(8);
+    expect(snap.week).toHaveLength(7);
+    expect(snap.week.some((d) => d.sessions.length > 0)).toBe(true);
+    expect(snap.recent).toHaveLength(1);
+    expect(snap.recent[0].topSets[0]).toEqual({ exercise: ex.name, load: 100, reps: 5, rpe: 8 });
+    expect(snap.recent[0].minutes).toBe(50);
+    const text = JSON.stringify(snap);
+    expect(text).not.toContain('secret set note');
+    const sources = done.ref.session.sections
+      .flatMap((x) => x.exercises)
+      .map((e) => (e as { source?: string }).source)
+      .filter((t): t is string => !!t && t.length > 25);
+    for (const src of sources) expect(text).not.toContain(src);
+    const notes = done.ref.session.sections
+      .flatMap((x) => x.exercises)
+      .map((e) => e.notes)
+      .filter((t): t is string => !!t && t.length > 12);
+    for (const n of notes) expect(text).not.toContain(n);
   });
 });

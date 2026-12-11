@@ -45,13 +45,34 @@ export function newToken(): string {
 
 export const mcpLink = (base: string, token: string) => `${base}/mcp/${token}`;
 
+const NOT_SET_UP = 'The agents server isn’t set up where this app is hosted.';
+
 async function call(base: string, token: string, method: 'POST' | 'DELETE', body?: unknown) {
-  const res = await fetch(`${base}/sync`, {
-    method,
-    headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': 'application/json' } : {}) },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  if (!res.ok) throw new Error(res.status === 404 ? 'The agents server isn’t deployed here yet.' : `The server said ${res.status}.`);
+  let res: Response;
+  try {
+    res = await fetch(`${base}/sync`, {
+      method,
+      headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new Error('Couldn’t reach the server. Check your connection and try again.');
+  }
+  // A host without the function can answer 200 with its HTML page, so only a real reply counts.
+  const reply = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+  if (res.ok && reply?.ok === true) return;
+  throw new Error(res.status === 404 || !reply ? NOT_SET_UP : `The server said ${res.status}.`);
+}
+
+/** Sharing is on only where this device also holds the link (a restored or synced copy may not). */
+export function agentsConnected(agents: { enabled: boolean } | undefined): boolean {
+  return !!agents?.enabled && !!readToken();
+}
+
+async function currentSnapshot() {
+  const st = useStore.getState();
+  const journal = st.agents?.shareMood ? (await loadMind()).entries : [];
+  return buildSnapshot(snapshot(), journal);
 }
 
 /** Upload what's shared now. Returns false (and records why) when it couldn't. */
@@ -61,8 +82,7 @@ export async function pushNow(): Promise<boolean> {
   const token = readToken();
   if (!st.agents?.enabled || !base || !token) return false;
   try {
-    const journal = st.agents.shareMood ? (await loadMind()).entries : [];
-    await call(base, token, 'POST', { snapshot: buildSnapshot(snapshot(), journal) });
+    await call(base, token, 'POST', { snapshot: await currentSnapshot() });
     st.setAgents({ lastPush: new Date().toISOString(), error: undefined });
     return true;
   } catch (e) {
@@ -71,16 +91,19 @@ export async function pushNow(): Promise<boolean> {
   }
 }
 
-/** Turn sharing on with a fresh link (any old link stops working). */
-export async function connect(): Promise<string | null> {
+/**
+ * Turn sharing on with a fresh link. Sharing only switches on once the first upload has worked;
+ * any previous link is then deleted.
+ */
+export async function connect(): Promise<string> {
   const base = agentsBase();
-  if (!base) return null;
-  const old = readToken();
-  if (old) await call(base, old, 'DELETE').catch(() => undefined);
+  if (!base) throw new Error(NOT_SET_UP);
   const token = newToken();
+  await call(base, token, 'POST', { snapshot: await currentSnapshot() });
+  const old = readToken();
   writeToken(token);
-  useStore.getState().setAgents({ enabled: true, id: newToken().slice(0, 6), error: undefined });
-  await pushNow();
+  if (old && old !== token) await call(base, old, 'DELETE').catch(() => undefined);
+  useStore.getState().setAgents({ enabled: true, id: newToken().slice(0, 6), lastPush: new Date().toISOString(), error: undefined });
   return token;
 }
 
@@ -88,11 +111,16 @@ export async function connect(): Promise<string | null> {
 export async function disconnect(): Promise<void> {
   const base = agentsBase();
   const token = readToken();
-  let error: string | undefined;
-  if (base && token) await call(base, token, 'DELETE').catch((e) => (error = e instanceof Error ? e.message : 'Couldn’t reach the server.'));
-  if (!error) writeToken(null);
-  useStore.getState().setAgents({ enabled: !!error, id: error ? useStore.getState().agents?.id : undefined, lastPush: undefined, error });
-  if (error) throw new Error(error);
+  if (base && token) {
+    try {
+      await call(base, token, 'DELETE');
+    } catch (e) {
+      const why = e instanceof Error ? e.message : 'Couldn’t reach the server.';
+      throw new Error(`${why} Sharing is still on; try again. A link that stops updating expires on its own after 30 days.`);
+    }
+  }
+  writeToken(null);
+  useStore.getState().setAgents({ enabled: false, id: undefined, lastPush: undefined, error: undefined });
 }
 
 const MIN_GAP_MS = 5 * 60_000;

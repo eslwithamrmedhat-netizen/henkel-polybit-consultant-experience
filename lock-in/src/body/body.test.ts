@@ -184,6 +184,8 @@ describe('credits screen', () => {
       'PHQ-2 and GAD-2',
       'Liquid Glass: glass buttons, tabs and slide to confirm',
       'UI SDK: behaviour of the glass tabs and buttons',
+      'Open-Meteo: weather on the welcome page',
+      'Model Context Protocol SDK: tests only',
     ]);
     const body = blocks.map((b) => b.body ?? '').join('\n');
     expect(body).not.toMatch(/src\/|scripts\/|`|^#/m);

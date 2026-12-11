@@ -193,7 +193,7 @@ export function splitSquat(kit: 'dumbbells' | 'barbell' | 'none', opts: { rearY?
     arms,
     elevated
       ? { t: 0, legL: [12, 12], legR: [-24, -84], R: { ankle: -70 }, pin: [['toeR', rear, 'thighR']] }
-      : { t: 0, legL: [14, 14], legR: [-22, -22], R: { ankle: -38 }, pin: [['toeR', rear, 'ankleR']] },
+      : { t: 0, legL: [16, 16], legR: [-34, -34], R: { ankle: -45 }, pin: [['toeR', rear, 'ankleR']] },
   );
   const bottom = held(arms, elevated ? { t: 0.45, pitch: 8, legL: [86, -14], legR: [-6, -132], R: { ankle: -60 } } : { t: 0.45, pitch: 6, legL: [84, -12], legR: [-12, -100], R: { ankle: -45 } });
   return {

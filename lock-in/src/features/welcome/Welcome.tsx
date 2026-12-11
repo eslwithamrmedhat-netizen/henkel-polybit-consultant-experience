@@ -10,6 +10,7 @@ import { cachedWeather, fetchWeather, findCity, greeting, locate, trainingNote, 
 import { useMind } from '@/mind/store';
 import { hasProgram, PROGRAM } from '@/program/program';
 import { useStore } from '@/store/store';
+import { agentsConnected } from '@/agents/client';
 
 /** The page the app opens on: who you are, what day it is, the weather, and today at a glance. */
 export default function Welcome() {
@@ -261,7 +262,7 @@ function Highlights({ today }: { today: string }) {
       const pr = prEvents(state).find((e) => e.date && e.date >= weekAgo);
       if (pr) out.push({ key: 'pr', icon: <Trophy size={18} />, title: `New best: ${pr.name.toLowerCase()}`, sub: pr.previous ? `${pr.display} (was ${pr.previous})` : pr.display, to: '/progress' });
     }
-    if (state.agents?.enabled) out.push({ key: 'agents', icon: <Bot size={18} />, title: 'Your agents are connected', sub: 'They can read today’s plan and progress.', to: '/more/agents' });
+    if (agentsConnected(state.agents)) out.push({ key: 'agents', icon: <Bot size={18} />, title: 'Your agents are connected', sub: 'They can read today’s plan and progress.', to: '/more/agents' });
     return out;
   }, [state, today, program, mind.entries]);
 

@@ -32,6 +32,8 @@ export interface AgentEnv {
 
 export const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
+/** A shared copy that hasn't been updated for this long is deleted. */
+export const EXPIRE_MS = 30 * 24 * 3600_000;
 
 export async function tokenKey(token: string): Promise<string> {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
@@ -112,9 +114,15 @@ export async function handleAgents(req: Request, store: AgentStore, env: AgentEn
     const token = parts[i + 2] ?? bearer(req);
     if (req.method !== 'POST') return json(405, { error: 'This server answers POST only.' }, { ...h, allow: 'POST' });
     if (!token || !TOKEN.test(token)) return json(404, { error: 'Not found.' }, h);
-    const rec = await store.get(await tokenKey(token));
-    // Unknown and revoked links look the same.
+    const key = await tokenKey(token);
+    const rec = await store.get(key);
+    // Unknown, revoked and expired links look the same.
     if (!rec) return json(404, { error: 'Not found.' }, h);
+    if (now - Date.parse(rec.updatedAt) > EXPIRE_MS) {
+      // Not updated for 30 days (the device lost its link, or the app was removed): delete it.
+      await store.delete(key);
+      return json(404, { error: 'Not found.' }, h);
+    }
     const version = req.headers.get('mcp-protocol-version');
     if (version && !PROTOCOL_VERSIONS.includes(version)) return json(400, { error: 'Unsupported protocol version.' }, h);
     let msg: unknown;

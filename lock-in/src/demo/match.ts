@@ -12,7 +12,7 @@ const kb = (n: string) => /\b(kb|kettlebell)/.test(n);
 
 /** Movements we deliberately do not animate. */
 const SKIP =
-  /cat-?cow|thread the needle|couch stretch|90\/90|breathing|bear crawl|cossack|sissy|copenhagen|\badductor\b|side-lying|front lever|stretch|mobility|foam roll|yoga|swim|bike|cycl|rowing machine|\berg\b|skipping|jump rope/;
+  /cat-?cow|thread the needle|couch stretch|90\/90|breathing|bear crawl|cossack|sissy|copenhagen|\badductor\b|side-lying|front lever|stretch|mobility|foam roll|yoga|swim|bike|cycl|rowing machine|\berg\b|skipping|jump rope|\bski\b|row\s*(or|\/)\s*ski|reverse nordic|serratus/;
 
 const RULES: Rule[] = [
   // Power and conditioning

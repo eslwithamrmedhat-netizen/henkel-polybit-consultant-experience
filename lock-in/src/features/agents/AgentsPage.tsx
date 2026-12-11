@@ -7,9 +7,14 @@ import { useStore } from '@/store/store';
 /** Status of each agent, from what its maker has published (checked December 2026). */
 const AGENTS: { name: string; status: 'try' | 'docs' | 'none'; how: string }[] = [
   {
-    name: 'Claude and Claude Duet',
+    name: 'Claude',
     status: 'try',
-    how: 'In Claude, open settings, go to Connectors, add a custom connector and paste your link. Anthropic hasn’t said whether connectors you add yourself also reach Claude Duet, and we haven’t been able to test it.',
+    how: 'In Claude, open settings, go to Connectors, add a custom connector, paste your link and choose no sign-in. Some people report that connectors without sign-in don’t always connect; if it fails, try again later.',
+  },
+  {
+    name: 'Claude Duet',
+    status: 'docs',
+    how: 'Anthropic hasn’t said whether connectors you add in Claude also reach Claude Duet, and we haven’t been able to test it.',
   },
   {
     name: 'Meta Muse',
@@ -135,7 +140,15 @@ export default function AgentsPage() {
             ))}
           </ul>
           <Divider className="my-3" />
-          <Toggle on={!!agents?.shareMood} onChange={(v) => setAgents({ shareMood: v })} label={<span className="text-[14px]">Also share my daily mood (1–5)</span>} />
+          <Toggle
+            on={!!agents?.shareMood}
+            onChange={(v) => {
+              setAgents({ shareMood: v });
+              // Upload straight away, so turning mood off takes effect now.
+              if (on) void run('push', pushNow);
+            }}
+            label={<span className="text-[14px]">Also share my daily mood (1–5)</span>}
+          />
           <p className="text-[13px] text-muted leading-snug -mt-1">Only the number from your journal, never what you wrote.</p>
           <p className="text-[13px] text-muted leading-snug mt-3">{NEVER}</p>
         </Card>
