@@ -105,6 +105,8 @@ export function LiftPanel({
   const view = a.confidence.view === 'oblique' ? 'Angled view' : a.confidence.view === 'front' ? 'Front view' : 'Side view';
   const rows = live?.rows ?? [];
   const height = live?.barHeight[Math.min((live?.barHeight.length ?? 1) - 1, fi)];
+  // a rep with nothing measured on it has no score to show
+  const scored = (r: FormAnalysis['reps'][number]) => a.checks.some((c) => c.id !== 'lowering' && !['not_visible', 'note'].includes(c.perRep[r.index - 1]?.status ?? 'not_visible'));
   return (
     <div className="@container bg-[#0e0f12] text-white p-3 min-w-0 text-[12px] leading-snug">
       <div className="flex items-start justify-between gap-2">
@@ -116,7 +118,7 @@ export function LiftPanel({
           </p>
         </div>
         <div className="text-right shrink-0">
-          <p className="text-[26px] font-extrabold leading-none tabular-nums">{owner && done ? owner.score : '–'}</p>
+          <p className="text-[26px] font-extrabold leading-none tabular-nums">{owner && done && scored(owner) ? owner.score : '–'}</p>
           <p className="text-[10px] text-white/45 mt-0.5">rep score</p>
         </div>
       </div>
@@ -132,7 +134,7 @@ export function LiftPanel({
       {a.reps.length > 0 && (
         <div className="grid grid-cols-5 gap-x-1.5 gap-y-1 mt-2.5">
           {a.reps.map((r) => {
-            const shown = time >= r.end - 1e-3;
+            const shown = time >= r.end - 1e-3 && scored(r);
             return (
               <button
                 key={r.index}

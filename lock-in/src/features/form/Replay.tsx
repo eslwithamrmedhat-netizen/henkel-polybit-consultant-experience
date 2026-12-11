@@ -244,7 +244,7 @@ function ClipPlayer({
     <div className={cx('card no-print', beside ? 'overflow-clip' : 'overflow-hidden')}>
       {panel ? (
         <div className={cx('bg-black', beside ? 'grid grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]' : '')}>
-          <div className={cx(beside && 'sticky top-0 self-start')}>{clip}</div>
+          <div className={cx(beside && 'sticky top-[env(safe-area-inset-top)] self-start')}>{clip}</div>
           {panel(t, duration, seek)}
         </div>
       ) : (

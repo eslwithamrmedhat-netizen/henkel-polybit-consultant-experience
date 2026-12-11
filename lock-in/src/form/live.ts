@@ -39,7 +39,7 @@ export function phaseNames(ex: ExerciseId, variant?: FormAnalysis['variant']): s
   }
 }
 
-/** Index into phaseNames for clip time t, or -1 before the first rep starts. */
+/** Index into phaseNames for clip time t (-1 with no rep). Between squat-type reps the lifter is standing (3). */
 export function phaseAt(r: RepResult | null, ex: ExerciseId, t: number): number {
   if (!r) return -1;
   const T = repTimes(r, ex);
