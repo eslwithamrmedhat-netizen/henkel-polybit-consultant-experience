@@ -276,6 +276,41 @@ describe('coach jobs: app side', () => {
     expect(failureFrom(503, { type: 'error', error: { type: 'coach_error', message: 'No key yet.' } }).message).toBe('No key yet.');
   });
 
+  it('streams instead when the job route itself is broken, but not when streaming would fail the same way', async () => {
+    const broken = (async () => new Response('oops', { status: 500 })) as typeof fetch;
+    await expect(runCoachJob(`${SITE}/api/coach-job`, params, { fetchImpl: broken, sleep: noWait })).rejects.toBeInstanceOf(JobsUnavailable);
+    const noStart = (async () => Response.json({ type: 'error', error: { type: 'coach_error', message: 'The coach couldn’t start.' } }, { status: 502 })) as typeof fetch;
+    await expect(runCoachJob(`${SITE}/api/coach-job`, params, { fetchImpl: noStart, sleep: noWait })).rejects.toBeInstanceOf(JobsUnavailable);
+    const noKey = (async () => Response.json({ type: 'error', error: { type: 'coach_error', message: 'No key yet.' } }, { status: 503 })) as typeof fetch;
+    await expect(runCoachJob(`${SITE}/api/coach-job`, params, { fetchImpl: noKey, sleep: noWait })).rejects.toThrow('No key yet.');
+  });
+
+  it('drops a job the background worker never picks up, so the app can stream instead', async () => {
+    const site = fakeSite(99);
+    const waits: number[] = [];
+    const err = await runCoachJob(`${SITE}/api/coach-job`, params, { fetchImpl: site.fetchImpl, sleep: async (ms) => void waits.push(ms) }).catch((e) => e);
+    expect(err).toBeInstanceOf(JobsUnavailable);
+    expect(waits.reduce((s, n) => s + n, 0)).toBeGreaterThanOrEqual(25_000);
+    await new Promise((r) => setTimeout(r, 0));
+    // Deleted, so a late start does nothing.
+    expect(site.store.data.size).toBe(0);
+  });
+
+  it('checks less often once a job has run for half a minute', async () => {
+    const site = fakeSite(20);
+    const waits: number[] = [];
+    // Running from the first check on, so it is never dropped as stuck.
+    const running = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const res = await site.fetchImpl(input, init);
+      if ((init?.method ?? 'GET') !== 'GET') return res;
+      const body = await res.json();
+      return Response.json(body.state === 'queued' ? { state: 'running', chars: 10 } : body);
+    }) as typeof fetch;
+    await runCoachJob(`${SITE}/api/coach-job`, params, { fetchImpl: running, sleep: async (ms) => void waits.push(ms) });
+    expect(waits.slice(0, 3)).toEqual([2500, 2500, 2500]);
+    expect(waits.at(-1)).toBe(5000);
+  });
+
   it('stops when the person cancels', async () => {
     const site = fakeSite(99);
     const ctrl = new AbortController();

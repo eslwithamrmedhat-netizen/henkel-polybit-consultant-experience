@@ -53,13 +53,22 @@ export function failureFrom(status: number, body: unknown): JobFailure {
   return new JobFailure(`The coach server answered ${status || 'with an error'}.`, 'server');
 }
 
+function isFinalStartError(status: number, body: unknown): boolean {
+  const b = (body && typeof body === 'object' ? body : {}) as { error?: unknown };
+  if (b.error === 'usage_exceeded') return true;
+  const e = (b.error && typeof b.error === 'object' ? b.error : {}) as { type?: unknown };
+  return status === 503 && e.type === 'coach_error';
+}
+
 export interface JobOptions {
   signal?: AbortSignal;
   onChars?: (n: number) => void;
   fetchImpl?: typeof fetch;
   sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
-  /** How often to check on the job. */
+  /** How often to check on the job for its first half minute; every 5 s after that. */
   pollMs?: number;
+  /** A job still waiting to start after this long (ms) is dropped, and the app streams instead. */
+  queuedLimitMs?: number;
   /** Checks in a row that may fail (no signal, a server hiccup) before giving up. */
   maxMisses?: number;
   /** Longest a job may take, in ms of waiting. */
@@ -99,6 +108,7 @@ export async function runCoachJob(url: string, params: BetaMessageStreamParams, 
   const wait = opts.sleep ?? sleep;
   const { signal } = opts;
   const pollMs = opts.pollMs ?? 2500;
+  const queuedLimit = opts.queuedLimitMs ?? 25_000;
   const maxMisses = opts.maxMisses ?? 12;
   const deadline = opts.deadlineMs ?? 15 * 60 * 1000;
 
@@ -113,6 +123,9 @@ export async function runCoachJob(url: string, params: BetaMessageStreamParams, 
   }
   if (res.status === 404 || res.status === 405) throw new JobsUnavailable();
   const started = await readJson(res);
+  // A broken job route falls back to streaming. Not when the hosting allowance ran out or the server
+  // has no key: streaming goes through the same server and would fail the same way.
+  if (res.status >= 500 && !isFinalStartError(res.status, started)) throw new JobsUnavailable();
   if (!res.ok) throw failureFrom(res.status, started);
   const id = (started as { id?: unknown } | null)?.id;
   if (typeof id !== 'string' || !id) throw new JobFailure('The coach answered in a way this app doesn’t understand.', 'server');
@@ -122,8 +135,9 @@ export async function runCoachJob(url: string, params: BetaMessageStreamParams, 
   let misses = 0;
   let waited = 0;
   for (;;) {
-    await wait(pollMs, signal);
-    waited += pollMs;
+    const step = waited < 30_000 ? pollMs : Math.max(pollMs, 5000);
+    await wait(step, signal);
+    waited += step;
     if (waited > deadline) {
       forget();
       throw new JobFailure('The coach took too long. Please try again.', 'server');
@@ -144,6 +158,11 @@ export async function runCoachJob(url: string, params: BetaMessageStreamParams, 
     }
     misses = 0;
     const status = body as JobStatus;
+    if (status.state === 'queued' && waited >= queuedLimit) {
+      // The background worker never picked it up. Deleting the job stops a late start from running it too.
+      forget();
+      throw new JobsUnavailable();
+    }
     if (status.state === 'queued' || status.state === 'running') {
       opts.onChars?.(status.chars ?? 0);
       continue;
