@@ -277,6 +277,8 @@ export interface LockInState {
   coach: CoachSettings;
   /** AI agents (Claude Duet, Muse, any MCP client) reading LOCK IN. Off until turned on. */
   agents?: AgentSettings;
+  /** Your own video link for a movement, by demo key (see demo/match). https only. */
+  demoLinks?: Record<string, string>;
 }
 
 export interface AgentSettings {
@@ -342,6 +344,7 @@ interface Actions {
   deleteCustomProgram: (id: string) => void;
   setCoach: (p: Partial<CoachSettings>) => void;
   setAgents: (p: Partial<AgentSettings>) => void;
+  setDemoLink: (key: string, url: string | null) => void;
   importState: (s: LockInState) => void;
   reset: () => void;
 }
@@ -500,6 +503,13 @@ export const useStore = create<LockInState & Actions>()(
         }),
       setCoach: (p) => set((s) => ({ coach: { ...s.coach, ...p } })),
       setAgents: (p) => set((s) => ({ agents: { enabled: false, ...s.agents, ...p } })),
+      setDemoLink: (key, url) =>
+        set((s) => {
+          const next = { ...s.demoLinks };
+          if (url) next[key] = url;
+          else delete next[key];
+          return { demoLinks: next };
+        }),
       importState: (incoming) =>
         set(() => {
           const merged = { ...initialState, ...migrateState(incoming) };
@@ -544,6 +554,7 @@ export const useStore = create<LockInState & Actions>()(
           activeProgramId,
           coach,
           agents,
+          demoLinks,
         } = s;
         return {
           version,
@@ -566,6 +577,7 @@ export const useStore = create<LockInState & Actions>()(
           activeProgramId,
           coach,
           agents,
+          demoLinks,
         };
       },
       // Version 2: the 16-week build stopped being everyone's default. Installs that ran it keep it.
@@ -619,6 +631,7 @@ export function snapshot(): LockInState {
     // Exports and backups never include the API key.
     coach: { ...s.coach, apiKey: undefined },
     agents: s.agents,
+    demoLinks: s.demoLinks,
   };
 }
 

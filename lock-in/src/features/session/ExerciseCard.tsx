@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Check, Plus, Zap, Hash, ScanLine } from 'lucide-react';
+import { Check, Plus, Zap, Hash, ScanLine, PersonStanding } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { exerciseFromName } from '@/form/exercises';
 import { FORM_AVAILABLE } from '../form/FormCheck';
@@ -11,7 +11,9 @@ import { useStore, type SetLog } from '@/store/store';
 import { parseRest } from './useRestTimer';
 import { HoldTimer, parseHold } from '../timer/Timers';
 import { RepCounter } from '../timer/Counter';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
+
+const MovementDemo = lazy(() => import('./MovementDemo').then((m) => ({ default: m.MovementDemo })));
 
 interface Props {
   exercise: Exercise;
@@ -48,11 +50,11 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
   const showDist = e.log === 'distance';
   const numericReps = e.reps && /^\d+$/.test(e.reps) ? e.reps : undefined;
 
-  const restSec =
-    parseRest(e.rest) ?? (isLastInGroup && section.restSec ? section.restSec : undefined);
+  const restSec = parseRest(e.rest) ?? (isLastInGroup && section.restSec ? section.restSec : undefined);
 
   const hold = e.log === 'hold' ? parseHold(e.reps) : undefined;
   const [counting, setCounting] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
   const doneCount = sets.filter((s) => s.done).length;
   const nav = useNavigate();
   const formLift = FORM_AVAILABLE ? exerciseFromName(e.name) : null;
@@ -67,7 +69,10 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
       if (countedReps !== undefined) patch.reps = String(countedReps);
       else if (showReps && !cur.reps && hint) patch.reps = hint;
       if (showLoad && !cur.load) {
-        const prevLoad = sets.slice(0, i).reverse().find((s) => s.load)?.load;
+        const prevLoad = sets
+          .slice(0, i)
+          .reverse()
+          .find((s) => s.load)?.load;
         if (prevLoad) patch.load = prevLoad;
       }
       if (restSec) onRest(restSec, isLastInGroup && section.superset ? `${section.type} — repeat` : e.name);
@@ -87,6 +92,11 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
 
   return (
     <div className="card pt-5 pb-4">
+      {demoOpen && (
+        <Suspense fallback={null}>
+          <MovementDemo name={e.name} open={demoOpen} onClose={() => setDemoOpen(false)} />
+        </Suspense>
+      )}
       {(e.power || e.retest) && (
         <div className="flex items-center gap-1.5 text-[13px] font-medium text-accent-hi mb-1">
           {e.power && (
@@ -102,9 +112,7 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
           {e.label && <span className="text-muted font-medium mr-2">{e.label}</span>}
           {e.name}
         </h3>
-        <span className={cx('text-[14px] shrink-0', doneCount === nSets ? 'text-go' : 'text-muted')}>
-          {doneCount === nSets ? 'Done' : `Set ${Math.min(doneCount + 1, nSets)} of ${nSets}`}
-        </span>
+        <span className={cx('text-[14px] shrink-0', doneCount === nSets ? 'text-go' : 'text-muted')}>{doneCount === nSets ? 'Done' : `Set ${Math.min(doneCount + 1, nSets)} of ${nSets}`}</span>
       </div>
       <div className="mt-1.5 text-[15px] text-muted leading-snug flex flex-wrap items-baseline gap-x-3 gap-y-1">
         {chips.length > 0 && <span className="text-ink/90">{chips.join(' · ')}</span>}
@@ -113,8 +121,15 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
             Tempo {e.tempo}
           </button>
         )}
+        <button onClick={() => setDemoOpen(true)} className="inline-flex items-center gap-1 text-ink/80" aria-label={`How to do ${e.name}`}>
+          <PersonStanding size={13} /> How it's done
+        </button>
         {formLift && (
-          <button onClick={() => nav(`/form?lift=${formLift}${targetReps(e.reps) ? `&reps=${targetReps(e.reps)}` : ''}`)} className="inline-flex items-center gap-1 text-ink/80" aria-label={`Check your ${e.name} form`}>
+          <button
+            onClick={() => nav(`/form?lift=${formLift}${targetReps(e.reps) ? `&reps=${targetReps(e.reps)}` : ''}`)}
+            className="inline-flex items-center gap-1 text-ink/80"
+            aria-label={`Check your ${e.name} form`}
+          >
             <ScanLine size={13} /> Check form
           </button>
         )}
@@ -138,11 +153,7 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
           {today && (
             <div className="text-muted">
               Today: <span className="text-ink/90">{`${today.load} kg × ${today.reps}`}</span>
-              {deload && prev ? (
-                <span className="text-accent-hi"> · light by design</span>
-              ) : (
-                trend !== 'none' && <span className={TREND_COPY[trend][1]}> · {TREND_COPY[trend][0]}</span>
-              )}
+              {deload && prev ? <span className="text-accent-hi"> · light by design</span> : trend !== 'none' && <span className={TREND_COPY[trend][1]}> · {TREND_COPY[trend][0]}</span>}
             </div>
           )}
         </div>
@@ -180,12 +191,7 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
             const cur = i === current;
             const field = cur ? 'field !h-16 !text-[28px] !font-bold !px-1' : 'field !h-11 !text-[18px] !px-1 !bg-transparent';
             return (
-              <motion.div
-                key={i}
-                layout
-                className={cx('grid gap-2 items-center border-b border-line', cur ? 'py-3' : 'py-1', !cur && !x.done && 'opacity-60')}
-                style={{ gridTemplateColumns: cols }}
-              >
+              <motion.div key={i} layout className={cx('grid gap-2 items-center border-b border-line', cur ? 'py-3' : 'py-1', !cur && !x.done && 'opacity-60')} style={{ gridTemplateColumns: cols }}>
                 <span className={cx('mono text-[15px]', x.done ? 'text-go' : cur ? 'text-accent-hi font-semibold' : 'text-muted')}>{i + 1}</span>
                 {showLoad && (
                   <input
@@ -215,13 +221,7 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
                   />
                 )}
                 {showRpe && (
-                  <input
-                    className={field}
-                    inputMode="decimal"
-                    placeholder={e.rpe ?? prevSet?.rpe ?? '—'}
-                    value={x.rpe ?? ''}
-                    onChange={(ev) => setSet(sessionId, e.id, i, { rpe: ev.target.value })}
-                  />
+                  <input className={field} inputMode="decimal" placeholder={e.rpe ?? prevSet?.rpe ?? '—'} value={x.rpe ?? ''} onChange={(ev) => setSet(sessionId, e.id, i, { rpe: ev.target.value })} />
                 )}
                 {!showLoad && !showReps && !showDist && <span className={cx(cur ? 'text-[20px] font-semibold' : 'text-[15px] text-muted')}>{e.reps}</span>}
                 <button
