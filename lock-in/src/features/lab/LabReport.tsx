@@ -19,10 +19,19 @@ const METHOD: Record<LabTestId, string[]> = {
     'Depth is how far the hips lower, as a share of leg length. Hip shift is how far the hips move sideways at the bottom, as a share of stance width.',
   ],
   jump: [
-    'Jump height comes from time in the air (take-off to landing), the same physics jump mats use. It needs the feet seen clearly at both moments; tracking at 60 frames a second puts each jump within about 2 cm.',
+    'Jump height comes from time in the air (take-off to landing), the same physics jump mats use. It needs the feet seen clearly at both moments, and a clip at normal speed.',
     'Landing knee inward is the largest thigh-shin angle in the 0.4 s after you land.',
   ],
 };
+
+/** What the clip's real frame rate allows: tested on simulated clips at 60 and 30 frames a second. */
+function jumpPrecision(a: LabAnalysis): string {
+  const f = a.sourceFps;
+  if (!f) return 'At 60 frames a second each jump height is within about 2 cm; at 30, about 3 cm.';
+  return f >= 50
+    ? `This clip has about ${Math.round(f)} frames a second: each jump height is within about 2 cm.`
+    : `This clip has about ${Math.round(f)} frames a second: each jump height is within about 3 cm. Film at 60 for about 2 cm.`;
+}
 
 const LIMITS = [
   'Numbers are measured in the camera’s view, not in true 3D. Filming from 3 to 4 m, angles can read a few degrees different from what a lab system would show, so compare results filmed the same way: same distance, same height, square on.',
@@ -222,7 +231,7 @@ export default function LabReport() {
           </Card>
         )}
 
-        {a.reps.length > 0 && (
+        {a.reps.length > 0 && a.rows.length > 0 && (
           <Card className="p-4 space-y-5">
             {charts.map((c) => (
               <LabChart key={c.title} title={c.title} unit={c.unit} t={s.t} lines={c.lines} time={time} onSeek={seek} />
@@ -230,10 +239,10 @@ export default function LabReport() {
           </Card>
         )}
 
-        {a.reps.length > 0 && (
+        {a.reps.length > 0 && a.rows.length > 0 && (
           <Card className="p-4">
             <Eyebrow>{r.test === 'jump' ? 'Every jump' : 'Every rep'}</Eyebrow>
-            <p className="text-[12px] text-dim mt-1 mb-2">Tap one to see it.</p>
+            <p className="text-[12px] text-dim mt-1 mb-2 print:hidden">Tap one to see it.</p>
             <RepTable test={r.test} reps={a.reps} onPick={seek} />
           </Card>
         )}
@@ -255,7 +264,7 @@ export default function LabReport() {
         <Card className="p-4">
           <Eyebrow>How it’s measured</Eyebrow>
           <div className="mt-2 space-y-2 text-[13px] text-muted leading-relaxed">
-            {[...METHOD[r.test], ...LIMITS].map((m) => (
+            {[...METHOD[r.test], ...(r.test === 'jump' ? [jumpPrecision(a)] : []), ...LIMITS].map((m) => (
               <p key={m}>{m}</p>
             ))}
             <p className="text-dim">

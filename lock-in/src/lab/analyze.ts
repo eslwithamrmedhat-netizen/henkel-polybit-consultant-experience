@@ -54,7 +54,7 @@ export function swapSides(track: PoseTrack): PoseTrack {
     for (let k = 0; k < 33; k++) out.set(arr.subarray(map[k] * n, map[k] * n + n), k * n);
     return out;
   };
-  return { ...track, frames: track.frames.map((f) => ({ t: f.t, img: swap(f.img, 4), world: swap(f.world, 3) })) };
+  return { ...track, frames: track.frames.map((f) => ({ ...f, img: swap(f.img, 4), world: swap(f.world, 3) })) };
 }
 
 const nanArr = (n: number) => new Array<number>(n).fill(NaN);
@@ -138,7 +138,11 @@ export interface LabOptions {
 export function analyzeLab(test: LabTestId, source: PoseTrack, opts: LabOptions = {}): LabAnalysis {
   const swapped = !!opts.swapped;
   const track = swapped ? swapSides(source) : source;
-  const { frames, fps, width: W, height: H } = track;
+  const { fps, width: W, height: H } = track;
+  // A repeated picture carries nothing new: treat it as a gap, so take-off and landing are
+  // interpolated between the clip's real frames instead of snapping to the repeats.
+  const frames = track.frames.map((f) => (f.repeat ? { ...f, img: null } : f));
+  const realFps = track.sourceFps ?? fps;
   const n = frames.length;
   const t = frames.map((f) => f.t);
   const notes: string[] = [];
@@ -164,7 +168,7 @@ export function analyzeLab(test: LabTestId, source: PoseTrack, opts: LabOptions 
     percentile(t.map((_, i) => Math.hypot(lHip.x[i] - lAnk.x[i], lHip.y[i] - lAnk.y[i])).filter(fin), 0.9),
     percentile(t.map((_, i) => Math.hypot(rHip.x[i] - rAnk.x[i], rHip.y[i] - rAnk.y[i])).filter(fin), 0.9),
   );
-  const found = frames.filter((f) => f.img).length / Math.max(1, n);
+  const found = track.frames.filter((f) => f.img).length / Math.max(1, n);
 
   const series: LabSeries = { t, kneeInLeft: nanArr(n), kneeInRight: nanArr(n), depthPct: nanArr(n), pelvis: nanArr(n), trunk: nanArr(n), footCm: nanArr(n) };
   const empty = (why: string): LabAnalysis => ({
@@ -178,6 +182,7 @@ export function analyzeLab(test: LabTestId, source: PoseTrack, opts: LabOptions 
     floorY: NaN,
     centreX: NaN,
     swapped,
+    sourceFps: realFps,
   });
   if (n < fps || found < 0.5 || !fin(legPx) || legPx < 20) return empty('No person was tracked clearly enough. Film again with the whole body in frame and good light.');
 
@@ -207,7 +212,8 @@ export function analyzeLab(test: LabTestId, source: PoseTrack, opts: LabOptions 
   // View check: from the side the shoulders overlap.
   const shoulderW = median(standIdx.map((i) => Math.abs(lSh.x[i] - rSh.x[i])).filter(fin));
   const torso = median(standIdx.map((i) => hipY[i] - shY[i]).filter(fin));
-  if (fin(shoulderW) && fin(torso) && torso > 0 && shoulderW / torso < 0.35) notes.push('This looks filmed from the side. These tests need the camera in front of you, facing you square on.');
+  const sideView = fin(shoulderW) && fin(torso) && torso > 0 && shoulderW / torso < 0.35;
+  if (sideView) notes.push('This looks filmed from the side. These tests need the camera in front of you, facing you square on.');
 
   const metresPerPx = (fin(heightM) ? heightM * LEG_SHARE : 1.75 * LEG_SHARE) / legPx;
   if (!fin(heightM) && test === 'jump') notes.push('No height set, so jump heights assume 175 cm. Add yours in settings for centimetres you can trust.');
@@ -309,7 +315,8 @@ export function analyzeLab(test: LabTestId, source: PoseTrack, opts: LabOptions 
         kneeInRight: stance !== 'left' ? orNull(maxIn(series.kneeInRight, b, land)) : null,
       });
     }
-    if (fps < 50 && out.length) notes.push('Analysed at fewer than 50 frames a second, so jump heights are within about 2 cm.');
+    if (realFps < 50 && out.length) notes.push(`This clip has about ${Math.round(realFps)} frames a second, so each jump height is within about 3 cm. Film at 60 frames a second for about 2 cm.`);
+    if (out.some((r) => (r.flightMs ?? 0) > 900)) notes.push('A jump with almost a second in the air looks like a slow-motion clip, which makes jumps read far too high. Film at normal speed.');
     return out;
   }
 
@@ -416,8 +423,13 @@ export function analyzeLab(test: LabTestId, source: PoseTrack, opts: LabOptions 
   const vis = meanOf(frames.flatMap((f) => (f.img ? [f.img[LM.leftKnee * 4 + 3], f.img[LM.rightKnee * 4 + 3]] : [])));
   if (vis < 0.6) notes.push('The knees were hard to see in places. Shorts and a plain background help.');
   if (legPx / H < 0.18) notes.push('You are small in the frame. Move the phone closer, keeping your feet in.');
+  // From the side the far leg is hidden behind the near one: no left-right comparison.
+  if (sideView) {
+    findings.length = 0;
+    rows.length = 0;
+  }
   const confidence: LabConfidence = {
-    level: notes.some((x) => /side|No person|No reps|No jumps/.test(x)) || found < 0.8 ? 'low' : vis < 0.6 || legPx / H < 0.18 ? 'medium' : 'high',
+    level: notes.some((x) => /side|No person|No reps|No jumps|slow-motion/.test(x)) || found < 0.8 ? 'low' : vis < 0.6 || legPx / H < 0.18 ? 'medium' : 'high',
     notes,
   };
 
@@ -432,6 +444,7 @@ export function analyzeLab(test: LabTestId, source: PoseTrack, opts: LabOptions 
     floorY: Math.max(groundL, groundR),
     centreX: median(standIdx.map((i) => hipX[i]).filter(fin)),
     swapped,
+    sourceFps: realFps,
   };
 }
 

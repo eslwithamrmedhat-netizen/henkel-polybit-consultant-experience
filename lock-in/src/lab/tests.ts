@@ -45,6 +45,7 @@ export const LAB_TESTS: LabTestDef[] = [
     name: 'Jumps',
     sub: 'Height and landing, both legs or one at a time',
     steps: [
+      'Film at normal speed, not slow motion. 60 frames a second if your camera offers it.',
       'Hands on hips. Do 3 jumps straight up, as high as you can, with a pause between.',
       'For a left-right comparison, do 3 on the left leg, then 3 on the right instead.',
       'Land softly where you took off.',

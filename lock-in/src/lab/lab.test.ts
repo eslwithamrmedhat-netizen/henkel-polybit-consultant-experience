@@ -115,7 +115,34 @@ describe('movement lab: jumps', () => {
     const a = analyzeLab('jump', clip.track, { heightCm: 178 });
     expect(a.reps).toHaveLength(2);
     expect(Math.abs(a.rows[0].both! - ((9.81 * 0.25) / 8) * 100)).toBeLessThan(3);
-    expect(a.confidence.notes.join(' ')).toMatch(/within about 2 cm/);
+    expect(a.confidence.notes.join(' ')).toMatch(/about 30 frames a second, so each jump height is within about 3 cm/);
+  });
+
+  it('a 30 fps clip read at 60: repeated frames are gaps, and the note says 30', () => {
+    const src = jumpClip(
+      [
+        { stance: 'left', flightSec: 0.42 },
+        { stance: 'right', flightSec: 0.36 },
+      ],
+      { fps: 30 },
+    ).track;
+    // What extractPose returns: every second sample shows the same picture as the one before.
+    const frames = Array.from({ length: src.frames.length * 2 }, (_, i) => ({ ...src.frames[i >> 1], t: i / 60, ...(i % 2 ? { repeat: true } : {}) }));
+    const track = { ...src, fps: 60, sourceFps: 30, frames };
+    const a = analyzeLab('jump', track, { heightCm: 178 });
+    const row = a.rows.find((r) => r.label === 'Jump height')!;
+    const h = (f: number) => ((9.81 * f * f) / 8) * 100;
+    expect(Math.abs(row.left! - h(0.42))).toBeLessThan(3);
+    expect(Math.abs(row.right! - h(0.36))).toBeLessThan(3);
+    expect(a.sourceFps).toBe(30);
+    expect(a.confidence.notes.join(' ')).toMatch(/about 30 frames a second/);
+    expect(a.confidence.level).toBe('high');
+  });
+
+  it('a slow-motion clip is flagged, not reported as a huge jump', () => {
+    const a = analyzeLab('jump', jumpClip([{ stance: 'both', flightSec: 1.3 }]).track, { heightCm: 178 });
+    expect(a.confidence.level).toBe('low');
+    expect(a.confidence.notes.join(' ')).toMatch(/slow-motion/);
   });
 
   it('landing knee inward, worse on one side', () => {
@@ -137,6 +164,9 @@ describe('movement lab: honesty', () => {
     const a = analyzeLab('squat', track, { heightCm: 178 });
     expect(a.confidence.level).toBe('low');
     expect(a.confidence.notes.join(' ')).toMatch(/filmed from the side/);
+    // The far leg is hidden: no left-right sentences or table.
+    expect(a.findings).toEqual([]);
+    expect(a.rows).toEqual([]);
   });
 
   it('no height: says what it assumed', () => {

@@ -77,6 +77,8 @@ export interface LabAnalysis {
   centreX: number;
   /** Left and right labels were swapped (mirrored clip). */
   swapped: boolean;
+  /** Frames a second actually in the clip (older results: not recorded). */
+  sourceFps?: number;
 }
 
 export interface LabResult {

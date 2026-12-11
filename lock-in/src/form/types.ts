@@ -11,6 +11,8 @@ export interface PoseFrame {
   img: Float32Array | null;
   /** 33 × [x, y, z] in metres, origin between the hips (MediaPipe world landmarks). */
   world: Float32Array | null;
+  /** The video showed the same picture as the frame before (sampling faster than the clip's frame rate). */
+  repeat?: boolean;
 }
 
 export interface PoseTrack {
@@ -18,6 +20,8 @@ export interface PoseTrack {
   width: number;
   height: number;
   frames: PoseFrame[];
+  /** Distinct pictures per second actually in the clip, when sampled faster than that (from repeated frames). */
+  sourceFps?: number;
 }
 
 export type ExerciseId = 'back_squat' | 'front_squat' | 'deadlift' | 'rdl' | 'bench' | 'ohp' | 'pullup' | 'pushup' | 'other';

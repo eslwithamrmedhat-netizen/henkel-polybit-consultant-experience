@@ -48,7 +48,10 @@ export function loadLandmarker(variant: ModelVariant = 'heavy'): Promise<PoseLan
 }
 
 export class FormCheckError extends Error {
-  constructor(public code: 'video' | 'model' | 'too_long' | 'aborted', message: string) {
+  constructor(
+    public code: 'video' | 'model' | 'too_long' | 'aborted',
+    message: string,
+  ) {
     super(message);
   }
 }
@@ -160,6 +163,24 @@ export async function extractPose(file: Blob, opts: ExtractOptions = {}): Promis
     const total = Math.max(1, Math.floor(duration * fps));
     let frames: PoseFrame[] = [];
     let started = performance.now();
+    // A 16×16 thumbnail of each frame: an exact match with the previous one means the clip has
+    // fewer pictures per second than we sample (a 30 fps clip read at 60), so that frame is a repeat.
+    const thumb = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+    if (thumb) thumb.width = thumb.height = 16;
+    const tctx = thumb?.getContext('2d', { willReadFrequently: true }) ?? null;
+    let prevThumb: Uint8ClampedArray | null = null;
+    const isRepeat = () => {
+      if (!tctx) return false;
+      try {
+        tctx.drawImage(video, 0, 0, 16, 16);
+        const px = tctx.getImageData(0, 0, 16, 16).data;
+        const same = !!prevThumb && px.every((v, j) => v === prevThumb![j]);
+        prevThumb = px;
+        return same;
+      } catch {
+        return false;
+      }
+    };
     for (let i = 0; i < total; i++) {
       if (opts.signal?.aborted) throw new FormCheckError('aborted', 'Stopped.');
       // Mid-frame: seeking exactly onto a frame boundary can land on the previous frame.
@@ -179,7 +200,8 @@ export async function extractPose(file: Blob, opts: ExtractOptions = {}): Promis
         world = new Float32Array(33 * 3);
         wl.forEach((p, k) => world!.set([p.x, p.y, p.z], k * 3));
       }
-      frames.push({ t, img, world });
+      const repeat = fps > 30 && isRepeat();
+      frames.push(repeat ? { t, img, world, repeat } : { t, img, world });
       opts.onFrame?.(video, frames, total);
       const perFrame = (performance.now() - started) / (i + 1) / 1000;
       // A slow phone: the most accurate model would take minutes. Start again with the faster one.
@@ -187,6 +209,7 @@ export async function extractPose(file: Blob, opts: ExtractOptions = {}): Promis
         model = 'full';
         landmarker = await load(model);
         frames = [];
+        prevThumb = null;
         i = -1;
         started = performance.now();
         continue;
@@ -197,7 +220,18 @@ export async function extractPose(file: Blob, opts: ExtractOptions = {}): Promis
         await new Promise((r) => setTimeout(r, 0));
       }
     }
-    return { track: { fps, width: video.videoWidth, height: video.videoHeight, frames }, model };
+    // The clip's real rate: the most common spacing between new pictures (a held pose also
+    // repeats, so counting repeats alone would read a still clip as a slow one).
+    const gaps = new Map<number, number>();
+    let last = -1;
+    frames.forEach((f, i) => {
+      if (f.repeat) return;
+      if (last >= 0) gaps.set(i - last, (gaps.get(i - last) ?? 0) + 1);
+      last = i;
+    });
+    const step = [...gaps.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 1;
+    const sourceFps = step > 1 ? Math.round(fps / step) : undefined;
+    return { track: { fps, width: video.videoWidth, height: video.videoHeight, frames, ...(sourceFps ? { sourceFps } : {}) }, model };
   } finally {
     close();
   }
@@ -240,12 +274,7 @@ export interface Still {
 }
 
 /** Grabs stills (with the skeleton) at the given times, for the report and the AI coach. */
-export async function grabStills(
-  file: Blob,
-  track: PoseTrack,
-  moments: { t: number; label: string }[],
-  opts: { maxEdge?: number; signal?: AbortSignal } = {},
-): Promise<Still[]> {
+export async function grabStills(file: Blob, track: PoseTrack, moments: { t: number; label: string }[], opts: { maxEdge?: number; signal?: AbortSignal } = {}): Promise<Still[]> {
   if (!moments.length) return [];
   const maxEdge = opts.maxEdge ?? 960;
   const { video, close } = await openVideo(file, opts.signal);

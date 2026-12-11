@@ -83,7 +83,7 @@ export default function DataPage() {
       </div>
 
       <Sheet open={confirmReset} onClose={() => setConfirmReset(false)} title="Reset data">
-        <p className="text-[14px] leading-relaxed">This permanently deletes every log, check-in, photo, journal entry and setting on this device. Export a backup first.</p>
+        <p className="text-[14px] leading-relaxed">This permanently deletes every log, check-in, photo, journal entry, movement lab result and setting on this device. Export a backup first.</p>
         <p className="eyebrow mt-4">Type reset to confirm</p>
         <input className="field field-left mt-2" value={resetText} onChange={(e) => setResetText(e.target.value)} />
         <button
