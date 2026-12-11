@@ -92,7 +92,12 @@ export default function UploadProgram() {
     setBusy(true);
     try {
       if (way === 'file' && file && programFile) return await importProgramFile(file);
-      if (offline) throw new FileProblem('Reading a program needs the AI coach. Turn off on-device mode in Programs → settings, or upload a .lockin.json program file.');
+      if (offline)
+        throw new FileProblem(
+          coach.offline
+            ? 'Reading a program needs the AI coach. Turn off on-device mode in Programs → settings, or upload a .lockin.json program file.'
+            : 'Reading a program needs the AI coach, and this copy of the app isn’t connected to one. Add your Anthropic API key in Programs → settings, or upload a .lockin.json program file.',
+        );
       const f: CoachFile =
         way === 'file' && file
           ? await readCoachFile(file, 'the uploaded program')

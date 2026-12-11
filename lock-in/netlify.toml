@@ -5,6 +5,10 @@
   publish = "dist"
   edge_functions = "netlify/edge-functions"
 
+# The app built here talks to the coach on this same site (not a secret).
+[build.environment]
+  VITE_COACH_URL = "/api/coach"
+
 # Web push reminders: /api/push/* and a scheduled sender (netlify/functions).
 # Set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY in environment variables (see README → Web push).
 [functions]
