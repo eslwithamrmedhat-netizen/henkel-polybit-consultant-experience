@@ -112,6 +112,16 @@ Tools: `get_today`, `get_week`, `get_recent_training`, `get_recovery`, all marke
 
 Setup: nothing beyond deploying with functions. An app built elsewhere (or the iOS build) sets `VITE_AGENTS_URL=https://<site>.netlify.app/api/agents` at build time and adds its origin to `AGENTS_ALLOWED_ORIGINS` (falls back to `COACH_ALLOWED_ORIGINS`).
 
+### App icon and launch screen
+
+One mark (corner brackets locked onto a red point) drives everything:
+
+- `node scripts/make-icons.mjs`: web icons (dark), an Android themed-icon glyph, the iOS icon in light (default), dark and tinted versions that iOS picks from the phone's appearance, and the mark in three layers (`ios/icon-layers/`) for Apple's Icon Composer, if you want a layered Liquid Glass icon (needs Xcode 26 on a Mac).
+- `python3 scripts/make-intro.py`: the launch screen in `index.html`, with the wordmark outlined from the app's fonts. The app plays the lock-in animation over it once it has started (`src/intro.ts`; reduced motion just fades).
+- `node scripts/make-splash.mjs` then `python3 scripts/shrink-png.py public/splash ios/App/App/Assets.xcassets/Splash.imageset`: day and night launch images rendered from that same screen, for the home-screen web app (11 iPhone sizes) and the native app.
+
+A web app added to the home screen has one icon; only the native app switches with light, dark and tinted.
+
 ## Form check: film a set, get a rep-by-rep report
 
 **More → Form Check**, or **CHECK FORM** on an exercise in the session player. Pick the lift, film the set from the side (or upload a clip), and the phone runs a 33-point body-pose model on every frame. You get reps, bar speed per rep, speed loss across the set, an estimate of reps in reserve, a grade per rep for each technique check, a written assessment, pro tips for the lift and a printable report (about 3 A4 pages for a full set with coach notes). While it runs, the skeleton, joint angles and bar path are drawn live over the video. On the report, a replay shows the same overlay with rep, phase (drive / lower / hold) and bar speed.

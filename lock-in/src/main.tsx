@@ -4,6 +4,7 @@ import App from './App';
 import { initNative } from './native/sync';
 import { initWebPush } from './push/client';
 import { isArtifact } from './native/artifactEnv';
+import { playIntro } from './intro';
 import './index.css';
 
 initNative();
@@ -15,3 +16,4 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+playIntro();

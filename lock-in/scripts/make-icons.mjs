@@ -1,78 +1,67 @@
-// Renders PWA icons from public/favicon.svg using the preinstalled Playwright Chromium.
+// App icons from one mark: corner brackets locked onto a red point.
+//   public/favicon.svg, public/icons/*      web app (dark), plus a monochrome glyph for Android themed icons
+//   ios/.../AppIcon.appiconset              iOS light (default), dark and tinted, chosen by the system
+//   ios/icon-layers/*.svg                   the same mark in layers, for Apple's Icon Composer (Liquid Glass)
+// Launch screens: scripts/make-intro.py and scripts/make-splash.mjs.
+// Uses the preinstalled Playwright Chromium.
 import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)('playwright'); // preinstalled globally
-import { readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright');
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const svg = readFileSync(path.join(root, 'public/favicon.svg'), 'utf8');
+const BRACKETS = ['M140 212 V140 H212', 'M300 140 H372 V212', 'M372 300 V372 H300', 'M212 372 H140 V300'];
+const glyph = (ink, pt) =>
+  `<g fill="none" stroke="${ink}" stroke-width="36" stroke-linecap="square">${BRACKETS.map((d) => `<path d="${d}"/>`).join('')}</g>` + `<rect x="224" y="224" width="64" height="64" fill="${pt}"/>`;
+const bg = (top, bottom, rx) =>
+  `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>` +
+  `<rect width="512" height="512" rx="${rx}" fill="url(#g)"/>`;
+const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${body}</svg>`;
+
+const NIGHT = (rx) => svg(bg('#141417', '#060608', rx) + glyph('#eeece7', '#d42a37'));
+const DAY = svg(bg('#f8f7f4', '#e6e4df', 0) + glyph('#111214', '#c4222f'));
+const DARK = svg(glyph('#eeece7', '#e0323f')); // transparent: iOS draws its own dark backdrop
+const TINTED = svg('<rect width="512" height="512" fill="#000"/>' + glyph('#b4b4b4', '#ffffff')); // grayscale; iOS tints it
+const MONO = svg(glyph('#fff', '#fff'));
+
+writeFileSync(path.join(root, 'public/favicon.svg'), NIGHT(112) + '\n');
+
 const browser = await chromium.launch();
 const page = await browser.newPage();
-const targets = [
-  ['icon-192.png', 192, false],
-  ['icon-512.png', 512, false],
-  ['apple-touch-icon.png', 180, true],
-  ['icon-maskable-512.png', 512, true],
-];
-for (const [name, size, full] of targets) {
-  // full-bleed variants (iOS / maskable) drop the rounded corners
-  const body = full ? svg.replace('rx="112"', 'rx="0"') : svg;
+async function png(markup, size, file, opaque) {
   await page.setViewportSize({ width: size, height: size });
-  await page.setContent(`<html><body style="margin:0;background:${full ? '#08080a' : 'transparent'}">${body.replace('<svg ', `<svg width="${size}" height="${size}" `)}</body></html>`);
-  await page.screenshot({ path: path.join(root, 'public/icons', name), omitBackground: !full });
+  await page.setContent(`<html><body style="margin:0;background:transparent">${markup.replace('<svg ', `<svg width="${size}" height="${size}" `)}</body></html>`);
+  await page.screenshot({ path: file, omitBackground: !opaque });
 }
+const web = (f) => path.join(root, 'public/icons', f);
+await png(NIGHT(112), 192, web('icon-192.png'), false);
+await png(NIGHT(112), 512, web('icon-512.png'), false);
+await png(NIGHT(0), 180, web('apple-touch-icon.png'), true);
+await png(NIGHT(0), 512, web('icon-maskable-512.png'), true);
+await png(MONO, 512, web('icon-monochrome-512.png'), false);
+
+const ios = (f) => path.join(root, 'ios/App/App/Assets.xcassets/AppIcon.appiconset', f);
+await png(DAY, 1024, ios('AppIcon-512@2x.png'), true); // the default (light) icon must be opaque
+await png(DARK, 1024, ios('AppIcon-dark.png'), false);
+await png(TINTED, 1024, ios('AppIcon-tinted.png'), true);
 await browser.close();
+
+const img = (filename, appearance) => ({
+  ...(appearance ? { appearances: [{ appearance: 'luminosity', value: appearance }] } : {}),
+  filename,
+  idiom: 'universal',
+  platform: 'ios',
+  size: '1024x1024',
+});
+writeFileSync(
+  ios('Contents.json'),
+  JSON.stringify({ images: [img('AppIcon-512@2x.png'), img('AppIcon-dark.png', 'dark'), img('AppIcon-tinted.png', 'tinted')], info: { author: 'xcode', version: 1 } }, null, 2) + '\n',
+);
+
+// Layers for Icon Composer (Xcode 26): background, brackets, point. Drop them in as three groups.
+const layers = path.join(root, 'ios/icon-layers');
+mkdirSync(layers, { recursive: true });
+writeFileSync(path.join(layers, '1-background.svg'), svg(bg('#f8f7f4', '#e6e4df', 0)) + '\n');
+writeFileSync(path.join(layers, '2-brackets.svg'), svg(`<g fill="none" stroke="#111214" stroke-width="36" stroke-linecap="square">${BRACKETS.map((d) => `<path d="${d}"/>`).join('')}</g>`) + '\n');
+writeFileSync(path.join(layers, '3-point.svg'), svg('<rect x="224" y="224" width="64" height="64" fill="#c4222f"/>') + '\n');
 console.log('icons written');
-
-// iOS: 1024 app icon (opaque, full-bleed) and launch images (logo on black).
-{
-  const b = await chromium.launch();
-  const p = await b.newPage();
-  const iosDir = path.join(root, 'ios/App/App/Assets.xcassets');
-  const full = svg.replace('rx="112"', 'rx="0"');
-  await p.setViewportSize({ width: 1024, height: 1024 });
-  await p.setContent(`<html><body style="margin:0;background:#08080a">${full.replace('<svg ', '<svg width="1024" height="1024" ')}</body></html>`);
-  await p.screenshot({ path: path.join(iosDir, 'AppIcon.appiconset/AppIcon-512@2x.png') });
-  await p.setViewportSize({ width: 2732, height: 2732 });
-  await p.setContent(`<html><body style="margin:0;background:#08080a;display:grid;place-items:center;height:2732px">${svg.replace('<svg ', '<svg width="360" height="360" ')}</body></html>`);
-  for (const f of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']) await p.screenshot({ path: path.join(iosDir, 'Splash.imageset', f) });
-  await b.close();
-  console.log('ios assets written');
-}
-
-// iPhone home-screen launch images (PWA). iOS doesn't build these from the manifest, so without
-// them the app opens on a blank screen. One per screen size, logo and wordmark on black.
-{
-  const SCREENS = [
-    [375, 667, 2],
-    [414, 896, 2],
-    [375, 812, 3],
-    [414, 896, 3],
-    [390, 844, 3],
-    [428, 926, 3],
-    [393, 852, 3],
-    [430, 932, 3],
-    [402, 874, 3],
-    [440, 956, 3],
-    [420, 912, 3],
-  ];
-  const font = readFileSync(path.join(root, 'node_modules/@fontsource-variable/tektur/files/tektur-latin-wght-normal.woff2')).toString('base64');
-  const b = await chromium.launch();
-  const tags = [];
-  for (const [w, h, dpr] of SCREENS) {
-    const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dpr });
-    await p.setContent(`<html><head><style>@font-face{font-family:T;src:url(data:font/woff2;base64,${font}) format('woff2');font-weight:100 900}
-      body{margin:0;height:100vh;background:#08080a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
-      span{font:700 22px T;letter-spacing:.32em;color:#eeece7;padding-left:.32em}</style></head>
-      <body>${svg.replace('<svg ', '<svg width="112" height="112" ')}<span>LOCK IN</span></body></html>`);
-    await p.evaluate(() => document.fonts.ready);
-    const name = `splash-${w * dpr}x${h * dpr}.png`;
-    await p.screenshot({ path: path.join(root, 'public/splash', name) });
-    tags.push(
-      `<link rel="apple-touch-startup-image" media="(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${dpr}) and (orientation: portrait)" href="./splash/${name}" />`,
-    );
-    await p.close();
-  }
-  await b.close();
-  console.log('launch images written; head tags:\n' + tags.join('\n'));
-}

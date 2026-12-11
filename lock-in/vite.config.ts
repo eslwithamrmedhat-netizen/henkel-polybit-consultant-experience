@@ -37,6 +37,8 @@ export default defineConfig(({ mode }) => {
                 { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
                 { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
                 { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+                // Android themed icons (home screen in the system's colours)
+                { src: 'icons/icon-monochrome-512.png', sizes: '512x512', type: 'image/png', purpose: 'monochrome' },
               ],
             },
             workbox: {
