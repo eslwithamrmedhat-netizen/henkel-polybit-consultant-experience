@@ -175,10 +175,10 @@ describe('sets per muscle', () => {
 });
 
 describe('credits screen', () => {
-  it('shows both licences in full, without repo paths or markdown', () => {
+  it('shows each licence in full, without repo paths or markdown', () => {
     const text = readFileSync('THIRD_PARTY_NOTICES.md', 'utf8');
     const blocks = creditBlocks(text);
-    expect(blocks.filter((b) => b.heading).map((b) => b.heading)).toEqual(['MuscleMap: body outlines', 'exercises-dataset: exercise text']);
+    expect(blocks.filter((b) => b.heading).map((b) => b.heading)).toEqual(['MuscleMap: body outlines', 'exercises-dataset: exercise text', 'PHQ-2 and GAD-2']);
     const body = blocks.map((b) => b.body ?? '').join('\n');
     expect(body).not.toMatch(/src\/|scripts\/|`|^#/m);
     expect(body).toContain('Copyright (c) 2026 Melih Colpan');
