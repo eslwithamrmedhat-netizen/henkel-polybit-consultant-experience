@@ -2,8 +2,7 @@ import { AlertTriangle, Info, Plus, Trash2, Watch } from 'lucide-react';
 import { useState } from 'react';
 import { Card, cx, Eyebrow, haptic, Sheet } from '@/components/ui';
 import type { ISODate } from '@/domain/dates';
-import { activityDef, activityForWorkout, calcActivity, defOf, guidanceFor, IGNORED_WORKOUTS, kindOf, latestBodyweight, myActivities, sportsBase, STRENGTH_WORKOUTS, usualKind, usualSportsOn } from '@/domain/extra';
-import { WORKOUT_TYPES } from '@/native/health';
+import { activityDef, calcActivity, defOf, detectedWorkouts, guidanceFor, kindOf, latestBodyweight, myActivities, sportsBase, usualKind, usualSportsOn } from '@/domain/extra';
 import { useAppState } from '@/store/hooks';
 import { useStore, type ExtraActivity } from '@/store/store';
 import { ActivityPicker } from './ActivityPicker';
@@ -11,11 +10,8 @@ import { ActivityPicker } from './ActivityPicker';
 const MINUTES = [30, 45, 60, 75, 90, 120];
 const newId = () => Math.random().toString(36).slice(2, 10);
 
-/** Apple Health workout types the program itself prescribes: offered only when the user does that activity on purpose. */
-const PROGRAM_LIKE = new Set(['running', 'cycling', 'rowing', 'hiit']);
-
 /** Add / edit one session of any activity. `healthName` is the watch's name for an unmatched workout. */
-export function ExtraEditor({ date, open, initial, onClose, healthName }: { date: ISODate; open: boolean; initial?: Partial<ExtraActivity>; onClose: () => void; healthName?: string }) {
+export function ExtraEditor({ date, open, initial, onClose, healthName, deviceName }: { date: ISODate; open: boolean; initial?: Partial<ExtraActivity>; onClose: () => void; healthName?: string; deviceName?: string }) {
   const save = useStore((s) => s.saveExtra);
   const remove = useStore((s) => s.removeExtra);
   const setSettings = useStore((s) => s.setSettings);
@@ -45,7 +41,7 @@ export function ExtraEditor({ date, open, initial, onClose, healthName }: { date
       <div className="space-y-5">
         <div>
           <Eyebrow className="mb-2">Activity</Eyebrow>
-          {healthName && !a.sport && <p className="text-[13px] text-muted mb-2">Apple Health calls this “{healthName}”. Which activity is it?</p>}
+          {healthName && !a.sport && <p className="text-[13px] text-muted mb-2">{deviceName ?? 'Apple Health'} calls this “{healthName}”. Which activity is it?</p>}
           {!picking ? (
             <div className="flex flex-wrap gap-1.5">
               {quick.map((id) => {
@@ -171,7 +167,7 @@ function Seg<T extends string>({ value, options, onChange }: { value: T; options
 /** "Anything else today?" — question, logged sessions, numbers and guidance. */
 export function ExtraToday({ date, title = 'ANYTHING ELSE TODAY?', compact }: { date: ISODate; title?: string; compact?: boolean }) {
   const state = useAppState();
-  const [editing, setEditing] = useState<{ initial: Partial<ExtraActivity>; healthName?: string } | null>(null);
+  const [editing, setEditing] = useState<{ initial: Partial<ExtraActivity>; healthName?: string; deviceName?: string } | null>(null);
   const list = state.extras?.[date] ?? [];
   const bw = latestBodyweight(state, date);
   const usual = usualSportsOn(state, date);
@@ -179,13 +175,8 @@ export function ExtraToday({ date, title = 'ANYTHING ELSE TODAY?', compact }: { 
   const enabledSports = [...new Set([...mine, ...usual])];
   const customs = state.settings.customActivities;
 
-  // Sessions any app wrote to Apple Health (Garmin, WHOOP, Strava, the Workout app…) that aren't logged yet.
-  // Lifting is the program itself; conditioning types the program prescribes only count when the user does them on purpose.
-  const detected = (state.devices?.[date]?.health?.workouts ?? []).filter((w) => {
-    if (list.some((a) => a.healthStart === w.start) || STRENGTH_WORKOUTS.has(w.activityType) || IGNORED_WORKOUTS.has(w.activityType) || w.minutes < 10) return false;
-    const id = activityForWorkout(w.activityType);
-    return !id || !PROGRAM_LIKE.has(id) || mine.includes(id);
-  });
+  // Sessions recorded by Apple Health (Garmin, Strava, the Workout app…) or the WHOOP strap that aren't logged yet.
+  const detected = detectedWorkouts(state.devices?.[date], list, mine, customs);
 
   if (compact && !list.length && !detected.length && !usual.length) return null;
 
@@ -201,17 +192,28 @@ export function ExtraToday({ date, title = 'ANYTHING ELSE TODAY?', compact }: { 
           key={w.start}
           className="mt-3 w-full rounded-xl border border-accent/40 bg-accent-soft px-3.5 py-3 flex items-center gap-3 text-left"
           onClick={() => {
-            const id = activityForWorkout(w.activityType);
+            const id = w.activityId;
             const k = id ? usualKind(activityDef(id, customs)) : undefined;
             setEditing({
-              initial: { ...(id && k ? { sport: id, kind: k.id, rpe: k.rpe } : { sport: '' }), minutes: Math.round(w.minutes), deviceKcal: w.kcal, source: 'health', healthStart: w.start },
-              healthName: id ? undefined : WORKOUT_TYPES[w.activityType] ?? 'a workout',
+              initial: {
+                ...(id && k ? { sport: id, kind: k.id, rpe: k.rpe } : { sport: '' }),
+                minutes: Math.round(w.minutes),
+                deviceKcal: w.kcal,
+                source: w.from,
+                healthStart: w.start,
+                strain: w.strain,
+                avgHR: w.avgHR,
+              },
+              healthName: id ? undefined : w.name,
+              deviceName: w.source,
             });
           }}
         >
           <Watch size={16} className="text-accent-hi shrink-0" />
           <span className="text-[13px] flex-1">
-            {w.source} recorded {Math.round(w.minutes)}′ {(WORKOUT_TYPES[w.activityType] ?? 'workout').toLowerCase()}
+            {w.source} recorded {Math.round(w.minutes)}′ {w.name.toLowerCase()}
+            {w.strain != null ? ` · strain ${w.strain.toFixed(1)}` : ''}
+            {w.avgHR ? ` · ${Math.round(w.avgHR)} bpm avg` : ''}
             {w.kcal ? ` · ${Math.round(w.kcal)} kcal` : ''}. Add it?
           </span>
           <Plus size={16} className="text-accent-hi" />
@@ -234,9 +236,14 @@ export function ExtraToday({ date, title = 'ANYTHING ELSE TODAY?', compact }: { 
               </div>
               <div className="grid grid-cols-3 gap-2 mt-3">
                 <Stat label="Load" value={`${c.load}`} sub="Au · min × RPE" />
-                <Stat label="Extra" value={`≈${c.kcal}`} sub={c.kcalSource === 'device' ? 'kcal · Watch' : `kcal · ${bw.assumed ? '80 KG ASSUMED' : `${Math.round(bw.kg)} KG`}`} />
+                <Stat label="Extra" value={`≈${c.kcal}`} sub={c.kcalSource === 'device' ? (a.source === 'whoop' ? 'kcal · WHOOP' : 'kcal · Watch') : `kcal · ${bw.assumed ? '80 KG ASSUMED' : `${Math.round(bw.kg)} KG`}`} />
                 <Stat label="Carbs" value={`≈${c.carbsG}g`} sub="To add" />
               </div>
+              {(a.strain != null || a.avgHR) && (
+                <p className="mono text-[12px] text-muted mt-2">
+                  {[a.strain != null ? `WHOOP strain ${a.strain.toFixed(1)}` : null, a.avgHR ? `${Math.round(a.avgHR)} bpm average` : null].filter(Boolean).join(' · ')}
+                </p>
+              )}
             </button>
             {guide.length > 0 && (
               <div className="mt-3 space-y-1.5">
@@ -276,7 +283,7 @@ export function ExtraToday({ date, title = 'ANYTHING ELSE TODAY?', compact }: { 
       </div>
       {!list.length && !compact && <p className="text-[13px] text-dim mt-2">Nothing extra? Leave it — that’s the default.</p>}
 
-      <ExtraEditor date={date} open={!!editing} initial={editing?.initial} healthName={editing?.healthName} onClose={() => setEditing(null)} />
+      <ExtraEditor date={date} open={!!editing} initial={editing?.initial} healthName={editing?.healthName} deviceName={editing?.deviceName} onClose={() => setEditing(null)} />
     </Card>
   );
 }

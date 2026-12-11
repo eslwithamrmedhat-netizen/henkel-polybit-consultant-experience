@@ -159,8 +159,13 @@ export interface ExtraActivity {
   timing: 'before' | 'after' | 'separate';
   /** Calories from the watch (Apple Health / Garmin), when available. */
   deviceKcal?: number;
-  source: 'manual' | 'health';
+  /** Where it was found: Apple Health (Garmin, Strava, the Workout app…) or the WHOOP strap. */
+  source: 'manual' | 'health' | 'whoop';
+  /** Start of the recorded workout, so it's never offered twice. */
   healthStart?: string;
+  /** WHOOP strain and heart rate for the session, when it came from the strap. */
+  strain?: number;
+  avgHR?: number;
 }
 
 export interface NotificationSettings {

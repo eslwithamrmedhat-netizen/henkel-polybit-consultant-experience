@@ -11,7 +11,8 @@
  * Extra sport earns no XP and doesn't touch consistency or the streak.
  */
 import { ALL_SESSIONS, getWeek } from '@/program/program';
-import type { CustomActivity, ExtraActivity, LockInState, Sport } from '@/store/store';
+import type { CustomActivity, DeviceDay, ExtraActivity, LockInState, Sport } from '@/store/store';
+import { WORKOUT_TYPES } from '@/native/health';
 import { addDays, type ISODate } from './dates';
 import { num } from './metrics';
 import { plannedDate, sessionsOn, weekOf, type SessionRef } from './schedule';
@@ -319,4 +320,92 @@ export function plannedRefsBetween(state: LockInState, from: ISODate, to: ISODat
     const d = plannedDate(state, r);
     return d >= from && d <= to;
   });
+}
+
+/** WHOOP sport names (as the API writes them, any case, hyphens or spaces) → activity ids. */
+const WHOOP_SPORTS: Record<string, string> = {
+  soccer: 'football', football: 'football', futsal: 'football',
+  kickboxing: 'kickboxing', boxing: 'boxing', 'box fitness': 'boxing', 'muay thai': 'muay_thai',
+  'jiu jitsu': 'bjj', 'brazilian jiu jitsu': 'bjj', wrestling: 'bjj', judo: 'martial_arts', 'martial arts': 'martial_arts', mma: 'martial_arts',
+  padel: 'padel', tennis: 'tennis', squash: 'squash', badminton: 'badminton', pickleball: 'pickleball', 'table tennis': 'table_tennis', racquetball: 'squash',
+  running: 'running', 'track and field': 'running', 'obstacle course racing': 'running', cycling: 'cycling', spin: 'cycling', 'mountain biking': 'cycling',
+  swimming: 'swimming', basketball: 'basketball', volleyball: 'volleyball', 'beach volleyball': 'volleyball',
+  'rock climbing': 'climbing', climbing: 'climbing', bouldering: 'climbing', hiking: 'hiking', 'hiking rucking': 'hiking', rucking: 'hiking',
+  hiit: 'hiit', f45: 'hiit', 'f45 training': 'hiit', 'barrys': 'hiit', hyrox: 'hiit', crossfit: 'hiit',
+  yoga: 'yoga', 'hot yoga': 'yoga', pilates: 'pilates', barre: 'pilates', dance: 'dance', 'barre3': 'pilates',
+  rowing: 'rowing', kayaking: 'rowing', paddleboarding: 'surfing', surfing: 'surfing', golf: 'golf', rugby: 'rugby', cricket: 'cricket',
+  skiing: 'skiing', snowboarding: 'skiing', 'cross country skiing': 'skiing',
+};
+/** WHOOP sports that are lifting (the program's own sessions). */
+const WHOOP_STRENGTH = new Set(['weightlifting', 'powerlifting', 'functional fitness', 'strength trainer', 'strength training', 'bodybuilding', 'calisthenics']);
+/** WHOOP activities that aren't sessions: everyday movement, recovery, rest. */
+const WHOOP_IGNORED = new Set(['walking', 'meditation', 'sauna', 'ice bath', 'stretching', 'massage therapy', 'breathwork', 'commuting', 'dog walking', 'stroller walking', 'caddying', 'manual labor', 'yard work', 'housework', 'sex', 'cooldown']);
+
+export const whoopKey = (name: string) => name.toLowerCase().replace(/[-_’']/g, ' ').replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+
+/** The activity a WHOOP sport name stands for, or undefined. Custom activities match by name too. */
+export function activityForWhoopSport(name: string, customs?: CustomActivity[]): string | undefined {
+  const k = whoopKey(name);
+  if (WHOOP_STRENGTH.has(k) || WHOOP_IGNORED.has(k)) return undefined;
+  if (WHOOP_SPORTS[k]) return WHOOP_SPORTS[k];
+  const byLabel = CATALOG.find((d) => whoopKey(d.label) === k)?.id;
+  return byLabel ?? customs?.find((c) => whoopKey(c.label) === k)?.id;
+}
+
+/** A session a device recorded that isn't logged yet. */
+export interface DetectedWorkout {
+  /** Start time (ISO): the key that stops it being offered twice. */
+  start: string;
+  minutes: number;
+  /** The device or app that recorded it, as shown to the user ("Garmin Connect", "WHOOP"). */
+  source: string;
+  from: 'health' | 'whoop';
+  /** The device's own name for it ("Kickboxing", "Functional fitness"). */
+  name: string;
+  activityId?: string;
+  kcal?: number;
+  strain?: number;
+  avgHR?: number;
+  maxHR?: number;
+}
+
+/** Workout types the program itself prescribes: offered only when the user does that activity on purpose. */
+const PROGRAM_LIKE = new Set(['running', 'cycling', 'rowing', 'hiit']);
+const prettyWhoop = (n: string) => {
+  const k = whoopKey(n);
+  return k ? k.charAt(0).toUpperCase() + k.slice(1) : 'Activity';
+};
+
+/**
+ * Sessions recorded on a day by Apple Health (Garmin, Strava, the Workout app…) and the WHOOP strap,
+ * merged: the same session seen by both (starts within 10 minutes, similar length) is offered once,
+ * with WHOOP's strain and heart rate kept. Lifting, walking and recovery are left out, as are
+ * sessions under 10 minutes and ones already logged.
+ */
+export function detectedWorkouts(day: DeviceDay | undefined, logged: Pick<ExtraActivity, 'healthStart'>[], mine: string[], customs?: CustomActivity[]): DetectedWorkout[] {
+  if (!day) return [];
+  const out: DetectedWorkout[] = [];
+  for (const w of day.health?.workouts ?? []) {
+    if (STRENGTH_WORKOUTS.has(w.activityType) || IGNORED_WORKOUTS.has(w.activityType)) continue;
+    out.push({ start: w.start, minutes: w.minutes, source: w.source, from: 'health', name: WORKOUT_TYPES[w.activityType] ?? 'Workout', activityId: activityForWorkout(w.activityType), kcal: w.kcal });
+  }
+  for (const w of day.whoop?.workouts ?? []) {
+    const k = whoopKey(w.sport);
+    if (WHOOP_STRENGTH.has(k) || WHOOP_IGNORED.has(k)) continue;
+    const mine1: DetectedWorkout = { start: w.start, minutes: w.minutes, source: 'WHOOP', from: 'whoop', name: prettyWhoop(w.sport), activityId: activityForWhoopSport(w.sport, customs), kcal: w.kcal, strain: w.strain, avgHR: w.avgHR, maxHR: w.maxHR };
+    const twin = out.find((h) => h.from === 'health' && Math.abs(Date.parse(h.start) - Date.parse(w.start)) <= 10 * 60_000 && Math.abs(h.minutes - w.minutes) <= Math.max(15, 0.3 * w.minutes));
+    if (twin) {
+      twin.strain = w.strain;
+      twin.avgHR = w.avgHR;
+      twin.maxHR = w.maxHR;
+      twin.activityId ??= mine1.activityId;
+      twin.source = twin.source === 'WHOOP' ? 'WHOOP' : `${twin.source} + WHOOP`;
+      continue;
+    }
+    out.push(mine1);
+  }
+  const done = new Set(logged.map((a) => a.healthStart).filter(Boolean));
+  return out
+    .filter((w) => w.minutes >= 10 && !done.has(w.start) && !(w.activityId && PROGRAM_LIKE.has(w.activityId) && !mine.includes(w.activityId)))
+    .sort((a, b) => a.start.localeCompare(b.start));
 }

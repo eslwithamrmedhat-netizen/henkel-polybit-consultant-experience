@@ -63,7 +63,7 @@ export default function Integrations() {
             <Status on={!!state.integrations.health?.enabled} />
           </div>
           <p className="text-[13px] text-muted mt-2 leading-relaxed">
-            Your <b className="text-ink">Garmin Instinct</b> reaches Lock In through Apple Health: in Garmin Connect → Settings → Connected Apps → Apple Health, switch it on. Lock In reads resting HR, HRV, sleep, workouts and body mass — read-only.
+            Your <b className="text-ink">Garmin Instinct</b> reaches Lock In through Apple Health: in Garmin Connect → Settings → Connected Apps → Apple Health, switch it on. Lock In reads resting HR, HRV, sleep, workouts and body mass — read-only. Every sport you record on the watch is offered on Today, so you don’t log it twice.
           </p>
           {state.integrations.health?.error && <p className="mono text-[13px] text-stop mt-2">{state.integrations.health.error}</p>}
           <button
@@ -93,7 +93,7 @@ export default function Integrations() {
             <Status on={whoopOn && !!state.integrations.whoop?.enabled} />
           </div>
           <p className="text-[13px] text-muted mt-2 leading-relaxed">
-            Recovery %, HRV and sleep performance come from WHOOP’s official API (they aren’t in Apple Health). One-time setup: create a free app at developer.whoop.com, set its redirect URL to <span className="mono text-ink">{WHOOP_REDIRECT}</span>, then paste its Client ID and Secret here. They stay on this phone and are never included in exports.
+            Recovery %, HRV, sleep performance and every workout you record on the strap (any sport, with its strain and heart rate) come from WHOOP’s official API. A session your Garmin also recorded is shown once. One-time setup: create a free app at developer.whoop.com, set its redirect URL to <span className="mono text-ink">{WHOOP_REDIRECT}</span>, then paste its Client ID and Secret here. They stay on this phone and are never included in exports.
           </p>
           <a href="https://developer.whoop.com/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 mt-2 eyebrow !text-accent-hi">
             Developer.WHOOP.Com <ExternalLink size={11} />

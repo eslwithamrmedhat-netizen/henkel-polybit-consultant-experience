@@ -320,7 +320,7 @@ export function SettingsPage() {
         </Card>
         <Card className="p-4">
           <Eyebrow>Your activities</Eyebrow>
-          <p className="text-[12px] text-muted mt-2">Anything you do besides the program. The check-in asks about these, usual days get a reminder, and Apple Health workouts from any app (Garmin, WHOOP, Strava…) are matched to them. They never earn XP.</p>
+          <p className="text-[12px] text-muted mt-2">Anything you do besides the program. The check-in asks about these, usual days get a reminder, and workouts from your Garmin (through Apple Health), your WHOOP and apps like Strava are matched to them. They never earn XP.</p>
           <ActivitiesSettings />
         </Card>
         <Card className="px-4">

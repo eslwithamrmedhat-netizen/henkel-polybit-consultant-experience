@@ -34,6 +34,19 @@ export interface WhoopDay {
   sleepPerformance?: number;
   sleepEfficiency?: number;
   strain?: number;
+  /** Workouts recorded on the strap (any sport), by local start date. */
+  workouts?: WhoopWorkout[];
+}
+
+export interface WhoopWorkout {
+  start: string;
+  minutes: number;
+  /** WHOOP's sport name, e.g. "running", "kickboxing", "functional-fitness". */
+  sport: string;
+  kcal?: number;
+  strain?: number;
+  avgHR?: number;
+  maxHR?: number;
 }
 
 export const getWhoopCreds = () => getSecret<WhoopCreds>('whoop.creds');
@@ -122,7 +135,12 @@ const localDate = (iso: string) => {
 /** Recovery, sleep and strain for the last N days, keyed by local wake date. */
 export async function readWhoopDays(days = 7): Promise<WhoopDay[]> {
   const start = new Date(Date.now() - days * 86_400_000).toISOString();
-  const [recoveries, sleeps, cycles] = await Promise.all([getAll('/v2/recovery', start), getAll('/v2/activity/sleep', start), getAll('/v2/cycle', start)]);
+  const [recoveries, sleeps, cycles, workouts] = await Promise.all([
+    getAll('/v2/recovery', start),
+    getAll('/v2/activity/sleep', start),
+    getAll('/v2/cycle', start),
+    getAll('/v2/activity/workout', start),
+  ]);
   const byDate = new Map<string, WhoopDay>();
   const day = (d: string) => byDate.get(d) ?? (byDate.set(d, { date: d }), byDate.get(d)!);
 
@@ -152,5 +170,30 @@ export async function readWhoopDays(days = 7): Promise<WhoopDay[]> {
     if (c.score_state !== 'SCORED' || c.score?.strain === undefined || !c.start) continue;
     day(localDate(c.start)).strain = c.score.strain;
   }
+  for (const w of workouts) {
+    const wk = whoopWorkout(w);
+    if (!wk) continue;
+    const d = day(localDate(wk.start));
+    (d.workouts ??= []).push(wk);
+  }
   return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** One record from GET /v2/activity/workout, or null when it has no usable times. */
+export function whoopWorkout(w: Record<string, any>): WhoopWorkout | null {
+  if (!w?.start || !w.end) return null;
+  const minutes = (Date.parse(w.end) - Date.parse(w.start)) / 60_000;
+  if (!Number.isFinite(minutes) || minutes <= 0) return null;
+  const sc = w.score_state === 'SCORED' ? w.score ?? {} : {};
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+  const kj = num(sc.kilojoule);
+  return {
+    start: new Date(w.start).toISOString(),
+    minutes,
+    sport: typeof w.sport_name === 'string' && w.sport_name ? w.sport_name : 'activity',
+    kcal: kj !== undefined ? kj / 4.184 : undefined,
+    strain: num(sc.strain),
+    avgHR: num(sc.average_heart_rate),
+    maxHR: num(sc.max_heart_rate),
+  };
 }
