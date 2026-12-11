@@ -77,6 +77,7 @@ const RULES: Rule[] = [
   [/\b(pushdown|skull crusher|triceps extension|overhead (dumbbell |cable )?extension|kickback|bench dip)\b/, ['triceps'], []],
   [/\bclose grip push up\b/, ['triceps', 'chest'], ['shoulders']],
   // pressing
+  [/\b(push press|push jerk|split jerk)\b/, ['shoulders', 'triceps'], ['quads', 'glutes', 'traps']],
   [/\b(overhead press|shoulder press|arnold press|landmine press|single arm press|neutral grip (db |dumbbell )?press)\b/, ['shoulders', 'triceps'], ['chest', 'traps']],
   [/\b(fly|pec deck|chest pass)\b/, ['chest'], ['shoulders']],
   [/\b(bench press|chest press|floor press|incline (db |dumbbell )?(bench )?press|push up|dip)\b/, ['chest', 'triceps'], ['shoulders']],

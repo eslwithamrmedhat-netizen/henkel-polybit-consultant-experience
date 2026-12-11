@@ -6,7 +6,7 @@
  * bar height over time → reps from the up/down pattern → per-rep velocity and phase
  * timing → technique checks gated by camera view → score.
  */
-import { runChecks, type RepWindow } from './checks';
+import { loweringCheck, runChecks, type RepWindow } from './checks';
 import { EXERCISES } from './exercises';
 import { SIDE, type Side } from './landmarks';
 import { derivative, fillGaps, linearFit, lowpass, mean, median, percentile } from './signal';
@@ -323,10 +323,18 @@ export function analyze(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOpt
     } else {
       const nextLow = ext.find((e) => e.kind === 'low' && e.i > m.hi);
       if (nextLow) {
-        es = m.hi;
-        while (es < nextLow.i && !(fin(v[es]) && v[es] < -0.05)) es++;
-        ee = nextLow.i;
-        while (ee > es && !(fin(v[ee]) && v[ee] < -0.05)) ee--;
+        // The way down is found like the way up: from its fastest point out to where the
+        // smoothed speed falls under 10% of that. A rest in the rack and a push-press dip
+        // before the next rep also move the bar down, but they aren't part of this lowering.
+        let pk = -1;
+        for (let i = m.hi; i <= nextLow.i; i++) if (fin(vb[i]) && (pk < 0 || vb[i] < vb[pk])) pk = i;
+        if (pk >= 0 && vb[pk] < -0.05) {
+          const off = movingThreshold(-vb[pk]);
+          es = pk;
+          while (es - 1 >= m.hi && fin(vb[es - 1]) && vb[es - 1] < -off) es--;
+          ee = pk;
+          while (ee + 1 <= nextLow.i && fin(vb[ee + 1]) && vb[ee + 1] < -off) ee++;
+        }
       }
     }
     const eccentricSec = es >= 0 && ee > es ? p.t[ee] - p.t[es] : null;
@@ -356,7 +364,7 @@ export function analyze(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOpt
   }
 
   // ── technique ──
-  const checks = runChecks({ p, spec, view, near, mpp, h, xb, reps: windows });
+  const { checks, variant } = runChecks({ p, spec, view, near, mpp, h, xb, reps: windows });
   reps.forEach((r, k) => {
     let score = 100;
     for (const c of checks) {
@@ -368,6 +376,9 @@ export function analyze(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOpt
     r.score = Math.max(0, score);
     r.grade = gradeOf(r.score);
   });
+  // Lowering speed comes from the rep timings, so it's added once the reps are measured.
+  // It is never worse than borderline and isn't part of the rep score above.
+  if (reps.length) checks.push(loweringCheck(spec, reps));
 
   // ── velocity across the set ──
   const full = reps.filter((r) => !r.partial);
@@ -384,7 +395,8 @@ export function analyze(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOpt
         full.map((r) => r.index),
         full.map((r) => r.mcv),
       );
-      if (fit.slope < -0.005 && fit.r2 >= 0.5) {
+      // The minimum velocity threshold is for the strict lift; a push press has its own.
+      if (fit.slope < -0.005 && fit.r2 >= 0.5 && !variant) {
         rirEstimate = Math.max(0, Math.min(10, Math.round((last.mcv - spec.mvt) / -fit.slope)));
       }
     }
@@ -403,6 +415,7 @@ export function analyze(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOpt
   if (p.tracked < 0.9) notes.push(`A person was found in ${Math.round(p.tracked * 100)}% of frames.`);
   if (jointVisibility < 0.7) notes.push('Some key joints were hard to see. Better light and the whole body in frame help.');
   if (['back_squat', 'front_squat', 'deadlift', 'rdl'].includes(exercise)) notes.push('Spine shape (rounding) is not in the 33 body points, so it isn’t graded.');
+  if (variant) notes.push(`Recognised as a ${variant.name.toLowerCase()}, so it's judged as one. Reps left in the tank aren't estimated: the speed limits used are for the strict lift.`);
   notes.push('Bar speed is estimated from body points: compare reps within a set rather than with a velocity device.');
   const level: Confidence['level'] =
     p.tracked >= 0.9 && jointVisibility >= 0.75 && viewOk && from === 'height' ? 'high' : p.tracked >= 0.75 && jointVisibility >= 0.6 ? 'medium' : 'low';
@@ -428,6 +441,7 @@ export function analyze(track: PoseTrack, exercise: ExerciseId, opts: AnalyzeOpt
     velocity: { lossPct, peakDropPct, rirEstimate, mvt: spec.mvt },
     score,
     grade: gradeOf(score),
+    variant,
     confidence: { level, tracked: p.tracked, jointVisibility, view, viewOk, scaleFrom: from, notes },
     keyMoments,
   };

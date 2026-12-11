@@ -1,11 +1,12 @@
 import { Printer, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Card, cx, Eyebrow, ScreenHeader } from '@/components/ui';
+import { ScreenHeader } from '@/components/ui';
 import { techniqueNotes } from '@/coach/ai';
 import { deleteCheck, type MovementCheck, type SavedCheck } from '@/form/history';
 import { LIMBS, type MovementAction, type MovementAnalysis } from '@/form/movement';
 import { CoachNotes } from './FormReport';
 import { MovementReplay } from './Replay';
+import { HowMeasured, RepTable, Setup, Strip, Verdict, type StripItem, type TableRow } from './reportParts';
 
 const speed = (x: MovementAction) => (x.peakMs != null ? `${x.peakMs.toFixed(1)} m/s` : `${x.peakTorsoPerSec.toFixed(1)} torso/s`);
 const deg = (v: number | null) => (v == null ? '–' : `${Math.round(v)}°`);
@@ -34,7 +35,12 @@ export default function MovementReport({ check, onChange }: { check: MovementChe
         }
       />
       <div className="px-4 space-y-3">
-        <Summary m={m} />
+        <Setup>{movementSetup(m)}</Setup>
+        <Strip items={movementStrip(m)} />
+        <Verdict>
+          <p className="text-[15px] leading-snug">{movementVerdict(m)}</p>
+          <p className="text-[13px] text-muted mt-2 leading-relaxed">These are measurements, not a grade: the AI coach notes judge them against your sport and level.</p>
+        </Verdict>
         <MovementReplay check={check} />
         {check.stills.length > 0 && (
           <div className="grid grid-cols-2 print:grid-cols-4 gap-2 print-avoid">
@@ -48,7 +54,13 @@ export default function MovementReport({ check, onChange }: { check: MovementChe
             ))}
           </div>
         )}
-        <Actions m={m} />
+        <RepTable
+          title="What each action showed"
+          columns={m.actions.map((x) => `#${x.index}`)}
+          rows={actionRows(m)}
+          legend={['note']}
+          footnote="Angles on the acting side at the moment of peak speed. Reach: wrist distance from the shoulder as a share of arm length. Foot: height against the hip, in torso lengths (+ is above the hip). Lean: trunk from upright."
+        />
         <CoachNotes
           check={check}
           onChange={onChange}
@@ -56,19 +68,16 @@ export default function MovementReport({ check, onChange }: { check: MovementChe
           subject="clip"
           request={(mode, stills, signal) => techniqueNotes(m, check.context, stills, mode, signal)}
         />
-        <Card className="p-4 print-avoid">
-          <Eyebrow>How much to trust this · {m.confidence.level.toUpperCase()}</Eyebrow>
-          <ul className="mt-2 space-y-1.5 text-[12.5px] text-muted leading-snug">
-            <li>
-              Person tracked in {Math.round(m.confidence.tracked * 100)}% of frames · hands and feet visible {Math.round(m.confidence.jointVisibility * 100)}% · filmed from the {m.confidence.view} ·{' '}
-              {Math.round(m.fps)} frames a second · {check.model === 'heavy' ? 'most accurate pose model' : 'faster pose model'}.
-            </li>
-            <li>The tracking sees your body, not the ball, racket or pads. There is no grade: these are measurements.</li>
-            {m.confidence.notes.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
-        </Card>
+        <HowMeasured
+          level={m.confidence.level}
+          lines={[
+            `${check.model === 'heavy' ? 'Pose model: MediaPipe Pose Landmarker, heavy (the most accurate)' : 'Pose model: MediaPipe Pose Landmarker, full (the faster one)'}. 33 body points on each of ${m.frames} frames at ${Math.round(m.fps)} a second, worked out on this phone.`,
+            `Person tracked in ${Math.round(m.confidence.tracked * 100)}% of frames · hands and feet visible ${Math.round(m.confidence.jointVisibility * 100)}% · filmed from the ${m.confidence.view}.`,
+            'An action is a burst of hand or foot speed relative to the hips. Speed is taken at its fastest moment; the angles are measured at that same frame.',
+            'The tracking sees your body, not the ball, racket or pads. Nothing here is scored: every row is a measurement.',
+            ...m.confidence.notes,
+          ]}
+        />
         <div className="grid grid-cols-2 gap-2 no-print">
           <button
             className="btn btn-ghost"
@@ -92,102 +101,79 @@ export default function MovementReport({ check, onChange }: { check: MovementChe
   );
 }
 
-function Summary({ m }: { m: MovementAnalysis }) {
+const LIMB_SHORT: Record<string, string> = { 'left hand': 'L hand', 'right hand': 'R hand', 'left foot': 'L foot', 'right foot': 'R foot' };
+
+function topLimb(m: MovementAnalysis) {
+  return LIMBS.reduce((b, l) => (m.limbShare[l] > m.limbShare[b] ? l : b), LIMBS[0]);
+}
+
+export function movementSetup(m: MovementAnalysis): string {
+  const n = m.actions.length;
+  return `Filmed from the ${m.confidence.view}, ${n} action${n === 1 ? '' : 's'} found in ${Math.round(m.durationSec)} s, ${Math.round(m.fps)} frames a second.`;
+}
+
+export function movementStrip(m: MovementAnalysis): StripItem[] {
   const best = m.actions.reduce<MovementAction | null>((b, x) => (!b || x.peakTorsoPerSec > b.peakTorsoPerSec ? x : b), null);
-  return (
-    <Card className="p-4 print-avoid">
-      <div className="grid grid-cols-3 gap-2">
-        <Num label="Actions" value={`${m.actions.length}`} />
-        <Num label="Fastest" value={best ? speed(best).replace(' torso/s', '') : '–'} unit={best && best.peakMs == null ? 'torso/s' : undefined} />
-        <Num label="Speed drop" value={m.speed.dropPct != null ? `${Math.max(0, m.speed.dropPct)}%` : '–'} />
-        <Num label="Rhythm" value={m.rhythm.gapSec != null ? `${m.rhythm.gapSec.toFixed(1)}s` : '–'} />
-        <Num label="Evenness" value={m.rhythm.evennessPct != null ? `${m.rhythm.evennessPct}%` : '–'} />
-        <Num label="Head over base" value={m.headOverBasePct != null ? `${m.headOverBasePct}%` : '–'} />
-      </div>
-      {m.actions.length > 0 && (
-        <div className="mt-4">
-          <Eyebrow>Which limb</Eyebrow>
-          <div className="mt-2 flex h-2.5 rounded-lg overflow-hidden bg-surface-3">
-            {LIMBS.filter((l) => m.limbShare[l] > 0).map((l, k) => (
-              <div key={l} className={cx('h-full', ['bg-accent', 'bg-go', 'bg-caution', 'bg-accent-hi'][k % 4])} style={{ width: `${m.limbShare[l]}%` }} />
-            ))}
-          </div>
-          <p className="mono text-[12px] text-muted mt-2">
-            {LIMBS.filter((l) => m.limbShare[l] > 0)
-              .map((l) => `${l} ${m.limbShare[l]}%`)
-              .join(' · ')}
-          </p>
-        </div>
-      )}
-      <p className="text-[12.5px] text-dim mt-3 leading-relaxed">
-        Speed is the hand or foot relative to your hips at its fastest. Rhythm is the time between actions. Head over base is how often your head stayed between your feet.
-      </p>
-    </Card>
-  );
+  const top = topLimb(m);
+  return [
+    { label: 'Actions', value: `${m.actions.length}`, sub: m.actions.length ? (m.limbShare[top] === 100 ? `All ${top}` : `Mostly ${top}, ${m.limbShare[top]}%`) : undefined },
+    { label: 'Fastest', value: best ? speed(best) : '–', sub: best ? `Action #${best.index}` : undefined },
+    { label: 'Speed drop', value: m.speed.dropPct != null ? `${Math.max(0, m.speed.dropPct)}%` : '–', sub: 'First third to last third' },
+    { label: 'Rhythm', value: m.rhythm.gapSec != null ? `${m.rhythm.gapSec.toFixed(1)} s` : '–', sub: m.rhythm.evennessPct != null ? `Between actions; ${m.rhythm.evennessPct}% even` : 'Between actions' },
+    { label: 'Head over base', value: m.headOverBasePct != null ? `${m.headOverBasePct}%` : '–', sub: 'Of frames, head between the feet' },
+  ];
 }
 
-function Num({ label, value, unit }: { label: string; value: string; unit?: string }) {
-  return (
-    <div className="py-1">
-      <div className="mono text-[20px]">
-        {value}
-        {unit && <span className="text-[12px] text-muted ml-1">{unit}</span>}
-      </div>
-      <div className="eyebrow !text-[12px] mt-0.5">{label}</div>
-    </div>
-  );
+export function movementVerdict(m: MovementAnalysis): string {
+  const n = m.actions.length;
+  if (!n) return 'No clear actions were found. Keep your whole body in frame, film at normal speed and do the movement at full effort.';
+  const top = topLimb(m);
+  const best = m.actions.reduce((b, x) => (x.peakTorsoPerSec > b.peakTorsoPerSec ? x : b));
+  const parts = [`${n} action${n === 1 ? '' : 's'}, ${m.limbShare[top] === 100 ? `all with the ${top}` : `mostly with the ${top} (${m.limbShare[top]}%)`}; the fastest was #${best.index} at ${speed(best)}.`];
+  const d = m.speed.dropPct;
+  if (d != null) parts.push(d >= 10 ? `Speed fell ${d}% from the first third of the clip to the last, a sign of tiring.` : 'Speed held up from start to finish.');
+  if (m.rhythm.evennessPct != null) parts.push(m.rhythm.evennessPct >= 80 ? 'The rhythm was even.' : `The rhythm was uneven (${m.rhythm.evennessPct}% even).`);
+  return parts.join(' ');
 }
 
-function Actions({ m }: { m: MovementAnalysis }) {
-  if (!m.actions.length) return null;
-  const max = Math.max(...m.actions.map((x) => x.peakTorsoPerSec), 1e-3);
-  const feet = m.actions.some((x) => x.limb.endsWith('foot'));
-  const hands = m.actions.some((x) => x.limb.endsWith('hand'));
-  return (
-    <Card className="p-4">
-      <Eyebrow>Every action</Eyebrow>
-      <div className="mt-3 space-y-2">
-        {m.actions.map((x) => (
-          <div key={x.index} className="flex items-center gap-2.5">
-            <span className="mono text-[13px] text-muted w-8">#{x.index}</span>
-            <div className="flex-1 h-5 rounded-lg bg-surface-3 overflow-hidden">
-              <div className="h-full rounded-lg bg-accent" style={{ width: `${(x.peakTorsoPerSec / max) * 100}%` }} />
-            </div>
-            <span className="mono text-[12px] w-[86px] text-right">{speed(x)}</span>
-          </div>
-        ))}
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full mt-4 text-[13px] mono">
-          <thead>
-            <tr className="text-dim text-left">
-              <th className="font-normal py-1">#</th>
-              <th className="font-normal">Limb</th>
-              <th className="font-normal">Knee</th>
-              <th className="font-normal">Hip</th>
-              {hands && <th className="font-normal">Reach</th>}
-              {feet && <th className="font-normal">Foot</th>}
-              <th className="font-normal text-right">Lean</th>
-            </tr>
-          </thead>
-          <tbody>
-            {m.actions.map((x) => (
-              <tr key={x.index} className="border-t border-line">
-                <td className="py-1.5">{x.index}</td>
-                <td className="whitespace-nowrap">{x.limb}</td>
-                <td>{deg(x.knee)}</td>
-                <td>{deg(x.hip)}</td>
-                {hands && <td>{x.reach != null ? `${Math.round(x.reach)}%` : '–'}</td>}
-                {feet && <td>{x.footHeight != null ? `${x.footHeight >= 0 ? '+' : ''}${x.footHeight.toFixed(1)}` : '–'}</td>}
-                <td className="text-right">{deg(x.trunkLean)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="text-[13px] text-dim mt-3 leading-relaxed">
-        Angles on the acting side at the moment of peak speed. Reach: wrist distance from the shoulder as a share of arm length. Foot: foot height against the hip, in torso lengths (+ is above the hip). Lean: trunk from upright.
-      </p>
-    </Card>
-  );
+/** Rows are the measurements, columns the actions; the conclusion is how much each one varied. */
+export function actionRows(m: MovementAnalysis): TableRow[] {
+  if (!m.actions.length) return [];
+  const spread = (vals: (number | null)[], unit: string, step: number): TableRow['conclusion'] => {
+    const v = vals.filter((x): x is number => x != null && Number.isFinite(x));
+    if (v.length < 2) return { status: 'note', text: 'Measured, not scored' };
+    const lo = Math.min(...v);
+    const hi = Math.max(...v);
+    const f = (x: number) => (step >= 1 ? `${Math.round(x)}` : x.toFixed(1));
+    const span = lo < 0 ? `${f(lo)} to ${f(hi)}${unit}` : `${f(lo)}–${f(hi)}${unit}`;
+    return { status: 'note', text: hi - lo <= step * 5 ? `Consistent, ${span}` : `Varies ${span}` };
+  };
+  const row = (key: string, title: string, get: (x: MovementAction) => number | null, show: (v: number) => string, unit: string, step: number): TableRow | null => {
+    const vals = m.actions.map(get);
+    if (vals.every((v) => v == null)) return null;
+    return { key, title, cells: vals.map((v) => ({ text: v == null ? '–' : show(v), status: v == null ? 'not_visible' : 'note' })), conclusion: spread(vals, unit, step) };
+  };
+  const top = topLimb(m);
+  const sameLimb = m.actions.filter((x) => x.limb === top).length;
+  const rows: (TableRow | null)[] = [
+    {
+      key: 'limb',
+      title: 'Limb',
+      cells: m.actions.map((x) => ({ text: LIMB_SHORT[x.limb], status: 'note' })),
+      conclusion: { status: 'note', text: `${top.charAt(0).toUpperCase()}${top.slice(1)} on ${sameLimb} of ${m.actions.length}` },
+    },
+    {
+      key: 'speed',
+      title: 'Peak speed',
+      cells: m.actions.map((x) => ({ text: speed(x).replace(' torso/s', ' t/s'), status: 'note' })),
+      conclusion: { status: 'note', text: m.speed.dropPct == null ? 'Measured, not scored' : m.speed.dropPct >= 10 ? `Drops ${m.speed.dropPct}% by the end` : 'Held up to the end' },
+    },
+    row('knee', 'Knee', (x) => x.knee, (v) => deg(v), '°', 1),
+    row('hip', 'Hip', (x) => x.hip, (v) => deg(v), '°', 1),
+    row('elbow', 'Elbow', (x) => x.elbow, (v) => deg(v), '°', 1),
+    row('reach', 'Reach', (x) => x.reach, (v) => `${Math.round(v)}%`, '%', 1),
+    row('foot', 'Foot height', (x) => x.footHeight, (v) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}`, '', 0.1),
+    row('lean', 'Lean', (x) => x.trunkLean, (v) => deg(v), '°', 1),
+  ];
+  return rows.filter((r): r is TableRow => r != null);
 }

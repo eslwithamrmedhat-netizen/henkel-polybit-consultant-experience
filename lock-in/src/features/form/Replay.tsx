@@ -26,8 +26,8 @@ export default function Replay({ check }: { check: LiftCheck }) {
     (ctx, w, h, i, time, lines) => {
       if (!track || !hud) return;
       drawReplay(ctx, w, h, track.frames[i], i, hud, check.analysis, check.exercise, {
-        name: check.context.exerciseName,
-        muscles: EXERCISES[check.exercise]?.muscles,
+        name: check.analysis.variant?.name ?? check.context.exerciseName,
+        muscles: check.analysis.variant ? 'shoulders · triceps · legs' : EXERCISES[check.exercise]?.muscles,
         target: check.context.targetReps,
         time,
         lines,

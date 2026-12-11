@@ -38,7 +38,8 @@ export function assessSet(a: FormAnalysis): Assessment {
   const fixes: Assessment['fixes'] = [];
   const strengths: string[] = [];
   for (const c of a.checks) {
-    if (c.status === 'not_visible') continue;
+    // Variants and plain measurements aren't graded, so they are neither strengths nor fixes.
+    if (c.status === 'not_visible' || c.status === 'variant' || c.status === 'note') continue;
     const flagged = c.perRep.map((p, i) => (p.status === 'warn' || p.status === 'fault' ? i + 1 : 0)).filter(Boolean);
     if (!flagged.length) strengths.push(`${c.title}: good on every rep.`);
     else fixes.push({ title: `${c.title} (${listReps(flagged)})`, reps: flagged, cue: c.cue, severity: c.perRep.some((p) => p.status === 'fault') ? 'fault' : 'warn' });
@@ -53,12 +54,15 @@ export function assessSet(a: FormAnalysis): Assessment {
     if (m > 0 && sd / m < 0.05) strengths.push('Range of motion stayed the same from the first rep to the last.');
   }
   const ecc = a.reps.map((r) => r.eccentricSec).filter((v): v is number => v != null);
-  if (ecc.length >= 2 && Math.min(...ecc) >= 0.8) strengths.push('Controlled lowering on every rep.');
+  // Older checks have no lowering check; newer ones report it like any other check.
+  if (!a.checks.some((c) => c.id === 'lowering') && ecc.length >= 2 && Math.min(...ecc) >= 0.8) strengths.push('Controlled lowering on every rep.');
   fixes.sort((x, y) => (x.severity === y.severity ? 0 : x.severity === 'fault' ? -1 : 1));
+  const variant = a.variant ? ` Recognised as a ${a.variant.name.toLowerCase()}: the leg drive is allowed and not scored.` : '';
   const word = a.grade === 'A' ? 'Clean set' : a.grade === 'B' ? 'Good set' : a.grade === 'C' ? 'Decent set with things to fix' : 'This set needs work';
-  const top = fixes[0] ? ` Biggest thing to fix: ${fixes[0].title.replace(/ \(.*\)$/, '').toLowerCase()}.` : '';
+  const lead = fixes[0]?.severity === 'fault' ? 'Biggest thing to fix' : 'Closest to its limit';
+  const top = fixes[0] ? ` ${lead}: ${fixes[0].title.replace(/ \([^()]*\)$/, '').toLowerCase()}.` : '';
   return {
-    summary: `${word}: ${n} rep${n === 1 ? '' : 's'}, grade ${a.grade} (${a.score}/100).${top}`,
+    summary: `${word}: ${n} rep${n === 1 ? '' : 's'}, grade ${a.grade} (${a.score}/100).${variant}${top}`,
     effort: effortFromVelocity(a),
     strengths,
     fixes,

@@ -24,7 +24,12 @@ export type ExerciseId = 'back_squat' | 'front_squat' | 'deadlift' | 'rdl' | 'be
 
 export type View = 'side' | 'front' | 'oblique';
 
-export type CheckStatus = 'good' | 'warn' | 'fault' | 'not_visible';
+/**
+ * good / warn / fault are graded against a norm and count in the score. `variant` is a
+ * recognised way of doing the lift (a push press dip) and `note` is a plain measurement:
+ * both are shown, neither is scored.
+ */
+export type CheckStatus = 'good' | 'warn' | 'fault' | 'variant' | 'note' | 'not_visible';
 
 export interface RepCheck {
   status: CheckStatus;
@@ -46,6 +51,16 @@ export interface CheckResult {
   cue: string | null;
   /** Why the check couldn't run (camera angle, joints out of frame). */
   reason?: string;
+  /** The target and the borderline band, e.g. "≤ 8°; borderline to 15°". Missing on older checks. */
+  norm?: string;
+}
+
+/** A recognised variant of the chosen lift, judged by its own rules instead of flagged. */
+export interface LiftVariant {
+  id: 'push_press';
+  name: string;
+  /** What was measured to recognise it. */
+  evidence: string;
 }
 
 export interface RepResult {
@@ -101,6 +116,8 @@ export interface FormAnalysis {
   };
   score: number;
   grade: RepResult['grade'];
+  /** Set when the clip shows a recognised variant (missing on older checks). */
+  variant?: LiftVariant | null;
   confidence: Confidence;
   /** Times (s) worth showing as stills: worst rep bottom, best rep bottom, last rep. */
   keyMoments: { t: number; label: string }[];

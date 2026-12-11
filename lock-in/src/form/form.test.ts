@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { analyze, turningPoints } from './analyze';
 import { exerciseFromName } from './exercises';
 import { fillGaps, lowpass } from './signal';
-import { deadlift, pushup, squat, type DeadliftRep, type SquatRep } from './synthetic';
+import { deadlift, press, pushup, squat, type DeadliftRep, type PressRep, type SquatRep } from './synthetic';
 import type { FormAnalysis, PoseTrack } from './types';
 
 const FATIGUE = [1.0, 1.1, 1.25, 1.5, 1.9].map((ascentSec): SquatRep => ({ ascentSec }));
@@ -213,6 +213,89 @@ describe('deadlift from the side (bar starts on the floor)', () => {
     const r = analyze({ ...track, frames }, 'deadlift', { heightCm: 178 });
     expect(r.reps).toHaveLength(2);
     expect(r.confidence.notes.join(' ')).toMatch(/starts part-way/);
+  });
+});
+
+describe('overhead press and push press from the side', () => {
+  const strict: PressRep[] = [0.9, 1.0, 1.15].map((ascentSec) => ({ ascentSec }));
+  const pushPress: PressRep[] = [0.6, 0.65, 0.75].map((ascentSec) => ({ ascentSec, dipKneeDeg: 130 }));
+  const run = (reps: PressRep[], seed = 3) => analyze(press(reps, { view: 'side', noisePx: 1.5, seed }).track, 'ohp', { heightCm: 178 });
+
+  it('strict press: no variant, leg drive check passes, speed within 10%', () => {
+    const { track, truth } = press(strict, { view: 'side', noisePx: 1.5 });
+    const r = analyze(track, 'ohp', { heightCm: 178 });
+    expect(r.variant ?? null).toBeNull();
+    expect(r.reps).toHaveLength(3);
+    expect(statuses(r, 'leg_drive')).toEqual(['good', 'good', 'good']);
+    r.reps.forEach((x, i) => expect(Math.abs(pctErr(x.mcv, truth.reps[i].mcv))).toBeLessThan(10));
+    expect(r.grade).toBe('A');
+  });
+
+  it('every rep dips: recognised as a push press, the dip is measured but not scored', () => {
+    const r = run(pushPress);
+    expect(r.variant?.id).toBe('push_press');
+    expect(r.variant?.evidence).toMatch(/3 of 3 reps/);
+    expect(r.checks.find((c) => c.id === 'leg_drive')).toBeUndefined();
+    expect(statuses(r, 'dip_depth')).toEqual(['variant', 'variant', 'variant']);
+    const knees = r.checks.find((c) => c.id === 'dip_depth')!.perRep.map((p) => p.value!);
+    knees.forEach((k) => expect(Math.abs(k - 130)).toBeLessThan(6));
+    expect(r.score).toBe(100);
+    // the strict press's minimum velocity threshold doesn't apply
+    expect(r.velocity.rirEstimate).toBeNull();
+  });
+
+  it('one dipped rep in a strict set is still a fault, on that rep only', async () => {
+    const r = run([{ ascentSec: 0.9 }, { ascentSec: 0.7, dipKneeDeg: 135 }, { ascentSec: 1.1 }]);
+    expect(r.variant ?? null).toBeNull();
+    expect(statuses(r, 'leg_drive')).toEqual(['good', 'fault', 'good']);
+    const { assessSet } = await import('./assess');
+    expect(assessSet(r).summary).toMatch(/Biggest thing to fix: strict \(no leg drive\)\./);
+  });
+
+  it('flags a torso that tips forward in the dip', () => {
+    const r = run(pushPress.map((x, i) => ({ ...x, dipLeanDeg: i === 2 ? 14 : 2 })));
+    expect(statuses(r, 'dip_torso')).toEqual(['good', 'good', 'warn']);
+  });
+
+  it('times the lowering, ignoring the rack rest and the next dip', () => {
+    const r = run(pushPress.map((x, i) => ({ ...x, descentSec: [1.2, 0.5, 1.6][i] })));
+    const ecc = r.reps.map((x) => x.eccentricSec!);
+    // Timed while the bar is clearly moving (over 10% of its top speed), so it reads a little short.
+    [1.2, 0.5, 1.6].forEach((truth, i) => {
+      expect(ecc[i]).toBeLessThanOrEqual(truth + 0.05);
+      expect(ecc[i]).toBeGreaterThan(truth * 0.85);
+    });
+    expect(statuses(r, 'lowering')).toEqual(['good', 'warn', 'good']);
+    // lowering is reported, not part of the rep score
+    expect(r.reps[1].score).toBe(r.reps[0].score);
+  });
+
+  it('a push press is judged as one in the assessment and the coach request', async () => {
+    const { assessSet } = await import('./assess');
+    const { formMeasurements } = await import('../coach/formPrompt');
+    const r = run(pushPress);
+    const a = assessSet(r);
+    expect(a.summary).toMatch(/push press/);
+    expect(a.fixes).toHaveLength(0);
+    expect(a.strengths.join(' ')).not.toMatch(/Dip depth/);
+    const m = formMeasurements(r);
+    expect(m.variant?.name).toBe('Push press');
+    expect(m.checks.find((c) => c.check === 'Dip depth (knee)')?.status).toBe('variant');
+  });
+
+  it('every graded check carries its target', () => {
+    for (const r of [run(strict), run(pushPress)]) for (const c of r.checks) expect(c.norm, c.id).toBeTruthy();
+  });
+});
+
+describe('older saved checks', () => {
+  it('an analysis saved before variants and lowering still assesses', async () => {
+    const { assessSet } = await import('./assess');
+    const r = analyze(squat(FATIGUE, { view: 'side', noisePx: 1 }).track, 'back_squat', { heightCm: 178 });
+    const old: FormAnalysis = { ...r, variant: undefined, checks: r.checks.filter((c) => c.id !== 'lowering').map(({ norm: _n, ...c }) => c) };
+    const a = assessSet(old);
+    expect(a.summary).toMatch(/5 reps/);
+    expect(a.strengths).toContain('Controlled lowering on every rep.');
   });
 });
 

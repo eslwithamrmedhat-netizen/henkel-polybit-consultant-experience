@@ -7,7 +7,7 @@ import type { Prepared } from './analyze';
 import type { ExerciseSpec } from './exercises';
 import { SIDE, type Side } from './landmarks';
 import { angle, median } from './signal';
-import type { CheckResult, CheckStatus, RepCheck, View } from './types';
+import type { CheckResult, CheckStatus, LiftVariant, RepCheck, RepResult, View } from './types';
 
 /** Frame indexes of one rep: bar low point, high point, concentric start/end, early drive. */
 export interface RepWindow {
@@ -41,6 +41,8 @@ interface CheckDef {
   /** Joints that must be visible on the near side (or both sides for `both`). */
   joints: Joint[];
   both?: boolean;
+  /** Target and borderline band, built from the same limits the grading uses. */
+  norm: string;
   measure: (k: number, rep: RepWindow) => RepCheck;
   cue: (worst: RepCheck[]) => string;
 }
@@ -57,9 +59,25 @@ function grade(value: number, warn: number, fault: number, text: string, higherI
   return { status, value, text };
 }
 
-const RANK: Record<CheckStatus, number> = { not_visible: 0, good: 1, warn: 2, fault: 3 };
+/** Grading limits: `warn` is the edge of on target, `fault` the edge of borderline. */
+export interface Limits {
+  warn: number;
+  fault: number;
+  higherIsWorse: boolean;
+  show: (v: number) => string;
+}
+const lim = (warn: number, fault: number, show: (v: number) => string, higherIsWorse = true): Limits => ({ warn, fault, show, higherIsWorse });
+const by = (L: Limits, value: number, text: string) => grade(value, L.warn, L.fault, text, L.higherIsWorse);
+/** "≤ 8°; borderline to 15°" */
+export const normOf = (L: Limits) => `${L.higherIsWorse ? '≤' : '≥'} ${L.show(L.warn)}; borderline to ${L.show(L.fault)}`;
+const dg = (v: number) => `${v}°`;
+const cmS = (v: number) => `${Math.round(v * 100)} cm`;
 
-export function runChecks(c: CheckContext): CheckResult[] {
+/** Worst-first order for a check's overall status. */
+export const RANK: Record<CheckStatus, number> = { not_visible: 0, note: 1, variant: 2, good: 3, warn: 4, fault: 5 };
+
+export function runChecks(c: CheckContext): { checks: CheckResult[]; variant: LiftVariant | null } {
+  let variant: LiftVariant | null = null;
   const { p, spec, view, near } = c;
   const fs = p.fs;
   const S = SIDE[near];
@@ -120,9 +138,11 @@ export function runChecks(c: CheckContext): CheckResult[] {
   const thighL = lengthPx(S.hip, S.knee);
   const O = SIDE[near === 'left' ? 'right' : 'left'];
   const thighR = lengthPx(O.hip, O.knee);
+  const DEPTH = lim(-3, -10, (v) => (v >= 0 ? `${v}° below parallel` : `${-v}° above parallel`), false);
   const depth: CheckDef = {
     id: 'depth',
     title: 'Depth',
+    norm: 'Hip crease no more than 3° above parallel; borderline to 10° above',
     method: 'Lowest hip-joint height against the knee joint, as an angle of the thigh to the floor (0° = parallel). Side view only: from the front, perspective makes the knee look lower than it is.',
     views: ['side', 'oblique'],
     joints: ['hip', 'knee'],
@@ -136,14 +156,16 @@ export function runChecks(c: CheckContext): CheckResult[] {
       const v = maxOf(bottom(r), thigh);
       if (!Number.isFinite(v)) return NV;
       const text = v >= 0 ? `${Math.round(v)}° below parallel` : `${Math.round(-v)}° above parallel`;
-      return grade(v, -3, -10, text, false);
+      return by(DEPTH, v, text);
     },
     cue: () => 'Sit a little deeper: hip joint level with or below the knee.',
   };
 
+  const HIPS = lim(8, 15, dg);
   const hipsShoot: CheckDef = {
     id: 'hips_shoot',
     title: 'Hips rising first',
+    norm: `Chest tips ${normOf(HIPS)}`,
     method: 'Change in forward trunk lean from the hips’ lowest point through the first 40% of the way up. If the hips rise faster than the shoulders, the chest tips forward.',
     views: ['side', 'oblique'],
     joints: ['shoulder', 'hip'],
@@ -155,14 +177,16 @@ export function runChecks(c: CheckContext): CheckResult[] {
       const from = Math.min(bottomI, r.lo);
       const t0 = trunk(bottomI);
       const v = maxOf(range(from, Math.max(r.early, bottomI)), trunk) - t0;
-      return grade(v, 8, 15, `Chest tipped ${Math.max(0, Math.round(v))}° forward`);
+      return by(HIPS, v, `Chest tipped ${Math.max(0, Math.round(v))}° forward`);
     },
     cue: () => 'Drive chest and hips up together. Push the floor away; don’t lift the hips first.',
   };
 
+  const VALGUS = lim(0.9, 0.8, (v) => `${Math.round(v * 100)}%`, false);
   const valgus: CheckDef = {
     id: 'knee_valgus',
     title: 'Knees caving in',
+    norm: `Knee width ${normOf(VALGUS)} of ankle width`,
     method: 'Narrowest knee width against ankle width while the knees are bent (front view). Below 0.9 the knees are inside the feet.',
     views: ['front'],
     joints: ['knee', 'ankle'],
@@ -174,14 +198,16 @@ export function runChecks(c: CheckContext): CheckResult[] {
         return fin(kw, aw) && aw > 0 ? kw / aw : NaN;
       };
       const v = minOf(range(r.lo - sec(0.15), r.early + sec(0.1)), ratio);
-      return grade(v, 0.9, 0.8, `Knees at ${Math.round(v * 100)}% of ankle width`, false);
+      return by(VALGUS, v, `Knees at ${Math.round(v * 100)}% of ankle width`);
     },
     cue: () => 'Push the knees out over the toes on the way up.',
   };
 
+  const SHIFT = lim(0.04, 0.07, cmS);
   const shift: CheckDef = {
     id: 'hip_shift',
     title: 'Hips shifting sideways',
+    norm: `Shift ${normOf(SHIFT)}`,
     method: 'Sideways travel of the hip centre against the feet from the top to the bottom and back (front view).',
     views: ['front'],
     joints: ['hip', 'ankle'],
@@ -192,14 +218,16 @@ export function runChecks(c: CheckContext): CheckResult[] {
       const start = off(clampI(r.lo - sec(1)));
       const ref = Number.isFinite(start) ? start : base;
       const v = maxOf(range(r.lo - sec(0.3), r.ce), (i) => Math.abs(off(i) - ref));
-      return grade(v, 0.04, 0.07, `${cm(v)} sideways`);
+      return by(SHIFT, v, `${cm(v)} sideways`);
     },
     cue: () => 'Keep weight even on both feet. Check for a tight hip or a weaker side.',
   };
 
+  const HEEL = lim(0.02, 0.04, cmS);
   const heel: CheckDef = {
     id: 'heel_lift',
     title: 'Heels lifting',
+    norm: `Heel rise ${normOf(HEEL)}`,
     method: 'Rise of the heel point above where it rests when standing.',
     views: ['side', 'oblique'],
     joints: ['heel', 'foot'],
@@ -208,14 +236,16 @@ export function runChecks(c: CheckContext): CheckResult[] {
       for (let i = 0; i < p.n; i++) if (Number.isFinite(p.y[S.heel][i])) ys.push(p.y[S.heel][i]);
       const rest = ys.sort((a, b) => a - b)[Math.floor(ys.length * 0.8)];
       const v = maxOf(range(r.lo - sec(0.4), r.ce), (i) => (rest - p.y[S.heel][i]) * c.mpp);
-      return grade(v, 0.02, 0.04, v > 0.01 ? `Heel up ${cm(v)}` : 'Heels down');
+      return by(HEEL, v, v > 0.01 ? `Heel up ${cm(v)}` : 'Heels down');
     },
     cue: () => 'Keep the whole foot down. Lifting shoes or ankle mobility work help.',
   };
 
+  const DRIFT = lim(0.06, 0.1, cmS);
   const barDrift = (title: string, cueText: string): CheckDef => ({
     id: 'bar_path',
     title,
+    norm: `Off line ${normOf(DRIFT)}`,
     method: 'Furthest the bar point moves forward or back from where it sits over the middle of the foot during the rep.',
     views: ['side', 'oblique'],
     joints: ['heel', 'foot', spec.bar === 'wrists' ? 'wrist' : 'shoulder'],
@@ -224,7 +254,7 @@ export function runChecks(c: CheckContext): CheckResult[] {
       const idx = spec.startsWith === 'concentric' ? range(r.cs, r.ce) : range(r.lo - sec(0.6), r.ce);
       const ref = off(spec.startsWith === 'concentric' ? r.cs : clampI(r.lo - sec(0.6)));
       const v = maxOf(idx, (i) => Math.abs(off(i) - ref));
-      return grade(v, 0.06, 0.1, `Moved ${cm(v)} off line`);
+      return by(DRIFT, v, `Moved ${cm(v)} off line`);
     },
     cue: () => cueText,
   });
@@ -232,6 +262,7 @@ export function runChecks(c: CheckContext): CheckResult[] {
   const lockoutKnee = (warn: number, fault: number): CheckDef => ({
     id: 'lockout',
     title: 'Lockout',
+    norm: `Knee and hip ${normOf(lim(warn, fault, dg, false))}`,
     method: 'Straightest knee and hip angle at the top of the rep (180° = straight).',
     views: ['side', 'oblique'],
     joints: ['shoulder', 'hip', 'knee', 'ankle'],
@@ -247,6 +278,7 @@ export function runChecks(c: CheckContext): CheckResult[] {
   const leanBack = (warn: number, fault: number, when: 'top' | 'rise'): CheckDef => ({
     id: 'lean_back',
     title: when === 'top' ? 'Leaning back at the top' : 'Leaning back to press',
+    norm: `Lean back ${normOf(lim(warn, fault, dg))}`,
     method: 'How far the shoulders go behind the hips, as an angle from upright.',
     views: ['side', 'oblique'],
     joints: ['shoulder', 'hip', 'heel', 'foot'],
@@ -260,6 +292,7 @@ export function runChecks(c: CheckContext): CheckResult[] {
   const elbowTop = (warn: number, fault: number): CheckDef => ({
     id: 'lockout',
     title: 'Lockout',
+    norm: `Elbow ${normOf(lim(warn, fault, dg, false))}`,
     method: 'Straightest elbow angle at the top of the rep (180° = straight arm).',
     views: spec.id === 'bench' ? ['side', 'oblique'] : ['side', 'oblique', 'front'],
     joints: ['shoulder', 'elbow', 'wrist'],
@@ -299,6 +332,7 @@ export function runChecks(c: CheckContext): CheckResult[] {
         {
           id: 'soft_knees',
           title: 'Hinge, not squat',
+          norm: `Knee ${normOf(lim(145, 130, dg, false))} at the bottom`,
           method: 'Most bent knee angle at the bottom. Under 140° the lift turns into a squat.',
           views: ['side', 'oblique'],
           joints: ['hip', 'knee', 'ankle'],
@@ -315,6 +349,7 @@ export function runChecks(c: CheckContext): CheckResult[] {
       defs.push(elbowTop(155, 145), {
         id: 'uneven',
         title: 'Even press',
+        norm: `Gap ${normOf(lim(0.04, 0.07, cmS))}`,
         method: 'Height difference between the two hands while pressing (film from behind the head or the feet).',
         views: ['front'],
         joints: ['wrist'],
@@ -326,24 +361,77 @@ export function runChecks(c: CheckContext): CheckResult[] {
         cue: () => 'Press both sides evenly; check grip width is the same on each side.',
       });
       break;
-    case 'ohp':
-      defs.push(
-        {
+    case 'ohp': {
+      // Strict press or push press? Decided over the whole set before anything is graded:
+      // when most reps dip clearly, it's a push press and the dip is its technique, not a fault.
+      const dipKnee = (r: RepWindow) => minOf(range(r.cs - sec(0.3), r.ce), (i) => ang(S.hip, S.knee, S.ankle, i));
+      const STRICT = lim(165, 155, dg, false);
+      const kneesSeen = ['side', 'oblique'].includes(view) && (['hip', 'knee', 'ankle'] as const).every((j) => p.vis[S[j]] >= 0.5);
+      const dips = kneesSeen ? c.reps.map(dipKnee) : [];
+      const measured = dips.filter((v) => Number.isFinite(v));
+      const dipped = measured.filter((v) => v < STRICT.fault);
+      if (measured.length && dipped.length >= Math.ceil(0.6 * measured.length)) {
+        const lo = Math.round(Math.min(...dipped));
+        const hi = Math.round(Math.max(...dipped));
+        variant = {
+          id: 'push_press',
+          name: 'Push press',
+          evidence: `Knees bent to ${lo === hi ? `${lo}°` : `${lo}–${hi}°`} just before the drive on ${dipped.length} of ${measured.length} rep${measured.length === 1 ? '' : 's'}. A strict press keeps them at ${STRICT.warn}° or straighter, so this is a push press: the leg drive is measured, not scored.`,
+        };
+        // Forward tip of the torso from the rack to the bottom of the dip: the dip should go straight down.
+        const DIP_TORSO = lim(8, 15, dg);
+        defs.push(
+          {
+            id: 'dip_depth',
+            title: 'Dip depth (knee)',
+            norm: 'Push press: a short dip, measured not scored. A strict press stays at 165° or straighter',
+            method: 'Most bent knee angle just before and during the drive.',
+            views: ['side', 'oblique'],
+            joints: ['hip', 'knee', 'ankle'],
+            measure: (_k, r) => {
+              const v = dipKnee(r);
+              if (!Number.isFinite(v)) return NV;
+              return v < STRICT.fault ? { status: 'variant', value: v, text: `Knee ${Math.round(v)}°` } : { status: 'note', value: v, text: `No dip, knee ${Math.round(v)}°` };
+            },
+            cue: () => '',
+          },
+          {
+            id: 'dip_torso',
+            title: 'Torso in the dip',
+            norm: `Forward tip ${normOf(DIP_TORSO)}`,
+            method: 'Change in forward trunk lean from the rack position to the bottom of the dip.',
+            views: ['side', 'oblique'],
+            joints: ['shoulder', 'hip'],
+            measure: (_k, r) => {
+              const ref = trunk(clampI(r.lo - sec(0.6)));
+              const v = maxOf(range(r.lo - sec(0.4), r.cs + sec(0.05)), trunk) - ref;
+              if (!Number.isFinite(v)) return NV;
+              return by(DIP_TORSO, v, v > 1 ? `${Math.round(v)}° forward` : 'Upright');
+            },
+            cue: () => 'Dip straight down with the chest up and weight over the mid-foot, then drive up through the bar.',
+          },
+        );
+      } else {
+        defs.push({
           id: 'leg_drive',
           title: 'Strict (no leg drive)',
+          norm: `Knee ${normOf(STRICT)}`,
           method: 'Most bent knee angle just before and during the press. A dip turns it into a push press.',
           views: ['side', 'oblique'],
           joints: ['hip', 'knee', 'ankle'],
           measure: (_k, r) => {
-            const v = minOf(range(r.cs - sec(0.3), r.ce), (i) => ang(S.hip, S.knee, S.ankle, i));
-            return grade(v, 165, 155, `Knee ${Math.round(v)}°`, false);
+            const v = dipKnee(r);
+            return by(STRICT, v, `Knee ${Math.round(v)}°`);
           },
           cue: () => 'Lock the knees and squeeze the glutes; press with the arms only.',
-        },
+        });
+      }
+      defs.push(
         leanBack(10, 15, 'rise'),
         {
           id: 'bar_forward',
           title: 'Bar over the shoulders',
+          norm: `Hands ${normOf(lim(0.08, 0.12, cmS))} in front`,
           method: 'Horizontal distance of the hands from the shoulders at the top.',
           views: ['side', 'oblique'],
           joints: ['shoulder', 'wrist'],
@@ -356,11 +444,13 @@ export function runChecks(c: CheckContext): CheckResult[] {
         elbowTop(160, 150),
       );
       break;
+    }
     case 'pullup':
       defs.push(
         {
           id: 'chin_over',
           title: 'Chin over the bar',
+          norm: 'Nose level with the hands or higher; borderline to 3 cm short',
           method: 'Highest point of the nose against the hands at the top of each rep.',
           views: ['front', 'oblique', 'side'],
           joints: ['wrist', 'shoulder'],
@@ -377,6 +467,7 @@ export function runChecks(c: CheckContext): CheckResult[] {
         {
           id: 'full_hang',
           title: 'Full hang at the bottom',
+          norm: `Elbow ${normOf(lim(150, 135, dg, false))}`,
           method: 'Straightest elbow angle at the bottom of each rep (180° = dead hang).',
           views: ['front', 'oblique', 'side'],
           joints: ['shoulder', 'elbow', 'wrist'],
@@ -389,6 +480,7 @@ export function runChecks(c: CheckContext): CheckResult[] {
         {
           id: 'kipping',
           title: 'Strict (no kip)',
+          norm: `Hip swing ${normOf(lim(20, 35, dg))}`,
           method: 'Swing of the hip angle during the pull (side view).',
           views: ['side', 'oblique'],
           joints: ['shoulder', 'hip', 'knee'],
@@ -407,6 +499,7 @@ export function runChecks(c: CheckContext): CheckResult[] {
         {
           id: 'depth',
           title: 'Depth',
+          norm: `Elbow ${normOf(lim(95, 110, dg))} at the bottom`,
           method: 'Most bent elbow angle at the bottom. 90° or less is a full rep.',
           views: ['side', 'oblique'],
           joints: ['shoulder', 'elbow', 'wrist'],
@@ -419,6 +512,7 @@ export function runChecks(c: CheckContext): CheckResult[] {
         {
           id: 'body_line',
           title: 'Straight body',
+          norm: `Bend at the hip ${normOf(lim(10, 15, dg))}`,
           method: 'Bend at the hip between the shoulder–hip and hip–ankle lines during the rep.',
           views: ['side', 'oblique'],
           joints: ['shoulder', 'hip', 'ankle'],
@@ -447,7 +541,7 @@ export function runChecks(c: CheckContext): CheckResult[] {
       break;
   }
 
-  return defs.map((d) => {
+  const checks = defs.map((d): CheckResult => {
     const viewOk = d.views.includes(view);
     const visOk = d.joints.every((j) => {
       const js = d.both ? [SIDE.left[j], SIDE.right[j]] : [S[j]];
@@ -457,16 +551,55 @@ export function runChecks(c: CheckContext): CheckResult[] {
     if (!viewOk) reason = `Needs a ${d.views.filter((v) => v !== 'oblique').join(' or ')} view.`;
     else if (!visOk) reason = 'The joints it needs were out of frame or hidden.';
     const perRep = c.reps.map((r, k) => (reason ? NV : d.measure(k, r)));
-    const worst = perRep.reduce<CheckStatus>((w, x) => (RANK[x.status] > RANK[w] ? x.status : w), 'not_visible');
-    const flagged = perRep.filter((x) => x.status === 'warn' || x.status === 'fault');
-    return {
-      id: d.id,
-      title: d.title,
-      method: d.method,
-      status: worst,
-      perRep,
-      cue: flagged.length ? d.cue(flagged) : null,
-      reason: reason ?? (worst === 'not_visible' && c.reps.length ? 'Couldn’t measure it in these reps.' : undefined),
-    };
+    return summarise(d, perRep, reason, c.reps.length);
   });
+  return { checks, variant };
+}
+
+function summarise(d: Pick<CheckDef, 'id' | 'title' | 'method' | 'norm' | 'cue'>, perRep: RepCheck[], reason: string | undefined, reps: number): CheckResult {
+  const worst = perRep.reduce<CheckStatus>((w, x) => (RANK[x.status] > RANK[w] ? x.status : w), 'not_visible');
+  const flagged = perRep.filter((x) => x.status === 'warn' || x.status === 'fault');
+  return {
+    id: d.id,
+    title: d.title,
+    method: d.method,
+    norm: d.norm,
+    status: worst,
+    perRep,
+    cue: flagged.length ? d.cue(flagged) : null,
+    reason: reason ?? (worst === 'not_visible' && reps ? 'Couldn’t measure it in these reps.' : undefined),
+  };
+}
+
+/** Lowering: under 0.8 s is borderline (the bar was dropped rather than lowered). Never a fix. */
+export const LOWERING = lim(0.8, 0, (v) => `${v} s`, false);
+
+/**
+ * How long each rep took to lower, from the rep timings. Graded on lifts where a controlled
+ * lowering is part of the technique; a deadlift (or an unknown lift) only gets the number.
+ */
+export function loweringCheck(spec: ExerciseSpec, reps: RepResult[]): CheckResult {
+  const graded = spec.id !== 'deadlift' && spec.id !== 'other';
+  const perRep = reps.map((r): RepCheck => {
+    const v = r.eccentricSec;
+    if (v == null || !Number.isFinite(v)) return NV;
+    const text = `${v.toFixed(1)} s`;
+    if (!graded) return { status: 'note', value: v, text };
+    return { status: v < LOWERING.warn ? 'warn' : 'good', value: v, text };
+  });
+  return summarise(
+    {
+      id: 'lowering',
+      title: 'Lowering',
+      method:
+        spec.startsWith === 'eccentric'
+          ? 'Time the bar takes to come down into each rep, counted while it moves faster than a tenth of its top speed down.'
+          : 'Time the bar takes to come down after each rep, counted while it moves faster than a tenth of its top speed down. A rest in the rack and the next dip aren’t counted.',
+      norm: graded ? `≥ ${LOWERING.show(LOWERING.warn)}; faster is borderline` : 'Measured, not scored for this lift',
+      cue: () => 'Lower under control: about a second or more on the way down.',
+    },
+    perRep,
+    undefined,
+    reps.length,
+  );
 }

@@ -1,5 +1,5 @@
 /** Coaching points a good strength coach gives for each lift. Shown before filming and in the report. */
-import type { ExerciseId } from './types';
+import type { ExerciseId, LiftVariant } from './types';
 
 export interface ProTip {
   title: string;
@@ -75,5 +75,16 @@ export const PRO_TIPS: Record<ExerciseId, ProTip[]> = {
     { title: 'Same rep every time', body: 'Same range, same tempo, same positions on the first rep and the last. Changes late in a set show where you’re weakest.' },
     { title: 'Control the lowering', body: 'One to three seconds on the way down unless the lift is meant to be explosive.' },
     { title: 'Film from the side', body: 'Most technique shows best from the side, at about hip height.' },
+  ],
+};
+
+/** Coaching points for a recognised variant, shown instead of the chosen lift's when the clip shows it. */
+export const VARIANT_TIPS: Record<LiftVariant['id'], ProTip[]> = {
+  push_press: [
+    { title: 'Short, straight dip', body: 'Bend the knees a few centimetres, straight down, with your weight over the middle of the foot. Hips stay under the bar; they don’t sit back like a squat.' },
+    { title: 'No pause at the bottom', body: 'Drop and drive in one quick move. Waiting in the dip loses the bounce that makes the push press stronger than a strict press.' },
+    { title: 'Chest up through the drive', body: 'Keep the elbows a little in front of the bar and the torso upright. If the chest tips forward in the dip, the bar goes forward too.' },
+    { title: 'Legs start it, arms finish it', body: 'Once the legs are straight, keep pressing to full lockout with the head through and the bar over the back of the neck.' },
+    { title: 'Absorb the bar back into the rack', body: 'Soften the knees a little as the bar lands on your shoulders, then reset your breath before the next dip.' },
   ],
 };

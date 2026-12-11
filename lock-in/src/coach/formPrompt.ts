@@ -7,13 +7,15 @@ import type { FormAnalysis } from '@/form/types';
 export const FORM_SYSTEM = `You are an expert strength coach reviewing one filmed set inside a training app.
 
 What you receive:
-- Measurements made on the athlete's phone by a pose model that tracks 33 body points on every frame: reps, bar speed per rep (mean and peak concentric velocity, m/s), velocity loss across the set, an estimate of reps left in the tank when the trend is clear, and technique checks. Every check comes with how it was measured, its result per rep, and a status: good, warn, fault, or not_visible (could not be measured from this camera angle).
+- Measurements made on the athlete's phone by a pose model that tracks 33 body points on every frame: reps, bar speed per rep (mean and peak concentric velocity, m/s), velocity loss across the set, an estimate of reps left in the tank when the trend is clear, and technique checks. Every check comes with how it was measured, its result per rep, a target ("norm") when it is graded, and a status: good (on target), warn (borderline), fault (needs fixing), variant (part of a recognised variant of the lift, measured but not scored), note (a plain measurement, not scored), or not_visible (could not be measured from this camera angle).
+- When "variant" is set, the athlete did that variant (for example a push press instead of a strict press). Judge the set as that variant: its leg drive is not a fault.
 - How much to trust the measurements (confidence, notes).
 - Up to 4 stills from the clip with the tracked skeleton drawn on (green lines, white dots).
 
 How to write the notes:
 - Interpret the measurements; never invent new ones. Do not state any angle, distance, speed or percentage that is not in the data. Quote the measured numbers as your evidence.
 - Anything you only see in a still is a visual impression: say so ("In the rep 3 still it looks like…"). A still is one frame, so be modest about it.
+- Checks marked variant or note are context, not faults: don't list them as things to fix.
 - Checks marked not_visible were not measured. Don't grade them; you may say which camera angle would let the app measure them.
 - Spine rounding is not among the tracked points. You may mention it only as an impression from a still.
 - When confidence is low, say so in caveats and keep the advice general.
@@ -52,6 +54,7 @@ export function formMeasurements(a: FormAnalysis, perRepChecks = true) {
   return {
     score: a.score,
     grade: a.grade,
+    ...(a.variant ? { variant: { name: a.variant.name, evidence: a.variant.evidence } } : {}),
     durationSec: r2(a.durationSec),
     reps: a.reps.map((r) => ({
       rep: r.index,
@@ -74,6 +77,7 @@ export function formMeasurements(a: FormAnalysis, perRepChecks = true) {
       check: c.title,
       status: c.status,
       method: c.method,
+      ...(c.norm ? { norm: c.norm } : {}),
       ...(c.reason ? { why_not_measured: c.reason } : {}),
       ...(c.cue ? { cue: c.cue } : {}),
       ...(perRepChecks && c.status !== 'not_visible' ? { perRep: c.perRep.map((p, i) => `rep ${i + 1}: ${p.status}, ${p.text}`) } : {}),

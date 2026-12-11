@@ -432,3 +432,113 @@ export function kickClip(kicks: number[], fps = 60, seconds = 7, noise = 1.5): P
   }
   return { fps, width: 1000, height: 1000, frames };
 }
+
+export interface PressRep {
+  ascentSec: number;
+  /** Seconds lowering the bar from lockout back to the rack. */
+  descentSec?: number;
+  /** Seconds in the rack before this rep. */
+  rackSec?: number;
+  /** Push press: knee angle at the bottom of the dip, degrees (omit for a strict press). */
+  dipKneeDeg?: number;
+  /** Forward torso tip during the dip, degrees. */
+  dipLeanDeg?: number;
+  /** Hands in front of the shoulders at lockout, metres. */
+  topForwardM?: number;
+  /** Elbow angle at lockout, degrees (180 = straight). */
+  lockoutElbowDeg?: number;
+}
+
+/**
+ * Standing overhead press filmed from the side: bar in the front rack, pressed to lockout,
+ * lowered back to the rack. With `dipKneeDeg` each rep starts with a knee dip and drive (push press).
+ */
+export function press(reps: PressRep[], cam: CameraOpts, heightM = 1.78): { track: PoseTrack; truth: Truth } {
+  const H = heightM;
+  const Ls = 0.246 * H;
+  const Lt = 0.245 * H;
+  const Ltr = 0.288 * H;
+  const ua = 0.186 * H;
+  const fa = 0.146 * H;
+  const ankle: V3 = [0, 0.039 * H, 0];
+  const DIP = 0.3;
+  const DRIVE = 0.25;
+  type Seg = { t0: number; t1: number; kind: 'rack' | 'dip' | 'up' | 'top' | 'down'; rep: number };
+  const segs: Seg[] = [];
+  let t = 0;
+  const push = (d: number, kind: Seg['kind'], rep: number) => {
+    segs.push({ t0: t, t1: t + d, kind, rep });
+    t += d;
+  };
+  reps.forEach((r, k) => {
+    push(r.rackSec ?? (k === 0 ? 0.9 : 0.6), 'rack', k);
+    if (r.dipKneeDeg != null) push(DIP, 'dip', k);
+    push(r.ascentSec, 'up', k);
+    push(0.4, 'top', k);
+    push(r.descentSec ?? 1.0, 'down', k);
+  });
+  push(0.8, 'rack', reps.length - 1);
+  const total = t;
+  const ease = (u: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, u)));
+  /** Elbow by two-link IK in the sagittal plane, pointing forward (+x). */
+  const elbowAt = (S: V3, W: V3): V3 => {
+    const dx = W[0] - S[0];
+    const dy = W[1] - S[1];
+    const d = Math.max(Math.abs(ua - fa) + 1e-3, Math.min(ua + fa - 1e-6, Math.hypot(dx, dy)));
+    const a = Math.acos(Math.max(-1, Math.min(1, (ua * ua + d * d - fa * fa) / (2 * ua * d))));
+    const base = Math.atan2(dy, dx);
+    const c1: V3 = [S[0] + ua * Math.cos(base + a), S[1] + ua * Math.sin(base + a), 0];
+    const c2: V3 = [S[0] + ua * Math.cos(base - a), S[1] + ua * Math.sin(base - a), 0];
+    return c1[0] > c2[0] ? c1 : c2;
+  };
+  const pose = (tt: number) => {
+    const seg = segs.find((g) => tt >= g.t0 && tt < g.t1) ?? segs[segs.length - 1];
+    const r = reps[seg.rep] ?? reps[0];
+    const u = (tt - seg.t0) / (seg.t1 - seg.t0);
+    // bar: 0 = rack, 1 = lockout. dip: 0 = straight legs, 1 = bottom of the dip.
+    let bar = 0;
+    let dip = 0;
+    if (seg.kind === 'dip') dip = ease(u);
+    else if (seg.kind === 'up') {
+      bar = ease(u);
+      if (r.dipKneeDeg != null) dip = 1 - ease((u * r.ascentSec) / DRIVE);
+    } else if (seg.kind === 'top') bar = 1;
+    else if (seg.kind === 'down') bar = 1 - ease(u);
+    const flex = r.dipKneeDeg != null ? rad(180 - r.dipKneeDeg) * dip : 0;
+    const as = flex * 0.5;
+    const at = flex * 0.5;
+    const knee = add(ankle, [Ls * Math.sin(as), Ls * Math.cos(as), 0]);
+    const hip = add(knee, [-Lt * Math.sin(at), Lt * Math.cos(at), 0]);
+    const lean = rad((r.dipLeanDeg ?? 0) * dip);
+    const shoulder = add(hip, [Ltr * Math.sin(lean), Ltr * Math.cos(lean), 0]);
+    const elbowDeg = r.lockoutElbowDeg ?? 178;
+    const reach = Math.sqrt(ua * ua + fa * fa - 2 * ua * fa * Math.cos(rad(elbowDeg)));
+    const fwd = r.topForwardM ?? 0.02;
+    const rackW: V3 = [0.09, 0.02, 0];
+    const topW: V3 = [fwd, Math.sqrt(Math.max(0, reach * reach - fwd * fwd)), 0];
+    const wrist = add(shoulder, [rackW[0] + (topW[0] - rackW[0]) * bar, rackW[1] + (topW[1] - rackW[1]) * bar, 0]);
+    const elbow = elbowAt(shoulder, wrist);
+    const dir: V3 = [Math.sin(lean), Math.cos(lean), 0];
+    const ear = add(shoulder, [dir[0] * 0.2 - 0.04 * bar, dir[1] * 0.2, 0]);
+    const nose = add(ear, [0.09 * Math.cos(lean), -0.09 * Math.sin(lean), 0]);
+    return body({
+      ankle, knee, hip, shoulder, elbow, wrist, ear, nose,
+      heel: [-0.06, 0.02, 0],
+      toe: [0.15, 0.02, 0],
+      z: { ankle: 0.15, knee: 0.15, hip: 0.09, shoulder: 0.19, elbow: 0.24, wrist: 0.25, foot: 0.16, ear: 0.07 },
+    });
+  };
+  const fps = cam.fps ?? 30;
+  const n = Math.round(total * fps);
+  const ts = Array.from({ length: n }, (_, i) => i / fps);
+  const barY = (x: number) => {
+    const p = pose(x);
+    return (p[15][1] + p[16][1]) / 2;
+  };
+  const repTimes = reps.map((_, k) => {
+    const up = segs.find((g) => g.kind === 'up' && g.rep === k)!;
+    const dip = segs.find((g) => g.kind === 'dip' && g.rep === k);
+    return { a: dip ? dip.t1 : up.t0, b: up.t1, bottomT: up.t0 };
+  });
+  return { track: film(ts.map(pose), ts, { cameraHeightM: 1.2, distanceM: 4, ...cam }), truth: truthFrom(barY, repTimes) };
+}
