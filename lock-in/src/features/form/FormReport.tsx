@@ -2,15 +2,16 @@ import { Printer, Sparkles, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Card, cx, Eyebrow, ScreenHeader } from '@/components/ui';
-import { formNotes } from '@/coach/ai';
-import { STILL_LIMITS } from '@/coach/request';
+import { formNotes, type FormNotes } from '@/coach/ai';
+import { STILL_LIMITS, type FormStill } from '@/coach/request';
 import { assessSet } from '@/form/assess';
 import { EXERCISES } from '@/form/exercises';
-import { deleteCheck, loadCheck, saveCheck, type SavedCheck } from '@/form/history';
+import { deleteCheck, isMovement, loadCheck, saveCheck, type LiftCheck, type SavedCheck } from '@/form/history';
 import { PRO_TIPS } from '@/form/proTips';
 import type { CheckResult, CheckStatus, FormAnalysis } from '@/form/types';
 import { useStore } from '@/store/store';
 import { coachMode } from '../coach/runner';
+import MovementReport from './MovementReport';
 import Replay from './Replay';
 
 const GRADE_COLOR: Record<string, string> = { A: 'text-go', B: 'text-go', C: 'text-caution', D: 'text-stop', F: 'text-stop' };
@@ -23,7 +24,6 @@ const STATUS: Record<CheckStatus, { label: string; cls: string; dot: string }> =
 
 export default function FormReport() {
   const { id = '' } = useParams();
-  const nav = useNavigate();
   const [check, setCheck] = useState<SavedCheck | null | undefined>(undefined);
 
   useEffect(() => {
@@ -49,6 +49,12 @@ export default function FormReport() {
     );
   }
 
+  if (isMovement(check)) return <MovementReport check={check} onChange={setCheck} />;
+  return <LiftReport check={check} onChange={setCheck} />;
+}
+
+function LiftReport({ check, onChange: setCheck }: { check: LiftCheck; onChange: (c: SavedCheck) => void }) {
+  const nav = useNavigate();
   const a = check.analysis;
   const spec = EXERCISES[check.exercise];
   const assessment = assessSet(a);
@@ -110,7 +116,12 @@ export default function FormReport() {
         )}
         <Speed a={a} />
         <Checks checks={a.checks} />
-        <CoachNotes check={check} onChange={setCheck} />
+        <CoachNotes
+          check={check}
+          onChange={setCheck}
+          ready={check.analysis.reps.length > 0}
+          request={(mode, stills, signal) => formNotes(check.analysis, check.context, stills, mode, signal)}
+        />
         <Card className={cx('p-4 print-avoid', check.notes && 'no-print')}>
           <Eyebrow>Pro tips · {spec.name.toUpperCase()}</Eyebrow>
           <div className="mt-3 space-y-3">
@@ -276,7 +287,10 @@ function Checks({ checks }: { checks: CheckResult[] }) {
   );
 }
 
-function CoachNotes({ check, onChange }: { check: SavedCheck; onChange: (c: SavedCheck) => void }) {
+type NotesRequest = (mode: Exclude<ReturnType<typeof coachMode>, { kind: 'engine' }>, stills: FormStill[], signal: AbortSignal) => Promise<FormNotes>;
+
+/** AI coach notes for a check: shown once written, or the button to ask for them. */
+export function CoachNotes({ check, onChange, ready, request, subject = 'set' }: { check: SavedCheck; onChange: (c: SavedCheck) => void; ready: boolean; request: NotesRequest; subject?: string }) {
   const nav = useNavigate();
   const coach = useStore((s) => s.coach);
   const mode = coachMode(coach);
@@ -358,7 +372,7 @@ function CoachNotes({ check, onChange }: { check: SavedCheck; onChange: (c: Save
     );
   }
 
-  if (!check.analysis.reps.length) return null;
+  if (!ready) return null;
 
   if (mode.kind === 'engine') {
     return (
@@ -366,7 +380,7 @@ function CoachNotes({ check, onChange }: { check: SavedCheck; onChange: (c: Save
         <Eyebrow className="flex items-center gap-1.5">
           <Sparkles size={12} /> AI coach notes
         </Eyebrow>
-        <p className="text-[13px] text-muted mt-2 leading-relaxed">Turn on the AI coach to get a coach’s assessment, priorities and pro tips for this set.</p>
+        <p className="text-[13px] text-muted mt-2 leading-relaxed">Turn on the AI coach to get a coach’s assessment, priorities and pro tips for this {subject}.</p>
         <button className="btn btn-ghost w-full mt-3" onClick={() => nav('/coach/programs')}>
           Set up the AI coach
         </button>
@@ -379,11 +393,9 @@ function CoachNotes({ check, onChange }: { check: SavedCheck; onChange: (c: Save
     setError(null);
     ctrl.current = new AbortController();
     try {
-      const notes = await formNotes(
-        check.analysis,
-        check.context,
-        stills.map((s) => ({ t: s.t, label: s.label, data: s.dataUrl.split(',')[1] ?? '' })),
+      const notes = await request(
         mode,
+        stills.map((s) => ({ t: s.t, label: s.label, data: s.dataUrl.split(',')[1] ?? '' })),
         ctrl.current.signal,
       );
       const next = { ...check, notes };

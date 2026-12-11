@@ -12,6 +12,7 @@ import type Anthropic from '@anthropic-ai/sdk';
 import { generateLocally } from './engine';
 import { sanitiseBlueprint, sanitisePhase } from './expand';
 import type { FormAnalysis } from '@/form/types';
+import type { MovementAnalysis } from '@/form/movement';
 import type { FormContext } from './formPrompt';
 import { coachParams, STILL_LIMITS, type CoachCall, type FormStill } from './request';
 import type { Blueprint, CoachAnswers, CoachFile, GeneratedPlan, PhasePlan } from './types';
@@ -83,14 +84,15 @@ async function ask<T>(client: Anthropic, call: CoachCall, signal: AbortSignal | 
     onChars(chars);
   });
   const msg = await stream.finalMessage();
-  const what = call.kind === 'form' ? 'these notes' : 'this program';
+  const notes = call.kind === 'form' || call.kind === 'technique';
+  const what = notes ? 'these notes' : 'this program';
   if (msg.stop_reason === 'refusal') throw new CoachError(`The coach declined to write ${what}.`, 'refused');
-  if (msg.stop_reason === 'max_tokens') throw new CoachError(call.kind === 'form' ? 'The notes came out too long.' : 'The program came out too long.', 'too_long');
+  if (msg.stop_reason === 'max_tokens') throw new CoachError(notes ? 'The notes came out too long.' : 'The program came out too long.', 'too_long');
   const text = msg.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
   try {
     return JSON.parse(text) as T;
   } catch {
-    throw new CoachError(call.kind === 'form' ? 'The coach returned unreadable notes.' : 'The coach returned an unreadable program.', 'bad_output');
+    throw new CoachError(notes ? 'The coach returned unreadable notes.' : 'The coach returned an unreadable program.', 'bad_output');
   }
 }
 
@@ -222,6 +224,32 @@ export async function formNotes(
     const client = await makeClient(mode);
     const raw = await ask<unknown>(client, { kind: 'form', analysis, context, stills: stills.slice(0, STILL_LIMITS.count) }, signal, () => {});
     const notes = sanitiseFormNotes(raw);
+    if (!notes.headline) throw new CoachError('The coach returned empty notes.', 'bad_output');
+    return notes;
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    throw await explain(err);
+  }
+}
+
+/** Technique notes come back with "nextTime"; the app shows them like form notes. */
+export function sanitiseTechniqueNotes(raw: unknown): FormNotes {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  return sanitiseFormNotes({ ...r, load: r.nextTime });
+}
+
+/** Asks Claude for coaching notes on a technique clip from any sport. Throws CoachError (or the AbortError). */
+export async function techniqueNotes(
+  movement: MovementAnalysis,
+  context: FormContext,
+  stills: FormStill[],
+  mode: Exclude<CoachMode, { kind: 'engine' }>,
+  signal?: AbortSignal,
+): Promise<FormNotes> {
+  try {
+    const client = await makeClient(mode);
+    const raw = await ask<unknown>(client, { kind: 'technique', movement, context, stills: stills.slice(0, STILL_LIMITS.count) }, signal, () => {});
+    const notes = sanitiseTechniqueNotes(raw);
     if (!notes.headline) throw new CoachError('The coach returned empty notes.', 'bad_output');
     return notes;
   } catch (err) {

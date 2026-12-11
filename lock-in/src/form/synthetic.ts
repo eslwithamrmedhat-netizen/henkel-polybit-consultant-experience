@@ -396,3 +396,39 @@ export function deadlift(reps: DeadliftRep[], cam: CameraOpts, heightM = 1.78): 
   });
   return { track: film(ts.map(pose), ts, cam), truth: truthFrom(bar, repTimes) };
 }
+
+/** A person standing front-on (image coords, 1000 × 1000), the right foot kicking `kicks` times. */
+export function kickClip(kicks: number[], fps = 60, seconds = 7, noise = 1.5): PoseTrack {
+  const base: Record<number, [number, number]> = {
+    0: [500, 200], 7: [480, 205], 8: [520, 205],
+    11: [440, 280], 12: [560, 280], 13: [420, 380], 14: [580, 380], 15: [415, 470], 16: [585, 470],
+    23: [460, 500], 24: [540, 500], 25: [455, 640], 26: [545, 640], 27: [450, 780], 28: [550, 780],
+    29: [445, 800], 30: [555, 800], 31: [440, 810], 32: [560, 810],
+  };
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5) * 2;
+  const frames = [];
+  for (let k = 0; k < fps * seconds; k++) {
+    const t = k / fps;
+    const img = new Float32Array(33 * 4);
+    for (let j = 0; j < 33; j++) {
+      let [x, y] = base[j] ?? [500, 400];
+      // Kick: knee, ankle and foot swing out and up over 0.36 s.
+      for (const t0 of kicks) {
+        const u = (t - t0) / 0.36;
+        if (u > 0 && u < 1 && [26, 28, 30, 32].includes(j)) {
+          const lift = Math.sin(Math.PI * u);
+          const reach = j === 26 ? 0.45 : 1;
+          x += 260 * lift * reach;
+          y -= 330 * lift * reach;
+        }
+      }
+      img[j * 4] = (x + rnd() * noise) / 1000;
+      img[j * 4 + 1] = (y + rnd() * noise) / 1000;
+      img[j * 4 + 2] = 0;
+      img[j * 4 + 3] = 0.95;
+    }
+    frames.push({ t, img, world: null });
+  }
+  return { fps, width: 1000, height: 1000, frames };
+}

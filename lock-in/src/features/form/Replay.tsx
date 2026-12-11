@@ -1,26 +1,89 @@
-import { Pause, Play } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cx, Eyebrow } from '@/components/ui';
-import { sessionVideos, type SavedCheck } from '@/form/history';
-import { drawReplay, hudSeries } from '@/form/hud';
+import { EXERCISES } from '@/form/exercises';
+import { loadVideo, type LiftCheck, type MovementCheck, type SavedCheck } from '@/form/history';
+import { drawMovementReplay, drawReplay, hudSeries, movementCallouts, repCallouts, type Callout } from '@/form/hud';
 
 const RATES = [1, 0.5, 0.25] as const;
 
+/** Draws one frame's overlay. */
+type Paint = (ctx: CanvasRenderingContext2D, w: number, h: number, i: number, time: number, lines: boolean) => void;
+
 /**
- * Plays the set back with the measurements drawn on: skeleton, joint angles, bar path, rep
- * counter and live bar speed. Over the real video when it was filmed in this app session,
- * otherwise as a skeleton on its own (the video is never stored).
+ * Plays the set back over your own clip with the measurements on cards: movement, reps against
+ * the target, tempo and bar travel per rep, and a spoken count. The tracked skeleton can be
+ * switched off. Older checks whose clip wasn't kept play as the tracked points on their own.
  */
-export default function Replay({ check }: { check: SavedCheck }) {
+export default function Replay({ check }: { check: LiftCheck }) {
   const track = check.track;
   const hud = useMemo(
     () => (track && track.frames.length > 2 ? hudSeries(track, check.exercise, check.analysis, check.context.heightCm) : null),
     [track, check.exercise, check.analysis, check.context.heightCm],
   );
-  const [url] = useState(() => {
-    const b = sessionVideos.get(check.id);
-    return b ? URL.createObjectURL(b) : null;
-  });
+  const callouts = useMemo(() => repCallouts(check.analysis, check.context.targetReps), [check.analysis, check.context.targetReps]);
+  const paint = useCallback<Paint>(
+    (ctx, w, h, i, time, lines) => {
+      if (!track || !hud) return;
+      drawReplay(ctx, w, h, track.frames[i], i, hud, check.analysis, check.exercise, {
+        name: check.context.exerciseName,
+        muscles: EXERCISES[check.exercise]?.muscles,
+        target: check.context.targetReps,
+        time,
+        lines,
+        callouts,
+      });
+    },
+    [track, hud, check.analysis, check.exercise, check.context, callouts],
+  );
+  const marks = useMemo(() => check.analysis.reps.map((r) => ({ label: `Rep ${r.index}`, t: Math.max(0, r.start - 0.2) })), [check.analysis]);
+  if (!hud) return null;
+  return <ClipPlayer check={check} paint={paint} callouts={callouts} marks={marks} what="set" />;
+}
+
+/** The same player for a technique clip from any sport: actions, speed per action, the acting limb's path. */
+export function MovementReplay({ check }: { check: MovementCheck }) {
+  const track = check.track;
+  const callouts = useMemo(() => movementCallouts(check.movement), [check.movement]);
+  const paint = useCallback<Paint>(
+    (ctx, w, h, i, time, lines) => {
+      if (!track) return;
+      drawMovementReplay(ctx, w, h, track, i, check.movement, { name: check.context.movement || check.context.exerciseName, time, lines, callouts });
+    },
+    [track, check.movement, check.context, callouts],
+  );
+  const marks = useMemo(() => check.movement.actions.map((a) => ({ label: `#${a.index}`, t: Math.max(0, a.start - 0.3) })), [check.movement]);
+  return <ClipPlayer check={check} paint={paint} callouts={callouts} marks={marks} what="clip" />;
+}
+
+function ClipPlayer({ check, paint, callouts, marks, what }: { check: SavedCheck; paint: Paint; callouts: Callout[]; marks: { label: string; t: number }[]; what: string }) {
+  const track = check.track;
+  const [url, setUrl] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [lines, setLines] = useState(true);
+  const [voice, setVoice] = useState(true);
+  const spoken = useRef(-1);
+  /** The clip loops: count it once, and again only after the user plays or scrubs. */
+  const quiet = useRef(false);
+  const lastTime = useRef(0);
+  const userMoved = useRef(false);
+  const voiceRef = useRef(voice);
+  voiceRef.current = voice;
+
+  useEffect(() => {
+    let u: string | null = null;
+    let live = true;
+    loadVideo(check.id).then((b) => {
+      if (!live) return;
+      if (b) setUrl((u = URL.createObjectURL(b)));
+      setLoaded(true);
+    });
+    return () => {
+      live = false;
+      if (u) URL.revokeObjectURL(u);
+    };
+  }, [check.id]);
+  useEffect(() => () => window.speechSynthesis?.cancel(), []);
   const canvas = useRef<HTMLCanvasElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(true);
@@ -28,8 +91,6 @@ export default function Replay({ check }: { check: SavedCheck }) {
   const [t, setT] = useState(0);
   const clock = useRef(0);
   const duration = track ? track.frames.length / track.fps : 0;
-
-  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
 
   useEffect(() => {
     if (video.current) video.current.playbackRate = rate;
@@ -43,7 +104,7 @@ export default function Replay({ check }: { check: SavedCheck }) {
   }, [playing]);
 
   useEffect(() => {
-    if (!track || !hud) return;
+    if (!track || track.frames.length < 3) return;
     const c = canvas.current;
     const ctx = c?.getContext('2d');
     if (!c || !ctx) return;
@@ -65,23 +126,43 @@ export default function Replay({ check }: { check: SavedCheck }) {
         time = clock.current;
       }
       const i = Math.min(track.frames.length - 1, Math.max(0, Math.floor(time * track.fps)));
+      // Say each rep as it finishes, at normal or slow speed, playing forwards only.
+      if (time < lastTime.current - 0.5) {
+        spoken.current = callouts.filter((c) => c.t <= time).length - 1;
+        if (!userMoved.current) quiet.current = true;
+        userMoved.current = false;
+      }
+      const due = callouts.filter((c) => c.t <= time).length - 1;
+      if (due > spoken.current && time - lastTime.current < 0.5) {
+        spoken.current = due;
+        const c = callouts[due];
+        if (voiceRef.current && !quiet.current && playing && time - c.t < 0.6 && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(c.text);
+          u.rate = 1.05;
+          window.speechSynthesis.speak(u);
+        }
+      } else if (due < spoken.current) spoken.current = due;
+      lastTime.current = time;
       if (i !== shown) {
         shown = i;
         ctx.clearRect(0, 0, w, h);
         if (!video.current) backdrop(ctx, w, h);
-        drawReplay(ctx, w, h, track.frames[i], i, hud, check.analysis.reps.length, check.exercise);
+        paint(ctx, w, h, i, time, lines || !video.current);
         setT(time);
       }
       raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [track, hud, playing, rate, duration, check.analysis.reps.length, check.exercise]);
+  }, [track, paint, playing, rate, duration, lines, callouts, url, loaded]);
 
-  if (!track || !hud) return null;
+  if (!track || track.frames.length < 3 || !loaded) return null;
 
   const seek = (time: number) => {
     const x = Math.max(0, Math.min(duration - 0.01, time));
+    userMoved.current = true;
+    quiet.current = false;
     if (video.current) video.current.currentTime = x;
     clock.current = x;
     setT(x);
@@ -109,7 +190,10 @@ export default function Replay({ check }: { check: SavedCheck }) {
         <div className="flex items-center gap-3">
           <button
             className="h-10 w-10 rounded-lg bg-accent grid place-items-center shrink-0"
-            onClick={() => setPlaying((p) => !p)}
+            onClick={() => {
+              quiet.current = false;
+              setPlaying((p) => !p);
+            }}
             aria-label={playing ? 'Pause' : 'Play'}
           >
             {playing ? <Pause size={18} /> : <Play size={18} />}
@@ -125,7 +209,7 @@ export default function Replay({ check }: { check: SavedCheck }) {
               seek(Number(e.target.value));
             }}
             className="flex-1 accent-[var(--accent)]"
-            aria-label="Scrub through the set"
+            aria-label={`Scrub through the ${what}`}
           />
           <span className="mono text-[13px] text-muted w-10 text-right">{t.toFixed(1)}s</span>
         </div>
@@ -136,14 +220,23 @@ export default function Replay({ check }: { check: SavedCheck }) {
             </button>
           ))}
           <span className="w-px h-4 bg-line-2 mx-1" />
-          {check.analysis.reps.map((r) => (
-            <button key={r.index} onClick={() => seek(Math.max(0, r.start - 0.2))} className="chip !text-[12px]">
-              Rep {r.index}
+          {url && (
+            <button onClick={() => setLines((v) => !v)} aria-pressed={lines} className={cx('chip !text-[12px]', lines && '!border-accent !text-ink bg-accent-soft')}>
+              Tracking lines
+            </button>
+          )}
+          <button onClick={() => setVoice((v) => !v)} aria-pressed={voice} aria-label={voice ? 'Spoken count on' : 'Spoken count off'} className={cx('chip !text-[12px] inline-flex items-center gap-1', voice && '!border-accent !text-ink bg-accent-soft')}>
+            {voice ? <Volume2 size={12} /> : <VolumeX size={12} />} Count
+          </button>
+          <span className="w-px h-4 bg-line-2 mx-1" />
+          {marks.map((m) => (
+            <button key={m.label} onClick={() => seek(m.t)} className="chip !text-[12px]">
+              {m.label}
             </button>
           ))}
         </div>
         <Eyebrow className="!text-[12px] mt-3 !text-dim">
-          {url ? 'Your clip with the measurements drawn on' : 'Skeleton replay · The video isn’t kept, only the 33 tracked points'}
+          {url ? 'Your clip, kept on this phone, with the measurements on top' : 'Tracked points only · This clip wasn’t kept on the phone'}
         </Eyebrow>
       </div>
     </div>

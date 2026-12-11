@@ -96,3 +96,15 @@ export const FORM_NOTES_SCHEMA = obj({
   load: str,
   caveats: str,
 });
+
+/** Technique notes for any sport: like the form notes, but "nextTime" in place of "load". */
+export const TECHNIQUE_NOTES_SCHEMA = obj({
+  headline: str,
+  assessment: str,
+  keep: str,
+  priorities: arr(obj({ title: str, evidence: str, cue: str, drill: str })),
+  proTips: arr(obj({ title: str, body: str })),
+  fromStills: arr(obj({ still: str, note: str })),
+  nextTime: str,
+  caveats: str,
+});

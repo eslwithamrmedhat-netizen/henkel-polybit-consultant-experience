@@ -36,6 +36,11 @@ export interface FormContext {
   exerciseName: string;
   heightCm?: number;
   loadKg?: number;
+  /** Reps the program asked for, when the check was opened from a session. */
+  targetReps?: number;
+  /** Technique checks: the sport and the movement, as the athlete wrote them. */
+  sport?: string;
+  movement?: string;
   /** Anything the athlete wants the coach to know (max 300 characters). */
   note?: string;
 }

@@ -258,3 +258,22 @@ describe('on-screen overlay numbers', () => {
     expect(hud.rep[midUp]).toBe(2);
   });
 });
+
+describe('replay spoken count', () => {
+  const rep = (index: number, end: number, partial = false) => ({ index, end, partial }) as unknown as import('./types').RepResult;
+  it('counts each rep and marks halfway, the last two and the end against the target', async () => {
+    const { repCallouts } = await import('./hud');
+    const reps = Array.from({ length: 11 }, (_, k) => rep(k + 1, k * 2 + 2));
+    const c = repCallouts({ reps }, 11).map((x) => x.text);
+    expect(c[5]).toBe('Six. Halfway.');
+    expect(c[8]).toBe('Nine. Two to go.');
+    expect(c[9]).toBe('Ten. Last one.');
+    expect(c[10]).toBe('Eleven. Done.');
+    expect(c[0]).toBe('One.');
+  });
+  it('stopping short of the target never says done; a short rep is called out', async () => {
+    const { repCallouts } = await import('./hud');
+    const c = repCallouts({ reps: [rep(1, 2), rep(2, 4, true), rep(3, 6)] }, 5).map((x) => x.text);
+    expect(c).toEqual(['One.', 'Two. Short of full range.', 'Three. Two to go.']);
+  });
+});

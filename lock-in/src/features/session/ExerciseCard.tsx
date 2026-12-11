@@ -114,7 +114,7 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
           </button>
         )}
         {formLift && (
-          <button onClick={() => nav(`/form?lift=${formLift}`)} className="inline-flex items-center gap-1 text-ink/80" aria-label={`Check your ${e.name} form`}>
+          <button onClick={() => nav(`/form?lift=${formLift}${targetReps(e.reps) ? `&reps=${targetReps(e.reps)}` : ''}`)} className="inline-flex items-center gap-1 text-ink/80" aria-label={`Check your ${e.name} form`}>
             <ScanLine size={13} /> Check form
           </button>
         )}
@@ -276,4 +276,10 @@ function gridCols(load: boolean, reps: boolean, rpe: boolean, dist: boolean) {
   if (!load && !reps && !dist) cols.push('1fr');
   cols.push('56px');
   return cols.join(' ');
+}
+
+/** Top of the prescribed rep range (“8–10” → 10), for the form check's rep target. */
+function targetReps(reps?: string): number | undefined {
+  const n = (reps ?? '').match(/\d+/g)?.map(Number) ?? [];
+  return n.length && n.length <= 2 ? Math.max(...n) : undefined;
 }

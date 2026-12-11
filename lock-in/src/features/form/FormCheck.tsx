@@ -1,11 +1,14 @@
-import { Camera, ChevronRight, Info, Upload, Video } from 'lucide-react';
+import { Camera, ChevronRight, Info, Upload, Video, Zap } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Card, cx, Eyebrow, ScreenHeader } from '@/components/ui';
 import { analyze } from '@/form/analyze';
 import { EXERCISE_LIST, EXERCISES, FILMING_TIPS, TESTED } from '@/form/exercises';
-import { listChecks, newCheckId, saveCheck, sessionVideos, slimTrack, type SavedCheck } from '@/form/history';
-import { drawLive, liveReadout } from '@/form/hud';
+import { isMovement, listChecks, newCheckId, saveCheck, saveVideo, slimTrack, type SavedCheck } from '@/form/history';
+import { drawLive, drawLiveMovement, liveReadout } from '@/form/hud';
+import { analyzeMovement, MOVEMENT_TIPS } from '@/form/movement';
+import { useAllActivities } from '../extra/ActivityPicker';
+import { myActivities } from '@/domain/extra';
 import type { ExtractProgress } from '@/form/pose';
 import { PRO_TIPS } from '@/form/proTips';
 import type { ExerciseId } from '@/form/types';
@@ -14,15 +17,20 @@ import { useStore } from '@/store/store';
 /** The single-file claude.ai build has no pose model; the form check needs the installed app or the website. */
 export const FORM_AVAILABLE = import.meta.env.MODE !== 'artifact';
 
-type Phase = { kind: 'pick' } | { kind: 'setup'; lift: ExerciseId } | { kind: 'run'; lift: ExerciseId; stage: string; progress?: ExtractProgress } | { kind: 'error'; lift: ExerciseId; message: string };
+/** A lift from the list, or a technique clip from any sport. */
+type Target = ExerciseId | 'sport';
+type Phase = { kind: 'pick' } | { kind: 'setup'; lift: Target } | { kind: 'run'; lift: Target; stage: string; progress?: ExtractProgress } | { kind: 'error'; lift: Target; message: string };
 
 const GRADE_COLOR: Record<string, string> = { A: 'text-go', B: 'text-go', C: 'text-caution', D: 'text-stop', F: 'text-stop' };
 
 export default function FormCheck() {
   const nav = useNavigate();
   const [params] = useSearchParams();
-  const preset = params.get('lift') as ExerciseId | null;
-  const [phase, setPhase] = useState<Phase>(preset && EXERCISES[preset] ? { kind: 'setup', lift: preset } : { kind: 'pick' });
+  const preset = params.get('lift') as Target | null;
+  const targetReps = Number(params.get('reps')) || undefined;
+  const [phase, setPhase] = useState<Phase>(preset && (preset === 'sport' || EXERCISES[preset]) ? { kind: 'setup', lift: preset } : { kind: 'pick' });
+  const [sport, setSport] = useState(params.get('sport') ?? '');
+  const [movement, setMovement] = useState(params.get('move') ?? '');
   const [history, setHistory] = useState<SavedCheck[] | null>(null);
   const heightCm = useStore((s) => s.settings.heightCm);
   const setSettings = useStore((s) => s.setSettings);
@@ -50,7 +58,7 @@ export default function FormCheck() {
     );
   }
 
-  const run = async (lift: ExerciseId, file: File) => {
+  const run = async (lift: Target, file: File) => {
     const h = Number(height);
     const heightOk = Number.isFinite(h) && h >= 120 && h <= 230;
     if (heightOk) setSettings({ heightCm: Math.round(h) });
@@ -74,9 +82,39 @@ export default function FormCheck() {
             c.height = h;
           }
           ctx.drawImage(video, 0, 0, w, h);
-          drawLive(ctx, w, h, frames[frames.length - 1], liveReadout(frames, lift, w, h), lift, frames.length, total);
+          if (lift === 'sport') drawLiveMovement(ctx, w, h, frames[frames.length - 1], frames.length, total);
+          else drawLive(ctx, w, h, frames[frames.length - 1], liveReadout(frames, lift, w, h), lift, frames.length, total);
         },
       });
+      if (lift === 'sport') {
+        setPhase({ kind: 'run', lift, stage: 'Measuring every action' });
+        const m = analyzeMovement(track, { heightCm: heightOk ? h : undefined });
+        setPhase({ kind: 'run', lift, stage: 'Saving stills' });
+        const stills = await pose.grabStills(file, track, m.keyMoments, { signal: ctrl.signal });
+        const sp = sport.trim().slice(0, 60);
+        const mv = movement.trim().slice(0, 60);
+        const check: SavedCheck = {
+          id: newCheckId(),
+          kind: 'movement',
+          createdAt: new Date().toISOString(),
+          context: {
+            exerciseName: [sp, mv].filter(Boolean).join(' · ') || 'Technique',
+            sport: sp || undefined,
+            movement: mv || undefined,
+            heightCm: heightOk ? Math.round(h) : undefined,
+            note: note.trim().slice(0, 300) || undefined,
+          },
+          movement: m,
+          stills,
+          model,
+          track: slimTrack(track),
+        };
+        await saveCheck(check);
+        await saveVideo(check.id, file);
+        notifyDone(check);
+        nav(`/form/r/${check.id}`, { replace: true });
+        return;
+      }
       setPhase({ kind: 'run', lift, stage: 'Measuring every rep' });
       const analysis = analyze(track, lift, { heightCm: heightOk ? h : undefined });
       setPhase({ kind: 'run', lift, stage: 'Saving stills' });
@@ -90,6 +128,7 @@ export default function FormCheck() {
           exerciseName: EXERCISES[lift].name,
           heightCm: heightOk ? Math.round(h) : undefined,
           loadKg: Number.isFinite(kg) && kg > 0 ? kg : undefined,
+          targetReps: targetReps && targetReps <= 50 ? targetReps : undefined,
           note: note.trim().slice(0, 300) || undefined,
         },
         analysis,
@@ -97,8 +136,8 @@ export default function FormCheck() {
         model,
         track: slimTrack(track),
       };
-      sessionVideos.set(check.id, file);
       await saveCheck(check);
+      await saveVideo(check.id, file);
       notifyDone(check);
       nav(`/form/r/${check.id}`, { replace: true });
     } catch (err) {
@@ -108,7 +147,7 @@ export default function FormCheck() {
     }
   };
 
-  const onFile = (lift: ExerciseId) => (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onFile = (lift: Target) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     e.target.value = '';
     if (f) run(lift, f);
@@ -119,7 +158,7 @@ export default function FormCheck() {
     const pct = p ? Math.round((p.done / p.total) * 100) : 0;
     return (
       <div className="pb-nav">
-        <ScreenHeader eyebrow={`${EXERCISES[phase.lift].name.toUpperCase()} · Analysing`} title="Form check" />
+        <ScreenHeader eyebrow={`${(phase.lift === 'sport' ? movement || sport || 'Technique' : EXERCISES[phase.lift].name).toUpperCase()} · Analysing`} title="Form check" />
         <div className="mx-4 mb-3 rounded-lg overflow-hidden bg-black grid place-items-center">
           <canvas ref={liveRef} width={360} height={640} className="block w-full max-h-[56vh] object-contain" aria-label="Live view of the tracked body points" />
         </div>
@@ -132,7 +171,7 @@ export default function FormCheck() {
             {p ? `${p.done} / ${p.total} frames${p.etaSec != null ? ` · ~${fmtEta(p.etaSec)} LEFT` : ''}` : 'First time: About 40 MB downloads once'}
           </p>
           {p?.model === 'full' && <p className="text-[12.5px] text-dim mt-2">This phone is slower, so the faster pose model is being used.</p>}
-          <p className="text-[13px] text-muted mt-4 leading-relaxed">Everything runs on this phone. The video isn’t uploaded or kept. Keep this screen open.</p>
+          <p className="text-[13px] text-muted mt-4 leading-relaxed">The tracking runs on this phone. Your clip stays on this phone for the replay; only a few stills go to the AI coach for notes, and only if you ask. Keep this screen open.</p>
           <button
             className="btn btn-quiet w-full mt-5"
             onClick={() => {
@@ -147,8 +186,26 @@ export default function FormCheck() {
     );
   }
 
-  if (phase.kind === 'setup' || phase.kind === 'error') {
-    const spec = EXERCISES[phase.lift];
+  if ((phase.kind === 'setup' || phase.kind === 'error') && phase.lift === 'sport') {
+    return (
+      <SportSetup
+        error={phase.kind === 'error' ? phase.message : null}
+        sport={sport}
+        setSport={setSport}
+        movement={movement}
+        setMovement={setMovement}
+        height={height}
+        setHeight={setHeight}
+        note={note}
+        setNote={setNote}
+        onFile={onFile('sport')}
+      />
+    );
+  }
+
+  if ((phase.kind === 'setup' || phase.kind === 'error') && phase.lift !== 'sport') {
+    const lift = phase.lift;
+    const spec = EXERCISES[lift];
     return (
       <div className="pb-nav">
         <ScreenHeader back eyebrow="Film one set · Get every rep graded" title={spec.name.toUpperCase()} />
@@ -159,7 +216,7 @@ export default function FormCheck() {
               <p className="text-[14px] mt-2 leading-relaxed">{phase.message}</p>
             </Card>
           )}
-          {!TESTED.has(phase.lift) && (
+          {!TESTED.has(lift) && (
             <Card className="p-4 flex gap-3">
               <Info size={18} className="text-caution shrink-0 mt-0.5" />
               <p className="text-[13px] text-muted leading-relaxed">
@@ -181,7 +238,7 @@ export default function FormCheck() {
           <Card className="p-4">
             <Eyebrow>Pro tips · {spec.name.toUpperCase()}</Eyebrow>
             <div className="mt-3 space-y-3">
-              {PRO_TIPS[phase.lift].map((t) => (
+              {PRO_TIPS[lift].map((t) => (
                 <div key={t.title}>
                   <p className="display-wide text-[12px]">{t.title}</p>
                   <p className="text-[13px] text-muted mt-1 leading-relaxed">{t.body}</p>
@@ -204,8 +261,8 @@ export default function FormCheck() {
               <input className="field field-left mt-1.5 !font-sans !text-[15px]" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. last set of 5, felt slow" />
             </label>
           </Card>
-          <input ref={recordRef} type="file" accept="video/*" capture="environment" className="hidden" onChange={onFile(phase.lift)} aria-label="Record a video" />
-          <input ref={uploadRef} type="file" accept="video/*" className="hidden" onChange={onFile(phase.lift)} aria-label="Upload a video" />
+          <input ref={recordRef} type="file" accept="video/*" capture="environment" className="hidden" onChange={onFile(lift)} aria-label="Record a video" />
+          <input ref={uploadRef} type="file" accept="video/*" className="hidden" onChange={onFile(lift)} aria-label="Upload a video" />
           <div className="grid grid-cols-2 gap-2">
             <button className="btn btn-primary !h-14" onClick={() => recordRef.current?.click()}>
               <Camera size={18} /> Record
@@ -214,7 +271,7 @@ export default function FormCheck() {
               <Upload size={18} /> Upload
             </button>
           </div>
-          <p className="text-center eyebrow !text-[12px] !text-dim pt-1">Analysed on this phone · The video is never uploaded</p>
+          <p className="text-center eyebrow !text-[12px] !text-dim pt-1">Analysed on this phone · The video never leaves it</p>
         </div>
       </div>
     );
@@ -224,8 +281,16 @@ export default function FormCheck() {
     <div className="pb-nav">
       <ScreenHeader back eyebrow="33-point pose · Bar speed · Technique" title="Form check" />
       <div className="px-4 space-y-3">
+        <button onClick={() => setPhase({ kind: 'setup', lift: 'sport' })} className="card w-full flex items-center gap-3 p-4 text-left">
+          <Zap size={20} className="text-accent-hi shrink-0" />
+          <span className="flex-1 min-w-0">
+            <span className="block display-wide text-[13px]">Any sport · Technique</span>
+            <span className="block text-[13px] text-muted mt-1 leading-snug">A kick, a serve, a swing, a shot. Measures speed, body position and balance on every action.</span>
+          </span>
+          <ChevronRight size={16} className="text-dim" />
+        </button>
         <Card className="p-4">
-          <Eyebrow>Pick the lift</Eyebrow>
+          <Eyebrow>Or pick the lift</Eyebrow>
           <div className="grid grid-cols-2 gap-2 mt-3">
             {EXERCISE_LIST.map((id) => (
               <button
@@ -254,12 +319,18 @@ export default function FormCheck() {
             </div>
             {history.map((c) => (
               <button key={c.id} onClick={() => nav(`/form/r/${c.id}`)} className="w-full flex items-center gap-3 px-4 py-3 text-left">
-                <span className={cx('display text-[30px] w-8 text-center', GRADE_COLOR[c.analysis.grade])}>{c.analysis.reps.length ? c.analysis.grade : '–'}</span>
+                {isMovement(c) ? (
+                  <span className="display text-[24px] w-8 text-center text-ink">{c.movement.actions.length}</span>
+                ) : (
+                  <span className={cx('display text-[30px] w-8 text-center', GRADE_COLOR[c.analysis.grade])}>{c.analysis.reps.length ? c.analysis.grade : '–'}</span>
+                )}
                 <span className="flex-1 min-w-0">
-                  <span className="block display-wide text-[12px] truncate">{EXERCISES[c.exercise].name}</span>
+                  <span className="block display-wide text-[12px] truncate">{isMovement(c) ? c.context.exerciseName : (EXERCISES[c.exercise]?.name ?? c.context.exerciseName)}</span>
                   <span className="block eyebrow !text-[12px] mt-0.5">
-                    {new Date(c.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · {c.analysis.reps.length} reps
-                    {c.analysis.velocity.lossPct != null ? ` · −${Math.round(c.analysis.velocity.lossPct)}% speed` : ''}
+                    {new Date(c.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} ·{' '}
+                    {isMovement(c)
+                      ? `${c.movement.actions.length} action${c.movement.actions.length === 1 ? '' : 's'}${c.movement.speed.bestMs ? ` · best ${c.movement.speed.bestMs} m/s` : ''}`
+                      : `${c.analysis.reps.length} reps${c.analysis.velocity.lossPct != null ? ` · −${Math.round(c.analysis.velocity.lossPct)}% speed` : ''}`}
                     {c.notes ? ' · Coach notes' : ''}
                   </span>
                 </span>
@@ -282,8 +353,124 @@ function notifyDone(c: SavedCheck) {
   try {
     if (typeof document === 'undefined' || document.visibilityState === 'visible') return;
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-    new Notification('Form check ready', { body: `${c.context.exerciseName}: ${c.analysis.reps.length} reps, grade ${c.analysis.grade}`, tag: c.id });
+    const body = isMovement(c) ? `${c.context.exerciseName}: ${c.movement.actions.length} actions measured` : `${c.context.exerciseName}: ${c.analysis.reps.length} reps, grade ${c.analysis.grade}`;
+    new Notification('Form check ready', { body, tag: c.id });
   } catch {
     /* some browsers only allow notifications from the service worker */
   }
+}
+
+const MOVE_HINTS: Record<string, string> = {
+  kickboxing: 'e.g. Roundhouse kick, jab-cross',
+  muay_thai: 'e.g. Teep, roundhouse',
+  boxing: 'e.g. Jab-cross-hook',
+  football: 'e.g. Shot on goal, sprint',
+  padel: 'e.g. Bandeja, forehand',
+  tennis: 'e.g. Serve, forehand',
+  golf: 'e.g. Driver swing',
+  running: 'e.g. Sprint start, strides',
+  basketball: 'e.g. Jump shot',
+};
+
+function SportSetup(p: {
+  error: string | null;
+  sport: string;
+  setSport: (v: string) => void;
+  movement: string;
+  setMovement: (v: string) => void;
+  height: string;
+  setHeight: (v: string) => void;
+  note: string;
+  setNote: (v: string) => void;
+  onFile: (e: React.ChangeEvent<HTMLInputElement>) => void;
+}) {
+  const recordRef = useRef<HTMLInputElement>(null);
+  const uploadRef = useRef<HTMLInputElement>(null);
+  const all = useAllActivities();
+  // Read once: a selector returning a fresh array would re-render forever.
+  const [mine] = useState(() => myActivities(useStore.getState()));
+  const chips = (mine.length ? all.filter((a) => mine.includes(a.id)) : all.slice(0, 8)).slice(0, 10);
+  const picked = all.find((a) => a.label.toLowerCase() === p.sport.trim().toLowerCase());
+  const ready = p.sport.trim().length > 0 || p.movement.trim().length > 0;
+  return (
+    <div className="pb-nav">
+      <ScreenHeader back eyebrow="Any sport · Measured on this phone" title="Technique" />
+      <div className="px-4 space-y-3">
+        {p.error && (
+          <Card className="p-4 border-stop/40">
+            <Eyebrow className="!text-stop">Couldn’t analyse that clip</Eyebrow>
+            <p className="text-[14px] mt-2 leading-relaxed">{p.error}</p>
+          </Card>
+        )}
+        <Card className="p-4 space-y-3">
+          <Eyebrow>What are you filming?</Eyebrow>
+          <div className="flex flex-wrap gap-2">
+            {chips.map((a) => (
+              <button
+                key={a.id}
+                aria-pressed={picked?.id === a.id}
+                onClick={() => p.setSport(a.label)}
+                className={cx('h-9 px-3 rounded-full border text-[13.5px]', picked?.id === a.id ? 'border-accent bg-accent-soft text-ink' : 'border-line-2 text-muted')}
+              >
+                {a.label}
+              </button>
+            ))}
+          </div>
+          <label className="block">
+            <span className="text-[13px] text-muted">Sport</span>
+            <input className="field field-left mt-1.5 !font-sans !text-[15px]" maxLength={60} value={p.sport} onChange={(e) => p.setSport(e.target.value)} placeholder="e.g. Kickboxing" />
+          </label>
+          <label className="block">
+            <span className="text-[13px] text-muted">Movement</span>
+            <input
+              className="field field-left mt-1.5 !font-sans !text-[15px]"
+              maxLength={60}
+              value={p.movement}
+              onChange={(e) => p.setMovement(e.target.value)}
+              placeholder={(picked && MOVE_HINTS[picked.id]) || 'e.g. Roundhouse kick, tennis serve'}
+            />
+          </label>
+        </Card>
+        <Card className="p-4">
+          <Eyebrow>How to film it</Eyebrow>
+          <ul className="mt-3 space-y-2 text-[13.5px] leading-snug">
+            {MOVEMENT_TIPS.map((t) => (
+              <li key={t} className="flex gap-2">
+                <span className="text-accent-hi">·</span>
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+        <Card className="p-4 flex gap-3">
+          <Info size={18} className="text-caution shrink-0 mt-0.5" />
+          <p className="text-[13px] text-muted leading-relaxed">
+            The tracking sees your body, not the ball, racket or pads. There’s no grade here: you get the measurements, and your AI coach can read them for you.
+          </p>
+        </Card>
+        <Card className="p-4 space-y-3">
+          <Eyebrow>Optional · Makes it more accurate</Eyebrow>
+          <label className="block">
+            <span className="text-[13px] text-muted">Your height (cm): turns pixels into real speeds</span>
+            <input className="field field-left mt-1.5 !font-sans !text-[15px]" inputMode="numeric" value={p.height} onChange={(e) => p.setHeight(e.target.value.replace(/[^\d.]/g, ''))} placeholder="e.g. 178" />
+          </label>
+          <label className="block">
+            <span className="text-[13px] text-muted">Anything the coach should know</span>
+            <input className="field field-left mt-1.5 !font-sans !text-[15px]" maxLength={300} value={p.note} onChange={(e) => p.setNote(e.target.value)} placeholder="e.g. my left kick feels slower" />
+          </label>
+        </Card>
+        <input ref={recordRef} type="file" accept="video/*" capture="environment" className="hidden" onChange={p.onFile} aria-label="Record a video" />
+        <input ref={uploadRef} type="file" accept="video/*" className="hidden" onChange={p.onFile} aria-label="Upload a video" />
+        <div className="grid grid-cols-2 gap-2">
+          <button className="btn btn-primary !h-14" disabled={!ready} onClick={() => recordRef.current?.click()}>
+            <Camera size={18} /> Record
+          </button>
+          <button className="btn btn-ghost !h-14" disabled={!ready} onClick={() => uploadRef.current?.click()}>
+            <Upload size={18} /> Upload
+          </button>
+        </div>
+        <p className="text-center eyebrow !text-[12px] !text-dim pt-1">{ready ? 'Analysed on this phone · The video never leaves it' : 'Name the sport or the movement first'}</p>
+      </div>
+    </div>
+  );
 }

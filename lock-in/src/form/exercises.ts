@@ -15,6 +15,8 @@ export interface ExerciseSpec {
   minRom: number;
   /** Limbs that set the metre scale: ones square to the camera and level with the bar point. */
   scale?: 'legs' | 'arms';
+  /** Main muscles, shown on the replay. */
+  muscles: string;
   tips: string[];
 }
 
@@ -37,15 +39,15 @@ const SIDE_TIPS = [
 ];
 
 export const EXERCISES: Record<ExerciseId, ExerciseSpec> = {
-  back_squat: { id: 'back_squat', name: 'Back squat', bar: 'shoulders', startsWith: 'eccentric', mvt: 0.3, bestView: 'side', minRom: 0.2, tips: [...SIDE_TIPS, 'A second clip from the front shows knees caving and shifting.'] },
-  front_squat: { id: 'front_squat', name: 'Front squat', bar: 'shoulders', startsWith: 'eccentric', mvt: 0.3, bestView: 'side', minRom: 0.2, tips: [...SIDE_TIPS, 'A second clip from the front shows knees caving and shifting.'] },
-  deadlift: { id: 'deadlift', name: 'Deadlift', bar: 'wrists', startsWith: 'concentric', mvt: 0.15, bestView: 'side', minRom: 0.2, tips: SIDE_TIPS },
-  rdl: { id: 'rdl', name: 'Romanian deadlift', bar: 'wrists', startsWith: 'eccentric', mvt: 0.3, bestView: 'side', minRom: 0.15, tips: SIDE_TIPS },
-  bench: { id: 'bench', name: 'Bench press', bar: 'wrists', startsWith: 'eccentric', mvt: 0.17, bestView: 'side', minRom: 0.12, tips: ['Film from the side at bench height, about 2–3 m away.', 'Bar, shoulders and elbows in frame all set.', 'Film from behind your head to check an uneven press.'] },
-  ohp: { id: 'ohp', name: 'Overhead press', bar: 'wrists', startsWith: 'concentric', mvt: 0.19, bestView: 'side', minRom: 0.2, tips: [...SIDE_TIPS, 'Leave room above your head for the lockout.'] },
-  pullup: { id: 'pullup', name: 'Pull-up', bar: 'shoulders', startsWith: 'concentric', mvt: 0.23, bestView: 'front', minRom: 0.2, tips: ['Film from the front or behind, bar and feet in frame.', 'Start the clip from a dead hang.'] },
-  pushup: { id: 'pushup', name: 'Push-up', bar: 'shoulders', startsWith: 'eccentric', mvt: 0.3, bestView: 'side', minRom: 0.1, scale: 'arms', tips: ['Film from the side at floor level, about 2 m away.', 'Head to heels in frame.'] },
-  other: { id: 'other', name: 'Other lift', bar: 'wrists', startsWith: 'eccentric', mvt: 0.2, bestView: 'side', minRom: 0.12, tips: ['Film from the side, whole body in frame.', 'Reps and bar speed are measured; technique checks need one of the listed lifts.'] },
+  back_squat: { id: 'back_squat', name: 'Back squat', muscles: 'quads · glutes', bar: 'shoulders', startsWith: 'eccentric', mvt: 0.3, bestView: 'side', minRom: 0.2, tips: [...SIDE_TIPS, 'A second clip from the front shows knees caving and shifting.'] },
+  front_squat: { id: 'front_squat', name: 'Front squat', muscles: 'quads · upper back', bar: 'shoulders', startsWith: 'eccentric', mvt: 0.3, bestView: 'side', minRom: 0.2, tips: [...SIDE_TIPS, 'A second clip from the front shows knees caving and shifting.'] },
+  deadlift: { id: 'deadlift', name: 'Deadlift', muscles: 'glutes · hamstrings · back', bar: 'wrists', startsWith: 'concentric', mvt: 0.15, bestView: 'side', minRom: 0.2, tips: SIDE_TIPS },
+  rdl: { id: 'rdl', name: 'Romanian deadlift', muscles: 'hamstrings · glutes', bar: 'wrists', startsWith: 'eccentric', mvt: 0.3, bestView: 'side', minRom: 0.15, tips: SIDE_TIPS },
+  bench: { id: 'bench', name: 'Bench press', muscles: 'chest · triceps', bar: 'wrists', startsWith: 'eccentric', mvt: 0.17, bestView: 'side', minRom: 0.12, tips: ['Film from the side at bench height, about 2–3 m away.', 'Bar, shoulders and elbows in frame all set.', 'Film from behind your head to check an uneven press.'] },
+  ohp: { id: 'ohp', name: 'Overhead press', muscles: 'shoulders · triceps', bar: 'wrists', startsWith: 'concentric', mvt: 0.19, bestView: 'side', minRom: 0.2, tips: [...SIDE_TIPS, 'Leave room above your head for the lockout.'] },
+  pullup: { id: 'pullup', name: 'Pull-up', muscles: 'lats · biceps', bar: 'shoulders', startsWith: 'concentric', mvt: 0.23, bestView: 'front', minRom: 0.2, tips: ['Film from the front or behind, bar and feet in frame.', 'Start the clip from a dead hang.'] },
+  pushup: { id: 'pushup', name: 'Push-up', muscles: 'chest · triceps', bar: 'shoulders', startsWith: 'eccentric', mvt: 0.3, bestView: 'side', minRom: 0.1, scale: 'arms', tips: ['Film from the side at floor level, about 2 m away.', 'Head to heels in frame.'] },
+  other: { id: 'other', name: 'Other lift', muscles: '', bar: 'wrists', startsWith: 'eccentric', mvt: 0.2, bestView: 'side', minRom: 0.12, tips: ['Film from the side, whole body in frame.', 'Reps and bar speed are measured; technique checks need one of the listed lifts.'] },
 };
 
 export const EXERCISE_LIST: ExerciseId[] = ['back_squat', 'front_squat', 'deadlift', 'rdl', 'bench', 'ohp', 'pullup', 'pushup', 'other'];
