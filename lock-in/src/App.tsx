@@ -27,6 +27,11 @@ import DataPage from './features/more/DataPage';
 import More from './features/more/More';
 import { AchievementsPage, FuelPage, RulesPage, SettingsPage } from './features/more/Pages';
 import Credits from './features/more/Credits';
+import Mind from './features/mind/Mind';
+import WriteEntry from './features/mind/WriteEntry';
+import MindCheck from './features/mind/MindCheck';
+import Breathe from './features/mind/Breathe';
+import MindHelp from './features/mind/MindHelp';
 import Onboarding from './features/onboarding/Onboarding';
 import Progress from './features/progress/Progress';
 import BlockComplete from './features/review/BlockComplete';
@@ -44,7 +49,7 @@ const TABS = [
   { to: '/more', label: 'MORE', icon: LayoutGrid },
 ];
 
-const FOCUS_ROUTES = ['/coach', '/session/', '/checkin', '/week-complete', '/block-complete', '/print', '/calendar'];
+const FOCUS_ROUTES = ['/mind/write', '/mind/e/', '/mind/check', '/coach', '/session/', '/checkin', '/week-complete', '/block-complete', '/print', '/calendar'];
 
 function BottomNav() {
   return (
@@ -115,6 +120,12 @@ function Shell() {
             <Route path="/timer" element={<TimerPage />} />
             <Route path="/form" element={<FormCheck />} />
             <Route path="/form/r/:id" element={<FormReport />} />
+            <Route path="/mind" element={<Mind />} />
+            <Route path="/mind/write" element={<WriteEntry />} />
+            <Route path="/mind/e/:id" element={<WriteEntry />} />
+            <Route path="/mind/check" element={<MindCheck />} />
+            <Route path="/mind/breathe" element={<Breathe />} />
+            <Route path="/mind/help" element={<MindHelp />} />
             <Route path="/coach" element={<CoachPage />} />
             <Route path="/coach/programs" element={<CoachLibrary />} />
             <Route path="/coach/p/:id" element={<ProgramPreview />} />

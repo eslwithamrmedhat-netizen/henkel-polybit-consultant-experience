@@ -8,6 +8,7 @@ import { todayISO } from '@/domain/schedule';
 import { allPhotos, clearPhotos, restorePhotos } from '@/store/photos';
 import { snapshot, useStore } from '@/store/store';
 import { isArtifact } from '@/native/artifactEnv';
+import { clearMind } from '@/mind/store';
 
 export default function DataPage() {
   const nav = useNavigate();
@@ -72,7 +73,7 @@ export default function DataPage() {
       </div>
 
       <Sheet open={confirmReset} onClose={() => setConfirmReset(false)} title="Reset data">
-        <p className="text-[14px] leading-relaxed">This permanently deletes every log, check-in, photo and setting on this device. Export a backup first.</p>
+        <p className="text-[14px] leading-relaxed">This permanently deletes every log, check-in, photo, journal entry and setting on this device. Export a backup first.</p>
         <p className="eyebrow mt-4">Type reset to confirm</p>
         <input className="field field-left mt-2" value={resetText} onChange={(e) => setResetText(e.target.value)} />
         <button
@@ -81,6 +82,7 @@ export default function DataPage() {
           onClick={async () => {
             reset();
             await clearPhotos();
+            await clearMind();
             setConfirmReset(false);
             nav('/', { replace: true });
           }}
