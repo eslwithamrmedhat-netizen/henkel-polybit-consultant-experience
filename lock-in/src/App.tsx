@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Activity, CalendarDays, Crosshair, LayoutGrid, Route as RouteIcon } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { useAgentSync } from './agents/client';
 import { HashRouter, MemoryRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { isArtifact } from '@/native/artifactEnv';
 import { cx } from '@/components/ui';
@@ -10,6 +11,7 @@ import { findSession, hasProgram, isPersonalProgram, programReady } from '@/prog
 // Screens that only exist for the owner's personal 16-week build load on their own, so its PDF text
 // and rules never ship in the app everyone else downloads.
 const Validation = lazy(() => import('./features/dev/Validation'));
+const AgentsPage = lazy(() => import('./features/agents/AgentsPage'));
 const ImportProgram = lazy(() => import('./features/import/ImportProgram'));
 const BlockReview = lazy(() => import('./features/review/BlockReview'));
 const PrintReport = lazy(() => import('./features/review/PrintReport'));
@@ -119,6 +121,7 @@ function Shell() {
   usePhase();
   useTheme();
   useWelcomeOnLaunch();
+  useAgentSync();
   // Re-render when the program changes (the registry itself isn't reactive).
   useStore((s) => `${s.activeProgramId ?? ''}|${s.settings.personal ? 1 : 0}`);
   const focus = FOCUS_ROUTES.some((r) => loc.pathname.startsWith(r));
@@ -157,6 +160,7 @@ function Shell() {
                 <Route path="/more/import" element={<ImportProgram />} />
                 <Route path="/more/devices" element={<Integrations />} />
                 <Route path="/more/notifications" element={<NotificationsPage />} />
+                <Route path="/more/agents" element={<AgentsPage />} />
                 <Route path="/calendar" element={<CalendarPage />} />
                 <Route path="/timer" element={<TimerPage />} />
                 <Route path="/form" element={<FormCheck />} />

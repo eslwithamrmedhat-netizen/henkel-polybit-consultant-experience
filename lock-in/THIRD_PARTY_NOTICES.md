@@ -295,3 +295,11 @@ Used for: keyboard, focus and screen reader behaviour of the glass tabs and butt
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+## Open-Meteo: weather on the welcome page
+
+Weather data by Open-Meteo.com (https://open-meteo.com), licensed under Creative Commons Attribution 4.0 (CC BY 4.0). Open-Meteo's free API is for non-commercial use; a commercial release needs one of its paid plans.
+
+## Model Context Protocol SDK: tests only
+
+The agents server is tested against the official MCP TypeScript SDK client (@modelcontextprotocol/sdk, MIT licence, © Anthropic, PBC). It is a development dependency and does not ship in the app.

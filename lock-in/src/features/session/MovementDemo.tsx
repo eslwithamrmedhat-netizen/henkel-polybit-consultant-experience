@@ -125,7 +125,9 @@ function Figure({ name, demo }: { name: string; demo: NonNullable<ReturnType<typ
 
 function VideoLink({ name }: { name: string }) {
   const key = demoKey(name);
-  const saved = useStore((s) => s.demoLinks?.[key]);
+  // Checked again here: restored or synced data skips the check made when saving.
+  const stored = useStore((s) => s.demoLinks?.[key]);
+  const saved = stored ? safeLink(stored) : null;
   const setDemoLink = useStore((s) => s.setDemoLink);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');

@@ -564,7 +564,16 @@ export function raise(kind: 'lateral' | 'leanaway' | 'cable' | 'rear' | 'y_incli
     secs: 2.6,
     keys: [a, b, { ...b, t: 0.55 }],
     contact: { kind: 'ground' },
-    props: () => (kind === 'cable' ? [{ kind: 'cable', from: [0.9, 0.12, 0.05], hand: 'R' }] : one ? [{ kind: 'dumbbell', hand: 'R' }] : [{ kind: 'dumbbells' }]),
+    props: (_j, f) => {
+      if (kind === 'cable') return [{ kind: 'cable', from: [0.9, 0.12, 0.05], hand: 'R' }];
+      if (!one) return [{ kind: 'dumbbells' }];
+      // Lean-away: the free hand holds a post just beyond it.
+      const out = Math.sign(f.hand[0][0] - f.pelvis[0]) || 1;
+      return [
+        { kind: 'dumbbell', hand: 'R' },
+        { kind: 'cable', from: [f.hand[0][0] + out * 0.06, f.hand[0][1], f.hand[0][2]], hand: 'L' },
+      ];
+    },
     view: 10,
   };
 }

@@ -102,6 +102,16 @@ Setup on Netlify (once):
 
 Changing the key pair later means every browser has to turn notifications off and on again.
 
+### AI agents (read-only MCP server)
+
+**More → AI agents → Make my link.** The link is a remote MCP server (Streamable HTTP) that an AI agent can read: today's plan with every exercise, the week, sessions finished in the last 14 days with best sets, morning check-ins and watch/strap numbers, and journal mood (1–5) only if the person turns that on. It never includes name, email, journal writing, photos, notes, body weight, video links or keys (`src/agents/share.ts` picks each field by name; `src/agents/agents.test.ts` checks it). Agents can't change anything.
+
+How it works: the device makes a random 256-bit token, keeps it in its own storage (not in the app state, backups or cloud sync) and uploads a snapshot to `/api/agents/sync` with it as a bearer token at launch, when the app returns to the foreground and after changes (at most every 5 minutes). The server (`src/agents/server.ts`, `netlify/functions/agents.mts`) stores the snapshot in Netlify Blobs (`lockin-agents`) under a SHA-256 of the token. Agents read it at `/api/agents/mcp/<token>` (for agents that only take a URL) or `/api/agents/mcp` with `Authorization: Bearer <token>`. **Turn off** deletes the snapshot and the link stops working; **New link** replaces it. Anyone with the link can read the snapshot, so it is treated as a secret: responses are `no-store` and the function never logs URLs.
+
+Tools: `get_today`, `get_week`, `get_recent_training`, `get_recovery`, all marked read-only. No OAuth yet: agents that require OAuth sign-in can't connect.
+
+Setup: nothing beyond deploying with functions. An app built elsewhere (or the iOS build) sets `VITE_AGENTS_URL=https://<site>.netlify.app/api/agents` at build time and adds its origin to `AGENTS_ALLOWED_ORIGINS` (falls back to `COACH_ALLOWED_ORIGINS`).
+
 ## Form check: film a set, get a rep-by-rep report
 
 **More → Form Check**, or **CHECK FORM** on an exercise in the session player. Pick the lift, film the set from the side (or upload a clip), and the phone runs a 33-point body-pose model on every frame. You get reps, bar speed per rep, speed loss across the set, an estimate of reps in reserve, a grade per rep for each technique check, a written assessment, pro tips for the lift and a printable report (about 3 A4 pages for a full set with coach notes). While it runs, the skeleton, joint angles and bar path are drawn live over the video. On the report, a replay shows the same overlay with rep, phase (drive / lower / hold) and bar speed.
