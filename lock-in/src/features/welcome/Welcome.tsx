@@ -11,6 +11,7 @@ import { useMind } from '@/mind/store';
 import { hasProgram, PROGRAM } from '@/program/program';
 import { useStore } from '@/store/store';
 import { agentsConnected } from '@/agents/client';
+import { isArtifact } from '@/native/artifactEnv';
 
 /** The page the app opens on: who you are, what day it is, the weather, and today at a glance. */
 export default function Welcome() {
@@ -104,6 +105,21 @@ function WeatherCard({ place, onPlace }: { place?: Place; onPlace: (p: Place) =>
       setBusy(false);
     }
   };
+
+  if (isArtifact()) {
+    // claude.ai lets this page reach only Claude, so the weather service and city search can't load here.
+    return (
+      <Card className="p-4">
+        <div className="flex items-center gap-2">
+          <CloudSun size={18} className="text-accent" />
+          <Eyebrow>Weather</Eyebrow>
+        </div>
+        <p className="text-[13.5px] text-muted mt-2 leading-relaxed">
+          Weather and city search don’t work inside claude.ai, because it blocks outside services on this page. They work in the installed app from the web link or the Android download.
+        </p>
+      </Card>
+    );
+  }
 
   if (!place || typing) {
     return (
