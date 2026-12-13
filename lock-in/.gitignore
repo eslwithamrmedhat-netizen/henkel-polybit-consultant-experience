@@ -8,3 +8,5 @@ public/mediapipe
 deploy-*.zip
 .wrangler
 .dev.vars
+dist-cf
+lock-in-cloudflare.zip

@@ -5,17 +5,20 @@
  *   /api/program-link   fetches a program from a public link (src/program/link.ts)
  *   /api/push/*         web push reminders (src/push/server.ts); a cron trigger sends what is due
  *   /api/agents/*       the read-only MCP server for AI agents (src/agents/server.ts)
+ *   /api/whoop/*        WHOOP sign-in and data for the web app (src/integrations/whoopServer.ts)
  *
  * Anything else under /api answers 404, so the app falls back from coach jobs (a Netlify-only route) to
  * streaming. Data (push subscriptions, agent shares, the VAPID key) lives in one KV namespace, by prefix.
  *
  * Secrets, set in the Cloudflare dashboard (Worker → Settings → Variables and Secrets), never in this repo:
- *   ANTHROPIC_API_KEY (the coach). Optional: VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY (else one pair is made and
+ *   ANTHROPIC_API_KEY (the coach). WHOOP_CLIENT_ID + WHOOP_CLIENT_SECRET (WHOOP sign-in; register
+ *   https://<site>/api/whoop/callback as the redirect URL at developer.whoop.com). Optional: VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY (else one pair is made and
  *   kept in KV), COACH_ALLOWED_ORIGINS (apps hosted on other sites), VAPID_SUBJECT (else the site's own address).
  */
 import { handleAgents, type AgentRecord, type AgentStore } from '../src/agents/server';
 import { handleCoach, listOf } from '../src/coach/coachServer';
 import { handleProgramLink } from '../src/program/link';
+import { handleWhoop } from '../src/integrations/whoopServer';
 import { handleApi, sendDue, type RecordStore } from '../src/push/server';
 import { pushEnv, pushSender } from './push';
 import type { PushRecord } from '../src/push/shared';
@@ -41,6 +44,10 @@ export interface Env {
   VAPID_PUBLIC_KEY?: string;
   VAPID_PRIVATE_KEY?: string;
   VAPID_SUBJECT?: string;
+  WHOOP_CLIENT_ID?: string;
+  WHOOP_CLIENT_SECRET?: string;
+  /** Tests only: a stand-in for api.prod.whoop.com. */
+  WHOOP_BASE_URL?: string;
 }
 interface Ctx {
   waitUntil(p: Promise<unknown>): void;
@@ -111,6 +118,11 @@ export default {
 
     if (path === '/api/agents/sync' || path === '/api/agents/mcp' || path.startsWith('/api/agents/mcp/'))
       return handleAgents(req, kvStore<AgentRecord>(env.KV, 'agents:') as AgentStore, { allowedOrigins: listOf(env.COACH_ALLOWED_ORIGINS) });
+
+    if (path.startsWith('/api/whoop/')) {
+      const store = kvStore<unknown>(env.KV, 'whoop:');
+      return handleWhoop(req, { clientId: env.WHOOP_CLIENT_ID, clientSecret: env.WHOOP_CLIENT_SECRET, store, baseUrl: env.WHOOP_BASE_URL || undefined });
+    }
 
     return notFound();
   },
