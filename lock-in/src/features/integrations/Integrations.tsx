@@ -334,7 +334,7 @@ function WhoopWebCard() {
           >
             Connect WHOOP
           </button>
-          <p className="text-[12px] text-dim mt-2 leading-relaxed">WHOOP opens to sign in. When it says “WHOOP is connected”, come back to LOCK IN.</p>
+          <p className="text-[12px] text-dim mt-2 leading-relaxed">WHOOP opens to sign in. When it says “WHOOP is connected”, come back to LOCK IN; it switches on within a minute.</p>
         </>
       )}
     </Card>

@@ -34,6 +34,7 @@ interface RateLimit {
 }
 export interface Env {
   ASSETS: { fetch(req: Request): Promise<Response> };
+  /** Missing until the KV binding is added in the dashboard (Pages upload); checked before use. */
   KV: KV;
   COACH_LIMIT?: RateLimit;
   LINK_LIMIT?: RateLimit;
@@ -109,6 +110,13 @@ export default {
       if (req.method === 'POST' && !(await limiter(env.LINK_LIMIT)(req))) return new Response(JSON.stringify({ error: 'Too many requests. Wait a minute.' }), { status: 429 });
       return handleProgramLink(req, fetch, listOf(env.COACH_ALLOWED_ORIGINS));
     }
+
+    // Reminders, agent links and WHOOP keep their data in KV: say so plainly when the binding is missing.
+    if (!(env as Partial<Env>).KV && /^\/api\/(push|agents|whoop)\//.test(path))
+      return new Response(JSON.stringify({ error: 'This site is missing its storage. In Cloudflare, add a KV namespace binding named KV, then deploy again.' }), {
+        status: 503,
+        headers: { 'content-type': 'application/json' },
+      });
 
     if (path.startsWith('/api/push/')) {
       const keys = await pushEnv(env);

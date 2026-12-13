@@ -34,6 +34,12 @@ Settings apply to the next deployment: **Deployments** → **Create deployment**
 
 The client secret and WHOOP's tokens stay on Cloudflare; the phone keeps only a random session id.
 
+## 4. Check it
+
+Open `https://<your-site>/api/whoop/status?sid=x` in Safari. A short line of text starting with
+`{"configured":` means the server is running (`true` once the WHOOP keys are in). If you see the app or a
+"not found" page instead, the upload was served as plain files only; use the GitHub route below.
+
 ## What works where
 
 - Everything on the phone (program, sessions, logging, progress, journal, form check, studio): works with no settings.

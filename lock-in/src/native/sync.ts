@@ -89,7 +89,15 @@ export function initNative() {
 function initWeb() {
   if (typeof document === 'undefined' || isArtifact()) return;
   const go = () => void syncDevices(14);
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && go());
+  // Cloudflare KV can take up to a minute to show a new WHOOP sign-in, so after coming back to the front
+  // keep checking for a minute while WHOOP isn't on yet.
+  let timers: ReturnType<typeof setTimeout>[] = [];
+  const back = () => {
+    timers.forEach(clearTimeout);
+    go();
+    timers = [10, 25, 45, 70].map((s) => setTimeout(() => !useStore.getState().integrations.whoop?.enabled && go(), s * 1000));
+  };
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && back());
   if (useStore.persist.hasHydrated()) go();
   else useStore.persist.onFinishHydration(go);
 }

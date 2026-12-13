@@ -107,6 +107,15 @@ describe('WHOOP server (web sign-in)', () => {
     expect(store.data.get(`tokens:${SID}`)).toMatchObject({ access: 'tok1' });
   });
 
+  it('starts a sign-in only from the app itself', async () => {
+    const store = memStore();
+    const { f } = fakeWhoop();
+    const from = (site: string) => new Request(`${SITE}/api/whoop/login?sid=${SID}`, { headers: { 'sec-fetch-site': site } });
+    expect((await handleWhoop(from('cross-site'), opts(store, f))).status).toBe(403);
+    expect((await handleWhoop(from('none'), opts(store, f))).status).toBe(403);
+    expect((await handleWhoop(from('same-origin'), opts(store, f))).status).toBe(302);
+  });
+
   it('rejects a bad session id and an unknown state', async () => {
     const store = memStore();
     const { f } = fakeWhoop();

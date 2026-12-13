@@ -115,6 +115,10 @@ export async function handleWhoop(req: Request, o: WhoopServerOpts): Promise<Res
       if (!configured) return page('WHOOP isn’t set up yet', 'The site owner needs to add the WHOOP client ID and secret in Cloudflare.', 503);
       const sid = url.searchParams.get('sid') ?? '';
       if (!SID.test(sid)) return page('Start again from LOCK IN', 'Open LOCK IN → More → Devices and tap Connect WHOOP.', 400);
+      // Only the app itself may start a sign-in: a link from elsewhere could carry someone else's session id
+      // and collect this person's WHOOP data under it. (Browsers too old to send the header are let through.)
+      const site = req.headers.get('sec-fetch-site');
+      if (site && site !== 'same-origin') return page('Start again from LOCK IN', 'For your safety, WHOOP sign-in starts only from LOCK IN → More → Devices.', 403);
       const state = randomHex(16);
       await o.store.set(`state:${state}`, { sid, at: Date.now() });
       const q = new URLSearchParams({ client_id: o.clientId!, redirect_uri: redirectUri, response_type: 'code', scope: WHOOP_SCOPES, state });
@@ -131,7 +135,7 @@ export async function handleWhoop(req: Request, o: WhoopServerOpts): Promise<Res
       await o.store.delete(`state:${state}`);
       if (!configured) return page('WHOOP isn’t set up yet', 'The site owner needs to add the WHOOP client ID and secret in Cloudflare.', 503);
       await o.store.set(tokenKey(pending.sid), await tokenRequest({ grant_type: 'authorization_code', code, redirect_uri: redirectUri }));
-      return page('WHOOP is connected', 'Go back to LOCK IN. Your recovery, sleep and workouts will appear in a few seconds.');
+      return page('WHOOP is connected', 'Go back to LOCK IN. Your recovery, sleep and workouts appear within a minute.');
     }
 
     if (route === 'records' && req.method === 'GET') {
