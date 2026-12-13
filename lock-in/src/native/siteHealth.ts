@@ -1,6 +1,8 @@
 /** What the site's server reports about its own setup (cloudflare/worker.ts → /api/health). No secrets. */
 export interface SiteHealth {
   server: boolean;
+  /** worker: deployed from GitHub with wrangler.jsonc (settings apply at once). pages: uploaded zip. */
+  host: 'worker' | 'pages';
   storage: boolean;
   nodeCompat: boolean;
   coach: boolean;
@@ -8,7 +10,7 @@ export interface SiteHealth {
   lastReminderRun: string | null;
 }
 
-export const NO_SERVER: SiteHealth = { server: false, storage: false, nodeCompat: false, coach: false, whoop: false, lastReminderRun: null };
+export const NO_SERVER: SiteHealth = { server: false, host: 'pages', storage: false, nodeCompat: false, coach: false, whoop: false, lastReminderRun: null };
 
 /** Reads /api/health. Anything that isn't the server's JSON (the app's own page, a 404, offline) means no server. */
 export async function siteHealth(fetchImpl: typeof fetch = fetch): Promise<SiteHealth> {

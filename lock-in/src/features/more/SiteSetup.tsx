@@ -17,6 +17,10 @@ export default function SiteSetup() {
   useEffect(check, []);
   const origin = typeof location !== 'undefined' ? location.origin : '';
   const redirect = `${origin}/api/whoop/callback`;
+  const worker = h?.host === 'worker';
+  // Where secrets live, and whether they need a new upload, depends on how the site was set up.
+  const secretsAt = worker ? 'Cloudflare → your LOCK IN Worker → Settings → Variables and Secrets → Add → type Secret' : 'Project → Settings → Variables and Secrets → Add → type Secret';
+  const after = worker ? 'It applies straight away.' : 'Then upload the zip again.';
   const ago = h?.lastReminderRun ? Math.max(0, Math.round((Date.now() - Date.parse(h.lastReminderRun)) / 60_000)) : null;
 
   const items: { title: string; ok: boolean; good: string; fix: string; extra?: React.ReactNode }[] = h
@@ -31,25 +35,29 @@ export default function SiteSetup() {
           title: 'Storage',
           ok: h.storage,
           good: 'Connected (KV). Reminders, WHOOP and AI-agent links can save.',
-          fix: 'Project → Settings → Bindings → Add → KV namespace. Variable name KV, create a namespace, save, then upload the zip again.',
+          fix: worker
+            ? 'Deploy again (Deployments → Retry/Deploy): the KV store is created automatically from wrangler.jsonc.'
+            : 'Project → Settings → Bindings → Add → KV namespace. Variable name KV, create a namespace, save, then upload the zip again.',
         },
         {
           title: 'Notification engine',
           ok: h.nodeCompat,
           good: 'Working: reminders can be sent.',
-          fix: 'Project → Settings → Runtime → Compatibility flags → add nodejs_compat, then upload the zip again.',
+          fix: worker
+            ? 'Deploy again from the latest code: the nodejs_compat flag comes from wrangler.jsonc.'
+            : 'Project → Settings → Runtime → Compatibility flags → add nodejs_compat, then upload the zip again.',
         },
         {
           title: 'AI coach',
           ok: h.coach,
           good: 'Ready. Uploading programs and writing plans works.',
-          fix: 'Project → Settings → Variables and Secrets → Add → type Secret, name ANTHROPIC_API_KEY, paste your key from console.anthropic.com, then upload again.',
+          fix: `${secretsAt}, name ANTHROPIC_API_KEY, paste your key from console.anthropic.com. ${after}`,
         },
         {
           title: 'WHOOP',
           ok: h.whoop,
           good: 'Ready. Connect it in More → WHOOP & Apple Health.',
-          fix: 'Create a free app at developer.whoop.com with the redirect URL below, then add secrets WHOOP_CLIENT_ID and WHOOP_CLIENT_SECRET and upload again.',
+          fix: `Create a free app at developer.whoop.com with the redirect URL below. Then ${secretsAt}: WHOOP_CLIENT_ID and WHOOP_CLIENT_SECRET. ${after}`,
           extra: (
             <button
               className="mt-2 w-full flex items-center gap-2 rounded-xl bg-surface-3 px-3 min-h-[44px] text-left text-[13px] font-mono break-all focus-ring"
@@ -73,7 +81,9 @@ export default function SiteSetup() {
           title: 'Reminder clock',
           ok: clockRunning(h.lastReminderRun),
           good: `Running. Timed reminders went out ${ago === 0 ? 'just now' : `${ago} min ago`}.`,
-          fix: 'Timed reminders need a clock, because Pages can’t run on a schedule. Create the small “reminder clock” Worker from the setup guide (2 minutes, no keys).',
+          fix: worker
+            ? 'The 5-minute schedule starts by itself after a deploy. Check again in 5 minutes.'
+            : 'Timed reminders need a clock, because Pages can’t run on a schedule. Create the small “reminder clock” Worker from the setup guide (2 minutes, no keys).',
         },
       ]
     : [];
@@ -110,7 +120,9 @@ export default function SiteSetup() {
             </li>
           ))}
         </ul>
-        <p className="px-1 pt-1 text-[13px] text-dim">Settings in Cloudflare apply to the next upload. Come back here and tap ↻ to check again.</p>
+        <p className="px-1 pt-1 text-[13px] text-dim">
+          {worker ? 'Secrets you add in Cloudflare apply straight away.' : 'Settings in Cloudflare apply to the next upload.'} Come back here and tap ↻ to check again.
+        </p>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 // LOCK IN on Cloudflare Workers: the app (dist/) and its API (cloudflare/worker.ts).
-// Build with `npm run build:cf`, deploy with `npx wrangler deploy`.
+// Deploy with `npx wrangler deploy`: it builds first (build.command), creates the KV store if missing,
+// and sets the flag and the 5-minute reminder schedule below. Nothing else to set except the secrets.
 // Secrets (ANTHROPIC_API_KEY) are set in the Cloudflare dashboard, never here.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -7,6 +8,9 @@
   "main": "cloudflare/worker.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
+  "build": { "command": "node scripts/cf-build.mjs" },
+  // Tells the app's Site setup screen this is the Worker route (settings apply without re-uploading).
+  "vars": { "LOCKIN_HOST": "worker" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

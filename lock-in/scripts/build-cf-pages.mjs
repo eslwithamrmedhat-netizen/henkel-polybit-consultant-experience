@@ -18,7 +18,7 @@ execSync(`npx tsc -b && npx vite build --outDir ${out}`, { stdio: 'inherit', env
 
 // Wrangler bundles the Worker exactly as `wrangler deploy` would (web-push needs the nodejs_compat flag).
 const tmp = mkdtempSync(join(tmpdir(), 'lockin-cf-'));
-execSync(`npx wrangler deploy --dry-run --outdir ${tmp}`, { stdio: 'inherit', env: { ...env, WRANGLER_SEND_METRICS: 'false' } });
+execSync(`npx wrangler deploy --dry-run --outdir ${tmp}`, { stdio: 'inherit', env: { ...env, WRANGLER_SEND_METRICS: 'false', LOCKIN_SKIP_BUILD: '1' } });
 copyFileSync(join(tmp, 'worker.js'), `${out}/_worker.js`);
 rmSync(tmp, { recursive: true, force: true });
 // Cloudflare serves files of at most 25 MiB; the heavy pose model loads from Google (VITE_POSE_HEAVY_URL).

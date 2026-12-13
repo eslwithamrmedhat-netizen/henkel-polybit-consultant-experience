@@ -50,6 +50,8 @@ export interface Env {
   VAPID_SUBJECT?: string;
   WHOOP_CLIENT_ID?: string;
   WHOOP_CLIENT_SECRET?: string;
+  /** "worker" when deployed with wrangler.jsonc; unset on a Pages upload. */
+  LOCKIN_HOST?: string;
   /** Tests only: a stand-in for api.prod.whoop.com. */
   WHOOP_BASE_URL?: string;
 }
@@ -131,6 +133,7 @@ export default {
       const lastTick = kv ? ((await env.KV.get(TICK_KEY, 'json')) as string | null) : null;
       return json({
         server: true,
+        host: env.LOCKIN_HOST === 'worker' ? 'worker' : 'pages',
         storage: kv,
         nodeCompat: await pushEngineWorks(),
         coach: !!env.ANTHROPIC_API_KEY,

@@ -1,76 +1,72 @@
-# LOCK IN on Cloudflare: full setup (about 20 minutes, no command line)
+# LOCK IN on Cloudflare: one setup, everything included
 
-`npm run build:cf-pages` makes the two files you need:
+LOCK IN deploys as one Cloudflare Worker, built straight from GitHub. The repo's `wrangler.jsonc` sets up
+everything by itself: the app, its server, the storage (KV), the `nodejs_compat` flag and the 5-minute
+reminder schedule. The only things you type are your keys. About 10 minutes, all in the browser.
 
-- **`lock-in-cloudflare.zip`**: the whole app plus its server (`_worker.js`, Pages "advanced mode").
-- **`lock-in-reminder-clock.js`**: a tiny second Worker that wakes the site every 5 minutes so timed
-  reminders go out (Pages can't run on a schedule by itself).
+## 1. Create it (5 min)
 
-Everything is checked for you inside the app: **More → Site setup** shows each piece as ready or not,
-with the exact step to fix it.
+1. <https://dash.cloudflare.com> → **Workers & Pages** → **Create** → **Import a repository**.
+2. Connect GitHub if asked, and pick **henkel-polybit-consultant-experience**.
+3. Fill in:
 
-## 1. Create the site (3 min)
+   | Field | Value |
+   | --- | --- |
+   | Project name | `lockin` (your site becomes `https://lockin.<your-name>.workers.dev`) |
+   | Branch (if shown) | `claude/lock-in-training-app-k8rhic` |
+   | Build command | leave empty |
+   | Deploy command | `npx wrangler deploy` |
+   | Root directory / Path (under Advanced) | `lock-in` |
 
-1. <https://dash.cloudflare.com> → **Workers & Pages** → **Create** → **Pages** → **Upload assets**.
-2. Name it, for example `lockin`. Your site becomes `https://lockin.pages.dev`.
-3. Upload `lock-in-cloudflare.zip` → **Deploy site**.
+4. **Create and deploy**. The first build takes a few minutes.
 
-## 2. Settings (5 min), then upload the zip once more
+If the form had no Branch field: open the Worker → **Settings → Build → Branch control** → set the
+production branch to `claude/lock-in-training-app-k8rhic` → then **Deployments → Retry / Deploy**.
+(The repository's default branch doesn't contain LOCK IN, so this matters.)
 
-Open the project → **Settings**:
+## 2. Add your keys (3 min)
 
-| Where | Add | Turns on |
+The Worker → **Settings → Variables and Secrets → Add**, type **Secret** (they apply straight away):
+
+| Name | Where to get it | Turns on |
 | --- | --- | --- |
-| Runtime → Compatibility flags | `nodejs_compat` (Production) | **Required.** Notifications; without it the server may not start. |
-| Runtime → Compatibility date | `2026-11-01` or later | |
-| Bindings → Add → KV namespace | Variable name `KV`; create a namespace, e.g. `lockin-kv` | Reminders, WHOOP, AI-agent links |
-| Variables and Secrets → Add → **Secret** | `ANTHROPIC_API_KEY` (from console.anthropic.com) | AI coach: read uploaded programs, write plans |
-| Variables and Secrets → Add → **Secret** | `WHOOP_CLIENT_ID`, `WHOOP_CLIENT_SECRET` (step 3) | WHOOP sign-in |
+| `ANTHROPIC_API_KEY` | console.anthropic.com → API keys | The AI coach |
+| `WHOOP_CLIENT_ID`, `WHOOP_CLIENT_SECRET` | developer.whoop.com → create a free app | WHOOP |
 
-Settings only apply to the next deployment: **Deployments → Create deployment → upload the same zip**.
+For the WHOOP app, use the redirect URL `https://<your-site>/api/whoop/callback` (the app shows it, with a
+copy button, under More → Site setup). Scopes: offline, read:recovery, read:sleep, read:cycles,
+read:workout, read:profile, read:body_measurement. You can skip WHOOP and add it later.
 
-## 3. WHOOP (5 min)
+## 3. Check it and put it on your iPhone (2 min)
 
-1. <https://developer.whoop.com> → create an app (free).
-2. Redirect URL: `https://<your-site>/api/whoop/callback` (Site setup shows it with a copy button).
-3. Scopes: offline, read:recovery, read:sleep, read:cycles, read:workout, read:profile, read:body_measurement.
-4. Put its Client ID and Client Secret in the two secrets above and upload the zip again.
-5. In LOCK IN: **More → WHOOP & Apple Health → Connect WHOOP**. After "WHOOP is connected", go back to
-   LOCK IN. It syncs whenever the app opens.
+1. Open your site in **Safari** → **More → Site setup**. Everything should be ready. The reminder
+   clock turns ready within 5 minutes of the first deploy.
+2. Share → **Add to Home Screen**, then open LOCK IN from the home screen.
+3. **More → Notifications** → turn reminders on → send a test (iPhone needs iOS 16.4+).
+4. **More → WHOOP & Apple Health → Connect WHOOP**, if you added the WHOOP keys.
 
-The client secret and WHOOP's tokens stay on Cloudflare; the phone keeps only a random session id.
+New versions deploy by themselves whenever the branch is updated.
 
-## 4. Reminder clock (2 min, no keys)
+## What it includes
 
-1. **Workers & Pages → Create → Worker** → "Hello World" → **Deploy**.
-2. **Edit code** → delete everything → paste `lock-in-reminder-clock.js` → change the `SITE` line to your
-   site's address (e.g. `https://lockin.pages.dev`) → **Deploy**.
-3. The Worker → **Settings → Triggers → Cron Triggers → Add** → every 5 minutes (`*/5 * * * *`).
-4. Open the Worker's own address once: it should say **Reminder clock OK**.
+Program, sessions, logging, progress, journal, form check, timer, studio, weather, AI coach, WHOOP,
+notifications and timed reminders, offline use, and the LOCK IN home-screen icon. Not possible on the web:
+Apple Health, which needs the App Store / TestFlight app.
 
-The clock holds no secrets. It calls `/api/push/tick`, which only delivers reminders that are already
-due and runs at most once every 4 minutes however often it's called.
+---
 
-## 5. Check and install on your phone
+## Alternative: upload a zip to Cloudflare Pages
 
-1. On your iPhone, open your site in **Safari** → **More → Site setup** → all six items ready.
-2. Share → **Add to Home Screen**. Open LOCK IN from the home screen (notifications on iPhone need
-   iOS 16.4+ and the home-screen app).
-3. **More → Notifications** → turn reminders on → send a test.
+Only if you can't use GitHub. It needs more manual steps, because Pages can't read `wrangler.jsonc`.
 
-## What works where
+1. `npm run build:cf-pages` → `lock-in-cloudflare.zip` and `lock-in-reminder-clock.js`.
+2. **Workers & Pages → Create → Pages → Upload assets** → upload the zip.
+3. Project **Settings**: Runtime → Compatibility flags → `nodejs_compat`. Bindings → KV namespace named
+   `KV`. Variables and Secrets → the same secrets as above. Then **upload the zip again** (Pages
+   settings apply only to the next upload).
+4. Timed reminders: Pages has no schedule, so create a second Worker (**Create → Worker → Hello World →
+   Edit code**), paste `lock-in-reminder-clock.js` with your site's address in `SITE`, deploy, and add a
+   Cron Trigger every 5 minutes (`*/5 * * * *`).
 
-| | Needs |
-| --- | --- |
-| Program, sessions, logging, progress, journal, form check, timer, studio, weather | Nothing: works right after step 1 |
-| AI coach | `ANTHROPIC_API_KEY` |
-| WHOOP | KV + the two WHOOP secrets |
-| Test notification | KV + `nodejs_compat` |
-| Timed reminders | KV + `nodejs_compat` + the reminder clock |
-| Apple Health | Not possible on the web: needs the App Store / TestFlight app |
-
-If Site setup says **Server: not running**, check the `nodejs_compat` flag and upload the zip again.
-If it still fails, deploy from GitHub instead: **Workers & Pages → Create → Import a repository**, root
-directory `lock-in`, build command `npm run build:cf`, deploy command `npx wrangler deploy`. That reads
-`wrangler.jsonc` (KV, rate limits and its own 5-minute cron, so no reminder clock is needed); then add the
-same secrets under the Worker's **Settings → Variables and Secrets**.
+More → Site setup gives the right instructions for whichever way you set it up. The WHOOP redirect URL
+follows the site's address, so update it in your WHOOP app if you move from one setup to the other.
