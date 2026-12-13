@@ -6,6 +6,7 @@
 import { createStore, del, get, set } from 'idb-keyval';
 import { FILE_LIMITS } from './request';
 import type { CoachFile } from './types';
+import { loadPdfjs } from '@/import/pdfjs';
 
 /** Longest side Claude reads without resizing. */
 const MAX_EDGE = 1568;
@@ -80,11 +81,7 @@ export async function imageToJpeg(file: Blob): Promise<string> {
 
 async function pdfPages(buf: ArrayBuffer): Promise<number | null> {
   try {
-    const pdfjs = await import('pdfjs-dist');
-    const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
-    let src = worker.default;
-    if (src.startsWith('data:')) src = URL.createObjectURL(await (await fetch(src)).blob());
-    pdfjs.GlobalWorkerOptions.workerSrc = src;
+    const pdfjs = await loadPdfjs();
     const doc = await pdfjs.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
     const n = doc.numPages;
     await doc.destroy();

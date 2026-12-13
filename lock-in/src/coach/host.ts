@@ -6,6 +6,7 @@
  */
 import type { BetaMessageStreamParams } from '@anthropic-ai/sdk/resources/beta/messages/messages';
 import type { JobMessage } from './jobs';
+import { loadPdfjs } from '@/import/pdfjs';
 
 type SampleFn = ((input: string, opts?: Record<string, unknown>) => Promise<{ text: string; truncated: boolean }>) & {
   json: <T>(input: string, opts?: Record<string, unknown>) => Promise<T>;
@@ -55,11 +56,7 @@ function b64ToBytes(b64: string): Uint8Array {
 
 /** A PDF → its text by page, and pictures of the pages when the text is too thin to read (scans). */
 async function readPdf(b64: string, maxImages: number): Promise<{ text: string; images: Blob[]; pages: number }> {
-  const pdfjs = await import('pdfjs-dist');
-  const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
-  let src = worker.default;
-  if (src.startsWith('data:')) src = URL.createObjectURL(await (await fetch(src)).blob());
-  pdfjs.GlobalWorkerOptions.workerSrc = src;
+  const pdfjs = await loadPdfjs();
   const doc = await pdfjs.getDocument({ data: b64ToBytes(b64) }).promise;
   try {
     const parts: string[] = [];
@@ -141,6 +138,21 @@ export async function toPrompt(params: BetaMessageStreamParams, maxImages: numbe
 
 const abortError = () => new DOMException('The request was stopped.', 'AbortError');
 
+/** claude.ai runs a couple of a page's calls at once and turns a flood away, so the phases queue here. */
+const MAX_AT_ONCE = 2;
+let running = 0;
+const waiting: (() => void)[] = [];
+async function turn<T>(fn: () => Promise<T>): Promise<T> {
+  if (running >= MAX_AT_ONCE) await new Promise<void>((go) => waiting.push(go));
+  running += 1;
+  try {
+    return await fn();
+  } finally {
+    running -= 1;
+    waiting.shift()?.();
+  }
+}
+
 /** One coach request through the claude.ai page. Throws HostProblem, or an AbortError when stopped. */
 export async function callHost(params: BetaMessageStreamParams, signal: AbortSignal | undefined, onChars: (n: number) => void): Promise<JobMessage> {
   const sample = await hostSample();
@@ -148,18 +160,25 @@ export async function callHost(params: BetaMessageStreamParams, signal: AbortSig
   if (signal?.aborted) throw abortError();
   const limits = await sample.limits().catch(() => null);
   const maxImages = Math.min(limits?.images?.maxCount ?? 0, MAX_PDF_IMAGES);
-  const { prompt, images } = await toPrompt(params, maxImages);
+  let built: { prompt: string; images: Blob[] };
+  try {
+    built = await toPrompt(params, maxImages);
+  } catch (e) {
+    console.error('LOCK IN: could not prepare the files', e);
+    throw new HostProblem('This file couldn’t be opened here. Try the Text tab (paste the program), or photos of the pages.', 'server');
+  }
+  const { prompt, images } = built;
   if (limits && new TextEncoder().encode(prompt).length > limits.maxPromptBytes) throw new HostProblem('This is too much for one request. Send fewer or shorter files.', 'too_long');
   const json = Boolean((params.output_config as { format?: unknown } | undefined)?.format);
   const opts = {
     signal,
-    modelTier: (params.max_tokens ?? 0) > 8000 ? 'complex' : 'default',
+    modelTier: 'default',
     cache: false,
     onText: ({ text }: { text: string }) => onChars(text.length),
     ...(images.length ? { images } : {}),
   };
   try {
-    const text = json ? JSON.stringify(await sample.json(prompt, opts)) : (await sample(prompt, opts)).text;
+    const text = await turn(async () => (json ? JSON.stringify(await sample.json(prompt, opts)) : (await sample(prompt, opts)).text));
     return { content: [{ type: 'text', text }], stop_reason: 'end_turn' };
   } catch (e) {
     const err = e as SampleError;
@@ -171,8 +190,9 @@ export async function callHost(params: BetaMessageStreamParams, signal: AbortSig
       case 'not_granted':
         throw new HostProblem('Claude wasn’t allowed for this page. Reload it and choose Allow when asked.', 'auth');
       case 'rate_limited':
+        throw new HostProblem('Claude is limiting requests from this page right now (your usage limit, or too many at once). Wait a minute and try again.', 'busy');
       case 'queue_overflow':
-        throw new HostProblem('You’ve reached your Claude usage limit for now. Try again later.', 'busy');
+        throw new HostProblem('Too many requests at once. Try again.', 'busy');
       case 'prompt_too_large':
         throw new HostProblem('This is too much for one request. Send fewer or shorter files.', 'too_long');
       case 'invalid_json':
@@ -181,6 +201,7 @@ export async function callHost(params: BetaMessageStreamParams, signal: AbortSig
       case 'images_unavailable':
         throw new HostProblem('A photo couldn’t be sent. Try a smaller JPEG or PNG.', 'server');
       default:
+        console.error('LOCK IN: Claude call failed', err);
         throw new HostProblem(`Claude couldn’t answer${err?.code ? ` (${err.code})` : ''}. Try again.`, 'server');
     }
   }
