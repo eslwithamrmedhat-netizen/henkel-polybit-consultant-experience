@@ -258,6 +258,10 @@ export function SettingsPage() {
   const setMax = useStore((s) => s.setMax);
   const s = state.settings;
   const start = startDate(state);
+  const today = todayISO(state);
+  const activate = useStore((x) => x.activateProgram);
+  const custom = state.activeProgramId ? state.customPrograms[state.activeProgramId] : undefined;
+  const setStart = (d: ISODate) => (custom ? activate(custom.id, d) : set({ startDate: d }));
   return (
     <div className="pb-nav">
       <ScreenHeader back eyebrow="Lock In" title="Settings" />
@@ -298,23 +302,30 @@ export function SettingsPage() {
             <Toggle on={s.welcome !== false} onChange={(v) => set({ welcome: v })} label="Open on the welcome page" />
           </div>
         </Card>
-        {isPersonalProgram() && (
+        {(isPersonalProgram() || custom) && (
           <Card className="p-4">
             <Eyebrow>Schedule</Eyebrow>
+            {isPersonalProgram() && (
+              <label className="block mt-3">
+                <span className="eyebrow !text-[12px]">Return date</span>
+                <input
+                  type="date"
+                  className="field field-left mt-1.5"
+                  value={s.returnDate ?? ''}
+                  onChange={(e) => set({ returnDate: e.target.value || undefined, startDate: e.target.value ? nextMonday(e.target.value) : s.startDate })}
+                />
+              </label>
+            )}
             <label className="block mt-3">
-              <span className="eyebrow !text-[12px]">Return date</span>
-              <input
-                type="date"
-                className="field field-left mt-1.5"
-                value={s.returnDate ?? ''}
-                onChange={(e) => set({ returnDate: e.target.value || undefined, startDate: e.target.value ? nextMonday(e.target.value) : s.startDate })}
-              />
+              <span className="eyebrow !text-[12px]">{custom ? `${custom.plan.blueprint.name} · Week 1, Day 1` : 'Block 1 · Day 1'}</span>
+              <input type="date" className="field field-left mt-1.5" value={start} onChange={(e) => e.target.value && setStart(e.target.value as ISODate)} />
             </label>
-            <label className="block mt-3">
-              <span className="eyebrow !text-[12px]">Block 1 · Day 1 (Monday)</span>
-              <input type="date" className="field field-left mt-1.5" value={start} onChange={(e) => e.target.value && set({ startDate: nextMonday(e.target.value as ISODate) })} />
-            </label>
-            <p className="text-[13px] text-dim mt-2">The program week runs Monday → Sunday. Any date snaps to the next Monday.</p>
+            {start !== today && (
+              <button className="btn btn-ghost w-full mt-3" onClick={() => setStart(today)}>
+                Start from today
+              </button>
+            )}
+            <p className="text-[13px] text-dim mt-2">Day 1 is the date you pick, and each program week runs seven days from there. Your logs are kept.</p>
           </Card>
         )}
         {isPersonalProgram() && (

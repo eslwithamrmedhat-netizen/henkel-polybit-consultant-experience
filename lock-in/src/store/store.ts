@@ -229,7 +229,7 @@ export interface CustomProgram {
   answers: CoachAnswers;
   source: CoachSource;
   createdAt: string;
-  /** Monday the program's week 1 starts on. */
+  /** The date week 1, day 1 falls on (any weekday). */
   startDate: ISODate;
   /** Why Claude wasn't used, when the on-device coach wrote it. */
   fallbackReason?: string;

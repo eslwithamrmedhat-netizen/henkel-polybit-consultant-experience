@@ -3,7 +3,7 @@ import { ArrowRight, Pencil, Play, Share2, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Card, cx, Eyebrow, haptic, ScreenHeader } from '@/components/ui';
-import { mondayOptions, programFor } from '@/coach/library';
+import { startOptions, programFor } from '@/coach/library';
 import { fmtShort, toISO } from '@/domain/dates';
 import type { Exercise, Session, Week } from '@/program/types';
 import { useStore } from '@/store/store';
@@ -21,7 +21,7 @@ export default function ProgramPreview() {
   const remove = useStore((s) => s.deleteCustomProgram);
   const coachName = useStore((s) => (s.settings.role === 'coach' ? s.settings.name : undefined));
   const today = devDate ?? toISO(new Date());
-  const options = mondayOptions(today, 4);
+  const options = startOptions(today, 4);
   const [start, setStart] = useState(options[0]);
   const [weekNo, setWeekNo] = useState(1);
   const program = useMemo(() => (p ? programFor(p) : null), [p]);
@@ -67,7 +67,24 @@ export default function ProgramPreview() {
           {active ? (
             <>
               <Eyebrow className="!text-go">Running now</Eyebrow>
-              <div className="display-wide text-[14px] mt-1.5">Week 1 started {fmtShort(p.startDate)}</div>
+              <div className="display-wide text-[14px] mt-1.5">
+                Week 1 {p.startDate > today ? 'starts' : 'started'} {p.startDate === today ? 'today' : fmtShort(p.startDate)}
+              </div>
+              {p.startDate !== today && (
+                <button
+                  className="btn btn-ghost w-full mt-3"
+                  onClick={() => {
+                    haptic(10);
+                    activate(p.id, today);
+                  }}
+                >
+                  Start from today instead
+                </button>
+              )}
+              <label className="block mt-3">
+                <span className="eyebrow !text-[12px]">Or pick a start date</span>
+                <input type="date" className="field field-left mt-1.5" value={p.startDate} onChange={(e) => e.target.value && activate(p.id, e.target.value)} />
+              </label>
               <button className="btn btn-ghost w-full mt-4" onClick={() => nav('/')}>
                 Today’s mission <ArrowRight size={16} />
               </button>
