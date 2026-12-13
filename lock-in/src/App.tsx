@@ -55,11 +55,11 @@ import SessionPlayer from './features/session/SessionPlayer';
 import WeekView from './features/week/WeekView';
 
 const TABS = [
-  { to: '/', label: 'TODAY', icon: Crosshair },
-  { to: '/week', label: 'WEEK', icon: CalendarDays },
-  { to: '/progress', label: 'PROGRESS', icon: Activity },
-  { to: '/journey', label: 'JOURNEY', icon: RouteIcon },
-  { to: '/more', label: 'MORE', icon: LayoutGrid },
+  { to: '/', label: 'Today', icon: Crosshair },
+  { to: '/week', label: 'Week', icon: CalendarDays },
+  { to: '/progress', label: 'Progress', icon: Activity },
+  { to: '/journey', label: 'Journey', icon: RouteIcon },
+  { to: '/more', label: 'More', icon: LayoutGrid },
 ];
 
 const FOCUS_ROUTES = ['/studio', '/mind/write', '/mind/e/', '/mind/check', '/coach', '/session/', '/checkin', '/week-complete', '/block-complete', '/print', '/calendar'];
@@ -68,10 +68,10 @@ function BottomNav() {
   return (
     // A floating frosted bar (CSS). Not WebGL glass: on the dark pages it barely showed, and it
     // repainted the page behind it after every scroll on every screen.
-    <nav className="fixed bottom-0 inset-x-0 z-40 px-3 pb-safe no-print pointer-events-none">
+    <nav aria-label="Main" className="fixed bottom-0 inset-x-0 z-40 px-3 pb-safe no-print pointer-events-none">
       <div className="pointer-events-auto relative max-w-lg mx-auto grid grid-cols-5 h-[64px] rounded-[32px] border border-line-2 bg-bg/80 backdrop-blur-xl">
         {TABS.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} end={to === '/'} className="relative z-10 flex flex-col items-center justify-center gap-1">
+          <NavLink key={to} to={to} end={to === '/'} className="relative z-10 flex flex-col items-center justify-center gap-1 rounded-[28px] focus-ring">
             {({ isActive }) => (
               <>
                 <Icon size={21} strokeWidth={isActive ? 2.1 : 1.6} className={isActive ? 'text-ink' : 'text-dim'} />

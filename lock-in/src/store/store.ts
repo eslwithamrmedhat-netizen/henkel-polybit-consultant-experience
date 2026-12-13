@@ -133,6 +133,8 @@ export interface Settings {
   showDev: boolean;
   /** Show affirmation lines in the app and in notifications. */
   affirmations?: boolean;
+  /** Tool ids pinned to Today and the top of More (unset = the default set). */
+  quickTools?: string[];
   /** Other activities you do alongside the program (catalogue or your own ids), and the days you usually do them (1 = Mon … 7 = Sun). */
   sports?: Record<Sport, { enabled: boolean; days: number[] }>;
   /** Activities the user added that aren't in the catalogue. */

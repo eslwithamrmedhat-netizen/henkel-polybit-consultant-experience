@@ -4,18 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { Counter, cx, Ring } from '@/components/ui';
 import { addDays, fmtShort } from '@/domain/dates';
-import {
-  consistency,
-  kpiSummary,
-  KPI_DEFS,
-  levelFor,
-  pendingWeekReview,
-  planStreak,
-  sessionState,
-  totalXp,
-  type KpiSummary,
-  type SessionState,
-} from '@/domain/metrics';
+import { consistency, kpiSummary, KPI_DEFS, levelFor, pendingWeekReview, planStreak, sessionState, totalXp, type KpiSummary, type SessionState } from '@/domain/metrics';
 import { READINESS_COPY } from '@/domain/readiness';
 import { plannedDate, sessionsOn, weekSessions } from '@/domain/schedule';
 import { isPersonalProgram, LOCKED_LABEL, PROGRAM } from '@/program/program';
@@ -31,6 +20,7 @@ import { affirmation, type AffirmationContext } from '@/domain/affirmations';
 import { missionLine, planRows, sessionTitle } from './mission';
 import { MissedSessions } from './MissedSessions';
 import { RecoveryChoice } from './RecoveryChoice';
+import { QuickTools } from './QuickTools';
 
 /*
  * Today. Filled, rounded tiles on the dark page; one hero tile holds what you do today.
@@ -83,6 +73,10 @@ export default function Home() {
           ) : (
             <Mission refs={sessions} title={template?.title ?? ''} deload={deload} />
           )}
+        </motion.div>
+
+        <motion.div {...fade(1)}>
+          <QuickTools />
         </motion.div>
 
         {!beforeStart && <FollowUps />}
@@ -371,9 +365,7 @@ function Countdown({ days, start }: { days: number; start: string }) {
   return (
     <Hero kicker={isPersonalProgram() ? 'Block 1' : PROGRAM.name} title={`${days} ${days === 1 ? 'day' : 'days'} to go`} sub={`Day 1 is ${fmtShort(start)}.`}>
       <p className="text-[15px] text-muted mt-3 leading-relaxed">
-        {isPersonalProgram()
-          ? 'Enjoy the time away. No compensating before or after. The build runs on maintenance eating.'
-          : 'Your program is set. Sleep well, eat well and show up on day 1 fresh.'}
+        {isPersonalProgram() ? 'Enjoy the time away. No compensating before or after. The build runs on maintenance eating.' : 'Your program is set. Sleep well, eat well and show up on day 1 fresh.'}
       </p>
       <button className={START_BTN} onClick={() => nav('/week')}>
         Preview week 1 <ArrowRight size={18} />
