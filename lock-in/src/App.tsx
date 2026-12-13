@@ -37,6 +37,7 @@ import DataPage from './features/more/DataPage';
 import More from './features/more/More';
 import { AchievementsPage, FuelPage, RulesPage, SettingsPage } from './features/more/Pages';
 import Credits from './features/more/Credits';
+import SiteSetup from './features/more/SiteSetup';
 import Mind from './features/mind/Mind';
 import Studio from './features/studio/Studio';
 import WriteEntry from './features/mind/WriteEntry';
@@ -156,6 +157,7 @@ function Shell() {
                 <Route path="/more/settings" element={<SettingsPage />} />
                 <Route path="/more/data" element={<DataPage />} />
                 <Route path="/more/credits" element={<Credits />} />
+                <Route path="/more/site" element={<SiteSetup />} />
                 <Route path="/more/validation" element={<Validation />} />
                 <Route path="/more/import" element={<ImportProgram />} />
                 <Route path="/more/devices" element={<Integrations />} />

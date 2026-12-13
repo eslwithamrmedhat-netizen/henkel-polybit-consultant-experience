@@ -6,6 +6,9 @@
  *   /api/push/*         web push reminders (src/push/server.ts); a cron trigger sends what is due
  *   /api/agents/*       the read-only MCP server for AI agents (src/agents/server.ts)
  *   /api/whoop/*        WHOOP sign-in and data for the web app (src/integrations/whoopServer.ts)
+ *   /api/health         what this site has set up (no secrets): the app's Site setup screen reads it
+ *   /api/push/tick      sends the reminders that are due, at most every 4 minutes. Pages has no cron, so a
+ *                       tiny "reminder clock" Worker (scripts/reminder-clock.js) calls it every 5 minutes.
  *
  * Anything else under /api answers 404, so the app falls back from coach jobs (a Netlify-only route) to
  * streaming. Data (push subscriptions, agent shares, the VAPID key) lives in one KV namespace, by prefix.
@@ -20,7 +23,7 @@ import { handleCoach, listOf } from '../src/coach/coachServer';
 import { handleProgramLink } from '../src/program/link';
 import { handleWhoop } from '../src/integrations/whoopServer';
 import { handleApi, sendDue, type RecordStore } from '../src/push/server';
-import { pushEnv, pushSender } from './push';
+import { pushEngineWorks, pushEnv, pushSender } from './push';
 import type { PushRecord } from '../src/push/shared';
 
 export interface KV {
@@ -83,6 +86,18 @@ function kvStore<T>(kv: KV, prefix: string) {
   };
 }
 
+/** When reminders last went out (cron or clock), so the setup screen can tell whether the clock runs. */
+const TICK_KEY = 'config:lastTick';
+const TICK_GAP_MS = 4 * 60_000;
+
+async function runReminders(env: Env) {
+  await env.KV.put(TICK_KEY, JSON.stringify(new Date().toISOString()));
+  const keys = await pushEnv(env);
+  return sendDue(kvStore<PushRecord>(env.KV, 'push:') as RecordStore, pushSender(keys, env.VAPID_SUBJECT || ((await env.KV.get(ORIGIN_KEY, 'json')) as string | null) || 'https://lockin.invalid'));
+}
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+
 const subjectFor = (env: Env, url: string) => env.VAPID_SUBJECT || new URL(url).origin;
 
 /** The cron has no request to read the site's address from, so the push routes keep it (one KV write, once). */
@@ -111,12 +126,33 @@ export default {
       return handleProgramLink(req, fetch, listOf(env.COACH_ALLOWED_ORIGINS));
     }
 
+    if (path === '/api/health') {
+      const kv = !!(env as Partial<Env>).KV;
+      const lastTick = kv ? ((await env.KV.get(TICK_KEY, 'json')) as string | null) : null;
+      return json({
+        server: true,
+        storage: kv,
+        nodeCompat: await pushEngineWorks(),
+        coach: !!env.ANTHROPIC_API_KEY,
+        whoop: !!(env.WHOOP_CLIENT_ID && env.WHOOP_CLIENT_SECRET),
+        lastReminderRun: lastTick,
+      });
+    }
+
     // Reminders, agent links and WHOOP keep their data in KV: say so plainly when the binding is missing.
     if (!(env as Partial<Env>).KV && /^\/api\/(push|agents|whoop)\//.test(path))
       return new Response(JSON.stringify({ error: 'This site is missing its storage. In Cloudflare, add a KV namespace binding named KV, then deploy again.' }), {
         status: 503,
         headers: { 'content-type': 'application/json' },
       });
+
+    if (path === '/api/push/tick') {
+      if (req.method !== 'POST' && req.method !== 'GET') return json({ error: 'Use POST.' }, 405);
+      // Open (it only sends what is already due), so it is spaced out instead: one run per 4 minutes.
+      const last = (await env.KV.get(TICK_KEY, 'json')) as string | null;
+      if (last && Date.now() - Date.parse(last) < TICK_GAP_MS) return json({ ran: false, lastRun: last });
+      return json({ ran: true, ...(await runReminders(env)) });
+    }
 
     if (path.startsWith('/api/push/')) {
       const keys = await pushEnv(env);
@@ -137,15 +173,6 @@ export default {
 
   /** Every 5 minutes: deliver the reminders that are due. */
   async scheduled(_event: unknown, env: Env, ctx: Ctx): Promise<void> {
-    ctx.waitUntil(
-      (async () => {
-        const keys = await pushEnv(env);
-        const report = await sendDue(
-          kvStore<PushRecord>(env.KV, 'push:') as RecordStore,
-          pushSender(keys, env.VAPID_SUBJECT || ((await env.KV.get(ORIGIN_KEY, 'json')) as string | null) || 'https://lockin.invalid'),
-        );
-        console.log('push-send', JSON.stringify(report));
-      })(),
-    );
+    ctx.waitUntil(runReminders(env).then((report) => console.log('push-send', JSON.stringify(report))));
   },
 };

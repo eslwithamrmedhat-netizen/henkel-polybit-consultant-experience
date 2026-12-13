@@ -52,3 +52,34 @@ export function pushSender(keys: ServerEnv, subject: string): Sender {
     }
   };
 }
+
+let selfTest: Promise<boolean> | undefined;
+/**
+ * Can this Worker encrypt a push message? Runs web-push once on a made-up subscription (nothing is sent).
+ * It fails when the nodejs_compat flag is missing, which is what the setup screen needs to know.
+ */
+export function pushEngineWorks(): Promise<boolean> {
+  selfTest ??= (async () => {
+    try {
+      const vapid = (await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'])) as CryptoKeyPair;
+      const device = (await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits'])) as CryptoKeyPair;
+      const auth = crypto.getRandomValues(new Uint8Array(16));
+      const details = webpush.generateRequestDetails(
+        { endpoint: 'https://push.invalid/self-test', keys: { p256dh: b64url((await crypto.subtle.exportKey('raw', device.publicKey)) as ArrayBuffer), auth: b64url(auth.buffer) } },
+        'test',
+        {
+          TTL: 60,
+          vapidDetails: {
+            subject: 'https://lockin.invalid',
+            publicKey: b64url((await crypto.subtle.exportKey('raw', vapid.publicKey)) as ArrayBuffer),
+            privateKey: (await crypto.subtle.exportKey('jwk', vapid.privateKey)).d as string,
+          },
+        },
+      );
+      return !!details.body;
+    } catch {
+      return false;
+    }
+  })();
+  return selfTest;
+}

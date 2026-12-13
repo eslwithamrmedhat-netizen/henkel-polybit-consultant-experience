@@ -10,3 +10,4 @@ deploy-*.zip
 .dev.vars
 dist-cf
 lock-in-cloudflare.zip
+lock-in-reminder-clock.js

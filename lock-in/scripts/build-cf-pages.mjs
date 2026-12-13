@@ -28,4 +28,6 @@ writeFileSync(`${out}/_routes.json`, JSON.stringify({ version: 1, include: ['/ap
 
 if (existsSync('lock-in-cloudflare.zip')) rmSync('lock-in-cloudflare.zip');
 execSync(`cd ${out} && zip -qr ../lock-in-cloudflare.zip .`);
-console.log(`\n${out}/ and lock-in-cloudflare.zip are ready to upload.`);
+// The reminder clock is a separate Worker pasted into the dashboard (Pages has no cron of its own).
+copyFileSync('scripts/reminder-clock.js', 'lock-in-reminder-clock.js');
+console.log(`\n${out}/ and lock-in-cloudflare.zip are ready to upload; lock-in-reminder-clock.js is the reminder clock.`);

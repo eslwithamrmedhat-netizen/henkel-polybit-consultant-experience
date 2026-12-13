@@ -12,6 +12,7 @@ import {
   HeartPulse,
   NotebookPen,
   Scale,
+  Server,
   ScanLine,
   Settings,
   Sparkles,
@@ -22,6 +23,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { hasProgram, isPersonalProgram } from '@/program/program';
+import { isArtifact } from '@/native/artifactEnv';
+import { platform } from '@/native/platform';
 
 /**
  * Every tool in the app, in one list. The More tab groups and searches it; Today shows the ones the
@@ -145,6 +148,17 @@ export const FEATURES: Feature[] = [
     keywords: 'start date theme dark light name maxes sound schedule',
   },
   { id: 'welcome', title: 'Welcome page', short: 'Welcome', sub: 'Name · date · weather · highlights', to: '/welcome', icon: Sun, group: 'app', keywords: 'weather city greeting' },
+  {
+    id: 'site',
+    title: 'Site setup',
+    short: 'Site setup',
+    sub: 'For whoever hosts this site: what’s on, what needs a key',
+    to: '/more/site',
+    icon: Server,
+    group: 'app',
+    keywords: 'cloudflare server hosting whoop key anthropic reminders setup admin',
+    show: () => platform() === 'web' && !isArtifact(),
+  },
   { id: 'credits', title: 'Credits & licences', short: 'Credits', sub: 'Open-source body outlines and exercise text', to: '/more/credits', icon: Scale, group: 'app' },
 ];
 
