@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LOCK IN</string>
+    <string name="title_activity_main">LOCK IN</string>
+    <string name="package_name">app.lockin.build</string>
+    <string name="custom_url_scheme">app.lockin.build</string>
+</resources>
