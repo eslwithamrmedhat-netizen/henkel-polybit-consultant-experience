@@ -1,0 +1,56 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "today's session(s) from the 16-week build: day title, A-lift, the night or Saturday piece; week N of 16; days to Week 4 re-tests; a done tick for today",
+  "asked": "",
+  "theme": false,
+  "build": "trip",
+  "things": ["gym whiteboard", "plate on a barbell", "week calendar strip", "chalk-free timer clock", "session card on a clipboard", "rest-day bench"],
+  "ideas": [
+    {
+      "name": "Week strip",
+      "body": "a row of 7 day tiles across the top, today's tile filled in the accent lime, rest days faint; dark graphite ground, white ink",
+      "holds": "tiles show which days train this week and today; hero under it is today's title, rows are the sessions",
+      "detail": "no kg, no sets; only titles and A-lift",
+      "own": false,
+      "ground": "#121417, #1C1F24, #C6F432, #FFFFFF, dark twin #0B0C0E",
+      "type": "default",
+      "rows": "slot tag AM/PM, then title over the A-lift line",
+      "fit": 5
+    },
+    {
+      "name": "Plate stack",
+      "body": "weight plates stacked as a bar for the 4 weeks of the block, current week plate lit orange-red",
+      "holds": "plate count is the week of block, hero text is today's title",
+      "detail": "no session detail beyond the name",
+      "own": false,
+      "ground": "#1A1A1A, #FF5A36, #F2F2F2, #3A3A3A, dark twin #101010",
+      "type": "rounded",
+      "rows": "one line per session",
+      "fit": 3
+    },
+    {
+      "name": "Whiteboard card",
+      "body": "big day name like a gym whiteboard header, sessions written below, a lime underline under today's piece name",
+      "holds": "header is the day title, underline marks the named piece",
+      "detail": "no week strip",
+      "own": false,
+      "ground": "#F4F5F2, #121417, #4D7C0F, #8A8F98, dark twin #15171A",
+      "type": "default",
+      "rows": "title in semibold, A-lift in gray",
+      "fit": 4
+    },
+    {
+      "name": "Plain card",
+      "body": "white card, ink and gray text, one lime-green accent for the done ring and today's dot",
+      "holds": "hero is today's title, gray line is week of 16",
+      "detail": "no motif",
+      "own": false,
+      "ground": "#FFFFFF, #111111, #6B7280, #4D7C0F, dark twin #1C1C1E",
+      "type": "default",
+      "rows": "title over meta line",
+      "fit": 4,
+      "calm": true
+    }
+  ]
+}
