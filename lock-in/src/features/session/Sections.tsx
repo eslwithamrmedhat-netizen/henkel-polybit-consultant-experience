@@ -125,7 +125,7 @@ export function LiftSectionStep({
   onTempo: (t: string, n: string) => void;
   onRest: (s: number, l: string) => void;
 }) {
-  const state = useAppState();
+  const exLogs = useStore((s) => s.sessions[sessionId]?.exercises);
   if (!section.exercises.length) {
     return (
       <div className="card p-5">
@@ -137,7 +137,7 @@ export function LiftSectionStep({
   const isPower = section.type === 'power';
   const last = section.exercises.length - 1;
   const rounds = Math.max(...section.exercises.map((e) => e.sets ?? 1));
-  const roundsDone = Math.min(...section.exercises.map((e) => (state.sessions[sessionId]?.exercises[e.id]?.sets ?? []).filter((s) => s.done).length));
+  const roundsDone = Math.min(...section.exercises.map((e) => (exLogs?.[e.id]?.sets ?? []).filter((s) => s.done).length));
   return (
     <div>
       {isPower && (

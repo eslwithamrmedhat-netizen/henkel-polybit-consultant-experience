@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import SessionMuscles from './SessionMuscles';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { cx, Eyebrow, haptic, posterSize } from '@/components/ui';
 import { planRows } from '../home/mission';
@@ -49,15 +49,13 @@ export default function SessionPlayer() {
   const [dir, setDir] = useState(1);
   const [tempo, setTempo] = useState<{ t: string; n: string } | null>(null);
   const [done, setDone] = useState<CompleteInfo | null>(null);
-  const [now, setNow] = useState(Date.now());
   const rest = useRestTimer();
   const liveLog = useStore((s) => s.sessions[id]);
   useWakeLock(liveLog?.status === 'in_progress');
-
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
+  // Stable callbacks, so exercise cards (memoised) redraw only when their own sets change.
+  const restStart = rest.start;
+  const onTempo = useCallback((t: string, n: string) => setTempo({ t, n }), []);
+  const onRest = useCallback((s: number, l: string) => restStart(s, l), [restStart]);
 
   const steps = useMemo<Step[]>(() => {
     if (!ref) return [];
@@ -99,7 +97,8 @@ export default function SessionPlayer() {
   const started = !!log && log.status !== 'recovery';
   const isComplete = log?.status === 'complete';
   const today = todayISO(state);
-  const elapsed = isComplete ? (log!.elapsedSec ?? 0) : log?.startedAt ? Math.floor((now - log.startedAt) / 1000) : 0;
+  // Read the clock when it's needed; the on-screen clock ticks in its own component (ElapsedClock).
+  const elapsedNow = () => (isComplete ? (log!.elapsedSec ?? 0) : log?.startedAt ? Math.floor((Date.now() - log.startedAt) / 1000) : 0);
   const step = steps[stepIdx];
   const allEx = session.sections.flatMap((x) => x.exercises);
   const setTotals = {
@@ -117,6 +116,7 @@ export default function SessionPlayer() {
   };
 
   const finish = () => {
+    const elapsed = elapsedNow();
     const xpBefore = totalXp(state);
     const prsBefore = prEvents(state).length;
     complete(session.id, log?.date ?? today, elapsed);
@@ -181,7 +181,7 @@ export default function SessionPlayer() {
             <div className="display-wide text-[12.5px] truncate">{session.kind === 'night' ? `PM · ${session.shortName}` : session.shortName}</div>
           </div>
           <div className="w-16 text-right">
-            <div className={cx('mono text-[15px] tabular-nums', isComplete ? 'text-go' : 'text-ink')}>{fmtTime(elapsed)}</div>
+            <ElapsedClock startedAt={log?.startedAt} doneSec={isComplete ? (log!.elapsedSec ?? 0) : undefined} />
             {setTotals.total > 0 && (
               <div className="mono text-[12px] text-muted tabular-nums">
                 {setTotals.done}/{setTotals.total} sets
@@ -236,7 +236,7 @@ export default function SessionPlayer() {
                     <StopRulePanel rule={quadRule} sessionId={session.id} compact />
                   </>
                 )}
-                <LiftSectionStep section={step.section} sessionId={session.id} week={week.number} deload={session.deload} onTempo={(t, n) => setTempo({ t, n })} onRest={(s, l) => rest.start(s, l)} />
+                <LiftSectionStep section={step.section} sessionId={session.id} week={week.number} deload={session.deload} onTempo={onTempo} onRest={onRest} />
                 {step.section.type === 'A' && session.retest === 'overhead' && <OverheadRetestCard inSession />}
                 {step.section.type === 'A' && session.retest === 'quad' && <QuadRetestCard inSession />}
               </>
@@ -447,4 +447,16 @@ function Intro({ refData, onStart, onClose, planned }: { refData: NonNullable<Re
       </div>
     </div>
   );
+}
+
+/** The session clock. It ticks on its own, so the rest of the session screen doesn't redraw every second. */
+function ElapsedClock({ startedAt, doneSec }: { startedAt?: number; doneSec?: number }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (doneSec !== undefined || !startedAt) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [doneSec, startedAt]);
+  const sec = doneSec ?? (startedAt ? Math.max(0, Math.floor((now - startedAt) / 1000)) : 0);
+  return <div className={cx('mono text-[15px] tabular-nums', doneSec !== undefined ? 'text-go' : 'text-ink')}>{fmtTime(sec)}</div>;
 }

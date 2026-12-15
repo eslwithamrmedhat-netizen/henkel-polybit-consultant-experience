@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist, createJSONStorage, type StateStorage } from 'zustand/middleware';
+import { persist, createJSONStorage, type PersistStorage, type StateStorage } from 'zustand/middleware';
 import { Preferences } from '@capacitor/preferences';
 import { Capacitor } from '@capacitor/core';
 import type { HealthDay } from '@/native/health';
@@ -371,6 +371,44 @@ export function webStorage(): StateStorage {
   }
 }
 
+/**
+ * Saves the state at most every few hundred ms instead of on every change. Writing the whole
+ * state (JSON of every session) on each keystroke made logging sets lag on slower phones.
+ * The latest value is written at once when the page is hidden or closed, so nothing is lost.
+ */
+export function debouncedStorage<S>(inner: PersistStorage<S> | undefined, ms = 400): PersistStorage<S> | undefined {
+  if (!inner || typeof window === 'undefined') return inner;
+  let pending: { name: string; value: Parameters<PersistStorage<S>['setItem']>[1] } | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const flush = () => {
+    if (timer !== undefined) clearTimeout(timer);
+    timer = undefined;
+    if (!pending) return;
+    const p = pending;
+    pending = null;
+    void inner.setItem(p.name, p.value);
+  };
+  window.addEventListener('pagehide', flush);
+  window.addEventListener('beforeunload', flush);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());
+  return {
+    getItem: (name) => {
+      flush();
+      return inner.getItem(name);
+    },
+    setItem: (name, value) => {
+      pending = { name, value };
+      if (timer === undefined) timer = setTimeout(flush, ms);
+    },
+    removeItem: (name) => {
+      pending = null;
+      if (timer !== undefined) clearTimeout(timer);
+      timer = undefined;
+      return inner.removeItem(name);
+    },
+  };
+}
+
 export const useStore = create<LockInState & Actions>()(
   persist(
     (set, get) => ({
@@ -550,7 +588,7 @@ export const useStore = create<LockInState & Actions>()(
     }),
     {
       name: 'lockin.v1',
-      storage: createJSONStorage(() => (Capacitor.isNativePlatform() ? nativeStorage : webStorage())),
+      storage: debouncedStorage(createJSONStorage(() => (Capacitor.isNativePlatform() ? nativeStorage : webStorage()))),
       partialize: (s) => {
         // Persist data only (actions are recreated).
         const {

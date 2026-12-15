@@ -6,12 +6,11 @@ import { FORM_AVAILABLE } from '../form/FormCheck';
 import { cx, haptic } from '@/components/ui';
 import { compareTop, previousPerformance, suggestedLoad, topSet, type Trend } from '@/domain/metrics';
 import type { Exercise, Section } from '@/program/types';
-import { useAppState } from '@/store/hooks';
 import { useStore, type SetLog } from '@/store/store';
 import { parseRest } from './useRestTimer';
 import { HoldTimer, parseHold } from '../timer/Timers';
 import { RepCounter } from '../timer/Counter';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, memo, Suspense, useMemo, useState } from 'react';
 
 const MovementDemo = lazy(() => import('./MovementDemo').then((m) => ({ default: m.MovementDemo })));
 
@@ -33,15 +32,17 @@ const TREND_COPY: Record<Trend, [string, string]> = {
   none: ['', ''],
 };
 
-export function ExerciseCard({ exercise: e, section, sessionId, week, deload, isLastInGroup, onTempo, onRest }: Props) {
-  const state = useAppState();
+// Memoised with narrow store reads: typing in one set redraws only that exercise's card.
+export const ExerciseCard = memo(function ExerciseCard({ exercise: e, section, sessionId, week, deload, isLastInGroup, onTempo, onRest }: Props) {
   const setSet = useStore((s) => s.setSet);
   const addSet = useStore((s) => s.addSet);
-  const log = state.sessions[sessionId]?.exercises[e.id];
+  const log = useStore((s) => s.sessions[sessionId]?.exercises[e.id]);
+  const maxes = useStore((s) => s.settings.maxes);
   const nSets = Math.max(e.sets ?? 1, log?.sets.length ?? 0);
   const sets: SetLog[] = Array.from({ length: nSets }, (_, i) => log?.sets[i] ?? {});
-  const prev = previousPerformance(state, e, week);
-  const suggestion = suggestedLoad(state, e);
+  // Earlier weeks don't change while this session is open, so look them up once.
+  const prev = useMemo(() => previousPerformance(useStore.getState(), e, week), [e, week]);
+  const suggestion = useMemo(() => suggestedLoad({ settings: { maxes } } as never, e), [maxes, e]);
   const today = topSet(sets);
   const trend = compareTop(today, prev?.top);
   const showLoad = e.log === 'lift' || e.log === 'load';
@@ -191,7 +192,7 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
             const cur = i === current;
             const field = cur ? 'field !h-16 !text-[28px] !font-bold !px-1' : 'field !h-11 !text-[18px] !px-1 !bg-transparent';
             return (
-              <motion.div key={i} layout className={cx('grid gap-2 items-center border-b border-line', cur ? 'py-3' : 'py-1', !cur && !x.done && 'opacity-60')} style={{ gridTemplateColumns: cols }}>
+              <div key={i} className={cx('grid gap-2 items-center border-b border-line', cur ? 'py-3' : 'py-1', !cur && !x.done && 'opacity-60')} style={{ gridTemplateColumns: cols }}>
                 <span className={cx('mono text-[15px]', x.done ? 'text-go' : cur ? 'text-accent-hi font-semibold' : 'text-muted')}>{i + 1}</span>
                 {showLoad && (
                   <input
@@ -237,7 +238,7 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
                     <Check size={cur ? 24 : 18} strokeWidth={cur ? 3 : 2.5} />
                   </motion.span>
                 </button>
-              </motion.div>
+              </div>
             );
           })}
         </div>
@@ -265,7 +266,7 @@ export function ExerciseCard({ exercise: e, section, sessionId, week, deload, is
       </div>
     </div>
   );
-}
+});
 
 function gridCols(load: boolean, reps: boolean, rpe: boolean, dist: boolean) {
   const cols = ['24px'];

@@ -38,7 +38,10 @@ export interface RestTimer {
   active: boolean;
   label: string;
   total: number;
-  remaining: number;
+  /** Epoch ms the rest ends (while running). */
+  endAt: number;
+  /** Seconds left when paused. */
+  pausedLeft: number;
   paused: boolean;
   start: (sec: number, label: string) => void;
   add: (sec: number) => void;
@@ -46,52 +49,53 @@ export interface RestTimer {
   skip: () => void;
 }
 
-/** Wall-clock based rest timer (survives tab throttling). */
+/**
+ * Wall-clock based rest timer (survives tab throttling). It holds only the start/end times and never
+ * ticks, so the session screen that owns it doesn't redraw while you rest; the countdown ticks inside
+ * the rest bar (useRestCountdown).
+ */
 export function useRestTimer(): RestTimer {
   const [state, setState] = useState({ active: false, label: '', total: 0, endAt: 0, pausedLeft: 0, paused: false });
-  const [now, setNow] = useState(Date.now());
-  const fired = useRef(false);
-
-  useEffect(() => {
-    if (!state.active || state.paused) return;
-    const id = setInterval(() => setNow(Date.now()), 200);
-    return () => clearInterval(id);
-  }, [state.active, state.paused]);
-
-  const remaining = state.paused ? state.pausedLeft : Math.max(0, Math.ceil((state.endAt - now) / 1000));
-
-  useEffect(() => {
-    if (state.active && !state.paused && remaining === 0 && !fired.current) {
-      fired.current = true;
-      beep(988, 180, 2);
-      haptic(200);
-      const t = setTimeout(() => setState((s) => ({ ...s, active: false })), 1200);
-      return () => clearTimeout(t);
-    }
-    if (remaining === 3 && state.active && !state.paused) beep(660, 90);
-  }, [remaining, state.active, state.paused]);
 
   const start = useCallback((sec: number, label: string) => {
-    fired.current = false;
-    setNow(Date.now());
     setState({ active: true, label, total: sec, endAt: Date.now() + sec * 1000, pausedLeft: 0, paused: false });
   }, []);
   const add = useCallback((sec: number) => {
-    fired.current = false;
-    setState((s) =>
-      s.paused
-        ? { ...s, pausedLeft: s.pausedLeft + sec, total: s.total + sec }
-        : { ...s, endAt: Math.max(s.endAt, Date.now()) + sec * 1000, total: s.total + sec },
-    );
+    setState((s) => (s.paused ? { ...s, pausedLeft: s.pausedLeft + sec, total: s.total + sec } : { ...s, endAt: Math.max(s.endAt, Date.now()) + sec * 1000, total: s.total + sec }));
   }, []);
   const togglePause = useCallback(() => {
-    setState((s) =>
-      s.paused
-        ? { ...s, paused: false, endAt: Date.now() + s.pausedLeft * 1000 }
-        : { ...s, paused: true, pausedLeft: Math.max(0, Math.ceil((s.endAt - Date.now()) / 1000)) },
-    );
+    setState((s) => (s.paused ? { ...s, paused: false, endAt: Date.now() + s.pausedLeft * 1000 } : { ...s, paused: true, pausedLeft: Math.max(0, Math.ceil((s.endAt - Date.now()) / 1000)) }));
   }, []);
   const skip = useCallback(() => setState((s) => ({ ...s, active: false })), []);
 
-  return { active: state.active, label: state.label, total: state.total, remaining, paused: state.paused, start, add, togglePause, skip };
+  return { ...state, start, add, togglePause, skip };
+}
+
+/** Seconds left on the rest timer, ticking 5×/s while it runs; beeps at 3 s and at zero, then closes the bar. */
+export function useRestCountdown(t: RestTimer): number {
+  const [now, setNow] = useState(Date.now());
+  const fired = useRef(false);
+  useEffect(() => {
+    fired.current = false;
+    setNow(Date.now());
+  }, [t.endAt, t.pausedLeft]);
+  useEffect(() => {
+    if (!t.active || t.paused) return;
+    const id = setInterval(() => setNow(Date.now()), 200);
+    return () => clearInterval(id);
+  }, [t.active, t.paused]);
+
+  const remaining = t.paused ? t.pausedLeft : Math.max(0, Math.ceil((t.endAt - now) / 1000));
+  const { skip } = t;
+  useEffect(() => {
+    if (t.active && !t.paused && remaining === 0 && !fired.current) {
+      fired.current = true;
+      beep(988, 180, 2);
+      haptic(200);
+      const id = setTimeout(skip, 1200);
+      return () => clearTimeout(id);
+    }
+    if (remaining === 3 && t.active && !t.paused) beep(660, 90);
+  }, [remaining, t.active, t.paused, skip]);
+  return remaining;
 }
