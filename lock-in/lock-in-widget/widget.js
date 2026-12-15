@@ -112,7 +112,9 @@ widget = {
     if (!c || typeof c.temperature_2m !== "number") throw new Error("the weather has no current temperature");
     ctx.state.wx = { t: Math.round(c.temperature_2m), code: typeof c.weather_code === "number" ? c.weather_code : 3, day: c.is_day !== 0, hi: num(j.daily?.temperature_2m_max?.[0]), lo: num(j.daily?.temperature_2m_min?.[0]), unit: f ? "F" : "C", at: ctx.now };
   },
+  leftOut: { small: ["refresh"] },
   actions: {
+    async refresh(ctx) { await widget.load(ctx); },
     tick(ctx, a) { const key = String(a.day), d = ctx.state.done[key] ?? [];
       ctx.state.done[key] = d.includes(a.slot) ? d.filter(s => s !== a.slot) : [...d, a.slot];
       ctx.state.last = d.includes(a.slot) ? null : { day: a.day, slot: a.slot };
@@ -153,11 +155,11 @@ widget = {
       return VStack(root, top, gap(6), btn);
     }
     if (f === "medium") {
-      const head = HStack({ spacing: 8, height: 36 }, strip(18, 36, 15, ctx.width - 40 - 64 - 8 - 6 * 18 - 24, "Week " + Math.max(p.week, 1)), sky(wx, 15, { width: 64, frameAlign: "trailing" }));
+      const head = HStack({ spacing: 8, height: 36 }, strip(18, 36, 15, ctx.width - 40 - 64 - 8 - 6 * 18 - 24, "Week " + Math.max(p.week, 1)), Button({ action: "refresh" }, sky(wx, 15, { width: 64, height: 36, frameAlign: "trailing", label: "Refresh weather" })));
       if (!p.sessions.length) return VStack(root, head, gap(0), restHero(28));
       return VStack(root, head, gap(4), VStack({ spacing: 2, ...FULL, frameAlign: "topLeading" }, p.sessions.map(s => row(s, 13, 40)), p.sessions.length < 2 ? gap(0) : null, p.sessions.length < 2 ? second(highlight(p), 13, { height: 32 }) : null));
     }
-    const head = VStack({ align: "leading", spacing: 2 }, HStack({ spacing: 8, ...LEFT }, second(label, 15, LEFT), sky(wx, 15)),
+    const head = VStack({ align: "leading", spacing: 2 }, HStack({ spacing: 8, height: 32, ...LEFT }, second(label, 15, LEFT), Button({ action: "refresh" }, sky(wx, 15, { height: 32, label: "Refresh weather" }))),
       t(p.sessions.length ? (left.length ? count(left.length, "session") + " to go" : "Done for today") : p.before || p.after ? weekName(p) : "Rest day", 28, "bold", { accentable: true, contentTransition: "numericText" }));
     const tileW = Math.floor((ctx.width - 40 - 6 * 4) / 7);
     const today = p.sessions.length ? VStack({ spacing: 8 }, p.sessions.map(s => row(s, 15, 48))) : restHero(20);
@@ -166,7 +168,7 @@ widget = {
       highlight(p) ? t(highlight(p), 15, "semibold", { lineLimit: 2, ...LEFT }) : null,
       wx ? (old ? HStack({ spacing: 4 }, second(SAY[skyKind(wx.code)] + " ·", 15), Text({ date: wx.at, style: "relative", font: 15, color: muted, lineLimit: 1 })) : second(skyLine(wx), 15))
         : p.wk ? second("Block 1 · " + p.wk.name + " week", 15) : null,
-      f === "extraLarge" && lineOf(p) ? second(lineOf(p), 15, { lineLimit: 3 }) : null);
+      f === "extraLarge" && p.sessions.length < 2 && lineOf(p) ? second(lineOf(p), 15, { lineLimit: 3 }) : null);
     if (f === "large") return VStack(root, head, gap(12), strip(tileW, 36, 15), gap(16), today, gap(12), facts);
     // extra large: the block, week by week
     const weekRow = (w, n) => { const cur = n === p.week, count7 = Array.from({ length: 7 }, (_, d) => doneOf(ctx, p.first + (n - 1) * 7 + d).length).reduce((a, b) => a + b, 0);
