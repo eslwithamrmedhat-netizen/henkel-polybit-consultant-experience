@@ -1,0 +1,2 @@
+# Cloudflare serves files of at most 25 MiB: the heavy pose model loads from Google instead (VITE_POSE_HEAVY_URL).
+mediapipe/models/pose_landmarker_heavy.task
