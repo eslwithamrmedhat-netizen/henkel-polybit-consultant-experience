@@ -154,7 +154,7 @@ export const ExerciseCard = memo(function ExerciseCard({ exercise: e, section, s
           {today && (
             <div className="text-muted">
               Today: <span className="text-ink/90">{`${today.load} kg × ${today.reps}`}</span>
-              {deload && prev ? <span className="text-accent-hi"> · light by design</span> : trend !== 'none' && <span className={TREND_COPY[trend][1]}> · {TREND_COPY[trend][0]}</span>}
+              {!deload && trend !== 'none' && <span className={TREND_COPY[trend][1]}> · {TREND_COPY[trend][0]}</span>}
             </div>
           )}
         </div>

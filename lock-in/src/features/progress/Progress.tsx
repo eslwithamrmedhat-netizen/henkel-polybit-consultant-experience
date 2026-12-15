@@ -65,10 +65,22 @@ function Performance() {
             <span className="mono text-muted">%</span>
           </div>
           <div className="mt-3 space-y-1 mono text-[12px] text-muted">
-            <div>Sessions {c.sessions.done}/{c.sessions.due}</div>
-            <div>Warm-ups {c.warmups.done}/{c.warmups.due}</div>
-            {c.retests.due > 0 && <div>Re-tests {c.retests.done}/{c.retests.due}</div>}
-            {c.recovery.flagged > 0 && <div>Recovery {c.recovery.honored}/{c.recovery.flagged}</div>}
+            <div>
+              Sessions {c.sessions.done}/{c.sessions.due}
+            </div>
+            <div>
+              Warm-ups {c.warmups.done}/{c.warmups.due}
+            </div>
+            {c.retests.due > 0 && (
+              <div>
+                Re-tests {c.retests.done}/{c.retests.due}
+              </div>
+            )}
+            {c.recovery.flagged > 0 && (
+              <div>
+                Recovery {c.recovery.honored}/{c.recovery.flagged}
+              </div>
+            )}
           </div>
         </Card>
         <Card className="p-4">
@@ -78,7 +90,6 @@ function Performance() {
             <span className="eyebrow">Days on plan</span>
           </div>
           <div className="mono text-[12px] text-muted mt-3">Best {streak.best}</div>
-          <div className="mono text-[12px] text-muted mt-1">Rest days count. Recovery counts.</div>
         </Card>
       </div>
 
@@ -132,8 +143,12 @@ function WeeklyLoad() {
       <div className="flex items-center justify-between">
         <Eyebrow>Weekly load · min × RPE</Eyebrow>
         <span className="flex items-center gap-3 eyebrow !text-[12px]">
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-accent" /> Program</span>
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-caution" /> Extra</span>
+          <span className="flex items-center gap-1">
+            <span className="h-2 w-2 rounded-sm bg-accent" /> Program
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="h-2 w-2 rounded-sm bg-caution" /> Extra
+          </span>
         </span>
       </div>
       <div className="flex items-end gap-3 h-28 mt-4">
@@ -183,7 +198,11 @@ function KpiCard({ def }: { def: KpiDef }) {
       </div>
       {s.points.length === 1 && def.id === 'row2k' && <div className="eyebrow !text-[12px] mt-2">Block 1 engine number · Re-tested in block 4</div>}
       {def.id === 'frontsquat' && <div className="eyebrow !text-[12px] mt-2 !text-dim">Held on purpose · 55–65% · No progression until the week-4 test</div>}
-      {s.best && s.points.length > 1 && <div className="mono text-[12px] text-muted mt-2">Best {fmtVal(def, s.best.value)} · W{s.best.week}</div>}
+      {s.best && s.points.length > 1 && (
+        <div className="mono text-[12px] text-muted mt-2">
+          Best {fmtVal(def, s.best.value)} · W{s.best.week}
+        </div>
+      )}
     </Card>
   );
 }
@@ -214,7 +233,6 @@ function PrRoom() {
               {items.map((p, i) => (
                 <motion.div key={p.def.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
                   <Card className={cx('p-4 h-full relative overflow-hidden', p.isNew && '!border-accent/50')}>
-                    
                     <div className="eyebrow !text-[12px]">{p.def.name}</div>
                     <div className="display text-[30px] mt-2 leading-none">{p.best!.display}</div>
                     <div className="flex items-center justify-between mt-3">
@@ -236,7 +254,9 @@ function PrRoom() {
               <Card key={b.ref.session.id} className="p-4">
                 <div className="eyebrow !text-[12px]">{b.ref.session.workout!.name}</div>
                 <div className="display text-[30px] mt-2 leading-none">{b.score!.display}</div>
-                <div className="mono text-[12px] text-muted mt-3">W{b.ref.week.number} · {b.secondary ? `Jerry ${b.secondary}` : 'baseline'}</div>
+                <div className="mono text-[12px] text-muted mt-3">
+                  W{b.ref.week.number} · {b.secondary ? `Jerry ${b.secondary}` : 'baseline'}
+                </div>
               </Card>
             ))}
           </div>

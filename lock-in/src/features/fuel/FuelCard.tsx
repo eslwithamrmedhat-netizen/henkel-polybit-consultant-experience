@@ -26,22 +26,16 @@ export function FuelCard({ compact }: { compact?: boolean }) {
             <br />
             Don’t cut harder.
           </div>
-          <p className="text-[12.5px] text-muted mt-2">
-            {dropping.kpi} has dropped two sessions running. The program: “if loads drop two sessions running, eat more, not less.”
-          </p>
+          <p className="text-[12.5px] text-muted mt-2">{dropping.kpi} has dropped two sessions running. The program: “if loads drop two sessions running, eat more, not less.”</p>
         </div>
       ) : (
         <p className="text-[13.5px] text-ink/85 mt-3 leading-relaxed">
           {isPersonalProgram()
-            ? 'Maintenance. That’s what lets the A-lifts climb across the block.'
+            ? 'Maintenance. That’s what lets the A-lifts climb across the block — if loads drop two sessions running, eat more, not less.'
             : 'Protein at every meal, water through the day. Eat for the work you’re doing, then judge the weekly trend.'}
         </p>
       )}
-      {extraKcal > 0 && (
-        <p className="text-[12.5px] text-accent-hi mt-2">
-          + ≈{extraKcal} kcal for today’s other activities — maintenance includes it.
-        </p>
-      )}
+      {extraKcal > 0 && <p className="text-[12.5px] text-accent-hi mt-2">+ ≈{extraKcal} kcal for today’s other activities — maintenance includes it.</p>}
     </Shell>
   );
 }

@@ -22,7 +22,7 @@ function lockedBlock(number: number): Block {
 
 /** The owner's own 16-week build. Not part of the product: it loads only on installs that ran it. */
 export const DEFAULT_PROGRAM_ID = '16-week-hybrid-build';
-export const DEFAULT_PROGRAM_NAME = '16-WEEK HYBRID BUILD';
+export const DEFAULT_PROGRAM_NAME = '16-WEEK BUILD';
 export const NO_PROGRAM_ID = 'none';
 
 /**

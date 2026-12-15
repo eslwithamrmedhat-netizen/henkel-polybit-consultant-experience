@@ -1,5 +1,7 @@
-import { Trophy } from 'lucide-react';
-import { useState } from 'react';
+import { PersonStanding, Trophy } from 'lucide-react';
+import { lazy, Suspense, useState } from 'react';
+import { movementFor, movementsIn } from '@/demo/videoMatch';
+import { LABELS } from '@/demo/videos';
 import { cx, Eyebrow, haptic, Toggle } from '@/components/ui';
 import { fmtTime, parseTime } from '@/domain/dates';
 import { num, scoreValue, slowestRound, sumParts } from '@/domain/metrics';
@@ -10,6 +12,28 @@ import { useStore, type ScoreLog } from '@/store/store';
 import { WorkoutClock } from './WorkoutClock';
 import { BlockTimer } from '../timer/Timers';
 import { RoundCounter } from '../timer/Counter';
+
+const MovementDemo = lazy(() => import('./MovementDemo').then((m) => ({ default: m.MovementDemo })));
+
+/** "How it's done" links for the movements a line names, each opening its video. */
+function HowTo({ ids }: { ids: string[] }) {
+  const [open, setOpen] = useState<string | null>(null);
+  if (!ids.length) return null;
+  return (
+    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+      {ids.map((id) => (
+        <button key={id} onClick={() => setOpen(id)} className="inline-flex items-center gap-1 text-[13px] text-ink/75" aria-label={`How to do ${LABELS[id] ?? id}`}>
+          <PersonStanding size={12} /> {LABELS[id] ?? id}
+        </button>
+      ))}
+      {open && (
+        <Suspense fallback={null}>
+          <MovementDemo name={LABELS[open] ?? open} movement={open} open onClose={() => setOpen(null)} />
+        </Suspense>
+      )}
+    </div>
+  );
+}
 
 /* ───────────── skill ───────────── */
 
@@ -33,6 +57,7 @@ export function SkillStep({ session, sessionId }: { session: Session; sessionId:
         )}
         <h3 className="display text-[34px] mt-2">{sk.name}</h3>
         <p className="text-[14.5px] leading-relaxed mt-3 text-ink/90">{sk.description}</p>
+        <HowTo ids={[movementFor(sk.name)].filter((x): x is string => !!x)} />
         {restricted && (
           <div className="mt-4 rounded-xl bg-stop/10 border border-stop/40 p-3 text-[13px] leading-relaxed">
             <span className="display-wide text-[12px] text-stop">Hsw rule active · </span>
@@ -60,12 +85,17 @@ export function SkillStep({ session, sessionId }: { session: Session; sessionId:
               </label>
             ))}
           </div>
-          {sk.logFields.length === 3 && (() => {
-            const t = sk.logFields.map((f) => parseTime(vals[f.id])).filter((x): x is number => x !== undefined);
-            if (t.length < 2) return null;
-            const spread = Math.max(...t) - Math.min(...t);
-            return <div className="mono text-[12px] mt-3 text-muted">Spread {spread.toFixed(1)}s {spread <= 1 ? '· Identical — Goal met' : ''}</div>;
-          })()}
+          {sk.logFields.length === 3 &&
+            (() => {
+              const t = sk.logFields.map((f) => parseTime(vals[f.id])).filter((x): x is number => x !== undefined);
+              if (t.length < 2) return null;
+              const spread = Math.max(...t) - Math.min(...t);
+              return (
+                <div className="mono text-[12px] mt-3 text-muted">
+                  Spread {spread.toFixed(1)}s {spread <= 1 ? '· Identical — Goal met' : ''}
+                </div>
+              );
+            })()}
         </div>
       )}
     </div>
@@ -106,6 +136,7 @@ export function PieceStep({ session, sessionId }: { session: Session; sessionId:
           {w.lines.map((l) => (
             <div key={l} className="text-[15px] leading-snug border-l border-line-2 pl-3">
               {l}
+              <HowTo ids={movementsIn(l)} />
             </div>
           ))}
         </div>
@@ -118,9 +149,7 @@ export function PieceStep({ session, sessionId }: { session: Session; sessionId:
         {w.scoreType !== 'none' && (
           <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
             <span className="eyebrow">{w.scoreLabel}</span>
-            <span className="mono text-[12px] text-muted">
-              {best ? `PB ${best.display}` : 'First attempt · Baseline'}
-            </span>
+            <span className="mono text-[12px] text-muted">{best ? `PB ${best.display}` : 'First attempt'}</span>
           </div>
         )}
       </div>
@@ -160,17 +189,7 @@ export function PieceStep({ session, sessionId }: { session: Session; sessionId:
   );
 }
 
-function ScoreFields({
-  session,
-  score,
-  set,
-  setPart,
-}: {
-  session: Session;
-  score: ScoreLog;
-  set: (p: Partial<ScoreLog>) => void;
-  setPart: (i: number, v: string) => void;
-}) {
+function ScoreFields({ session, score, set, setPart }: { session: Session; score: ScoreLog; set: (p: Partial<ScoreLog>) => void; setPart: (i: number, v: string) => void }) {
   const w = session.workout!;
   const F = ({ label, k, ph, mode = 'numeric' }: { label: string; k: keyof ScoreLog; ph?: string; mode?: 'numeric' | 'text' | 'decimal' }) => (
     <label className="block">
@@ -212,11 +231,21 @@ function ScoreFields({
             {Array.from({ length: n }, (_, i) => (
               <label key={i} className="block">
                 <span className="eyebrow !text-[12px]">W{i + 1}</span>
-                <input className="field mt-1.5 !text-[13px] !px-1" inputMode="numeric" placeholder="DU" value={score.parts?.[i] ?? ''} onChange={(e) => { setPart(i, e.target.value); }} />
+                <input
+                  className="field mt-1.5 !text-[13px] !px-1"
+                  inputMode="numeric"
+                  placeholder="DU"
+                  value={score.parts?.[i] ?? ''}
+                  onChange={(e) => {
+                    setPart(i, e.target.value);
+                  }}
+                />
               </label>
             ))}
           </div>
-          <div className="mono text-[12px] text-muted mt-3">Total DU across all {n} windows: <span className="text-ink">{sum ?? '—'}</span></div>
+          <div className="mono text-[12px] text-muted mt-3">
+            Total DU across all {n} windows: <span className="text-ink">{sum ?? '—'}</span>
+          </div>
           {sum !== undefined && String(sum) !== score.total && (
             <button className="eyebrow !text-accent-hi mt-2" onClick={() => set({ total: String(sum) })}>
               Use {sum} as score
@@ -287,10 +316,18 @@ function WindowCounter({ n, parts, setPart }: { n: number; parts: string[]; setP
       </div>
       <div className="mono text-[64px] text-center leading-none mt-4">{cur}</div>
       <div className="grid grid-cols-4 gap-2 mt-4">
-        <button aria-label="Minus one" className="btn btn-ghost !px-0" onClick={() => add(-1)}>−1</button>
-        <button className="btn btn-primary !px-0" onClick={() => add(1)}>+1</button>
-        <button className="btn btn-ghost !px-0" onClick={() => add(5)}>+5</button>
-        <button className="btn btn-ghost !px-0" onClick={() => add(10)}>+10</button>
+        <button aria-label="Minus one" className="btn btn-ghost !px-0" onClick={() => add(-1)}>
+          −1
+        </button>
+        <button className="btn btn-primary !px-0" onClick={() => add(1)}>
+          +1
+        </button>
+        <button className="btn btn-ghost !px-0" onClick={() => add(5)}>
+          +5
+        </button>
+        <button className="btn btn-ghost !px-0" onClick={() => add(10)}>
+          +10
+        </button>
       </div>
     </div>
   );

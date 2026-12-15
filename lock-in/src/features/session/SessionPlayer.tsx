@@ -399,7 +399,6 @@ function Intro({ refData, onStart, onClose, planned }: { refData: NonNullable<Re
         </div>
         <div className="text-[15px] font-medium text-[var(--on-accent-2)] mt-4">
           Week {week.number} of {PROGRAM.totalWeeks} · {week.name}
-          {session.deload ? ' · Absorb the work' : ''}
         </div>
         <h1 className="poster mt-3" style={{ fontSize: posterSize(lines, 96) }}>
           {lines.map((l, i) => (
@@ -413,10 +412,9 @@ function Intro({ refData, onStart, onClose, planned }: { refData: NonNullable<Re
       <div className="flex-1 px-5 pt-4">
         {readiness && readiness.state !== 'GREEN' && (
           <p className={cx('text-[15px] leading-snug py-3 border-b border-line', readiness.state === 'RED' ? 'text-stop' : 'text-caution')}>
-            {readiness.state === 'RED' ? 'Readiness red. Recovery is the priority today, and choosing it keeps you on plan.' : "Readiness yellow. Execute, don't chase numbers."}
+            {readiness.state === 'RED' ? 'Your check-in today is red.' : 'Your check-in today is yellow.'}
           </p>
         )}
-        {session.deload && <p className="text-[15px] text-muted py-3 border-b border-line">Deload. Move well, leave fresh.</p>}
         {!isEvent && <SessionMuscles session={session} />}
         <div className="flex items-baseline justify-between gap-4 py-3 border-b border-line">
           <span className="text-[16px] leading-snug">Warm-up</span>

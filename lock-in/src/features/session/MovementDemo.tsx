@@ -6,6 +6,9 @@ import { demoFor, demoKey } from '@/demo/match';
 import { useTheme } from '@/components/theme';
 import { Sheet, cx } from '@/components/ui';
 import { useStore } from '@/store/store';
+import { movementFor } from '@/demo/videoMatch';
+import { VIDEOS, type MovementVideo } from '@/demo/videos';
+import { isArtifact } from '@/native/artifactEnv';
 
 /** A video link people may save: https only, so nothing else can be opened from the app. */
 export function safeLink(raw: string): string | null {
@@ -19,25 +22,75 @@ export function safeLink(raw: string): string | null {
 
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** How a movement is done: one animated figure, the same for every exercise, plus your own video link. */
-export function MovementDemo({ name, open, onClose }: { name: string; open: boolean; onClose: () => void }) {
+/** How a movement is done: a real demonstration video (or the animated figure where there is none), plus your own link. */
+export function MovementDemo({ name, movement, open, onClose }: { name: string; movement?: string; open: boolean; onClose: () => void }) {
   return (
     <Sheet open={open} onClose={onClose} title={name} tall>
-      {open && <DemoBody name={name} />}
+      {open && <DemoBody name={name} movement={movement} />}
     </Sheet>
   );
 }
 
-function DemoBody({ name }: { name: string }) {
-  const demo = useMemo(() => demoFor(name), [name]);
+function DemoBody({ name, movement }: { name: string; movement?: string }) {
+  const id = movement ?? movementFor(name);
+  const video = id ? VIDEOS[id] : undefined;
+  const demo = useMemo(() => (video ? null : demoFor(name)), [name, video]);
   return (
     <div>
-      {demo ? (
+      {video ? (
+        <Video video={video} />
+      ) : demo ? (
         <Figure key={demo.pattern.id} name={name} demo={demo} />
       ) : (
-        <p className="text-[15px] text-muted leading-snug">No animation for this movement yet. Add a video link below to keep one with it.</p>
+        <p className="text-[15px] text-muted leading-snug">No video for this movement yet. Add a link below to keep one with it.</p>
+      )}
+      {!video && (
+        <a href={searchUrl(name)} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-[15px] text-accent-hi">
+          <ExternalLink size={14} /> Search YouTube for “{name}”
+        </a>
       )}
       <VideoLink name={name} />
+    </div>
+  );
+}
+
+const searchUrl = (name: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} exercise technique`)}`;
+
+/**
+ * A real demonstration video. Played in the page where frames are allowed; inside claude.ai the
+ * page can't embed other sites, so it opens YouTube instead.
+ */
+function Video({ video }: { video: MovementVideo }) {
+  const watch = `https://www.youtube.com/watch?v=${video.v}`;
+  return (
+    <div>
+      {isArtifact() ? (
+        <a href={watch} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-[14px] h-[200px] bg-[var(--surface-2)] text-ink text-[16px] font-medium">
+          <Play size={20} /> Watch on YouTube
+        </a>
+      ) : (
+        <div className="relative rounded-[14px] overflow-hidden bg-black" style={{ aspectRatio: '16 / 9' }}>
+          <iframe
+            className="absolute inset-0 w-full h-full"
+            src={`https://www.youtube-nocookie.com/embed/${video.v}?rel=0&playsinline=1&modestbranding=1`}
+            title={video.title}
+            loading="lazy"
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        </div>
+      )}
+      <div className="mt-3 flex items-baseline justify-between gap-3">
+        <p className="text-[14px] text-muted leading-snug min-w-0">
+          <span className="text-ink/90">{video.title}</span> · {video.channel}
+        </p>
+        {!isArtifact() && (
+          <a href={watch} target="_blank" rel="noopener noreferrer" className="shrink-0 inline-flex items-center gap-1 text-[14px] text-accent-hi">
+            <ExternalLink size={13} /> YouTube
+          </a>
+        )}
+      </div>
     </div>
   );
 }

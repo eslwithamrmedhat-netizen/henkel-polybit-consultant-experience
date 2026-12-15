@@ -53,15 +53,18 @@ export default function WeekView() {
                 Block {blockForWeek(week).number} · {data ? blockForWeek(week).name : 'locked'}
               </Eyebrow>
               <h1 className="display text-[52px] mt-2">Week {week}</h1>
-              <div className={cx('display-wide text-[13px] mt-1', data?.deload ? 'text-accent-hi' : 'text-muted')}>
-                {data ? (data.deload ? 'Deload + re-test · Absorb the work.' : data.name) : LOCKED_LABEL}
-              </div>
+              <div className={cx('display-wide text-[13px] mt-1', data?.deload ? 'text-accent-hi' : 'text-muted')}>{data ? data.name : LOCKED_LABEL}</div>
             </div>
             <div className="flex gap-1.5 pb-1">
               <button aria-label="Previous week" disabled={week <= 1} onClick={() => setWeek((w) => w - 1)} className="h-10 w-10 rounded-xl grid place-items-center disabled:opacity-30 bg-surface-2">
                 <ChevronLeft size={18} />
               </button>
-              <button aria-label="Next week" disabled={week >= PROGRAM.totalWeeks} onClick={() => setWeek((w) => w + 1)} className="h-10 w-10 rounded-xl grid place-items-center disabled:opacity-30 bg-surface-2">
+              <button
+                aria-label="Next week"
+                disabled={week >= PROGRAM.totalWeeks}
+                onClick={() => setWeek((w) => w + 1)}
+                className="h-10 w-10 rounded-xl grid place-items-center disabled:opacity-30 bg-surface-2"
+              >
                 <ChevronRight size={18} />
               </button>
             </div>
@@ -79,9 +82,7 @@ function LockedWeekPanel({ week }: { week: number }) {
       <div className="card p-6 text-center">
         <Lock className="mx-auto text-dim" size={22} />
         <div className="display text-[26px] mt-4">{LOCKED_LABEL}</div>
-        <p className="text-[13px] text-muted mt-3">
-          Block {blockForWeek(week).number} programming loads from the next PDF. Block 1 results feed it.
-        </p>
+        <p className="text-[13px] text-muted mt-3">Block {blockForWeek(week).number} programming loads from the next PDF. Block 1 results feed it.</p>
       </div>
     </div>
   );
@@ -137,10 +138,7 @@ function WeekDays({ week }: { week: number }) {
               const id = e.dataTransfer.getData('text/session');
               if (id) setMoving({ id, target: date });
             }}
-            className={cx(
-              'border-t border-line transition-colors',
-              dragOver === date && 'bg-accent-soft',
-            )}
+            className={cx('border-t border-line transition-colors', dragOver === date && 'bg-accent-soft')}
           >
             <div className="flex items-stretch">
               <div className="w-[60px] shrink-0 py-3.5">
@@ -195,11 +193,7 @@ function SessionRow({ r, onOpen, onMove }: { r: SessionRef; onOpen: () => void; 
   const st = sessionState(state, r);
   const style = STATE_STYLE[st];
   return (
-    <div
-      draggable
-      onDragStart={(e) => e.dataTransfer.setData('text/session', r.session.id)}
-      className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-[var(--fill)] cursor-pointer group"
-    >
+    <div draggable onDragStart={(e) => e.dataTransfer.setData('text/session', r.session.id)} className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-[var(--fill)] cursor-pointer group">
       <GripVertical size={14} className="text-dim hidden md:block opacity-0 group-hover:opacity-100" />
       <button onClick={onOpen} className="flex-1 min-w-0 text-left flex items-center gap-2.5">
         <span className={cx('h-7 w-7 shrink-0 rounded-lg grid place-items-center', st === 'complete' ? 'bg-go/15 text-go' : 'bg-surface-3 text-muted')}>
@@ -211,9 +205,7 @@ function SessionRow({ r, onOpen, onMove }: { r: SessionRef; onOpen: () => void; 
             {sessionTitle(r)}
             {r.session.retest && <span className="text-accent-hi"> ★</span>}
           </span>
-          <span className={cx('block eyebrow !text-[12px] mt-0.5', style.cls)}>
-            {style.label || `${r.session.kind === 'long' ? '45–60' : r.session.durationMin} min`}
-          </span>
+          <span className={cx('block eyebrow !text-[12px] mt-0.5', style.cls)}>{style.label || `${r.session.kind === 'long' ? '45–60' : r.session.durationMin} min`}</span>
         </span>
       </button>
       <button aria-label="Reschedule" onClick={onMove} className="h-9 w-9 grid place-items-center rounded-lg text-dim hover:text-ink">

@@ -140,24 +140,18 @@ export function LiftSectionStep({
   const roundsDone = Math.min(...section.exercises.map((e) => (exLogs?.[e.id]?.sets ?? []).filter((s) => s.done).length));
   return (
     <div>
-      {isPower && (
-        <div className="mb-3 flex items-center justify-between rounded-xl border-l-2 border-l-accent px-4 py-3 bg-surface-2">
-          <span className="display-wide text-[13px]">Quality &gt; fatigue</span>
-          <span className="eyebrow">{section.exercises.length > 1 ? 'Alternate' : 'Every rep fast'}</span>
-        </div>
-      )}
-      {section.chained && <div className="mb-3 eyebrow">Chain · {section.exercises.map((e) => e.name).join(' → ')}</div>}
+      {/* the plan's own line for a chained finisher, word for word */}
+      {section.chained && <div className="mb-3 text-[14px] text-muted leading-snug">{section.exercises[0].source}</div>}
       <div>
         {section.exercises.map((e, i) => (
           <Fragment key={e.id}>
             <ExerciseCard exercise={e} section={section} sessionId={sessionId} week={week} deload={deload} isLastInGroup={i === last} onTempo={onTempo} onRest={onRest} />
+            {/* Only what the plan says between paired moves: its rest, or the → of a chain. */}
             {i < last && (section.superset || section.chained || isPower) && (
               <div className="flex items-center gap-3 pl-[22px] py-1.5">
                 <div className="w-px h-6 bg-gradient-to-b from-accent to-accent/20" />
                 <ArrowDown size={13} className="text-accent -ml-[19px]" />
-                <span className="eyebrow !text-[12px]">
-                  {isPower ? 'Alternate' : section.chained ? 'Then' : e.rest ? `${e.label ? e.label + ' REST' : 'REST'} ${e.rest} — Do this in it` : 'Straight into'}
-                </span>
+                {section.superset && !section.chained && e.rest && <span className="eyebrow !text-[12px]">{`${e.label ? e.label + ' · ' : ''}rest ${e.rest}`}</span>}
               </div>
             )}
           </Fragment>

@@ -44,6 +44,7 @@ export default function Home() {
   const isRest = !beforeStart && !ctx.afterLoaded && sessions.length === 0;
   const isSaturday = sessions.some((s) => s.session.kind === 'long');
   const training = !beforeStart && !ctx.afterLoaded;
+  const dayLine = affirmation(affirmationContext(beforeStart, deload, isRest, isSaturday, week), today);
 
   return (
     <div className="today pb-nav">
@@ -129,9 +130,7 @@ export default function Home() {
           <CoachCard />
         </motion.div>
 
-        {state.settings.affirmations !== false && (
-          <p className="px-1 pt-2 text-[15px] text-muted leading-snug">{affirmation(affirmationContext(beforeStart, deload, isRest, isSaturday, week), today)}</p>
-        )}
+        {state.settings.affirmations !== false && dayLine && <p className="px-1 pt-2 text-[15px] text-muted leading-snug">{dayLine}</p>}
       </div>
     </div>
   );
@@ -302,7 +301,7 @@ function SaturdayEvent({ refs }: { refs: SessionRef[] }) {
   const facts = [
     ['Time cap', w.capMin ? `${w.capMin} min` : '—'],
     ['Score', w.scoreLabel.replace(/^score: /i, '')],
-    ['Target', w.target ? w.target.replace('Should land ', '').replace('.', '') : 'Baseline'],
+    ['Target', w.target ? w.target.replace('Should land ', '').replace('.', '') : '—'],
   ];
   return (
     <Hero kicker={r.session.retest ? 'Saturday re-test' : 'Saturday event'} title={w.name} sub={w.format} ring={<WeekRing />}>
