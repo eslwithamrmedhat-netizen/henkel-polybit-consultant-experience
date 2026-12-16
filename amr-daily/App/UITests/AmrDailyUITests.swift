@@ -43,6 +43,9 @@ final class AmrDailyUITests: XCTestCase {
         let field = app.textFields["captureText"].exists ? app.textFields["captureText"] : app.textViews["captureText"]
         if field.waitForExistence(timeout: 5) {
             field.tap()
+            // First-run keyboard tip on fresh simulators.
+            let tip = app.buttons["Continue"]
+            if tip.waitForExistence(timeout: 2) { tip.tap() }
             field.typeText("Idea: short video on primer coverage for the lab call")
         }
         shot("03-capture")
@@ -68,7 +71,7 @@ final class AmrDailyUITests: XCTestCase {
             if automations.waitForExistence(timeout: 5) {
                 automations.tap()
                 shot("08-automations")
-                let rule = app.buttons["rule-A17"]
+                let rule = app.buttons["rule-A01"]
                 if rule.waitForExistence(timeout: 5) {
                     rule.tap()
                     shot("09-automation-detail")
@@ -105,10 +108,20 @@ final class AmrDailyUITests: XCTestCase {
         if before.waitForExistence(timeout: 5) {
             before.tap()
             sleep(2)
+            XCTAssertTrue(app.staticTexts["previewHeadline"].waitForExistence(timeout: 5), "The demo proposal should show a conflict")
             shot("13-before-you-say-yes")
             app.swipeUp()
             shot("14-before-you-say-yes-impacts")
-            if app.buttons["Cancel"].exists { app.buttons["Cancel"].tap() } else { app.swipeDown(velocity: .fast) }
+            // Review changes asks once more; "Keep looking" leaves everything as it was.
+            let accept = app.buttons["acceptProposal"]
+            if accept.waitForExistence(timeout: 3) {
+                accept.tap()
+                let keep = app.buttons["Keep looking"]
+                if keep.waitForExistence(timeout: 3) { keep.tap() }
+            }
+            let cancel = app.buttons["previewCancel"]
+            if cancel.waitForExistence(timeout: 3) { cancel.tap() }
+            XCTAssertFalse(cancel.waitForExistence(timeout: 2), "Cancel should close the preview")
         }
         // F06: fit training to the gap.
         tab("training")
@@ -117,7 +130,7 @@ final class AmrDailyUITests: XCTestCase {
             adjust.tap()
             sleep(1)
             shot("15-adjust-workout")
-            if app.buttons["Cancel"].exists { app.buttons["Cancel"].tap() } else { app.swipeDown(velocity: .fast) }
+            if app.buttons["Close"].exists { app.buttons["Close"].tap() } else { app.swipeDown(velocity: .fast) }
         }
         // Money and the meeting screen.
         tab("today")
@@ -133,7 +146,8 @@ final class AmrDailyUITests: XCTestCase {
     }
 
     func testDarkMode() throws {
-        app.launchArguments += ["-AppleInterfaceStyle", "Dark"]
+        XCUIDevice.shared.appearance = .dark
+        defer { XCUIDevice.shared.appearance = .light }
         app.launch()
         _ = app.staticTexts["nowTitle"].waitForExistence(timeout: 15)
         shot("17-today-dark")

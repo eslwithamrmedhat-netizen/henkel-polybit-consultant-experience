@@ -43,7 +43,14 @@ struct DayProvider: TimelineProvider {
 
 // MARK: - Shared pieces
 
-private func hhmm(_ d: Date) -> String { d.formatted(date: .omitted, time: .shortened) }
+/// Clock times in the app's home time zone (falls back to the device zone).
+private func hhmm(_ d: Date, _ s: WidgetSnapshot) -> String {
+    let f = DateFormatter()
+    f.timeZone = s.timeZoneID.flatMap(TimeZone.init(identifier:)) ?? .current
+    f.dateStyle = .none
+    f.timeStyle = .short
+    return f.string(from: d)
+}
 
 struct StartFiveButton: View {
     let snapshot: WidgetSnapshot
@@ -133,12 +140,12 @@ struct TodayWidgetView: View {
                     }
                     VStack(alignment: .leading, spacing: 8) {
                         if let t = s.nextCommitmentTitle, let at = s.nextCommitmentTime {
-                            InfoLine(caption: "NEXT · \(hhmm(at))", text: t)
-                            if let leave = s.leaveAt { Text("Leave \(hhmm(leave))").font(.caption2).foregroundStyle(Palette.nowSecondary) }
+                            InfoLine(caption: "NEXT · \(hhmm(at, s))", text: t)
+                            if let leave = s.leaveAt { Text("Leave \(hhmm(leave, s))").font(.caption2).foregroundStyle(Palette.nowSecondary) }
                         } else {
                             InfoLine(caption: "NEXT", text: "Nothing else today")
                         }
-                        if let w = s.nextWorkoutTitle, let at = s.nextWorkoutTime { InfoLine(caption: "TRAINING · \(hhmm(at))", text: w) }
+                        if let w = s.nextWorkoutTitle, let at = s.nextWorkoutTime { InfoLine(caption: "TRAINING · \(hhmm(at, s))", text: w) }
                         Spacer(minLength: 0)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -209,13 +216,13 @@ struct NextEventView: View {
                 .widgetURL(URL(string: "amrdaily://capture"))
                 .accessibilityLabel("Capture")
             case .accessoryInline:
-                if let t = s.nextCommitmentTitle, let at = s.nextCommitmentTime { Text("\(hhmm(at)) \(t)") } else { Text("Nothing next") }
+                if let t = s.nextCommitmentTitle, let at = s.nextCommitmentTime { Text("\(hhmm(at, s)) \(t)") } else { Text("Nothing next") }
             default:
                 VStack(alignment: .leading, spacing: 1) {
                     if let t = s.nextCommitmentTitle, let at = s.nextCommitmentTime {
-                        Text(hhmm(at)).font(.headline).monospacedDigit()
+                        Text(hhmm(at, s)).font(.headline).monospacedDigit()
                         Text(t).font(.subheadline).lineLimit(1)
-                        if let leave = s.leaveAt { Text("Leave \(hhmm(leave))").font(.caption) }
+                        if let leave = s.leaveAt { Text("Leave \(hhmm(leave, s))").font(.caption) }
                     } else {
                         Text("Nothing next").font(.headline)
                         Text(s.nowTitle).font(.subheadline).lineLimit(1)

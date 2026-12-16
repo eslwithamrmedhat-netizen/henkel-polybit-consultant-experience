@@ -47,6 +47,7 @@ struct AmrDailyApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
+                .environment(\.timeZone, model.homeTimeZone)
                 .onOpenURL { model.handle(url: $0) }
                 .task { model.startTicking() }
         }

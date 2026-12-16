@@ -204,8 +204,8 @@ struct AutomationDetailView: View {
         Binding(get: { model.snapshot.rule(ruleID)[keyPath: kp] }, set: { v in update(label) { $0[keyPath: kp] = v } })
     }
     private func timeBinding(_ t: LocalTime) -> Binding<Date> {
-        Binding(get: { Calendar.current.date(bySettingHour: t.hour, minute: t.minute, second: 0, of: Date()) ?? Date() },
-                set: { d in let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+        Binding(get: { model.homeCalendar.date(bySettingHour: t.hour, minute: t.minute, second: 0, of: Date()) ?? Date() },
+                set: { d in let c = model.homeCalendar.dateComponents([.hour, .minute], from: d)
                     update("Change time") { $0.scheduleTime = LocalTime(hour: c.hour ?? 0, minute: c.minute ?? 0) } })
     }
 }
@@ -355,8 +355,8 @@ struct NotificationSettingsView: View {
     }
     private func save(_ body: @escaping (inout Preferences) -> Void) { model.perform("Change notifications") { s, _ in body(&s.preferences) } }
     private func time(_ t: LocalTime, _ set: @escaping (LocalTime) -> Void) -> Binding<Date> {
-        Binding(get: { Calendar.current.date(bySettingHour: t.hour, minute: t.minute, second: 0, of: Date()) ?? Date() },
-                set: { d in let c = Calendar.current.dateComponents([.hour, .minute], from: d); set(LocalTime(hour: c.hour ?? 0, minute: c.minute ?? 0)) })
+        Binding(get: { model.homeCalendar.date(bySettingHour: t.hour, minute: t.minute, second: 0, of: Date()) ?? Date() },
+                set: { d in let c = model.homeCalendar.dateComponents([.hour, .minute], from: d); set(LocalTime(hour: c.hour ?? 0, minute: c.minute ?? 0)) })
     }
 }
 
@@ -407,8 +407,8 @@ struct TimePlacesView: View {
     }
     private func save(_ body: @escaping (inout Preferences) -> Void) { model.perform("Change time settings") { s, _ in body(&s.preferences) } }
     private func time(_ t: LocalTime, _ set: @escaping (LocalTime) -> Void) -> Binding<Date> {
-        Binding(get: { Calendar.current.date(bySettingHour: t.hour, minute: t.minute, second: 0, of: Date()) ?? Date() },
-                set: { d in let c = Calendar.current.dateComponents([.hour, .minute], from: d); set(LocalTime(hour: c.hour ?? 0, minute: c.minute ?? 0)) })
+        Binding(get: { model.homeCalendar.date(bySettingHour: t.hour, minute: t.minute, second: 0, of: Date()) ?? Date() },
+                set: { d in let c = model.homeCalendar.dateComponents([.hour, .minute], from: d); set(LocalTime(hour: c.hour ?? 0, minute: c.minute ?? 0)) })
     }
 }
 

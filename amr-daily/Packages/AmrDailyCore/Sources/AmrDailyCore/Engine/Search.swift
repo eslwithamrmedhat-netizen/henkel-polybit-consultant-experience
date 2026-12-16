@@ -156,6 +156,8 @@ public struct WidgetSnapshot: Codable, Hashable, Sendable {
     public var followUps: [Row]
     public var privateDisplay: Bool
     public var counts: [String: Int]
+    /// Home time zone, so the widget shows the same clock times as the app.
+    public var timeZoneID: String? = nil
 
     public static let fileName = "widget-snapshot.json"
 
@@ -203,6 +205,6 @@ public struct WidgetSnapshot: Codable, Hashable, Sendable {
                               nextCommitmentTitle: next.map { t($0.title, "Next commitment") }, nextCommitmentTime: next?.start, leaveAt: next?.leaveAt,
                               nextWorkoutTitle: workout.map { t($0.title, "Training") }, nextWorkoutTime: workout?.start,
                               timeline: Array(agenda), tasks: Array(open), followUps: Array(follow), privateDisplay: priv,
-                              counts: ["due": c.tasksDue, "iOwe": c.iOwe, "waiting": c.waitingFor])
+                              counts: ["due": c.tasksDue, "iOwe": c.iOwe, "waiting": c.waitingFor], timeZoneID: ctx.timeZoneID)
     }
 }

@@ -163,6 +163,13 @@ final class AppModel {
         return snapshot.home
     }
     var now: Date { _ = tick; return clock.now }
+    /// The home time zone, used by every date picker and formatter in the UI.
+    var homeTimeZone: TimeZone { TimeZone(identifier: ctx.timeZoneID) ?? .current }
+    var homeCalendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = homeTimeZone
+        return c
+    }
     var env: ActionEnv { ActionEnv(now: clock.now, ctx: ctx, ids: ids) }
     var planner: DayPlanner { DayPlanner(snapshot: snapshot, ctx: ctx, now: now) }
     var isDemo: Bool { profile == .demo }
