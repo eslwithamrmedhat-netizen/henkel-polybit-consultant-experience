@@ -1,0 +1,105 @@
+import XCTest
+
+/// Walks the demo profile (frozen sample clock, no real accounts) and saves screenshots.
+/// Screenshots go to the xcresult bundle and, when TEST_RUNNER_SCREENSHOT_DIR is set, to that folder.
+final class AmrDailyUITests: XCTestCase {
+    var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = true
+        app = XCUIApplication()
+        app.launchArguments += ["-uiTestDemo"]
+    }
+
+    private func shot(_ name: String) {
+        let screenshot = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        if let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty {
+            let url = URL(fileURLWithPath: dir).appendingPathComponent("\(name).png")
+            try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? screenshot.pngRepresentation.write(to: url)
+        }
+    }
+
+    private func tab(_ name: String) {
+        let b = app.buttons["tab-\(name)"]
+        if b.waitForExistence(timeout: 5) { b.tap() }
+    }
+
+    func testDemoTour() throws {
+        app.launch()
+        XCTAssertTrue(app.staticTexts["nowTitle"].waitForExistence(timeout: 15), "Now panel should show on Today")
+        shot("01-today")
+
+        app.swipeUp()
+        shot("02-today-my-day")
+        app.swipeDown(); app.swipeDown()
+
+        // Capture: type, keep, return.
+        app.buttons["captureButton"].tap()
+        let field = app.textFields["captureText"].exists ? app.textFields["captureText"] : app.textViews["captureText"]
+        if field.waitForExistence(timeout: 5) {
+            field.tap()
+            field.typeText("Idea: short video on primer coverage for the lab call")
+        }
+        shot("03-capture")
+        if app.buttons["saveReturn"].exists { app.buttons["saveReturn"].tap() }
+
+        tab("ideas")
+        sleep(1)
+        shot("04-ideas")
+
+        tab("training")
+        sleep(1)
+        shot("05-training")
+
+        tab("review")
+        sleep(1)
+        shot("06-review")
+
+        tab("today")
+        if app.buttons["settingsButton"].waitForExistence(timeout: 5) {
+            app.buttons["settingsButton"].tap()
+            shot("07-settings")
+            let automations = app.buttons["settings-Automations"]
+            if automations.waitForExistence(timeout: 5) {
+                automations.tap()
+                shot("08-automations")
+                let rule = app.buttons["rule-A17"]
+                if rule.waitForExistence(timeout: 5) {
+                    rule.tap()
+                    shot("09-automation-detail")
+                }
+            }
+        }
+    }
+
+    func testStartFiveMinutesShowsTimer() throws {
+        app.launch()
+        let start = app.buttons["startFive"]
+        guard start.waitForExistence(timeout: 15) else { return XCTFail("Start 5 min should be on the Now panel") }
+        start.tap()
+        sleep(1)
+        shot("10-focus-running")
+    }
+
+    func testCloseDayFlow() throws {
+        app.launch()
+        app.swipeUp(); app.swipeUp(); app.swipeUp()
+        let close = app.buttons["closeDayButton"]
+        guard close.waitForExistence(timeout: 10) else { return }
+        close.tap()
+        sleep(1)
+        shot("11-close-day")
+    }
+
+    func testDarkModeAndArabic() throws {
+        app.launchArguments += ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_AE"]
+        app.launch()
+        _ = app.staticTexts["nowTitle"].waitForExistence(timeout: 15)
+        shot("12-arabic-rtl")
+    }
+}

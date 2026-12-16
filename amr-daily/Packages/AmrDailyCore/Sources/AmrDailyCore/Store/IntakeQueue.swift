@@ -8,6 +8,9 @@ public enum QuickAction: Codable, Hashable, Sendable {
     case resumeTimer(timerID: UUID)
     case finishTimer(timerID: UUID)
     case startWorkout(sessionID: UUID?)
+    /// Logged by me through Shortcuts or a widget. A missing amount becomes a draft; a likely duplicate becomes a draft.
+    case logExpense(minorUnits: Int64?, currency: String, merchant: String?, category: String?)
+    case addTask(title: String)
 }
 
 /// A system or Shortcut signal for an automation rule. Fields carry only what the trigger provided.
@@ -125,6 +128,19 @@ public extension Snapshot {
                 finishTimer(id, stepDone: false, env: env); return .applied("Finished")
             case .startWorkout(let sid):
                 _ = startWorkout(sessionID: sid, env: env); return .applied("Workout started")
+            case let .logExpense(minor, currency, merchant, category):
+                let amount = minor.map { Money(minorUnits: $0, currency: currency) }
+                let duplicate = Ledger.findDuplicate(amount: amount, merchant: merchant, at: env.now, in: self)
+                let cat = category ?? BilingualParser.category(for: merchant ?? "")
+                _ = postExpense(amount: amount, category: cat, merchant: merchant, at: env.now, source: .manual,
+                                status: duplicate == nil ? .posted : .draft, env: env)
+                if duplicate != nil { return .applied("Saved as a draft: looks like an existing expense") }
+                return .applied(amount == nil ? "Draft saved: add the amount" : "Expense logged")
+            case .addTask(let title):
+                let t = title.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !t.isEmpty else { return .ignored("Empty task") }
+                _ = addTask(t, env: env, area: .personal)
+                return .applied("Task added")
             }
         case .signal(let signal):
             let event = AutomationEvent(ruleID: signal.ruleID, origin: signal.simulated ? .simulated : .shortcut,

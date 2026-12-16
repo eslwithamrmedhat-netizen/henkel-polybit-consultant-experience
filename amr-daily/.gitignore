@@ -10,3 +10,5 @@ xcuserdata/
 build/
 screenshots-local/
 backend/whoop-token-proxy/.env
+Config/Local.xcconfig
+AmrDaily.xcodeproj/

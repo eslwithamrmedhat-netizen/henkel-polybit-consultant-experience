@@ -1,0 +1,104 @@
+# Builds and tests the Amr Daily iPhone app (amr-daily/). Nothing is deployed or signed for distribution.
+name: Amr Daily iOS
+
+on:
+  push:
+    paths:
+      - "amr-daily/**"
+      - ".github/workflows/amr-daily-ios.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: amr-daily-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-linux:
+    name: Core tests (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.2-noble
+    steps:
+      - uses: actions/checkout@v4
+      - name: swift test
+        working-directory: amr-daily/Packages/AmrDailyCore
+        run: swift test 2>&1 | tee ../../core-linux.log; exit ${PIPESTATUS[0]}
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: core-linux-log
+          path: amr-daily/core-linux.log
+
+  ios:
+    name: App build, unit and UI tests (simulator)
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: amr-daily
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          if [ -d /Applications/Xcode_16.4.app ]; then sudo xcode-select -s /Applications/Xcode_16.4.app; fi
+          xcodebuild -version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Core tests (macOS)
+        working-directory: amr-daily/Packages/AmrDailyCore
+        run: swift test 2>&1 | tail -n 30; exit ${PIPESTATUS[0]}
+      - name: Pick simulator
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)["devices"]
+          best=None
+          for rt,devs in d.items():
+              if "iOS" not in rt: continue
+              for x in devs:
+                  if x["name"].startswith("iPhone 16 Pro") or (best is None and x["name"].startswith("iPhone")):
+                      best=(rt,x["udid"],x["name"])
+          print(best[1]); print(best[2], best[0], file=sys.stderr)')
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+      - name: Build for testing
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project AmrDaily.xcodeproj -scheme AmrDaily \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning: .*Swift|BUILD (SUCCEEDED|FAILED)|\*\* " || true
+          grep -q "TEST BUILD SUCCEEDED" build.log
+      - name: Show build errors
+        if: failure()
+        run: grep -n -B2 -A6 "error:" build.log | head -n 400 || true
+      - name: Run tests
+        env:
+          TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/amr-daily/screenshots
+        run: |
+          set -o pipefail
+          mkdir -p screenshots
+          xcodebuild test-without-building -project AmrDaily.xcodeproj -scheme AmrDaily \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd \
+            -resultBundlePath build/Tests.xcresult 2>&1 | tee test.log | grep -E "Test Case|error:|failed|passed|\*\* " || true
+          grep -q "TEST EXECUTE SUCCEEDED\|TEST SUCCEEDED" test.log
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: amr-daily-ios-results
+          path: |
+            amr-daily/screenshots
+            amr-daily/build.log
+            amr-daily/test.log
+          if-no-files-found: ignore
+      - name: Upload result bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: amr-daily-xcresult
+          path: amr-daily/build/Tests.xcresult
+          if-no-files-found: ignore

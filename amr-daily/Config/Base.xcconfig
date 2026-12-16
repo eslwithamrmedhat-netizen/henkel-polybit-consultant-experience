@@ -1,0 +1,10 @@
+// Shared build settings. Personal values go in Config/Local.xcconfig (git-ignored), for example:
+//   AMR_BUNDLE_PREFIX = com.yourname
+//   DEVELOPMENT_TEAM = ABCDE12345
+// No secrets belong here: client IDs for public (PKCE) clients are not secrets, tokens never are stored in source.
+AMR_BUNDLE_PREFIX = com.example
+DEVELOPMENT_TEAM =
+AMR_APP_ENTITLEMENTS = App/AmrDaily/AmrDaily.entitlements
+AMR_GRAPH_CLIENT_ID =
+AMR_GOOGLE_CLIENT_ID =
+#include? "Local.xcconfig"

@@ -159,6 +159,14 @@ public struct WidgetSnapshot: Codable, Hashable, Sendable {
 
     public static let fileName = "widget-snapshot.json"
 
+    /// Neutral content for widget previews and the first install, before the app has run.
+    public static func placeholder(now: Date) -> WidgetSnapshot {
+        WidgetSnapshot(generatedAt: now, nowTitle: "Open Amr Daily", nowSubtitle: "Pin one task to start", usableMinutes: 0,
+                       activeTimerID: nil, timerEnd: nil, timerPaused: false, timerRemainingSeconds: nil, pinnedTaskID: nil,
+                       nextCommitmentTitle: nil, nextCommitmentTime: nil, leaveAt: nil, nextWorkoutTitle: nil, nextWorkoutTime: nil,
+                       timeline: [], tasks: [], followUps: [], privateDisplay: true, counts: [:])
+    }
+
     /// Titles are replaced with generic text when Private display is on.
     public static func build(_ s: Snapshot, ctx: TimeContext, now: Date) -> WidgetSnapshot {
         let planner = DayPlanner(snapshot: s, ctx: ctx, now: now)

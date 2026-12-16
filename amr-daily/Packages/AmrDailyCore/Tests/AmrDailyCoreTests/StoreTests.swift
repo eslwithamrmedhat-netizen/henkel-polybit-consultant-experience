@@ -111,4 +111,20 @@ final class StoreTests: XCTestCase {
         let planner = DayPlanner(snapshot: demo, ctx: DemoFixtures.ctx, now: DemoFixtures.referenceNow)
         XCTAssertEqual(planner.usableTime().minutes, 25)
     }
+
+    func testShortcutExpenseAndTaskActionsReplayOnce() {
+        let fx = Fx()
+        func item(_ a: QuickAction) -> IntakeItem { IntakeItem(id: fx.ids.next(), createdAt: fx.now, origin: "shortcut", payload: .action(a)) }
+        let e1 = item(.logExpense(minorUnits: 2500, currency: "AED", merchant: "Cafe", category: nil))
+        _ = fx.s.processIntake(e1, env: fx.env)
+        guard case .duplicate = fx.s.processIntake(e1, env: fx.env) else { return XCTFail("replayed") }
+        XCTAssertEqual(fx.s.expenses.filter { $0.status == .posted }.count, 1)
+        _ = fx.s.processIntake(item(.logExpense(minorUnits: 2500, currency: "AED", merchant: "Cafe", category: nil)), env: fx.env)
+        XCTAssertEqual(fx.s.expenses.last?.status, .draft, "same amount, merchant and time is held as a draft")
+        _ = fx.s.processIntake(item(.logExpense(minorUnits: nil, currency: "AED", merchant: "Taxi", category: nil)), env: fx.env)
+        XCTAssertNil(fx.s.expenses.last?.amount)
+        _ = fx.s.processIntake(item(.addTask(title: "Call the lab")), env: fx.env)
+        guard case .ignored = fx.s.processIntake(item(.addTask(title: "  ")), env: fx.env) else { return XCTFail() }
+        XCTAssertEqual(fx.s.tasks.last?.title, "Call the lab")
+    }
 }
