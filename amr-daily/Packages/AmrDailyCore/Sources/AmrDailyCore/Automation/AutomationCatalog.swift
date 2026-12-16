@@ -157,7 +157,7 @@ public enum AutomationCatalog {
               trigger: "A capture is tagged or a meeting is opened",
               behavior: "Matches confirmed project links and offers F05. Never creates a commitment from similarity alone.",
               fallback: "Ideas → Related ideas.", defaultTime: nil, defaultWeekday: nil,
-              requirements: [], capability: "F05", recipe: nil, manualPath: "Ideas → Make an experiment"),
+              requirements: [], capability: "F05", recipe: nil, manualPath: "Ideas → Build experiment"),
         .init(id: "A17", title: "Work Focus", group: .phone, execution: .shortcut,
               trigger: "A selected Work Focus turns on or off",
               behavior: "On start offers the pinned task and available time; on end offers a resume note. Never changes Focus settings.",

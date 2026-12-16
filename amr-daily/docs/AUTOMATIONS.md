@@ -171,7 +171,7 @@ App action: *Capture Idea / Dictate Into Review*. Not an automation; runs when y
 - **Trigger:** A capture is tagged or a meeting is opened
 - **Behavior:** Matches confirmed project links and offers F05. Never creates a commitment from similarity alone.
 - **Capability:** F05
-- **Manual path:** Ideas → Make an experiment
+- **Manual path:** Ideas → Build experiment
 - **Fallback:** Ideas → Related ideas.
 
 ## Training
