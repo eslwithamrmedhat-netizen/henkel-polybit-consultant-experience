@@ -90,7 +90,7 @@ struct LogExpenseIntent: AppIntent {
         let code = currency.uppercased()
         let minor = amount.map { Int64(($0 * Double(Money.scale(for: code))).rounded()) }
         try Intake.enqueue(.action(.logExpense(minorUnits: minor, currency: code, merchant: merchant, category: category)), origin: "shortcut")
-        return .result(dialog: amount == nil ? "Draft saved. Add the amount in Amr Daily." : "Expense logged.")
+        return .result(dialog: IntentDialog(stringLiteral: amount == nil ? "Draft saved. Add the amount in Amr Daily." : "Expense logged."))
     }
 }
 
