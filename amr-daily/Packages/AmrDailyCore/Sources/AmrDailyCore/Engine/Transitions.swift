@@ -16,11 +16,10 @@ public struct InstagramPrompt: Hashable, Sendable {
 }
 
 public enum InstagramGate {
-    /// Asks once per eligible work block. Silent outside work blocks, when the rule is paused or off,
-    /// and on repeat opens in the same block (which also prevents app-switching loops).
-    public static func evaluate(_ snapshot: Snapshot, now: Date, ruleID: String = "A18") -> InstagramPrompt? {
-        let rule = snapshot.rule(ruleID)
-        guard rule.enabled, !rule.paused else { return nil }
+    /// Asks once per eligible work block. Silent outside work blocks and on repeat opens in the same
+    /// block (which also prevents app-switching loops). Enable/pause gating is done by the automation
+    /// engine, so the manual shortcut keeps working when the automation is off.
+    public static func evaluate(_ snapshot: Snapshot, now: Date) -> InstagramPrompt? {
         guard let block = snapshot.blocks.first(where: { b in
             b.area == .work && b.span.contains(now) && b.kind != .logged && [.task, .focus, .meeting, .call, .siteVisit].contains(b.category)
         }) else { return nil }

@@ -383,9 +383,10 @@ public enum NotificationPlanner {
         let generic = p.privateDisplay
         var out: [PlannedNotice] = []
         let today = ctx.localDate(of: now)
+        let horizonEnd = ctx.dayInterval(ctx.adding(days: horizonDays, to: today)).end
         func enabled(_ id: String) -> Bool { let r = snapshot.rule(id); return r.enabled && !r.paused && r.alertsEnabled }
         func add(_ rule: String, _ at: Date, _ title: String, _ privateTitle: String, body: String = "", link: String, deadline: Bool = false) {
-            guard at > now, at <= ctx.adding(days: horizonDays, to: now) else { return }
+            guard at > now, at < horizonEnd else { return }
             var fire = at
             let quiet = snapshot.rule(rule).respectQuietHours && p.isQuiet(ctx.localTime(of: at))
             if quiet && !deadline, let end = p.quietHoursEnd {
