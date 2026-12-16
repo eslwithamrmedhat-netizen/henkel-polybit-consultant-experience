@@ -31,8 +31,8 @@ Each line below says exactly what has been proven, and where it was proven.
 | --- | --- |
 | Code written | All 10 capabilities (F01–F10) and all 32 automations (A01–A32), app, widgets, Live Activity, controls, share extension, App Intents |
 | Core tests (Linux, Swift 6.2) | **92 tests pass** (`scripts/test-core.sh`) |
-| Core tests (macOS runner) | Run in CI: see "Commands and results" |
-| App build + unit + UI tests (iOS Simulator, GitHub macOS runner) | See "Commands and results": filled in from the latest CI run |
+| Core tests (macOS runner, Xcode 16.4) | **92 tests pass** |
+| App build + unit + UI tests (iOS Simulator, GitHub macOS runner) | **Build succeeds** for the app and all extensions (unsigned). **8 of 8 app unit tests and 6 of 6 UI tests pass** on an iPhone 16 Pro Max simulator (iOS 26.2). Details and simulator screenshots: `docs/STATUS.md` |
 | Verified on a physical iPhone | **Not yet.** Needs your device and Apple ID. Device checks are listed per row in `docs/STATUS.md` |
 | External accounts | Not connected. Work email and Gmail stay off until you add your own client ID. WHOOP stays off: it needs a confidential token service |
 
