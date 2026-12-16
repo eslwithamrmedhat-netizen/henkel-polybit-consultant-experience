@@ -128,7 +128,7 @@ struct SessionCard: View {
             if let pack = session.packReminder { Label(pack, systemImage: "bag").font(.subheadline).foregroundStyle(Palette.secondary) }
             if session.status == .planned || session.status == .moved {
                 HStack(spacing: 10) {
-                    Button("Adjust") { model.sheet = .adjustWorkout(session.id) }.buttonStyle(SoftButtonStyle())
+                    Button("Adjust") { model.sheet = .adjustWorkout(session.id) }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("adjustWorkout")
                     Button { let log = model.perform("Start workout") { s, env in s.startWorkout(sessionID: session.id, env: env) }; model.sheet = .logger(log.id) } label: { Label("Start", systemImage: "play.fill") }
                         .buttonStyle(PrimaryButtonStyle())
                 }

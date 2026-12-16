@@ -96,6 +96,49 @@ final class AmrDailyUITests: XCTestCase {
         shot("11-close-day")
     }
 
+    func testPlanningTrainingAndMoney() throws {
+        app.launch()
+        _ = app.staticTexts["nowTitle"].waitForExistence(timeout: 15)
+        // F03: preview a conflict before accepting.
+        let before = app.buttons["beforeYesButton"]
+        for _ in 0..<4 where !before.isHittable { app.swipeUp() }
+        if before.waitForExistence(timeout: 5) {
+            before.tap()
+            sleep(2)
+            shot("13-before-you-say-yes")
+            app.swipeUp()
+            shot("14-before-you-say-yes-impacts")
+            if app.buttons["Cancel"].exists { app.buttons["Cancel"].tap() } else { app.swipeDown(velocity: .fast) }
+        }
+        // F06: fit training to the gap.
+        tab("training")
+        let adjust = app.buttons["adjustWorkout"].firstMatch
+        if adjust.waitForExistence(timeout: 5) {
+            adjust.tap()
+            sleep(1)
+            shot("15-adjust-workout")
+            if app.buttons["Cancel"].exists { app.buttons["Cancel"].tap() } else { app.swipeDown(velocity: .fast) }
+        }
+        // Money and the meeting screen.
+        tab("today")
+        let more = app.buttons["todayMore"]
+        if more.waitForExistence(timeout: 5) {
+            more.tap()
+            if app.buttons["Money"].waitForExistence(timeout: 3) {
+                app.buttons["Money"].tap()
+                sleep(1)
+                shot("16-money")
+            }
+        }
+    }
+
+    func testDarkMode() throws {
+        app.launchArguments += ["-AppleInterfaceStyle", "Dark"]
+        app.launch()
+        _ = app.staticTexts["nowTitle"].waitForExistence(timeout: 15)
+        shot("17-today-dark")
+    }
+
     func testDarkModeAndArabic() throws {
         app.launchArguments += ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_AE"]
         app.launch()

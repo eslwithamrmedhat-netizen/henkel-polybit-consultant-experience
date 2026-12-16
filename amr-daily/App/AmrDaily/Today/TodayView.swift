@@ -200,6 +200,7 @@ struct MyDaySection: View {
             }
             HStack(spacing: 10) {
                 Button { model.sheet = .schedulePreview(nil) } label: { Label("Before you say yes", systemImage: "calendar.badge.plus") }
+                    .accessibilityIdentifier("beforeYesButton")
                     .buttonStyle(SoftButtonStyle())
                 Button { model.runAutomation("A02", origin: .manual, occurrence: "A02:manual:\(Int(model.now.timeIntervalSince1970 / 60))") } label: { Label("Replan", systemImage: "arrow.triangle.2.circlepath") }
                     .buttonStyle(SoftButtonStyle())
