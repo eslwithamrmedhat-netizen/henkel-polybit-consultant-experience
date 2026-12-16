@@ -32,7 +32,7 @@ final class HealthBridge: SourceProvider, @unchecked Sendable {
             return log
         }
 
-        var measurements: [Measurement] = []
+        var measurements: [AmrDailyCore.Measurement] = []
         let sleepQuery = HKSampleQueryDescriptor(predicates: [.categorySample(type: HKCategoryType(.sleepAnalysis), predicate: range)], sortDescriptors: [SortDescriptor(\.startDate)], limit: 2000)
         let sleepSamples = (try? await sleepQuery.result(for: store)) ?? []
         let asleep: Set<Int> = [HKCategoryValueSleepAnalysis.asleepCore.rawValue, HKCategoryValueSleepAnalysis.asleepDeep.rawValue,
@@ -45,7 +45,7 @@ final class HealthBridge: SourceProvider, @unchecked Sendable {
             nights[key] = (min(prev.start, s.startDate), max(prev.end, s.endDate), prev.seconds + s.endDate.timeIntervalSince(s.startDate))
         }
         for (key, n) in nights {
-            var m = Measurement(id: UUID(), kind: .sleep, value: (n.seconds / 3600 * 10).rounded() / 10, unit: "h", at: n.start, endAt: n.end, source: .healthKit, sourceName: "Apple Health")
+            var m = AmrDailyCore.Measurement(id: UUID(), kind: .sleep, value: (n.seconds / 3600 * 10).rounded() / 10, unit: "h", at: n.start, endAt: n.end, source: .healthKit, sourceName: "Apple Health")
             m.external = ExternalSource(provider: .healthKit, externalID: "sleep-\(key)", externalRevision: String(Int(n.seconds)), lastSyncedAt: Date())
             measurements.append(m)
         }
@@ -55,7 +55,7 @@ final class HealthBridge: SourceProvider, @unchecked Sendable {
         let stepsQuery = HKStatisticsQueryDescriptor(predicate: .quantitySample(type: HKQuantityType(.stepCount), predicate: stepPredicate), options: .cumulativeSum)
         if let steps = try? await stepsQuery.result(for: store)?.sumQuantity()?.doubleValue(for: .count()) {
             let key = dayKey.string(from: today)
-            var m = Measurement(id: UUID(), kind: .steps, value: steps.rounded(), unit: "steps", at: today, source: .healthKit, sourceName: "Apple Health")
+            var m = AmrDailyCore.Measurement(id: UUID(), kind: .steps, value: steps.rounded(), unit: "steps", at: today, source: .healthKit, sourceName: "Apple Health")
             m.external = ExternalSource(provider: .healthKit, externalID: "steps-\(key)", externalRevision: String(Int(steps)), lastSyncedAt: Date())
             measurements.append(m)
         }

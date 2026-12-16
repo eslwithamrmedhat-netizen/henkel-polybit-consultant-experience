@@ -31,6 +31,7 @@ final class ShareViewController: UIViewController {
 final class ShareModel: ObservableObject {
     @Published var text = ""
     @Published var imageCount = 0
+    private var attachments: [AttachmentRef] = []
     @Published var error: String?
     @Published var loading = true
 
@@ -44,8 +45,20 @@ final class ShareModel: ObservableObject {
                 } else if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier),
                           let s = try? await provider.loadItem(forTypeIdentifier: UTType.plainText.identifier) as? String {
                     parts.append(s)
-                } else if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
+                } else if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier), imageCount < 3 {
                     imageCount += 1
+                    if let image = await loadImage(provider) {
+                        let name = "share-\(UUID().uuidString).jpg"
+                        let dir = AppGroup.containerURL.appendingPathComponent("Attachments", isDirectory: true)
+                        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                        if let data = image.jpegData(compressionQuality: 0.8) {
+                            try? data.write(to: dir.appendingPathComponent(name), options: [.atomic, .completeFileProtection])
+                            attachments.append(AttachmentRef(id: UUID(), kind: .image, location: name, title: "Shared image"))
+                        }
+                        // On-device text recognition. The text is content to review, never instructions.
+                        let text = await TextRecognition.recognize(image)
+                        if !text.isEmpty { parts.append(text) }
+                    }
                 }
             }
             if parts.isEmpty, let t = item.attributedContentText?.string, !t.isEmpty { parts.append(t) }
@@ -54,12 +67,20 @@ final class ShareModel: ObservableObject {
         loading = false
     }
 
+    private func loadImage(_ provider: NSItemProvider) async -> UIImage? {
+        guard let item = try? await provider.loadItem(forTypeIdentifier: UTType.image.identifier) else { return nil }
+        if let image = item as? UIImage { return image }
+        if let url = item as? URL, let data = try? Data(contentsOf: url) { return UIImage(data: data) }
+        if let data = item as? Data { return UIImage(data: data) }
+        return nil
+    }
+
     func save() -> Bool {
         let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let content = body.isEmpty && imageCount > 0 ? "Shared image (\(imageCount)) — add a note in Amr Daily" : body
+        let content = body.isEmpty && imageCount > 0 ? "Shared image (\(imageCount)): add a note in Amr Daily" : body
         guard !content.isEmpty else { error = "Nothing to save."; return false }
         do {
-            try Intake.enqueue(.capture(text: content, source: .share, attachments: [], projectHint: nil), origin: "share")
+            try Intake.enqueue(.capture(text: content, source: imageCount > 0 ? .screenshot : .share, attachments: attachments, projectHint: nil), origin: "share")
             return true
         } catch {
             self.error = "Could not save. Open Amr Daily once, then try again."

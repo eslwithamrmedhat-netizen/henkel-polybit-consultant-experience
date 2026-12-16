@@ -7,15 +7,13 @@ import UIKit
 enum TextRecognition {
     static func recognize(_ image: UIImage) async -> String {
         guard let cg = image.cgImage else { return "" }
-        return await withCheckedContinuation { cont in
-            let request = VNRecognizeTextRequest { req, _ in
-                let lines = (req.results as? [VNRecognizedTextObservation] ?? []).compactMap { $0.topCandidates(1).first?.string }
-                cont.resume(returning: lines.joined(separator: "\n"))
-            }
+        return await Task.detached(priority: .userInitiated) {
+            let request = VNRecognizeTextRequest()
             request.recognitionLevel = .accurate
             request.usesLanguageCorrection = true
             request.automaticallyDetectsLanguage = true
-            do { try VNImageRequestHandler(cgImage: cg).perform([request]) } catch { cont.resume(returning: "") }
-        }
+            do { try VNImageRequestHandler(cgImage: cg).perform([request]) } catch { return "" }
+            return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n")
+        }.value
     }
 }

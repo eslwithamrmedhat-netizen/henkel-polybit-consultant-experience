@@ -24,7 +24,7 @@ enum Tab: String, CaseIterable, Identifiable {
 enum Push: Hashable {
     case task(UUID), meeting(UUID), idea(UUID), experiment(UUID)
     case week, money, career, weeklyReport, settings, automationCenter, automation(String), connections
-    case layout, notifications, privacy, profiles, dataExport, lifeItem(UUID), search, carPlay
+    case layout, notifications, privacy, profiles, dataExport, timePlaces, lifeItem(UUID), search, carPlay
 }
 
 /// Wraps a non-Hashable engine offer so it can drive a sheet.

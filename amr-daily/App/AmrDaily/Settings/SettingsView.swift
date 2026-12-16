@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 import AmrDailyCore
 
@@ -14,6 +15,7 @@ struct SettingsView: View {
                 row("Connections", "link", .connections)
                 row("Today layout", "rectangle.3.group", .layout)
                 row("Notifications and quiet hours", "bell", .notifications)
+                row("Time and places", "globe", .timePlaces)
                 row("Privacy", "hand.raised", .privacy)
             }
             Section {
@@ -352,6 +354,58 @@ struct NotificationSettingsView: View {
         .navigationTitle("Notifications")
     }
     private func save(_ body: @escaping (inout Preferences) -> Void) { model.perform("Change notifications") { s, _ in body(&s.preferences) } }
+    private func time(_ t: LocalTime, _ set: @escaping (LocalTime) -> Void) -> Binding<Date> {
+        Binding(get: { Calendar.current.date(bySettingHour: t.hour, minute: t.minute, second: 0, of: Date()) ?? Date() },
+                set: { d in let c = Calendar.current.dateComponents([.hour, .minute], from: d); set(LocalTime(hour: c.hour ?? 0, minute: c.minute ?? 0)) })
+    }
+}
+
+// MARK: - Time and places
+
+struct TimePlacesView: View {
+    @Environment(AppModel.self) private var model
+    @State private var zoneQuery = ""
+    var body: some View {
+        let p = model.snapshot.preferences
+        Form {
+            Section("Time zone") {
+                Toggle("Follow this iPhone's time zone", isOn: Binding(get: { p.followDeviceTimeZone }, set: { v in save { $0.followDeviceTimeZone = v } }))
+                Picker("Home time zone", selection: Binding(get: { p.homeTimeZoneID }, set: { v in save { $0.homeTimeZoneID = v } })) {
+                    ForEach(zones(including: p.homeTimeZoneID), id: \.self) { Text($0).tag($0) }
+                }
+                Picker("Weekly report time zone", selection: Binding(get: { p.reportTimeZoneID }, set: { v in save { $0.reportTimeZoneID = v } })) {
+                    ForEach(zones(including: p.reportTimeZoneID), id: \.self) { Text($0).tag($0) }
+                }
+                Text("Events keep their real instant when you travel. A31 offers to review the day after a time zone change.").font(.footnote).foregroundStyle(Palette.secondary)
+            }
+            Section("Workday") {
+                DatePicker("Work cutoff", selection: time(p.workCutoff) { v in save { $0.workCutoff = v } }, displayedComponents: .hourAndMinute)
+                DatePicker("Stop planning after", selection: time(p.dayStopTime) { v in save { $0.dayStopTime = v } }, displayedComponents: .hourAndMinute)
+                Stepper("Travel buffer \(p.defaultBuffers.travelBeforeMinutes) min", value: Binding(get: { p.defaultBuffers.travelBeforeMinutes }, set: { v in save { $0.defaultBuffers.travelBeforeMinutes = v } }), in: 0...120, step: 5)
+                Stepper("Safety buffer \(p.safetyBufferMinutes) min", value: Binding(get: { p.safetyBufferMinutes }, set: { v in save { $0.safetyBufferMinutes = v } }), in: 0...60, step: 5)
+            }
+            Section("Travel time") {
+                let c = model.snapshot.connection(.location)
+                LabeledContent("Status", value: c.status.title)
+                if c.status != .connected {
+                    Button("Allow location while using the app") { Task { await model.integrations.connect(.location, model: model) } }
+                }
+                Text("Live travel estimates are used only while the app is open. Without them, your saved buffers are used.").font(.footnote).foregroundStyle(Palette.secondary)
+            }
+            Section("Places and Focus names") {
+                TextField("Gym location name", text: Binding(get: { p.gymLocationName ?? "" }, set: { v in save { $0.gymLocationName = v.nilIfEmpty } }))
+                TextField("Gym NFC tag name", text: Binding(get: { p.nfcTagName ?? "" }, set: { v in save { $0.nfcTagName = v.nilIfEmpty } }))
+                TextField("Work Focus name", text: Binding(get: { p.workFocusName ?? "" }, set: { v in save { $0.workFocusName = v.nilIfEmpty } }))
+                Text("These labels match your Shortcuts automations. Locations themselves are chosen inside the Shortcuts app.").font(.footnote).foregroundStyle(Palette.secondary)
+            }
+        }
+        .navigationTitle("Time and places")
+    }
+    private func zones(including current: String) -> [String] {
+        let common = ["Asia/Dubai", "Africa/Cairo", "Asia/Riyadh", "Europe/London", "Europe/Berlin", "America/New_York", "Asia/Singapore"]
+        return Array(Set(common + [current, TimeZone.current.identifier])).sorted()
+    }
+    private func save(_ body: @escaping (inout Preferences) -> Void) { model.perform("Change time settings") { s, _ in body(&s.preferences) } }
     private func time(_ t: LocalTime, _ set: @escaping (LocalTime) -> Void) -> Binding<Date> {
         Binding(get: { Calendar.current.date(bySettingHour: t.hour, minute: t.minute, second: 0, of: Date()) ?? Date() },
                 set: { d in let c = Calendar.current.dateComponents([.hour, .minute], from: d); set(LocalTime(hour: c.hour ?? 0, minute: c.minute ?? 0)) })

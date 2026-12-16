@@ -76,6 +76,7 @@ struct PushDestination: View {
         case .privacy: PrivacySettingsView()
         case .profiles: ProfilesView()
         case .dataExport: DataView()
+        case .timePlaces: TimePlacesView()
         case .lifeItem(let id): LifeItemView(itemID: id)
         case .search: SearchView()
         case .carPlay: CarPlaySetupView()
@@ -121,7 +122,7 @@ private struct BottomBar: View {
         }
         .padding(.horizontal, 8)
         .padding(.top, 8)
-        .background(Palette.canvas.shadow(.drop(color: .black.opacity(0.06), radius: 6, y: -2)).ignoresSafeArea(edges: .bottom))
+        .background { Rectangle().fill(Palette.canvas).shadow(color: .black.opacity(0.06), radius: 6, y: -2).ignoresSafeArea(edges: .bottom) }
         .overlay(alignment: .top) { Rectangle().fill(Palette.separator).frame(height: 0.5) }
     }
 

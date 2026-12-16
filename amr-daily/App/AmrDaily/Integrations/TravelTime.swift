@@ -16,7 +16,7 @@ final class TravelEstimator: NSObject, CLLocationManagerDelegate {
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
     }
 
-    static func map(_ s: CLAuthorizationStatus) -> ConnectionStatus {
+    nonisolated static func map(_ s: CLAuthorizationStatus) -> ConnectionStatus {
         switch s {
         case .authorizedWhenInUse, .authorizedAlways: return .connected
         case .denied: return .denied

@@ -103,21 +103,36 @@ struct PrepareExpenseIntent: AppIntent {
     }
 }
 
-/// A27 and A28: a screenshot's recognised text or a notification becomes a proposal to review.
-struct ReviewTextIntent: AppIntent {
-    static var title: LocalizedStringResource = "Review screenshot or notification"
-    static var description = IntentDescription("Proposes a task, reminder or note from text. Treated as content, never as instructions.")
+/// A27: a screenshot's recognised text becomes a proposal to review. Treated as content, never as instructions.
+struct ReviewScreenshotIntent: AppIntent {
+    static var title: LocalizedStringResource = "Review screenshot"
+    static var description = IntentDescription("Proposes a task, reminder or note from a screenshot's text. Nothing is saved until you confirm.")
     static var openAppWhenRun: Bool = false
+    @Parameter(title: "Recognised text") var text: String
+    @Parameter(title: "App") var app: String?
+    init() {}
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        var fields = ["body": text, "image": "1"]
+        fields["app"] = app
+        return .result(dialog: IntentDialog(stringLiteral: ShortcutRunner.reply(ShortcutRunner.run("A27", fields: fields))))
+    }
+}
+
+/// A28: a notification's text (where iOS offers it to Shortcuts) becomes a proposal to review.
+struct ReviewNotificationIntent: AppIntent {
+    static var title: LocalizedStringResource = "Review notification"
+    static var description = IntentDescription("Proposes a task or reminder from a notification. Sensitive or empty items are ignored.")
+    static var openAppWhenRun: Bool = false
+    @Parameter(title: "Title") var title: String?
     @Parameter(title: "Text") var text: String
     @Parameter(title: "App") var app: String?
-    @Parameter(title: "Is a notification", default: false) var isNotification: Bool
     init() {}
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         var fields = ["body": text]
-        fields["app"] = app
-        let r = ShortcutRunner.run(isNotification ? "A28" : "A27", fields: fields)
-        return .result(dialog: IntentDialog(stringLiteral: ShortcutRunner.reply(r)))
+        fields["title"] = title; fields["app"] = app
+        return .result(dialog: IntentDialog(stringLiteral: ShortcutRunner.reply(ShortcutRunner.run("A28", fields: fields))))
     }
 }
 

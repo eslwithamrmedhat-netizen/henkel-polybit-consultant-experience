@@ -30,7 +30,18 @@ struct TodayView: View {
         HStack(alignment: .top) {
             ScreenTitle(title: "Today", subtitle: "\(Fmt.day(model.now, ctx: model.ctx)) · \(model.ctx.hhmm(model.now))")
             Spacer()
-            CircleIconButton(symbol: "sparkles", label: "Ask my day") { model.sheet = .askMyDay }
+            Menu {
+                Button { model.runAutomation("A01", origin: .manual, occurrence: "manual-\(Int(Date().timeIntervalSince1970))") } label: { Label("Morning brief", systemImage: "sun.max") }
+                Button { model.sheet = .askMyDay } label: { Label("Ask my day", systemImage: "sparkles") }
+                Button { model.push(.week) } label: { Label("Week", systemImage: "calendar") }
+                Button { model.push(.money) } label: { Label("Money", systemImage: "creditcard") }
+                Button { model.sheet = .closeDay } label: { Label("Close day", systemImage: "moon") }
+            } label: {
+                Image(systemName: "ellipsis").font(.headline.weight(.semibold)).foregroundStyle(Palette.primary)
+                    .frame(width: 48, height: 48).background(Palette.progressSoft, in: Circle())
+            }
+            .accessibilityLabel("More")
+            .accessibilityIdentifier("todayMore")
             CircleIconButton(symbol: "magnifyingglass", label: "Search") { model.push(.search) }
             Button { model.push(.settings) } label: {
                 Text("AM").font(.headline.weight(.bold)).foregroundStyle(Palette.primary)
@@ -398,7 +409,7 @@ struct LifeAtAGlanceSection: View {
         let s = model.snapshot
         let ctx = model.ctx
         let day = ctx.dayInterval(ctx.localDate(of: model.now))
-        func latest(_ k: MeasurementKind) -> Measurement? { s.measurements.filter { $0.kind == k }.max { $0.at < $1.at } }
+        func latest(_ k: MeasurementKind) -> AmrDailyCore.Measurement? { s.measurements.filter { $0.kind == k }.max { $0.at < $1.at } }
         switch key {
         case "sleep":
             return Line(symbol: "bed.double", title: "Sleep", value: latest(.sleep).map { String(format: "%.1f h", $0.value) } ?? "—")
