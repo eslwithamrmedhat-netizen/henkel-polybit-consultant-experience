@@ -155,8 +155,8 @@ final class AmrDailyUITests: XCTestCase {
     }
 
     func testDarkMode() throws {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
+        // Forces dark appearance inside the app; the simulator setting is not reliable on CI.
+        app.launchArguments += ["-uiTestDark"]
         app.launch()
         _ = app.staticTexts["nowTitle"].waitForExistence(timeout: 15)
         shot("17-today-dark")

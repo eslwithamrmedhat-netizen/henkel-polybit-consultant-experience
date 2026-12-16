@@ -23,7 +23,7 @@ struct MoneyView: View {
                     Eyebrow(text: "This month")
                     if totals.isEmpty { Text(Money.zero().formatted).font(.largeTitle.weight(.bold)).monospacedDigit() }
                     ForEach(totals.keys.sorted(), id: \.self) { cur in
-                        Text(model.privateDisplay ? "•••" : totals[cur]!.formatted).font(.largeTitle.weight(.bold)).monospacedDigit()
+                        Text(totals[cur]!.formatted).font(.largeTitle.weight(.bold)).monospacedDigit()
                     }
                     Text("Posted expenses minus refunds. Drafts are not counted.").font(.footnote).foregroundStyle(Palette.secondary)
                 }
@@ -88,7 +88,7 @@ struct MoneyView: View {
                             Text("\(e.category) · \(Fmt.day(e.at, ctx: ctx))\(e.isRefund ? " · Refund" : "")").font(.subheadline).foregroundStyle(Palette.secondary)
                         }
                         Spacer()
-                        Text(model.privateDisplay ? "•••" : (e.amount.map { (e.isRefund ? "−" : "") + $0.formatted } ?? "—")).monospacedDigit()
+                        Text(e.amount.map { (e.isRefund ? "−" : "") + $0.formatted } ?? "—").monospacedDigit()
                     }
                     .swipeActions {
                         if e.status != .voided && !e.isRefund {

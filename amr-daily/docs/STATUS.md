@@ -94,7 +94,8 @@ The demo starts at 09:10 on a sample weekday (Wednesday 16 December 2026, Dubai)
    running session, and the idea is in the inbox.
 2. **0:15–0:30 Preview a schedule conflict.** In My day, tap **Before you say yes**. The sample "Call with the
    lab" (18:15–18:45) shows the overlap with the evening departure, the exact constraint it breaks, and
-   the alternatives. **Cancel** leaves the plan unchanged.
+   the alternatives, with existing and proposed plans side by side. **Review changes** lists what would move
+   and asks once more; **Cancel** leaves the plan unchanged.
 3. **0:30–0:45 Fit in training.** Open Training › today's session › **Adjust workout**. The app subtracts travel and
    changing time from the gap and selects the saved option that fits (in the F06 fixture: 80 minutes minus
    35 minutes of overhead leaves the 45-minute option). The planned version is kept

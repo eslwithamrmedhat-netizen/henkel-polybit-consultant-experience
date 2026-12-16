@@ -48,6 +48,7 @@ struct AmrDailyApp: App {
             RootView()
                 .environment(model)
                 .environment(\.timeZone, model.homeTimeZone)
+                .preferredColorScheme(ProcessInfo.processInfo.arguments.contains("-uiTestDark") ? .dark : nil)
                 .onOpenURL { model.handle(url: $0) }
                 .task { model.startTicking() }
         }

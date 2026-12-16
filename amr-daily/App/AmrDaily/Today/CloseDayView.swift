@@ -17,7 +17,7 @@ struct CloseDayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("\(Fmt.weekdayLong(model.now, ctx: ctx)) · \(ctx.hhmm(model.now))").font(.subheadline).foregroundStyle(Palette.secondary)
-                    StatTriplet(items: [("\(summary.completed.count) / \(total)", "Tasks done"), ("\(summary.ideasCaptured)", "Ideas saved"), (summary.training, "Training")])
+                    StatTriplet(items: [("\(summary.completed.count) / \(total)", "Tasks done"), ("\(summary.ideasCaptured)", "Ideas saved"), trainingStat(date)])
                     SectionHeader("What happened") {
                         Button("Day log") { dismiss(); model.tab = .today }.font(.subheadline.weight(.semibold))
                     }
@@ -61,6 +61,15 @@ struct CloseDayView: View {
                 for item in summary.open where choices[item.taskID] == nil { choices[item.taskID] = item.suggestion }
             }
         }
+    }
+
+    /// Minutes trained today; before any workout is logged, the planned minutes.
+    private func trainingStat(_ date: LocalDate) -> (String, String) {
+        let day = model.ctx.dayInterval(date)
+        let done = model.snapshot.workoutLogs.filter { day.contains($0.startedAt) && $0.endedAt != nil }.compactMap(\.activeMinutes).reduce(0, +)
+        if done > 0 { return ("\(done) min", "Training") }
+        let planned = model.planner.sessions(on: date).reduce(0) { $0 + $1.span.minutes }
+        return planned > 0 ? ("\(planned) min", "Training planned") : ("—", "Training")
     }
 
     private func row(_ label: String, _ value: String, highlight: Bool = false) -> some View {
