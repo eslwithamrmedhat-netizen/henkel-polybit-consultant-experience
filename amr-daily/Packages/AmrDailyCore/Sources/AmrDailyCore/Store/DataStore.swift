@@ -5,6 +5,7 @@ public enum StoreError: Error, Equatable, Sendable {
     case newerSchema(Int)
     case demoIntoReal
     case profileMismatch
+    case restoreRejected(String)
 }
 
 /// What happened when the store was opened. Shown in Settings → Diagnostics.

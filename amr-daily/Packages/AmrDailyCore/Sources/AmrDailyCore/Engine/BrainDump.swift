@@ -142,7 +142,7 @@ public struct BrainDumpPlanner: Sendable {
             // A plain sentence with a number but no currency may be an expense: ask only about currency.
             if let amount = unlabeledAmount(clause) {
                 var p = newProposal(.expense, clause, title: amount.label)
-                p.category = parser.category(for: clause.original)
+                p.category = BilingualParser.category(for: clause.original)
                 p.amount = Money(minorUnits: amount.minor, currency: snapshot.preferences.currency)
                 p.clarification = Clarification(field: .currency, question: "Which currency is \(amount.text)?",
                                                 options: ["AED", "USD", "EUR"].map { ClarificationOption(label: $0, time: nil, currency: $0) })

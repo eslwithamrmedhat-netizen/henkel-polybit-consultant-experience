@@ -340,7 +340,7 @@ public struct BilingualParser: Sendable {
             let labelText = String(n[cursor..<r.range.lowerBound])
             let label = cleanLabel(labelText)
             amounts.append(ParsedAmount(money: r.money, label: label.isEmpty ? "Expense" : label,
-                                        category: category(for: labelText), phrase: String(n[r.range]).trimmingCharacters(in: .whitespaces)))
+                                        category: BilingualParser.category(for: labelText), phrase: String(n[r.range]).trimmingCharacters(in: .whitespaces)))
             cursor = r.range.upperBound
         }
         return amounts
@@ -355,7 +355,7 @@ public struct BilingualParser: Sendable {
         return label
     }
 
-    public func category(for text: String) -> String {
+    public static func category(for text: String) -> String {
         let n = TextNormalizer.normalize(text)
         if BilingualParser.transportWords.contains(where: { n.contains($0) }) { return "Transport" }
         if BilingualParser.foodWords.contains(where: { n.contains($0) }) { return "Food" }

@@ -83,3 +83,53 @@ public struct IntakeQueue: Sendable {
         }
     }
 }
+
+public enum IntakeOutcome: Sendable {
+    case captured(UUID)
+    case applied(String)
+    case automation(AutomationResult)
+    case duplicate
+    case ignored(String)
+}
+
+public extension Snapshot {
+    /// Applies one intake item exactly once. Stale actions (a timer already finished, a task already
+    /// done) are ignored safely instead of repeating a write.
+    mutating func processIntake(_ item: IntakeItem, env: ActionEnv, inputs: AutomationInputs = AutomationInputs()) -> IntakeOutcome {
+        guard claim(item.idempotencyKey, at: env.now) else { return .duplicate }
+        switch item.payload {
+        case let .capture(text, source, attachments, projectHint):
+            let project = projectHint.flatMap { hint in projects.first { TextNormalizer.normalize($0.name) == TextNormalizer.normalize(hint) } }
+            if case .saved(let c) = commitCapture(text: text, source: source, env: env, projectID: project?.id, attachments: attachments, id: item.id) {
+                return .captured(c.id)
+            }
+            return .ignored("Empty capture")
+        case .action(let action):
+            switch action {
+            case let .startFocus(taskID, minutes):
+                if let taskID, task(taskID)?.status.isOpen != true { return .ignored("Task is no longer open") }
+                _ = startFocus(taskID: taskID, minutes: minutes, env: env)
+                return .applied("Started")
+            case .markTaskDone(let id):
+                guard task(id)?.status.isOpen == true else { return .ignored("Already done") }
+                completeTask(id, env: env)
+                return .applied("Done")
+            case .pauseTimer(let id):
+                guard timer(id)?.state == .running else { return .ignored("Timer not running") }
+                pauseTimer(id, env: env); return .applied("Paused")
+            case .resumeTimer(let id):
+                guard timer(id)?.state == .paused else { return .ignored("Timer not paused") }
+                resumeTimer(id, env: env); return .applied("Resumed")
+            case .finishTimer(let id):
+                guard timer(id)?.isActive == true else { return .ignored("Timer already ended") }
+                finishTimer(id, stepDone: false, env: env); return .applied("Finished")
+            case .startWorkout(let sid):
+                _ = startWorkout(sessionID: sid, env: env); return .applied("Workout started")
+            }
+        case .signal(let signal):
+            let event = AutomationEvent(ruleID: signal.ruleID, origin: signal.simulated ? .simulated : .shortcut,
+                                        occurrence: signal.fields["occurrence"] ?? item.id.uuidString, fields: signal.fields)
+            return .automation(AutomationEngine.run(event, snapshot: &self, env: env, inputs: inputs))
+        }
+    }
+}
