@@ -22,7 +22,8 @@ struct ReviewView: View {
                     Text("Month").tag(ReviewMetrics.Period.month)
                 }
                 .pickerStyle(.segmented)
-                StatTriplet(items: [("\(m.tasksDone)", "Tasks done"), ("\(m.ideasCaptured)", "Ideas"), ("\(m.trainingDone)/\(m.trainingPlanned)", "Training")])
+                loggedPanel(m)
+                StatTriplet(items: [("\(m.tasksDone)", "Tasks done"), ("\(m.experiments)", "Ideas tested"), ("\(m.trainingDone) / \(m.trainingPlanned)", "Workouts")])
                 if m.perDay.count > 1 {
                     Card {
                         Text("Planned vs focused").font(.headline)
@@ -54,20 +55,77 @@ struct ReviewView: View {
                     ForEach(m.categoryTotals.prefix(4), id: \.category) { c in row(c.category.capitalized, c.total.formatted) }
                 }
                 ForEach(m.coverage, id: \.self) { Text($0).font(.caption).foregroundStyle(Palette.secondary) }
-                SectionHeader("Work")
-                navRow("Thursday specs update", "tablecells", "Accounts, projects and completed actions · copy when ready") { model.push(.weeklyReport) }
-                navRow("Career progress", "chart.line.uptrend.xyaxis", "Time by category, outcomes and evidence") { model.push(.career) }
+                thisWeek
                 SectionHeader("Rhythm")
                 navRow("Weekly review", "calendar.badge.clock", "Starred ideas, training, money and next week") {
                     model.runAutomation("A05", origin: .manual, occurrence: "A05:manual:\(Int(model.now.timeIntervalSince1970 / 60))")
                 }
                 navRow("Close the day", "moon", "Keep, move, wait or drop what's open") { model.sheet = .closeDay }
+                Text("All totals link to the original records.").font(.footnote).foregroundStyle(Palette.secondary).padding(.bottom, 12)
             }
             .padding(.horizontal, Metrics.margin)
             .padding(.top, 8)
         }
         .background(Palette.canvas)
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private func loggedPanel(_ m: ReviewMetrics) -> some View {
+        let fraction = m.plannedMinutes > 0 ? min(1, Double(m.actualMinutes) / Double(m.plannedMinutes)) : 0
+        return VStack(alignment: .leading, spacing: 12) {
+            Eyebrow(text: "Planned and logged", color: Palette.mint)
+            HStack(alignment: .firstTextBaseline) {
+                Text(Fmt.minutes(m.actualMinutes)).font(.system(size: 40, weight: .bold)).monospacedDigit().foregroundStyle(Palette.nowText)
+                Spacer()
+                Text("of \(Fmt.minutes(m.plannedMinutes)) planned").font(.subheadline).foregroundStyle(Palette.nowSecondary)
+            }
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Palette.nowPanelRaised)
+                    Capsule().fill(Palette.mint).frame(width: max(8, g.size.width * fraction))
+                }
+            }
+            .frame(height: 10)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Work and study · Time logged").font(.headline).foregroundStyle(Palette.nowText)
+                Text(m.actualMinutes == 0 ? "Nothing logged yet. Timers, logged blocks and workouts count."
+                                          : "Open entries to check missing sessions.")
+                    .font(.subheadline).foregroundStyle(Palette.nowSecondary)
+            }
+        }
+        .padding(Metrics.panelPadding + 4)
+        .background(Palette.nowPanel, in: RoundedRectangle(cornerRadius: Metrics.nowRadius, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("loggedPanel")
+    }
+
+    @ViewBuilder private var thisWeek: some View {
+        let s = model.snapshot
+        let starred = s.ideas.filter { $0.starred && $0.stage != .archived }.count
+        let planned = s.experiments.filter { $0.status == .draft || $0.status == .scheduled || $0.status == .running }.count
+        let courses = s.lifeItems.filter { ($0.kind == .course || $0.kind == .studyLog) && !$0.archived }
+        let report = WeeklyReportGenerator.generate(s, now: model.now, refresh: false)
+        let accounts = report.tables.reduce(0) { $0 + $1.accounts.count }
+        SectionHeader("This week")
+        VStack(spacing: 0) {
+            navRow("Career progress", "briefcase", "Technical, business development and strategy time") { model.push(.career) }
+            Button { model.tab = .ideas } label: {
+                ListRow(style: .init(symbol: "lightbulb", fill: Palette.creative, tint: Palette.onCreative), title: "Ideas worth testing",
+                        subtitle: "\(starred) starred · \(planned) experiment\(planned == 1 ? "" : "s") planned")
+            }.buttonStyle(.plain)
+            if !courses.isEmpty {
+                Button { if let c = courses.first { model.push(.lifeItem(c.id)) } } label: {
+                    ListRow(style: .init(symbol: "book", fill: Palette.learning, tint: Palette.onLearning), title: "Study and courses",
+                            subtitle: courses.prefix(3).map(\.title).joined(separator: " · "))
+                }.buttonStyle(.plain)
+            }
+            Button { model.push(.weeklyReport) } label: {
+                ListRow(style: .init(symbol: "list.bullet", fill: Palette.appointment, tint: Palette.onAppointment), title: "Weekly specs update",
+                        subtitle: "\(accounts) account\(accounts == 1 ? "" : "s") updated · Draft ready")
+            }.buttonStyle(.plain)
+            .accessibilityIdentifier("weeklySpecsRow")
+        }
     }
 
     private func rangeLabel(_ span: TimeSpan) -> String {

@@ -41,7 +41,7 @@ Generated from `AutomationCatalog.swift`. Every rule only offers; nothing is sen
 - **Behavior:** Shows starred and resurfaced ideas, training adherence, course progress, expenses, career evidence and open opportunities, and offers a time for one experiment.
 - **Default time:** 17:00 (weekday 6)
 - **Needs:** notifications
-- **Manual path:** Review → Week
+- **Manual path:** Review → Weekly review
 - **Fallback:** Review → Week.
 
 ### A13 · Focus interval
@@ -108,7 +108,7 @@ App action: *Prepare Meeting Debrief*. Run Immediately is fine: the action only 
 - **Trigger:** A new commitment or a delay is proposed
 - **Behavior:** Shows the F03 comparison before changing anything; distinguishes imported conflicts from my proposed moves.
 - **Capability:** F03
-- **Manual path:** Capture → Check before accepting
+- **Manual path:** My day → Before you say yes
 - **Fallback:** Today → + → Check a new commitment.
 
 ### A11 · Second deferral
@@ -143,7 +143,7 @@ App action: *Prepare Meeting Debrief*. Run Immediately is fine: the action only 
 - **Trigger:** A goal or achievement is reviewed
 - **Behavior:** Recalculates F07, flags opportunities without a next step and offers an evidence-based career note. No income, probabilities or value without evidence.
 - **Capability:** F07
-- **Manual path:** Review → Career progress
+- **Manual path:** Review → Career
 - **Fallback:** Review → Career progress.
 
 ## Ideas
@@ -171,7 +171,7 @@ App action: *Capture Idea / Dictate Into Review*. Not an automation; runs when y
 - **Trigger:** A capture is tagged or a meeting is opened
 - **Behavior:** Matches confirmed project links and offers F05. Never creates a commitment from similarity alone.
 - **Capability:** F05
-- **Manual path:** Ideas → Build experiment
+- **Manual path:** Ideas → Make an experiment
 - **Fallback:** Ideas → Related ideas.
 
 ## Training
@@ -239,7 +239,7 @@ App action: *Preview Today's Workout*. Run Immediately is fine. To remove: Delet
 - **Behavior:** Offers an expense draft from the provided fields only; asks for missing amount and currency; checks duplicates; asks before posting.
 - **Needs:** shortcutsApp, wallet
 - **Capability:** F09
-- **Manual path:** Life → Money → Add expense
+- **Manual path:** Today → ··· → Money → Log expense
 - **Fallback:** Life → Money → Add expense.
 
 **Personal Shortcut — Expense** (trigger: Transaction → choose the card)
@@ -255,7 +255,7 @@ App action: *Prepare Expense*. Run Immediately is fine: it creates a draft that 
 - **Runs as:** Local
 - **Trigger:** A receipt is shared, a CSV is selected or a budget threshold is crossed
 - **Behavior:** Previews candidate entries and duplicates; a single chosen threshold alert per budget period; supports undo, corrections and refunds.
-- **Manual path:** Life → Money → Import
+- **Manual path:** Today → ··· → Money → Import CSV
 - **Fallback:** Money → Import CSV.
 
 ## Phone and places
@@ -266,7 +266,7 @@ App action: *Prepare Expense*. Run Immediately is fine: it creates a draft that 
 - **Trigger:** The next departure or its travel input changes
 - **Behavior:** Recomputes the leave time and schedules one updated alert; flags a now-impossible departure. Without maps uses my manual buffers.
 - **Needs:** notifications
-- **Manual path:** My day → event → Travel
+- **Manual path:** Settings → Time and places → Travel time
 - **Fallback:** Departure times on My day.
 
 ### A17 · Work Focus
@@ -293,7 +293,7 @@ App action: *Work Focus Changed*. Run Immediately is fine: it prepares an in-app
 - **Behavior:** Runs F08 once per eligible block with an optional return reminder. No reopening, surveillance or blocking.
 - **Needs:** shortcutsApp
 - **Capability:** F08
-- **Manual path:** Settings → Automations → A18 → Manual shortcut
+- **Manual path:** Settings → Automations → A18 → Run now
 - **Fallback:** Add the Instagram Check shortcut to the Home Screen.
 
 **Personal Shortcut — Instagram** (trigger: App → Instagram → Is Opened)
@@ -349,7 +349,7 @@ App action: *Review Screenshot*. Prefer Run After Confirmation so you choose whi
 - **Behavior:** Filters by app and keyword in Shortcuts; offers a draft such as linking a class booking to training; excludes sensitive categories.
 - **Needs:** shortcutsApp, iOS27
 - **Capability:** F10
-- **Manual path:** Capture → Paste
+- **Manual path:** Capture → paste the text
 - **Fallback:** Paste the text into Capture.
 
 **Personal Shortcut — Notification** (trigger: Notification (iOS 27 Shortcuts trigger, where offered))
@@ -393,5 +393,5 @@ App action: *Review Notification*. Run After Confirmation is recommended. To rem
 - **Runs as:** Local or System
 - **Trigger:** Travel, day boundary, time-zone or clock change
 - **Behavior:** Preserves fixed instants, date-only records and home-time reporting; rebuilds alerts and widget entries; shows travel conflicts.
-- **Manual path:** Settings → Time
+- **Manual path:** Settings → Time and places
 - **Fallback:** Settings → Time → Rebuild alerts.

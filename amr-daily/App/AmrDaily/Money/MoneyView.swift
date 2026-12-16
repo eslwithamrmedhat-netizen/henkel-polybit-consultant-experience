@@ -104,6 +104,8 @@ struct MoneyView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Palette.canvas)
         .navigationTitle("Money")
         .sheet(isPresented: $showImport) { CSVImportView() }
     }
@@ -146,6 +148,8 @@ struct LogExpenseView: View {
                 }
                 if model.isDemo { Section { Text("Demo profile: this stays in the demo ledger.").font(.footnote).foregroundStyle(Palette.secondary) } }
             }
+            .scrollContentBackground(.hidden)
+            .background(Palette.canvas)
             .navigationTitle("Log expense")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -234,6 +238,8 @@ struct CSVImportView: View {
                 }
                 if let error { Section { Text(error).foregroundStyle(Palette.warning) } }
             }
+            .scrollContentBackground(.hidden)
+            .background(Palette.canvas)
             .navigationTitle("Import CSV")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

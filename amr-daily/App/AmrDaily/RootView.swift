@@ -50,6 +50,10 @@ private struct TabRoot: View {
                 case .review: ReviewView()
                 }
             }
+            // Keeps scrolled content from running under the status bar on the tab roots.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Color.clear.frame(height: 0).background(Palette.canvas)
+            }
             .navigationDestination(for: Push.self) { PushDestination(push: $0) }
         }
     }

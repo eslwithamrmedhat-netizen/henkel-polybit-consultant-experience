@@ -66,14 +66,18 @@ final class AmrDailyUITests: XCTestCase {
         tab("today")
         if app.buttons["settingsButton"].waitForExistence(timeout: 5) {
             app.buttons["settingsButton"].tap()
+            sleep(1)
             shot("07-settings")
             let automations = app.buttons["settings-Automations"]
             if automations.waitForExistence(timeout: 5) {
                 automations.tap()
+                _ = app.buttons["rule-A01"].waitForExistence(timeout: 5)
+                sleep(1)
                 shot("08-automations")
                 let rule = app.buttons["rule-A01"]
                 if rule.waitForExistence(timeout: 5) {
                     rule.tap()
+                    sleep(1)
                     shot("09-automation-detail")
                 }
             }
@@ -91,12 +95,16 @@ final class AmrDailyUITests: XCTestCase {
 
     func testCloseDayFlow() throws {
         app.launch()
-        app.swipeUp(); app.swipeUp(); app.swipeUp()
-        let close = app.buttons["closeDayButton"]
-        guard close.waitForExistence(timeout: 10) else { return }
-        close.tap()
-        sleep(1)
+        _ = app.staticTexts["nowTitle"].waitForExistence(timeout: 15)
+        let more = app.buttons["todayMore"]
+        XCTAssertTrue(more.waitForExistence(timeout: 5), "Today should have the ··· menu")
+        more.tap()
+        let item = app.buttons["Close day"]
+        XCTAssertTrue(item.waitForExistence(timeout: 3), "The menu should offer Close day")
+        item.tap()
+        sleep(2)
         shot("11-close-day")
+        XCTAssertTrue(app.navigationBars["Close the day"].exists || app.staticTexts["Close the day"].exists, "Close the day should be open")
     }
 
     func testPlanningTrainingAndMoney() throws {
@@ -137,8 +145,9 @@ final class AmrDailyUITests: XCTestCase {
         let more = app.buttons["todayMore"]
         if more.waitForExistence(timeout: 5) {
             more.tap()
-            if app.buttons["Money"].waitForExistence(timeout: 3) {
-                app.buttons["Money"].tap()
+            let money = app.buttons["Money"].firstMatch
+            if money.waitForExistence(timeout: 3) {
+                money.tap()
                 sleep(1)
                 shot("16-money")
             }

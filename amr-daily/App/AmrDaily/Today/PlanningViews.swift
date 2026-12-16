@@ -241,7 +241,7 @@ struct CompareColumns: View {
     var body: some View {
         let w = window
         let minutes = max(30, w.end.timeIntervalSince(w.start) / 60)
-        let perMinute = min(4.2, max(2.0, 300 / minutes))
+        let perMinute = min(4.4, max(2.0, 380 / minutes))
         let height = CGFloat(minutes) * perMinute
         VStack(spacing: 6) {
             HStack(spacing: 8) {
@@ -309,8 +309,8 @@ struct CompareColumns: View {
         let touching = (existing + proposed).filter { $0.span.intersection(reach) != nil }.map(\.span)
         var lo = (touching.map(\.start) + [focus.start]).min()!
         var hi = (touching.map(\.end) + [focus.end]).max()!
-        lo = max(lo, reach.start); hi = min(hi, reach.end.addingTimeInterval(30 * 60))
-        lo = floorQuarter(lo.addingTimeInterval(-10 * 60)); hi = ceilQuarter(hi.addingTimeInterval(5 * 60))
+        lo = max(lo, reach.start); hi = min(hi, reach.end)
+        lo = floorQuarter(lo.addingTimeInterval(-10 * 60)); hi = ceilQuarter(hi)
         if hi.timeIntervalSince(lo) > 4 * 3600 { hi = lo.addingTimeInterval(4 * 3600) }
         return TimeSpan(start: lo, end: hi)
     }

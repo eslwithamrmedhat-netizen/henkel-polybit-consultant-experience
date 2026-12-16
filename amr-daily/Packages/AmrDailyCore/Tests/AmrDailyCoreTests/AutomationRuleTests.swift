@@ -17,6 +17,9 @@ final class AutomationRuleTests: XCTestCase {
         XCTAssertTrue(fx.s.runHistory.last!.simulated)
         _ = fx.run("A19", origin: .shortcut, occurrence: "drive-1")
         XCTAssertEqual(AutomationEngine.status(of: "A19", in: fx.s), .verifiedOnDevice)
+        var demo = fx.s
+        demo.profileKind = .demo
+        XCTAssertNotEqual(AutomationEngine.status(of: "A19", in: demo), .verifiedOnDevice, "demo runs never count as verified")
         fx.s.updateRule("A01") { $0.paused = true }
         XCTAssertEqual(AutomationEngine.status(of: "A01", in: fx.s), .paused)
         XCTAssertTrue(fx.s.runHistory.allSatisfy { !$0.reason.contains("Consultant") }, "run history is redacted")

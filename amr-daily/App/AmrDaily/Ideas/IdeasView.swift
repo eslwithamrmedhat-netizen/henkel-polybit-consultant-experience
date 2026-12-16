@@ -37,35 +37,84 @@ struct IdeasView: View {
     @ViewBuilder private var inbox: some View {
         let s = model.snapshot
         let captures = s.captures.filter { $0.state == .unprocessed }.sorted { $0.createdAt > $1.createdAt }
+        if let cluster = ExperimentBuilder.clusters(in: s).first {
+            relatedPanel(cluster)
+        }
         if !captures.isEmpty {
-            SectionHeader("To review")
-            ForEach(captures) { c in
-                Button { model.sheet = .reviewCapture(c.id) } label: {
-                    HStack(alignment: .top, spacing: 12) {
-                        IconBadge(symbol: c.source == .dictation || c.source == .voiceDebrief ? "waveform" : "tray.and.arrow.down", fill: Palette.creative, tint: Palette.onCreative)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(c.workingText).font(.body).foregroundStyle(Palette.text).lineLimit(3).multilineTextAlignment(.leading)
-                            Text([c.context.label, "\(Fmt.day(c.createdAt, ctx: model.ctx)) \(model.ctx.hhmm(c.createdAt))"].compactMap { $0 }.joined(separator: " · "))
-                                .font(.caption).foregroundStyle(Palette.secondary)
-                        }
-                        Spacer()
+            SectionHeader("To review") { Text("\(captures.count)").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.primary) }
+            VStack(spacing: 0) {
+                ForEach(captures) { c in
+                    Button { model.sheet = .reviewCapture(c.id) } label: {
+                        ListRow(style: captureStyle(c), title: c.workingText,
+                                subtitle: [captureKindLabel(c), model.ctx.hhmm(c.createdAt), c.context.label].compactMap { $0 }.joined(separator: " · "))
                     }
-                    .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                }.buttonStyle(.plain)
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Review this capture")
+                }
             }
         }
-        let clusters = ExperimentBuilder.clusters(in: s)
-        if let cluster = clusters.first {
-            Card(fill: Palette.creative) {
-                Eyebrow(text: "These ideas connect", color: Palette.onCreative)
-                ForEach(cluster.ideaIDs, id: \.self) { id in Text("• \(s.idea(id)?.title ?? "")").font(.subheadline).foregroundStyle(Palette.onCreative) }
-                Text(cluster.reasons.joined(separator: " · ")).font(.caption).foregroundStyle(Palette.onCreative.opacity(0.8))
-                Button("Make an experiment") { model.sheet = .newExperiment(cluster.ideaIDs) }
-                    .buttonStyle(PrimaryButtonStyle(fill: Palette.onCreative, foreground: Palette.creative))
-            }
-        }
-        SectionHeader("Ideas")
+        SectionHeader("Recent")
         list(s.ideas.filter { $0.stage != .archived })
+        Button {
+            model.captureKind = .idea
+            model.captureStartsDictation = true
+            model.sheet = .capture
+        } label: {
+            Label("Capture by voice", systemImage: "mic")
+        }
+        .buttonStyle(PrimaryButtonStyle())
+        .padding(.top, 4)
+        .accessibilityIdentifier("captureByVoice")
+    }
+
+    private func relatedPanel(_ cluster: IdeaCluster) -> some View {
+        let s = model.snapshot
+        let titles = cluster.ideaIDs.compactMap { s.idea($0)?.title }
+        let topic = cluster.sharedTags.first ?? cluster.sharedTerms.first
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Eyebrow(text: "Related ideas", color: Palette.onCreative)
+                Spacer()
+                Text("\(titles.count) notes").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.onCreative)
+            }
+            Text(topic.map { "\(titles.count) ideas about \($0)" } ?? "\(titles.count) ideas that connect")
+                .font(.title2.weight(.bold)).foregroundStyle(Palette.text)
+            Text("Connect \(ListFormatter.localizedString(byJoining: titles)) into one small test.")
+                .font(.body).foregroundStyle(Palette.text.opacity(0.85))
+            Text(cluster.reasons.joined(separator: " · ")).font(.caption).foregroundStyle(Palette.onCreative.opacity(0.85))
+            Button { model.sheet = .newExperiment(cluster.ideaIDs) } label: {
+                HStack {
+                    Text("Build experiment")
+                    Spacer()
+                    Image(systemName: "arrow.right")
+                }
+                .font(.headline).foregroundStyle(Palette.onCreative)
+                .frame(minHeight: Metrics.minTarget)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("buildExperiment")
+        }
+        .padding(Metrics.panelPadding + 4)
+        .background(Palette.creative, in: RoundedRectangle(cornerRadius: Metrics.nowRadius, style: .continuous))
+    }
+
+    private func captureStyle(_ c: Capture) -> CategoryStyle {
+        switch c.source {
+        case .dictation, .voiceDebrief: CategoryStyle(symbol: "mic", fill: Palette.creative, tint: Palette.onCreative)
+        case .share: CategoryStyle(symbol: "paperclip", fill: Palette.appointment, tint: Palette.onAppointment)
+        case .screenshot: CategoryStyle(symbol: "photo", fill: Palette.appointment, tint: Palette.onAppointment)
+        default: CategoryStyle(symbol: "tray.and.arrow.down", fill: Palette.progressSoft, tint: Palette.primary)
+        }
+    }
+
+    private func captureKindLabel(_ c: Capture) -> String {
+        switch c.source {
+        case .dictation, .voiceDebrief: String(localized: "Voice note")
+        case .share: String(localized: "Shared")
+        case .screenshot: String(localized: "Screenshot")
+        default: String(localized: "Note")
+        }
     }
 
     @ViewBuilder private func list(_ ideas: [Idea]) -> some View {
@@ -91,20 +140,34 @@ struct IdeaRow: View {
     @Environment(AppModel.self) private var model
     let idea: Idea
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            IconBadge(symbol: "lightbulb", fill: Palette.creative, tint: Palette.onCreative)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(idea.title).font(.headline).foregroundStyle(Palette.text).multilineTextAlignment(.leading)
-                Text([idea.sourceLabel, model.snapshot.project(idea.projectID)?.name, idea.stage == .inbox ? nil : idea.stage.rawValue.capitalized].compactMap { $0 }.joined(separator: " · "))
-                    .font(.caption).foregroundStyle(Palette.secondary)
-                if !idea.tags.isEmpty { Text(idea.tags.map { "#\($0)" }.joined(separator: " ")).font(.caption).foregroundStyle(Palette.primary) }
+        HStack(spacing: 14) {
+            IconBadge(style)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(idea.title).font(.body.weight(.semibold)).foregroundStyle(Palette.text).multilineTextAlignment(.leading).lineLimit(2)
+                    if idea.starred { Image(systemName: "star.fill").font(.caption).foregroundStyle(Palette.onCreative).accessibilityLabel("Starred") }
+                }
+                Text(subtitle).font(.subheadline).foregroundStyle(Palette.secondary).lineLimit(1)
             }
-            Spacer()
-            if idea.starred { Image(systemName: "star.fill").foregroundStyle(Palette.onCreative).accessibilityLabel("Starred") }
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.secondary).accessibilityHidden(true)
         }
-        .padding(14)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .padding(.vertical, 8)
+        .frame(minHeight: Metrics.minTarget)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private var subtitle: String {
+        [idea.sourceLabel, model.snapshot.project(idea.projectID)?.name,
+         idea.stage == .inbox ? nil : idea.stage.rawValue.capitalized,
+         Fmt.day(idea.createdAt, ctx: model.ctx)].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    private var style: CategoryStyle {
+        if idea.area == .personal { return CategoryStyle(symbol: "book", fill: Palette.learning, tint: Palette.onLearning) }
+        if idea.meetingIDs.isEmpty == false { return CategoryStyle(symbol: "briefcase", fill: Palette.progressSoft, tint: Palette.primary) }
+        return CategoryStyle(symbol: "lightbulb", fill: Palette.creative, tint: Palette.onCreative)
     }
 }
 
@@ -190,6 +253,8 @@ struct ExperimentBuilderView: View {
                     TextField("Success signal", text: $signal, axis: .vertical)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Palette.canvas)
             .navigationTitle("New experiment")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

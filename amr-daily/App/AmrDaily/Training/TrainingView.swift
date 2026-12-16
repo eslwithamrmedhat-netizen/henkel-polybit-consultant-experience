@@ -58,6 +58,8 @@ struct TrainingView: View {
                 }
                 .padding(16).background(Palette.surfaceMuted, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 recent
+                // Personal tracking sits next to training, as on the design board.
+                LifeAtAGlanceSection(rows: ["sleep", "steps", "water", "weight", "spending", "study"], compact: false)
             }
             .padding(.horizontal, Metrics.margin)
             .padding(.top, 8)
@@ -126,6 +128,22 @@ struct SessionCard: View {
                 Pill(text: session.status.rawValue.capitalized)
             }
             if let pack = session.packReminder { Label(pack, systemImage: "bag").font(.subheadline).foregroundStyle(Palette.secondary) }
+            let plan = exercises
+            if !plan.isEmpty {
+                Divider().overlay(Palette.separator)
+                ForEach(plan) { e in
+                    HStack(alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(e.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.text)
+                            Text(previous(e)).font(.caption).foregroundStyle(Palette.secondary).monospacedDigit()
+                        }
+                        Spacer()
+                        Text("\(e.workingSets) × \(e.targetReps.map(String.init) ?? "—")").font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Palette.primary).monospacedDigit()
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
             if session.status == .planned || session.status == .moved {
                 HStack(spacing: 10) {
                     Button("Adjust") { model.sheet = .adjustWorkout(session.id) }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("adjustWorkout")
@@ -134,6 +152,22 @@ struct SessionCard: View {
                 }
             }
         }
+    }
+}
+
+extension SessionCard {
+    /// The exercises in the planned version of this session's routine.
+    var exercises: [ExerciseTemplate] {
+        guard let t = model.snapshot.template(session.templateID) else { return [] }
+        guard let v = t.versions.first(where: { $0.id == session.versionID }) else { return Array(t.exercises.prefix(6)) }
+        return v.exerciseIDs.compactMap { id in t.exercises.first { $0.id == id } }
+    }
+
+    func previous(_ e: ExerciseTemplate) -> String {
+        let sets = model.snapshot.lastSets(for: e.name)
+        guard let top = sets.max(by: { ($0.kg ?? 0) < ($1.kg ?? 0) }) else { return String(localized: "No previous session") }
+        let kg = top.kg.map { $0.truncatingRemainder(dividingBy: 1) == 0 ? String(format: "%.0f", $0) : String(format: "%.1f", $0) } ?? "—"
+        return "Previous session · \(kg) kg × \(top.reps ?? 0) reps"
     }
 }
 

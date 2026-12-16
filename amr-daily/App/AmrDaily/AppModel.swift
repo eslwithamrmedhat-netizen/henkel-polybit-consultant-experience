@@ -99,6 +99,8 @@ final class AppModel {
         didSet { UserDefaults.standard.set(captureDraft, forKey: "captureDraft") }
     }
     var captureKind: ProposalKind = .idea
+    /// Set by "Capture by voice" so the capture sheet starts listening when it opens.
+    var captureStartsDictation = false
 
     /// Bumped every 20 seconds so time-based views refresh.
     var tick: Int = 0

@@ -34,6 +34,8 @@ struct SettingsView: View {
                     .font(.footnote).foregroundStyle(Palette.secondary)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Palette.canvas)
         .navigationTitle("Settings")
     }
 
@@ -75,6 +77,8 @@ struct AutomationCenterView: View {
                 }
                 Text("Rules only offer. Nothing is sent, bought or changed outside the app without your tap. Tests use sample data and are not shown as verified.")
                     .font(.footnote).foregroundStyle(Palette.secondary)
+            } header: {
+                Text("\(AutomationCatalog.rules.count) rules · Personal and work")
             }
             ForEach(AutomationGroup.allCases, id: \.self) { group in
                 let items = rules.filter { $0.group == group }
@@ -84,23 +88,67 @@ struct AutomationCenterView: View {
                             let status = AutomationEngine.status(of: r.id, in: model.snapshot, unavailable: inputs.unavailable, osMajorVersion: inputs.osMajorVersion)
                             Button { model.push(.automation(r.id)) } label: {
                                 HStack(spacing: 12) {
-                                    Text(r.id).font(.caption.weight(.bold)).monospacedDigit().foregroundStyle(Palette.secondary).frame(width: 34, alignment: .leading)
+                                    IconBadge(groupStyle(r.group), size: 40)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(r.title).font(.body.weight(.semibold)).foregroundStyle(Palette.text)
-                                        Text(r.execution.title).font(.caption).foregroundStyle(Palette.secondary)
+                                        Text(subtitle(r)).font(.caption).foregroundStyle(Palette.secondary).monospacedDigit()
                                     }
                                     Spacer()
                                     StatusPill(status: status)
                                 }
+                                .accessibilityElement(children: .combine)
                             }
                             .accessibilityIdentifier("rule-\(r.id)")
                         }
                     }
                 }
             }
+            runHistory
         }
+        .scrollContentBackground(.hidden)
+        .background(Palette.canvas)
         .searchable(text: $query, prompt: "Search automations")
         .navigationTitle("Automations")
+    }
+
+    @ViewBuilder private var runHistory: some View {
+        let runs = model.snapshot.runHistory.sorted { $0.at > $1.at }.prefix(12)
+        Section {
+            if runs.isEmpty { Text("Nothing has run yet.").foregroundStyle(Palette.secondary) }
+            ForEach(Array(runs)) { run in
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack {
+                        Text("\(run.ruleID) · \(AutomationCatalog.definition(run.ruleID)?.title ?? "")").font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Text("\(Fmt.day(run.at, ctx: model.ctx)) \(model.ctx.hhmm(run.at))").font(.caption).foregroundStyle(Palette.secondary).monospacedDigit()
+                    }
+                    Text("\(run.simulated ? "Test · " : "")\(run.outcome.rawValue.capitalized) · \(run.reason)").font(.caption).foregroundStyle(Palette.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        } header: {
+            Label("Run history", systemImage: "list.bullet")
+        } footer: {
+            Text("See what ran and why a rule was skipped. Tests with sample data are marked and never count as verified.")
+        }
+    }
+
+    private func subtitle(_ r: AutomationRuleDefinition) -> String {
+        let state = model.snapshot.rule(r.id)
+        let time = (state.scheduleTime ?? r.defaultTime).map(\.hhmm)
+        return [r.id, time, r.execution.title].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    private func groupStyle(_ g: AutomationGroup) -> CategoryStyle {
+        switch g {
+        case .dailyRhythm: CategoryStyle(symbol: "sun.horizon", fill: Palette.progressSoft, tint: Palette.primary)
+        case .work: CategoryStyle(symbol: "briefcase", fill: Palette.appointment, tint: Palette.onAppointment)
+        case .ideas: CategoryStyle(symbol: "lightbulb", fill: Palette.creative, tint: Palette.onCreative)
+        case .training: CategoryStyle(symbol: "dumbbell", fill: Palette.progressSoft, tint: Palette.primary)
+        case .money: CategoryStyle(symbol: "creditcard", fill: Palette.creative, tint: Palette.onCreative)
+        case .phone: CategoryStyle(symbol: "iphone", fill: Palette.learning, tint: Palette.onLearning)
+        case .sync: CategoryStyle(symbol: "arrow.triangle.2.circlepath", fill: Palette.surfaceMuted, tint: Palette.secondary)
+        }
     }
 }
 
@@ -190,6 +238,8 @@ struct AutomationDetailView: View {
                     if runs.isEmpty && state.lastOutcome == nil { Text("No runs yet.").foregroundStyle(Palette.secondary) }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Palette.canvas)
             .navigationTitle(def.id)
             .navigationBarTitleDisplayMode(.inline)
         } else {
@@ -254,6 +304,8 @@ struct ConnectionsView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Palette.canvas)
         .navigationTitle("Connections")
         .confirmationDialog("Disconnect?", isPresented: Binding(get: { confirmDisconnect != nil }, set: { if !$0 { confirmDisconnect = nil } }), presenting: confirmDisconnect) { kind in
             Button("Disconnect, keep imported items") { model.integrations.disconnect(kind, removeImported: false, model: model) }
@@ -303,6 +355,8 @@ struct LayoutSettingsView: View {
                 Button("Reset to default", role: .destructive) { edit { $0 = .default(kind) } }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Palette.canvas)
         .environment(\.editMode, .constant(.active))
         .navigationTitle("Today layout")
         .onAppear { kind = model.snapshot.preferences.activeLayout }
@@ -351,6 +405,8 @@ struct NotificationSettingsView: View {
                 Stepper("Focus start \(p.focusMinutes) min", value: Binding(get: { p.focusMinutes }, set: { v in save { $0.focusMinutes = v } }), in: 2...15)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Palette.canvas)
         .navigationTitle("Notifications")
     }
     private func save(_ body: @escaping (inout Preferences) -> Void) { model.perform("Change notifications") { s, _ in body(&s.preferences) } }
@@ -399,6 +455,8 @@ struct TimePlacesView: View {
                 Text("These labels match your Shortcuts automations. Locations themselves are chosen inside the Shortcuts app.").font(.footnote).foregroundStyle(Palette.secondary)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Palette.canvas)
         .navigationTitle("Time and places")
     }
     private func zones(including current: String) -> [String] {
@@ -431,6 +489,8 @@ struct PrivacySettingsView: View {
             }
             .font(.subheadline)
         }
+        .scrollContentBackground(.hidden)
+        .background(Palette.canvas)
         .navigationTitle("Privacy")
     }
     private func save(_ body: @escaping (inout Preferences) -> Void) { model.perform("Change privacy") { s, _ in body(&s.preferences) } }
@@ -457,6 +517,8 @@ struct ProfilesView: View {
                 if model.isDemo { Button("Reset demo data", role: .destructive) { confirmReset = true } }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Palette.canvas)
         .navigationTitle("Profiles")
         .confirmationDialog("Reset demo data?", isPresented: $confirmReset) { Button("Reset", role: .destructive) { model.resetDemo() } }
     }
@@ -516,6 +578,8 @@ struct DataView: View {
             }
             if let message { Section { Text(message) } }
         }
+        .scrollContentBackground(.hidden)
+        .background(Palette.canvas)
         .navigationTitle("Data and backup")
         .fileExporter(isPresented: $exporting, document: exportDoc, contentType: .json, defaultFilename: "AmrDaily-backup") { r in
             if case .failure(let e) = r { message = e.localizedDescription } else { message = "Backup saved" }
@@ -553,6 +617,8 @@ struct CarPlaySetupView: View {
                 Text("Open Settings › Automations and pick a rule marked Personal Shortcut. Each one lists the exact steps for the Shortcuts app.")
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Palette.canvas)
         .font(.subheadline)
         .navigationTitle("Siri, CarPlay and Shortcuts")
     }

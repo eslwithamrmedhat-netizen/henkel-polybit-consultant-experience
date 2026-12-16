@@ -136,6 +136,8 @@ struct DebriefView: View {
                     if hasFollowUp { DatePicker("On", selection: $followUp, displayedComponents: .date) }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Palette.canvas)
             .navigationTitle("Debrief")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

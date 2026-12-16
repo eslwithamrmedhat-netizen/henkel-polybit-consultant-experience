@@ -118,8 +118,14 @@ struct CaptureSheet: View {
             .navigationTitle("Quick capture")
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark") }.accessibilityLabel("Close") } }
             .onAppear {
-                focused = true
                 if projectID == nil, let t = contextTask { projectID = t.projectID }
+                if model.captureStartsDictation {
+                    model.captureStartsDictation = false
+                    // Demo and UI tests never touch the microphone.
+                    if model.isDemo || model.uiTesting { focused = true } else { toggleDictation() }
+                } else {
+                    focused = true
+                }
             }
             .onChange(of: dictation.transcript) { _, t in if !t.isEmpty { model.captureDraft = t; source = .dictation } }
             .onChange(of: photo) { _, item in Task { await attach(item) } }

@@ -99,6 +99,8 @@ struct LifeItemView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Palette.canvas)
             .navigationTitle(item.title)
             .navigationBarTitleDisplayMode(.inline)
         } else {
@@ -139,6 +141,8 @@ struct NewLifeItemView: View {
                 TextField("Unit (optional)", text: $unit)
                 TextField("Daily target (optional)", text: $target).keyboardType(.decimalPad)
             }
+            .scrollContentBackground(.hidden)
+            .background(Palette.canvas)
             .navigationTitle("New tracker")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

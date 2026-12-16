@@ -140,9 +140,11 @@ public enum AutomationEngine {
         if def.requirements.contains(.iOS27) && osMajorVersion < 27 { return .unavailable }
         if def.requirements.contains(where: { unavailable.contains($0) }) { return .unavailable }
         if state.lastError != nil { return .error }
-        if state.lastDeviceInvocationAt != nil { return .verifiedOnDevice }
+        // Runs in the demo profile use sample data; they never count as verified on a device.
+        let canVerify = snapshot.profileKind == .real
+        if canVerify, state.lastDeviceInvocationAt != nil { return .verifiedOnDevice }
         if def.execution == .shortcut && !state.userReportedSetup { return .needsSetup }
-        if def.execution != .shortcut, state.lastSuccessfulRunAt != nil { return .verifiedOnDevice }
+        if canVerify, def.execution != .shortcut, state.lastSuccessfulRunAt != nil { return .verifiedOnDevice }
         return .readyToTest
     }
 
