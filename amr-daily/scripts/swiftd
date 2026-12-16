@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Run a swift command for AmrDailyCore inside the official Docker image (Linux dev box helper).
+cd "$(dirname "$0")/../Packages/AmrDailyCore"
+exec docker run --rm -v "$PWD":/pkg -v amrdaily-build:/pkg/.build -w /pkg swift:6.2-noble swift "$@"

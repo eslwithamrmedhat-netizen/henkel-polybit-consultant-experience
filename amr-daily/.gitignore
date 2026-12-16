@@ -1,0 +1,12 @@
+# Personal build brief and design reference boards stay out of source control.
+Amr_Daily*.md
+*_Claude_Code*.zip
+Design/
+# Build output
+.build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+build/
+screenshots-local/
+backend/whoop-token-proxy/.env
