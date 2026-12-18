@@ -139,7 +139,7 @@ final class AppModel {
             let store = try DataStore.open(directory: dir, kind: kind, clock: clock, ids: RandomIDGenerator())
             var notice: String?
             switch store.loadReport.origin {
-            case .previousGeneration: notice = "The last save was incomplete. Daily restored the previous copy and kept the unreadable file aside."
+            case .previousGeneration: notice = "The last save was incomplete. Yawmi restored the previous copy and kept the unreadable file aside."
             case .quarantinedAndFresh: notice = "Your data file could not be read. It was kept aside, not deleted. Restore a backup from Settings › Data."
             default: break
             }
@@ -150,10 +150,10 @@ final class AppModel {
             return (store, clock, notice)
         } catch StoreError.newerSchema(let v) {
             let s = DataStore(snapshot: Snapshot(profileID: UUID(), kind: kind, createdAt: clock.now), clock: clock)
-            return (s, clock, "This data was saved by a newer version (\(v)). Update Daily; nothing was changed. You are viewing an empty, unsaved session.")
+            return (s, clock, "This data was saved by a newer version (\(v)). Update Yawmi; nothing was changed. You are viewing an empty, unsaved session.")
         } catch {
             let s = DataStore(snapshot: Snapshot(profileID: UUID(), kind: kind, createdAt: clock.now), clock: clock)
-            return (s, clock, "Daily could not open its data folder. Nothing was deleted. Changes in this session are not saved.")
+            return (s, clock, "Yawmi could not open its data folder. Nothing was deleted. Changes in this session are not saved.")
         }
     }
 

@@ -1,6 +1,6 @@
-# Daily
+# Yawmi
 
-> The app is called **Daily** on your Home Screen, in Siri, Shortcuts, widgets and the share sheet. Internal
+> The app is called **Yawmi** (يومي on an Arabic-language iPhone) on your Home Screen, in Siri, Shortcuts, widgets and the share sheet. Internal
 > identifiers keep the original `AmrDaily` names (Xcode project, targets, bundle ID suffix `.amrdaily`,
 > App Group and the `amrdaily://` link scheme), so builds, links and stored data stay compatible.
 
@@ -19,7 +19,7 @@ amr-daily/
   App/AmrDaily/                SwiftUI app: Today, Capture, Ideas, Training, Review, Meeting, Money, Settings
   App/Shared/                  App Group, widget store, intake queue, intents shared with extensions
   App/Widgets/                 Home and Lock Screen widgets, focus Live Activity, iOS 18 controls
-  App/Share/                   Share extension ("Share to Daily")
+  App/Share/                   Share extension ("Share to Yawmi")
   App/AppTests, App/UITests    host-app unit tests and demo UI tour with screenshots
   backend/whoop-token-proxy/   what a WHOOP token service would need (not built, nothing deployed)
   docs/AUTOMATIONS.md          generated reference for A01–A32, including Shortcuts recipes
@@ -110,7 +110,7 @@ Declining any of them leaves the dashboard, notes, timers, routines, planning, r
 | Apple Health | Reads workouts, sleep and steps. Never writes | Connections › Apple Health (needs the HealthKit entitlement) | Imported workouts are matched to planned sessions; uncertain matches wait for your review (A24) |
 | Speech input | On-device dictation in English or Arabic where supported. Typing always works; the text is saved even if recognition fails | Tap the mic in Capture or Debrief; iOS asks for microphone and speech access | Manual |
 | Travel time | Live travel estimate to the next place while the app is open; otherwise your saved buffers | Settings › Time and places › Travel time | Only while the app is in use |
-| Share extension | Share text, links and images into your inbox from any app | Share sheet › More › Daily (enable it once) | Manual. Shared content is stored as content, never treated as instructions |
+| Share extension | Share text, links and images into your inbox from any app | Share sheet › More › Yawmi (enable it once) | Manual. Shared content is stored as content, never treated as instructions |
 | Work email (Microsoft) / Gmail | Reads flagged or starred message **subjects** to propose follow-ups (A30). Never sends, moves or labels mail | Off by default. See "Provider sign-in" | Proposals only; you confirm each one |
 | WHOOP | Recovery and workouts | **Off.** WHOOP's OAuth needs a confidential client secret, which must not ship in an app. See `backend/whoop-token-proxy/README.md` | — |
 
@@ -124,12 +124,12 @@ client secret is involved. Tokens are stored in the Keychain on this device only
 - Put the client IDs in `Config/Local.xcconfig` (`AMR_GRAPH_CLIENT_ID`, `AMR_GOOGLE_CLIENT_ID`), regenerate,
   and run. Until then both show "Needs a configured token service" and stay off.
 - Client IDs of public clients are not secrets. Never put tokens or secrets in source, xcconfig, logs or
-  chat. Your employer's tenant may block third-party mail apps; if so, share messages to Daily
+  chat. Your employer's tenant may block third-party mail apps; if so, share messages to Yawmi
   instead (A30's manual path).
 
 ## Widgets, Live Activities, controls, Action button
 
-- **Home Screen widgets** ("Today"): long-press the Home Screen › + › Daily.
+- **Home Screen widgets** ("Today"): long-press the Home Screen › + › Yawmi.
   - *Small:* Now, plus Start 5 min.
   - *Medium:* Now, the next commitment with its leave time, and the workout, plus Start and Capture.
   - *Large:* Now, today's timeline, Start and Capture, and the number of items you owe and are waiting for.
@@ -139,8 +139,8 @@ client secret is involved. Tokens are stored in the Keychain on this device only
 - **Live Activity**: starts with a focus session, rest interval or live workout. It shows a countdown on the
   Lock Screen and in the Dynamic Island, with Pause and Resume buttons. The countdown is computed from
   stored dates, so it stays correct while the app is closed.
-- **Control Center (iOS 18+)**: Control Center › + › Daily › *Capture idea* or *Start five minutes*.
-- **Action button (iPhone 15 Pro and later)**: Settings › Action Button › Shortcut › Daily ›
+- **Control Center (iOS 18+)**: Control Center › + › Yawmi › *Capture idea* or *Start five minutes*.
+- **Action button (iPhone 15 Pro and later)**: Settings › Action Button › Shortcut › Yawmi ›
   *Capture idea* (asks for text) or *Open capture* (opens the capture sheet).
 - **Private display** (Settings › Privacy, on by default) makes widgets, Live Activities and notifications
   show generic titles ("Focus session", "Next commitment") and hide amounts.
@@ -151,13 +151,13 @@ App Shortcuts are available with no setup:
 
 | Phrase (English) | Arabic manual example (type it, or run it from Shortcuts) | Action |
 | --- | --- | --- |
-| "Capture an idea in Daily" | «سجّل فكرة في Daily» | Capture idea |
-| "Add a task in Daily" | «أضف مهمة في Daily» | Add task |
-| "Start five minutes in Daily" | «ابدأ خمس دقائق في Daily» | Start 5 min |
-| "Log an expense in Daily" | «سجّل مصروف في Daily» | Log expense (no amount → draft) |
-| "Start my workout in Daily" | «ابدأ التمرين في Daily» | Start workout |
-| "Brief me in Daily" | «لخّص يومي في Daily» | Private brief (CarPlay-safe, A19) |
-| "Close the day in Daily" | «اقفل اليوم في Daily» | Close the day |
+| "Capture an idea in Yawmi" | «سجّل فكرة في يومي» | Capture idea |
+| "Add a task in Yawmi" | «أضف مهمة في يومي» | Add task |
+| "Start five minutes in Yawmi" | «ابدأ خمس دقائق في يومي» | Start 5 min |
+| "Log an expense in Yawmi" | «سجّل مصروف في يومي» | Log expense (no amount → draft) |
+| "Start my workout in Yawmi" | «ابدأ التمرين في يومي» | Start workout |
+| "Brief me in Yawmi" | «لخّص اليوم في يومي» | Private brief (CarPlay-safe, A19) |
+| "Close the day in Yawmi" | «اقفل اليوم في يومي» | Close the day |
 
 Siri phrases are registered in English. The Arabic lines are examples to type or to use as Shortcut
 names; Siri may not recognise them as spoken phrases.

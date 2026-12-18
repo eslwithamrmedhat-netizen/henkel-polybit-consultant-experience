@@ -16,7 +16,7 @@ enum ShortcutRunner {
 
     static func reply(_ result: AutomationResult) -> String {
         switch result {
-        case .offered(let offer, _): return offer.genericNotice + ". Open Daily to choose."
+        case .offered(let offer, _): return offer.genericNotice + ". Open Yawmi to choose."
         default: return result.suppressionReason ?? "Nothing to do right now."
         }
     }
@@ -64,7 +64,7 @@ struct InstagramOpenedIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let r = ShortcutRunner.run("A18")
-        if case .offered = r { return .result(dialog: "Quick check: what did you open it for? Your choices are waiting in Daily.") }
+        if case .offered = r { return .result(dialog: "Quick check: what did you open it for? Your choices are waiting in Yawmi.") }
         return .result(dialog: IntentDialog(stringLiteral: ShortcutRunner.reply(r)))
     }
 }
@@ -88,7 +88,7 @@ struct ArriveAtGymIntent: AppIntent {
 /// A25: a Wallet transaction becomes a draft. It never posts by itself.
 struct PrepareExpenseIntent: AppIntent {
     static var title: LocalizedStringResource = "Prepare expense"
-    static var description = IntentDescription("Turns a Wallet transaction into a draft you confirm in Daily.")
+    static var description = IntentDescription("Turns a Wallet transaction into a draft you confirm in Yawmi.")
     static var openAppWhenRun: Bool = false
     @Parameter(title: "Merchant") var merchant: String?
     @Parameter(title: "Amount") var amount: String?
@@ -151,7 +151,7 @@ struct PrepareDebriefIntent: AppIntent {
 
 /// Opens a destination: today, capture, ideas, training, review, closeday, replan.
 struct OpenRouteIntent: AppIntent {
-    static var title: LocalizedStringResource = "Open Daily"
+    static var title: LocalizedStringResource = "Open Yawmi"
     static var openAppWhenRun: Bool = true
     static var isDiscoverable: Bool = false
     @Parameter(title: "Destination") var route: String

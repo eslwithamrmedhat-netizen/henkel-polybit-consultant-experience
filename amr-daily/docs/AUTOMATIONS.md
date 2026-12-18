@@ -88,7 +88,7 @@ Generated from `AutomationCatalog.swift`. Every rule only offers; nothing is sen
 
 1. Open Shortcuts → Automation → + → Leave.
 2. Choose the meeting location and a time range.
-3. Add the action Daily → Prepare Meeting Debrief.
+3. Add the action Yawmi → Prepare Meeting Debrief.
 4. Add Show Notification only if you want a visible prompt.
 
 App action: *Prepare Meeting Debrief*. Run Immediately is fine: the action only prepares a debrief and never writes records. To remove: Shortcuts → Automation → swipe left → Delete. Pausing A07 here makes later runs return nothing.
@@ -159,9 +159,9 @@ App action: *Prepare Meeting Debrief*. Run Immediately is fine: the action only 
 
 **Personal Shortcut — Capture on demand** (trigger: Action button, Control Center or Siri)
 
-1. Settings → Action Button → Shortcut → Daily → Capture Idea (iPhone 15 Pro and later).
-2. Or Control Center → + → Add a Control → Daily → Capture.
-3. Or say “Capture idea in Daily”.
+1. Settings → Action Button → Shortcut → Yawmi → Capture Idea (iPhone 15 Pro and later).
+2. Or Control Center → + → Add a Control → Yawmi → Capture.
+3. Or say “Capture idea in Yawmi”.
 
 App action: *Capture Idea / Dictate Into Review*. Not an automation; runs when you press it. To remove: Assign a different action to the button or remove the control.
 
@@ -190,7 +190,7 @@ App action: *Capture Idea / Dictate Into Review*. Not an automation; runs when y
 
 1. Shortcuts → Automation → + → Arrive.
 2. Choose the gym location.
-3. Add Daily → Preview Today's Workout with Source set to Arrival.
+3. Add Yawmi → Preview Today's Workout with Source set to Arrival.
 
 App action: *Preview Today's Workout*. Run Immediately is fine: it only shows a preview and waits for Start. To remove: Delete the automation; pausing A20 ignores later runs.
 
@@ -207,7 +207,7 @@ App action: *Preview Today's Workout*. Run Immediately is fine: it only shows a 
 **Personal Shortcut — Training (NFC)** (trigger: NFC → Scan → name the tag)
 
 1. Shortcuts → Automation → + → NFC → Scan and name your tag.
-2. Add Daily → Preview Today's Workout with Source set to NFC.
+2. Add Yawmi → Preview Today's Workout with Source set to NFC.
 
 App action: *Preview Today's Workout*. Run Immediately is fine. To remove: Delete the automation; the tag itself stores nothing.
 
@@ -246,7 +246,7 @@ App action: *Preview Today's Workout*. Run Immediately is fine. To remove: Delet
 
 1. Shortcuts → Automation → + → Transaction.
 2. Choose the card(s) and optional merchants or categories.
-3. Add Daily → Prepare Expense and pass Amount, Merchant and Name from the Shortcut Input if offered.
+3. Add Yawmi → Prepare Expense and pass Amount, Merchant and Name from the Shortcut Input if offered.
 
 App action: *Prepare Expense*. Run Immediately is fine: it creates a draft that you confirm later. To remove: Delete the automation; pausing A25 ignores later runs.
 
@@ -282,7 +282,7 @@ App action: *Prepare Expense*. Run Immediately is fine: it creates a draft that 
 
 1. Shortcuts → Automation → + → Focus.
 2. Choose your Work Focus and When Turning On (create a second automation for When Turning Off).
-3. Add Daily → Work Focus Changed and set State to On (or Off).
+3. Add Yawmi → Work Focus Changed and set State to On (or Off).
 
 App action: *Work Focus Changed*. Run Immediately is fine: it prepares an in-app prompt only. To remove: Delete both automations in Shortcuts; pausing A17 here ignores later runs.
 
@@ -300,7 +300,7 @@ App action: *Work Focus Changed*. Run Immediately is fine: it prepares an in-app
 
 1. Shortcuts → Automation → + → App.
 2. Choose Instagram and Is Opened.
-3. Add Daily → Instagram Opened.
+3. Add Yawmi → Instagram Opened.
 4. Choose Run Immediately or Run After Confirmation.
 
 App action: *Instagram Opened*. Run Immediately avoids an extra tap; the action asks at most once per work block. To remove: Delete the automation in Shortcuts. Pausing A18 makes the action return immediately.
@@ -318,7 +318,7 @@ App action: *Instagram Opened*. Run Immediately avoids an extra tap; the action 
 **Personal Shortcut — Brief on the road** (trigger: CarPlay → Connects)
 
 1. Shortcuts → Automation → + → CarPlay → Connects.
-2. Add Daily → Get Private Brief.
+2. Add Yawmi → Get Private Brief.
 3. Add If → Brief has any value → Speak Text (Brief).
 4. Choose Run Immediately so it needs no interaction.
 
@@ -331,16 +331,16 @@ App action: *Get Private Brief*. Run Immediately is required for hands-free use.
 - **Behavior:** Offers local review, optional OCR, category and destination. Alternatives: Share, Paste and Pick image. No camera-roll ingestion.
 - **Needs:** shortcutsApp, iOS27
 - **Capability:** F10
-- **Manual path:** Share sheet → Daily
-- **Fallback:** Share to Daily, Paste, or Pick image.
+- **Manual path:** Share sheet → Yawmi
+- **Fallback:** Share to Yawmi, Paste, or Pick image.
 
 **Personal Shortcut — Screenshot** (trigger: Screenshot (iOS 27 Shortcuts trigger, where offered))
 
 1. Shortcuts → Automation → + → Screenshot (only shown on supported iOS 27 systems).
-2. Add Daily → Review Screenshot and pass the Shortcut Input if offered.
+2. Add Yawmi → Review Screenshot and pass the Shortcut Input if offered.
 3. If no image is passed, the app opens a review asking you to pick the screenshot.
 
-App action: *Review Screenshot*. Prefer Run After Confirmation so you choose which screenshots to review. To remove: Delete the automation; Share to Daily keeps working.
+App action: *Review Screenshot*. Prefer Run After Confirmation so you choose which screenshots to review. To remove: Delete the automation; Share to Yawmi keeps working.
 
 ### A28 · Notification capture
 
@@ -356,7 +356,7 @@ App action: *Review Screenshot*. Prefer Run After Confirmation so you choose whi
 
 1. Shortcuts → Automation → + → Notification (supported iOS 27 systems only).
 2. Choose one app (for example your class-booking app) and a keyword such as “booked”.
-3. Add Daily → Review Notification and pass App, Title and Body if the trigger provides them.
+3. Add Yawmi → Review Notification and pass App, Title and Body if the trigger provides them.
 
 App action: *Review Notification*. Run After Confirmation is recommended. To remove: Delete the automation. Banking, verification-code and medical messages are always ignored.
 
@@ -385,8 +385,8 @@ App action: *Review Notification*. Run After Confirmation is recommended. To rem
 - **Trigger:** An approved flagged email or selected label changes
 - **Behavior:** When permitted, surfaces a source-linked follow-up proposal from the minimum fields; offers manual sharing when access is restricted.
 - **Needs:** mail
-- **Manual path:** Mail share sheet → Daily
-- **Fallback:** Share an email to Daily.
+- **Manual path:** Mail share sheet → Yawmi
+- **Fallback:** Share an email to Yawmi.
 
 ### A31 · Travel and time zones
 

@@ -222,7 +222,7 @@ struct SchedulePreviewView: View {
             model.perform("Accept commitment", toast: "Added to My day") { s, env in _ = s.acceptCommitment(p, env: env) }
             if addToCalendar {
                 do { _ = try model.integrations.eventKit.addEvent(title: p.title, start: p.start, end: p.end, location: nil); model.show("Added to Calendar") }
-                catch { model.show("Couldn't add to Calendar. It's saved in Daily.") }
+                catch { model.show("Couldn't add to Calendar. It's saved in Yawmi.") }
             }
         }
         dismiss()

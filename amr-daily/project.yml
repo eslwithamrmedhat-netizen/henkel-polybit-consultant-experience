@@ -1,4 +1,4 @@
-# Daily: reproducible Xcode project. Generate with `xcodegen generate` (brew install xcodegen).
+# Yawmi: reproducible Xcode project. Generate with `xcodegen generate` (brew install xcodegen).
 # Change AMR_BUNDLE_PREFIX and DEVELOPMENT_TEAM below (or in Config/Local.xcconfig) before installing on a device.
 name: AmrDaily
 options:
@@ -44,7 +44,7 @@ targets:
     info:
       path: App/AmrDaily/Info.plist
       properties:
-        CFBundleDisplayName: Daily
+        CFBundleDisplayName: Yawmi
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: en
@@ -63,12 +63,12 @@ targets:
         AmrAppGroup: group.$(AMR_BUNDLE_PREFIX).amrdaily
         AmrGraphClientID: $(AMR_GRAPH_CLIENT_ID)
         AmrGoogleClientID: $(AMR_GOOGLE_CLIENT_ID)
-        NSCalendarsFullAccessUsageDescription: Daily shows your calendar events in My day, checks conflicts before you accept a new commitment and only writes an event when you tap to add it.
-        NSCalendarsUsageDescription: Daily shows your calendar events in My day and checks conflicts.
-        NSRemindersFullAccessUsageDescription: Daily shows reminders that are due soon. Apple Reminders keeps ownership of its own alerts.
-        NSRemindersUsageDescription: Daily shows reminders that are due soon.
-        NSHealthShareUsageDescription: Daily reads workouts, sleep and steps you choose, so training logs and Life at a glance stay accurate. Health data stays on this iPhone.
-        NSHealthUpdateUsageDescription: Daily does not write to Apple Health.
+        NSCalendarsFullAccessUsageDescription: Yawmi shows your calendar events in My day, checks conflicts before you accept a new commitment and only writes an event when you tap to add it.
+        NSCalendarsUsageDescription: Yawmi shows your calendar events in My day and checks conflicts.
+        NSRemindersFullAccessUsageDescription: Yawmi shows reminders that are due soon. Apple Reminders keeps ownership of its own alerts.
+        NSRemindersUsageDescription: Yawmi shows reminders that are due soon.
+        NSHealthShareUsageDescription: Yawmi reads workouts, sleep and steps you choose, so training logs and Life at a glance stay accurate. Health data stays on this iPhone.
+        NSHealthUpdateUsageDescription: Yawmi does not write to Apple Health.
         NSSpeechRecognitionUsageDescription: Speech recognition turns what you say into text on this iPhone. You can always type instead.
         NSMicrophoneUsageDescription: The microphone is used only while you hold to dictate a capture or a meeting debrief.
         NSLocationWhenInUseUsageDescription: Your location is used only to estimate travel time to your next commitment.
@@ -90,7 +90,7 @@ targets:
     info:
       path: App/Widgets/Info.plist
       properties:
-        CFBundleDisplayName: Daily
+        CFBundleDisplayName: Yawmi
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         AmrAppGroup: group.$(AMR_BUNDLE_PREFIX).amrdaily
@@ -111,7 +111,7 @@ targets:
     info:
       path: App/Share/Info.plist
       properties:
-        CFBundleDisplayName: Daily
+        CFBundleDisplayName: Yawmi
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         AmrAppGroup: group.$(AMR_BUNDLE_PREFIX).amrdaily

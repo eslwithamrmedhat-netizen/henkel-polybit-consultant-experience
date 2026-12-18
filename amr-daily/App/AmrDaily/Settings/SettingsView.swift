@@ -605,13 +605,13 @@ struct CarPlaySetupView: View {
     var body: some View {
         List {
             Section("Siri and CarPlay") {
-                Text("Say “Brief me in Daily” or “What's next in Daily”. The answer is read aloud without opening the app, and uses generic wording while private display is on.")
+                Text("Say “Brief me in Yawmi” or “What's next in Yawmi”. The answer is read aloud without opening the app, and uses generic wording while private display is on.")
             }
             Section("App Shortcuts") {
                 ForEach(["Capture idea", "Add task", "Start five minutes", "Log expense", "Start workout", "Brief me", "Close the day"], id: \.self) { Text($0) }
             }
             Section("Action button") {
-                Text("Settings › Action Button › Shortcut › Daily › Capture idea.")
+                Text("Settings › Action Button › Shortcut › Yawmi › Capture idea.")
             }
             Section("Personal automations") {
                 Text("Open Settings › Automations and pick a rule marked Personal Shortcut. Each one lists the exact steps for the Shortcuts app.")
