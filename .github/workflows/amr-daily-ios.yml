@@ -146,3 +146,55 @@ jobs:
           xcodebuild build -project AmrDaily.xcodeproj -scheme AmrDaily \
             -destination 'generic/platform=iOS' -derivedDataPath build/dd \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee device-build.log | grep -E "error:|warning: .*Swift 6|BUILD (SUCCEEDED|FAILED)" | head -n 80
+      - name: Pick newest iPhone simulator
+        if: matrix.runner == 'macos-26'
+        id: newsim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys,re
+          d=json.load(sys.stdin)["devices"]
+          def ver(rt):
+              m=re.search(r"iOS-(\d+)-(\d+)",rt); return (int(m.group(1)),int(m.group(2))) if m else (0,0)
+          rts=sorted([rt for rt in d if "iOS" in rt], key=ver)
+          rt=rts[-1]; devs=[x for x in d[rt] if x["name"].startswith("iPhone")]
+          pro=[x for x in devs if re.match(r"iPhone \d+ Pro$",x["name"])]
+          x=(pro or devs)[-1]
+          print(x["udid"]); print(x["name"], rt, file=sys.stderr)')
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+      - name: Run on simulator and record video
+        if: matrix.runner == 'macos-26'
+        env:
+          TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/amr-daily/screenshots
+        run: |
+          U=${{ steps.newsim.outputs.udid }}
+          mkdir -p screenshots
+          xcodebuild build-for-testing -project AmrDaily.xcodeproj -scheme AmrDaily -destination "id=$U" \
+            -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|\*\* " || true
+          xcrun simctl boot "$U" || true
+          xcrun simctl bootstatus "$U" -b
+          xcrun simctl io "$U" recordVideo --codec h264 --force tour.mov &
+          REC=$!
+          sleep 3
+          xcodebuild test-without-building -project AmrDaily.xcodeproj -scheme AmrDaily -destination "id=$U" \
+            -derivedDataPath build/sim -parallel-testing-enabled NO \
+            -only-testing:AmrDailyUITests/AmrDailyUITests/testDemoTour \
+            -only-testing:AmrDailyUITests/AmrDailyUITests/testPlanningTrainingAndMoney 2>&1 \
+            | grep -E "Test Case|error:|\*\* " || true
+          kill -INT $REC; wait $REC || true
+          avconvert --source tour.mov --output tour.mp4 --preset Preset960x540 --replace || cp tour.mov tour.mp4
+          ls -la tour.mov tour.mp4
+      - name: Print video and screenshots into the log
+        if: always() && matrix.runner == 'macos-26'
+        run: |
+          if [ -f tour.mp4 ]; then
+            echo "VIDEO-BEGIN tour"
+            base64 -i tour.mp4 | fold -w 1000 | sed 's/^/VIDEO-DATA /'
+            echo "VIDEO-END"
+          fi
+          for f in screenshots/*.png; do
+            [ -f "$f" ] || continue
+            sips -Z 1000 -s format jpeg -s formatOptions 70 "$f" --out /tmp/shot.jpg >/dev/null
+            echo "SHOT-BEGIN $(basename "$f" .png)"
+            base64 -i /tmp/shot.jpg | fold -w 1000 | sed 's/^/SHOT-DATA /'
+            echo "SHOT-END"
+          done
