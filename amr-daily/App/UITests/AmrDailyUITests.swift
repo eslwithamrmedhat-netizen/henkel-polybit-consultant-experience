@@ -143,8 +143,11 @@ final class AmrDailyUITests: XCTestCase {
                 let keep = app.buttons["Keep looking"]
                 if keep.waitForExistence(timeout: 3) { keep.tap() }
             }
+            // On iOS 26 the confirmation shows as a popover without its cancel button;
+            // the first tap outside only dismisses the popover.
             let cancel = app.buttons["previewCancel"]
             if cancel.waitForExistence(timeout: 3) { cancel.tap() }
+            if cancel.waitForExistence(timeout: 2) { cancel.tap() }
             XCTAssertFalse(cancel.waitForExistence(timeout: 2), "Cancel should close the preview")
         }
         // F06: fit training to the gap.
