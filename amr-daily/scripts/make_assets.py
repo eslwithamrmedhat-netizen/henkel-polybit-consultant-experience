@@ -1,4 +1,4 @@
-"""Generates the asset catalogs (app icon and named colors) for Amr Daily. Re-run to regenerate."""
+"""Generates the asset catalogs (app icon and named colors) for Daily. Re-run to regenerate."""
 import json, os, sys
 from PIL import Image, ImageDraw
 

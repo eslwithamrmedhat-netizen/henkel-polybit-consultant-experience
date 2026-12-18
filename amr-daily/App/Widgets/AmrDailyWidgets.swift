@@ -245,7 +245,7 @@ struct CaptureControl: ControlWidget {
             ControlWidgetButton(action: OpenCaptureIntent()) { Label("Capture", systemImage: "plus.circle") }
         }
         .displayName("Capture idea")
-        .description("Opens Amr Daily straight to capture.")
+        .description("Opens Daily straight to capture.")
     }
 }
 

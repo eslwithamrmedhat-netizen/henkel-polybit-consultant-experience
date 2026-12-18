@@ -56,7 +56,7 @@ struct ResumeTimerIntent: LiveActivityIntent {
 
 struct CaptureIdeaIntent: AppIntent {
     static var title: LocalizedStringResource = "Capture idea"
-    static var description = IntentDescription("Saves text to your Amr Daily inbox. Nothing is sent anywhere.")
+    static var description = IntentDescription("Saves text to your Daily inbox. Nothing is sent anywhere.")
     static var openAppWhenRun: Bool = false
     @Parameter(title: "Idea", requestValueDialog: "What's the idea?") var text: String
     init() {}
@@ -90,13 +90,13 @@ struct LogExpenseIntent: AppIntent {
         let code = currency.uppercased()
         let minor = amount.map { Int64(($0 * Double(Money.scale(for: code))).rounded()) }
         try Intake.enqueue(.action(.logExpense(minorUnits: minor, currency: code, merchant: merchant, category: category)), origin: "shortcut")
-        return .result(dialog: IntentDialog(stringLiteral: amount == nil ? "Draft saved. Add the amount in Amr Daily." : "Expense logged."))
+        return .result(dialog: IntentDialog(stringLiteral: amount == nil ? "Draft saved. Add the amount in Daily." : "Expense logged."))
     }
 }
 
 struct OpenCaptureIntent: AppIntent {
     static var title: LocalizedStringResource = "Open capture"
-    static var description = IntentDescription("Opens Amr Daily straight to capture. Assign it to the Action button.")
+    static var description = IntentDescription("Opens Daily straight to capture. Assign it to the Action button.")
     static var openAppWhenRun: Bool = true
     init() {}
     func perform() async throws -> some IntentResult {

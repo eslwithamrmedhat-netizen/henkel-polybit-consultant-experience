@@ -297,7 +297,7 @@ public enum ConnectionKind: String, Codable, Hashable, Sendable, CaseIterable {
         case .notifications: return "Notifications"
         case .speech: return "Speech input"
         case .location: return "Travel time"
-        case .shareExtension: return "Share to Amr Daily"
+        case .shareExtension: return "Share to Daily"
         }
     }
 }

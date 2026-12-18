@@ -347,7 +347,7 @@ public enum AutomationEngine {
             return .offered(.sync(RefreshAll.apply(results, to: &snapshot, env: env)), alert: false)
         case "A30":
             let s = IncomingSignal(kind: .email, appName: f["account"], title: f["subject"], body: nil, receivedAt: now, sourceLink: f["link"])
-            if f["restricted"] == "1" { return .suppressed("Mail access restricted; share the message to Amr Daily instead") }
+            if f["restricted"] == "1" { return .suppressed("Mail access restricted; share the message to Daily instead") }
             let decision = SignalImporter.evaluate(s, filter: nil, snapshot: snapshot, ctx: ctx)
             if case .rejected(let why) = decision { return .suppressed(why) }
             return .offered(.signal(decision), alert: false)

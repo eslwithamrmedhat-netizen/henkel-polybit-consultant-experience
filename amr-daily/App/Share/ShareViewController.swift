@@ -77,13 +77,13 @@ final class ShareModel: ObservableObject {
 
     func save() -> Bool {
         let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let content = body.isEmpty && imageCount > 0 ? "Shared image (\(imageCount)): add a note in Amr Daily" : body
+        let content = body.isEmpty && imageCount > 0 ? "Shared image (\(imageCount)): add a note in Daily" : body
         guard !content.isEmpty else { error = "Nothing to save."; return false }
         do {
             try Intake.enqueue(.capture(text: content, source: imageCount > 0 ? .screenshot : .share, attachments: attachments, projectHint: nil), origin: "share")
             return true
         } catch {
-            self.error = "Could not save. Open Amr Daily once, then try again."
+            self.error = "Could not save. Open Daily once, then try again."
             return false
         }
     }
@@ -101,11 +101,11 @@ struct ShareView: View {
                     TextField("Note", text: $model.text, axis: .vertical).lineLimit(4...12)
                     if model.imageCount > 0 { Label("\(model.imageCount) image(s) noted", systemImage: "photo") }
                 } footer: {
-                    Text("Saved to your Amr Daily inbox for review. Shared text is treated as content, never as instructions.")
+                    Text("Saved to your Daily inbox for review. Shared text is treated as content, never as instructions.")
                 }
                 if let e = model.error { Text(e).foregroundStyle(.red) }
             }
-            .navigationTitle("Amr Daily")
+            .navigationTitle("Daily")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: cancel) }

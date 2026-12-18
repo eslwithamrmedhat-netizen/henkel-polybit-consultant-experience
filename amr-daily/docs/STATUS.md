@@ -1,4 +1,4 @@
-# Amr Daily: status, verification and demo
+# Daily: status, verification and demo
 
 Last updated 16 December 2026. Each layer is reported separately: code written, core tests passed,
 simulator verified, device verified, and still blocked. Nothing in this file claims a permission was
@@ -52,10 +52,10 @@ No row is device verified yet.
 | A24 | Health and WHOOP reconcile | system | `Automation/AutomationEngine.swift` | Connections → Refresh all | testA24ReconcileAndDenied | Pass | Builds; unit and UI tests green | HealthKit permission and real workouts; WHOOP needs a token service |
 | A25 | Wallet expense | shortcut | `Automation/AutomationEngine.swift` | Today → ··· → Money → Log expense | testA25WalletDraftAndDuplicate, testShortcutExpenseAndTaskActionsReplayOnce | Pass | Builds; unit and UI tests green | Wallet transaction Shortcut automation |
 | A26 | Receipts, CSV and budgets | local | `Automation/AutomationEngine.swift` | Today → ··· → Money → Import CSV | testA26CSVPreviewBudgetOnceRefund | Pass | Builds; unit and UI tests green | Import a real bank CSV through the file picker |
-| A27 | Screenshot review | shortcut | `Automation/AutomationEngine.swift` | Share sheet → Amr Daily | testA27A28SignalsGatedByOS | Pass | Builds; unit and UI tests green | Screenshot Shortcut trigger where iOS offers it |
+| A27 | Screenshot review | shortcut | `Automation/AutomationEngine.swift` | Share sheet → Daily | testA27A28SignalsGatedByOS | Pass | Builds; unit and UI tests green | Screenshot Shortcut trigger where iOS offers it |
 | A28 | Notification capture | shortcut | `Automation/AutomationEngine.swift` | Capture → paste the text | testA27A28SignalsGatedByOS | Pass | Builds; unit and UI tests green | Notification Shortcut trigger where iOS offers it |
 | A29 | Refresh all sources | system | `Automation/AutomationEngine.swift` | Connections → Refresh all | testA29RefreshPartialSuccess, testProviderOutageDuringEditShowsWhatStaysLocal | Pass | Builds; unit and UI tests green | Refresh with real Calendar, Reminders and Health |
-| A30 | Email follow-ups | system | `Automation/AutomationEngine.swift` | Mail share sheet → Amr Daily | testA30EmailFollowUpProposalAndRestricted | Pass | Builds; unit and UI tests green | Your own Microsoft or Google client ID; tenant policy |
+| A30 | Email follow-ups | system | `Automation/AutomationEngine.swift` | Mail share sheet → Daily | testA30EmailFollowUpProposalAndRestricted | Pass | Builds; unit and UI tests green | Your own Microsoft or Google client ID; tenant policy |
 | A31 | Travel and time zones | localOrSystem | `Automation/AutomationEngine.swift` | Settings → Time and places | testA31TimeZoneChange, testAcceptance8NewTimeZoneKeepsInstants | Pass | Builds; unit and UI tests green | Travel to another time zone |
 | A32 | Career evidence | local | `Automation/AutomationEngine.swift` | Review → Career | testA32CareerNoInventedValue | Pass | Builds; unit and UI tests green | None |
 

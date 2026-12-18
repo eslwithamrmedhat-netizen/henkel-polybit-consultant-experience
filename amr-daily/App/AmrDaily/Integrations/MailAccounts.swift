@@ -6,7 +6,7 @@ import AmrDailyCore
 
 /// Work email (Microsoft Graph) and Gmail use public OAuth clients with PKCE: no client secret exists.
 /// A client ID is configured per build in Config/Local.xcconfig; without one the connection stays off.
-/// Scope is read-only. Amr Daily never sends, deletes or changes mail.
+/// Scope is read-only. Daily never sends, deletes or changes mail.
 enum MailService: String {
     case graph, gmail
 
